@@ -139,7 +139,7 @@ function PETSVG(k,collar,pal,ex){
  return `<ellipse cx="42" cy="76" rx="24" ry="5" fill="rgba(0,0,0,.15)"/><path d="M64 66 Q84 60 74 38" stroke="${q.tail}" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="46" cy="60" rx="22" ry="16" fill="${q.fur}"/><path d="M12 30 L16 8 L30 22Z M44 30 L40 8 L26 22Z" fill="${q.head}"/>${q.ear?`<path d="M15 24 L17 13 L24 21Z M41 24 L39 13 L32 21Z" fill="${q.ear}"/>`:""}<circle cx="28" cy="36" r="17" fill="${q.head}"/>${q.eye?`<circle cx="21" cy="33" r="3.4" fill="${q.eye}"/><circle cx="35" cy="33" r="3.4" fill="${q.eye}"/>`:`<path d="M17 33 q4 -4 8 0 M31 33 q4 -4 8 0" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}<path d="M25 41 h6 l-3 3z" fill="${q.nose}"/><path d="M8 40 H20 M8 46 L20 44 M36 40 H48 M36 44 L48 46" stroke="#2a1d14" stroke-width="1.3" opacity=".6"/><ellipse cx="36" cy="74" rx="7" ry="4" fill="${q.paw||q.leg}" ${q.paw?'stroke="#ccc"':""}/><ellipse cx="56" cy="74" rx="7" ry="4" fill="${q.paw||q.leg}" ${q.paw?'stroke="#ccc"':""}/>`+col+X;
 }
 // ── grafika: sdílené přechody ──
-const DEFS=`<defs>
+const DEFS=`<defs><radialGradient id="gpad"><stop offset="0" stop-color="#95b43a"/><stop offset=".75" stop-color="#90b23a"/><stop offset="1" stop-color="#8db03b" stop-opacity="0"/></radialGradient><filter id="gblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
 <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8d6b2"/></linearGradient>
 <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcc69c"/><stop offset="1" stop-color="#bfa173"/></linearGradient>
 <linearGradient id="gRoof" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c24a2c"/><stop offset=".7" stop-color="#e5734a"/><stop offset="1" stop-color="#f39a6c"/></linearGradient>
@@ -203,9 +203,10 @@ function zooArt(){
 function siteArt(){return `<polygon points="-34,2 0,-14 38,2 4,18" fill="rgba(40,60,20,.18)" transform="translate(0,2)"/><polygon points="-34,0 0,-16 38,0 4,16" fill="url(#gDirt)" stroke="#c9a46a" stroke-width="1.2"/>`+
  [[-26,-2],[-12,-9],[2,-15],[18,-8],[32,-1],[20,6],[4,13],[-12,7]].map(([x,y])=>`<rect x="${x-1.2}" y="${y-9}" width="2.4" height="10" fill="#a56d38"/>`).join("")+
  `<path d="M-26 -8L-12 -15L2 -21L18 -14L32 -7" stroke="#a56d38" stroke-width="1.5" fill="none"/><rect x="-6" y="-4" width="20" height="4" fill="#c98b4f" transform="rotate(-8)"/><rect x="-4" y="1" width="18" height="4" fill="#b87a40" transform="rotate(6)"/>`}
+function pad(){return `<g pointer-events="none"><ellipse cx="0" cy="2" rx="40" ry="28" fill="url(#gpad)" filter="url(#gblur)"/>${[[-22,-6],[18,14],[26,-8],[-14,16]].map(([x,y])=>`<path d="M${x} ${y}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}</g>`}
 function lotArt(){return `<polygon points="-34,0 0,-16 38,0 4,16" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 3"/><g opacity=".28" transform="translate(-4,6) scale(.7)">${bld({w:50,h:28,wall:"#fff",side:"#e8f2dc",roof:"#fff",roofS:"#e8f2dc"})}</g>`}
 
-// parcely na podkladu img/map.webp?v=11292012 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
+// parcely na podkladu img/map.webp?v=11292210 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
 const SLOTP=[[512,222],[795,342],[800,597],[512,717],[220,597],[225,347],[700,900],[118,112]];
 const sp=k=>[SLOTP[k][0]*400/1024,SLOTP[k][1]*400/1024];
 const IMPL=["zoo","shop"],PIC={zoo:"🦁",shop:"🏪",market:"🧺",bus:"🚌",cafe:"☕",school:"🏫",doctor:"🩺",station:"🚉"};
@@ -232,14 +233,14 @@ function walkSVG(p,c){
 }
 function mapSVG(pick,walkTo){
  const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
- out.push(`<image href="img/map.webp?v=11292012" width="400" height="400"/>`);
+ out.push(`<image href="img/map.webp?v=11292210" width="400" height="400"/>`);
  PLOTS.forEach(pl=>{const k=S_[pl.id];if(k==null)return;const[x,y]=sp(k),T=`transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
-  if(pl.id==="zoo"){const n=TOPIC.zoo.filter((_,i)=>tDone("zoo",i)).length;out.push(`<g class="tap" data-act="zoo" ${T}><g transform="translate(0,14) scale(1.35)">${zooArt()}</g>${banner("Zoo",26)}${n?`<g transform="translate(34,-22)">${badge(n,"",10)}</g>`:""}</g>`)}
-  else if(pl.id==="shop"&&c.b.shop)out.push(`<g class="tap" data-act="shop" ${T}><g transform="translate(-4,16) scale(.85)">${SHOP(shopLbl())}</g>${banner(pl[Lg],28)}</g>`);
+  if(pl.id==="zoo"){const n=TOPIC.zoo.filter((_,i)=>tDone("zoo",i)).length;out.push(`<g class="tap" data-act="zoo" ${T}>${pad()}<g transform="translate(0,14) scale(1.35)">${zooArt()}</g></g>`)}
+  else if(pl.id==="shop"&&c.b.shop)out.push(`<g class="tap" data-act="shop" ${T}>${pad()}<g transform="translate(-4,16) scale(.85)">${SHOP(shopLbl())}</g></g>`);
   else out.push(`<g class="tap" data-act="build-${pl.id}" ${T}><g transform="translate(0,6)">${siteArt()}</g><g class="pulse" transform="translate(0,-14)">${badge("+","g",13)}</g>${banner(pl[Lg],26)}</g>`);
  });
  const walking=!pick&&!walkTo&&c.walkNow&&p.g;
- out.push(`<g class="tap" data-act="house" transform="translate(200,168)"><rect x="-42" y="-50" width="84" height="80" fill="transparent"/>${banner(p.name||(Lg==="es"?"Casa":"Home"),48)}<g transform="translate(34,-46)">${badge(Math.min((c.ch||0)+1,NCH),"",12)}</g></g>`);
+ out.push(`<g class="tap" data-act="house" transform="translate(200,168)"><rect x="-42" y="-50" width="84" height="80" fill="transparent"/>${banner(p.name||(Lg==="es"?"Casa":"Home"),48)}</g>`);
  if(c.own&&c.own.home)out.push(`<g transform="translate(128,210)">${c.pet&&c.pet.kind==="cat"?`<ellipse cy="10" rx="18" ry="7" fill="#e86f9a"/><ellipse cy="7" rx="12" ry="4.5" fill="#f7d3e4"/>`:`<g transform="scale(.45)">${bld({w:30,h:20,dx:10,dy:7,rh:10,wall:"#c98b4f",side:"#a86f3a",front:`<path d="M-6 0v-9a6 6 0 0 1 12 0v9z" fill="#3a2a1a"/>`})}</g>`}</g>`);
  if(c.pet)out.push(`<g transform="translate(150,214)"><ellipse rx="10" ry="4" fill="#5b8fd6"/><ellipse cy="-2" rx="7.5" ry="2.3" fill="${hunger()>40?"#b8864a":"#cfe0f5"}"/></g>`);
  if(walkTo)out.push(walkersSVG(walkTo));
@@ -303,6 +304,37 @@ let view="map",LS=null,nextT=null;
 const body=()=>$("#cityBody");
 function resHTML(){const c=C(),out=[];if(wallet())out.push(`<span title="Coins / mince">🪙 ${c.coins}</span>`);return out.join("")}
 
+
+// ── budovy: co je otevřené a nehotové (bez toho nejde test kapitoly) ──
+const SGATE=[2,3,4];
+const shopOpen=i=>(SGATE[i]||1)<=(C().ch||0);
+const BNAME={living:{en:"House",es:"Casa",cs:"Dům",e:"🏠",go:"house"},body:{en:"Me",es:"Yo",cs:"Postava",e:"🙂",go:"me"},zoo:{en:"Zoo",es:"Zoo",cs:"Zoo",e:"🦁",go:"zoo"},pet:{en:"Pet",es:"Mascota",cs:"Mazlíček",e:"🐶",go:"pet"},shop:{en:"Shop",es:"Tienda",cs:"Obchod",e:"🏪",go:"shop"}};
+function bTodo(){const c=C(),out=[],ks=["living","body"];if(slots().zoo!=null)ks.push("zoo");if(c.pet)ks.push("pet");
+ ks.forEach(k=>{const i=TOPIC[k].findIndex((_,j)=>!tDone(k,j));if(i>=0&&tOpen(k,i))out.push({k,i,n:TOPIC[k].length})});
+ if(c.b.shop&&slots().shop!=null){const n=shopLv();if(n<SHOPB.length&&shopOpen(n))out.push({k:"shop",i:n,n:SHOPB.length})}
+ return out}
+const todoChips=()=>bTodo().map(t=>{const B=BNAME[t.k];return `<button class="tdchip" data-go="${B.go}">${B.e} ${esc(B[L()])} <small>L ${t.i+1}/${t.n}</small></button>`}).join("");
+// stav budovy pro plovoucí štítek na mapě
+function bStatus(k){const c=C();
+ if(k==="shop"){const n=shopLv();if(n>=SHOPB.length)return{done:1};if(shopOpen(n))return{todo:1,i:n,n:SHOPB.length};return{lock:SGATE[n],i:n,n:SHOPB.length}}
+ const T=TOPIC[k],i=T.findIndex((_,j)=>!tDone(k,j));if(i<0)return{done:1,n:T.length};
+ if(tOpen(k,i))return{todo:1,i,n:T.length};return{lock:TGATE[k][i],i,n:T.length}}
+function mchip(x,y,act,st,lab,cls=""){const Lg=L();
+ const t=st.todo?`<b>${st.i===0&&st.k!=="main"?"✨ ":"▶ "}${esc(lab)}</b><small>${Lg==="es"?"Nivel":"Level"} ${st.i+1}/${st.n} ${Lg==="es"?"te espera":"is waiting"}</small>`
+  :st.lock?`<b>🔒 ${esc(lab)}</b><small>${Lg==="es"?"Nivel":"Level"} ${st.i+1} · ${Lg==="es"?"cap.":"ch."} ${st.lock}</small>`
+  :`<b>✓ ${esc(lab)}</b><small>${Lg==="es"?"todo hecho":"all done"}</small>`;
+ return `<button class="mchip ${st.todo?"todo":st.lock?"lock":"done"} ${cls}" data-act="${act}" style="left:${x/4}%;top:${y/4}%">${t}</button>`}
+function mapChips(picking){if(picking)return"";const c=C(),Lg=L(),out=[],S_=slots(),tp=testPending();
+ // hlavní budova
+ if(c.lv<=LV.length||tp){const lv=LV[Math.min(c.lv,LV.length)-1],todo=bTodo().length;
+  out.push(`<button class="mchip main ${tp&&todo?"lock":"todo"}" data-go="${tp?"test":"lesson"}" style="left:50%;top:${124/4}%"><b>${tp?(todo?"🔒 ":"📝 ")+(Lg==="es"?"Examen":"Chapter test"):"🏛️ "+(Lg==="es"?"Capítulo":"Chapter")+" "+lv.ch}</b><small>${tp?(todo?(Lg==="es"?"primero los edificios":"finish the buildings first"):(Lg==="es"?"¡listo!":"ready!")):`Level ${lv.li}/${chSize(lv.ch)} · ${esc(lv.t[Lg])}`}</small></button>`)}
+ out.push(mchip(232,226,"house",bStatus("living"),BNAME.living[Lg],"low"));
+ if(P().g)out.push(mchip(290,162,"me",bStatus("body"),P().name||BNAME.body[Lg],"side"));
+ if(c.pet){const h=hunger();out.push(h<40?`<button class="mchip todo warn low" data-act="pet" style="left:${100/4}%;top:${226/4}%"><b>🦴 ${esc(c.pet.name)}</b><small>${Lg==="es"?"tiene hambre":"is hungry"}</small></button>`:mchip(100,226,"pet",bStatus("pet"),c.pet.name,"low"))}
+ else if(pending()==="pet")out.push(`<button class="mchip todo low" data-go="pet-adopt" style="left:${100/4}%;top:${226/4}%"><b>🎁 ${Lg==="es"?"¡Una mascota!":"A pet for you!"}</b><small>${Lg==="es"?"toca aquí":"tap here"}</small></button>`);
+ if(S_.zoo!=null){const[x,y]=sp(S_.zoo);out.push(mchip(x,y-34,"zoo",bStatus("zoo"),"Zoo"))}
+ if(S_.shop!=null&&c.b.shop){const[x,y]=sp(S_.shop);out.push(mchip(x,y-34,"shop",bStatus("shop"),BNAME.shop[Lg]))}
+ return `<div class="mchips">${out.join("")}</div>`}
 // ── průvodce hrou (📖) ──
 function guideHTML(first){const en=L()!=="es",lng=en?"anglicky":"španělsky";
  return `<div class="guide"><h2>📖 ${first?"Vítej ve hře":"Průvodce hrou"}</h2><p>Učíš se ${lng} a z každého levelu roste tvoje městečko.</p>
@@ -344,6 +376,10 @@ function devLabel(){const c=C(),k=devTopic();
  const s=devStates(),i=devIdx();return s[i]?s[i].lab:"?"}
 function devIdx(){const c=C(),s=devStates();let i=s.findIndex(x=>x.lv===c.lv&&x.ch===(c.ch||0));if(i<0)i=s.findIndex(x=>x.lv===c.lv);return Math.max(0,i)}
 function devMove(d){const c=C(),k=devTopic();
+ if(d>0&&view==="test"&&TS){const q=TS.qs[TS.i];TS.ok+=TS.ans&&TS.ans.ok?0:1;TS.ans=null;TS.i++;if(TS.i>=TS.qs.length)return testFinish();return render()}
+ if(d>0&&view==="lesson"&&LS)return devStep();
+ if(d>0&&k&&!tDone(k,tCur(k))&&tOpen(k,tCur(k))){const key=tKey(k,tCur(k)),qs=c.qs||(c.qs={}),stt=qs[key]||(qs[key]={step:1}),T=TOPIC[k][tCur(k)];
+  if(!T.qa&&(stt.step||1)<5){stt.step=Math.max(2,(stt.step||1)+1);save();return render()}}
  if(k){const i=tCur(k),q=c.quiz||(c.quiz={});
   if(d>0){if(tDone(k,i)&&i>=tLim(k))return A.toast("Další level ještě není otevřený");if(!tDone(k,i)){(TOPIC[k][i].sents||[]).forEach(x=>{st(x.id).c=Math.max(st(x.id).c,NEED)});if(c.qs)delete c.qs[tKey(k,i)];save();return topicDone(k,i,`${ui("level")} ${i+1} ✓`,bi({en:"Next level is open.",es:"El siguiente nivel está abierto.",cs:"Další level je otevřený."}),A.CRIT[2])}c.tsel=c.tsel||{};c.tsel[k]=i+1}
   else{const j=TOPIC[k].map((_,x)=>x).filter(x=>tDone(k,x)).pop();if(j==null)return A.toast("Nic k vrácení");delete q[tKey(k,j)];if(c.qs)delete c.qs[tKey(k,j)];c.tsel=c.tsel||{};c.tsel[k]=j}
@@ -359,6 +395,7 @@ function devMove(d){const c=C(),k=devTopic();
   if(view!=="map")view="map";LS=null;return levelDone()}
  const s=devStates(),i=Math.max(0,Math.min(s.length-1,devIdx()+d)),t=s[i];
  c.lv=t.lv;c.ch=t.ch;c.part="w";c.unfog=false;if(t.ch>=1)c.fogGone=true;
+ Object.keys(slots()).forEach(id=>{const pl=PLOTS.find(p=>p.id===id);if(pl&&c.ch<needLv(pl)){delete slots()[id];if(id==='shop')c.b.shop=false}});if(c.ch<4&&c.pet){c.pet=null}
  clearTimeout(nextT);LS=null;TS=null;if(view==="lesson"||view==="test")view="map";save();render()}
 function devStep(){const c=C();
  if(view==="lesson"&&LS){if(LS.learn){const isS=SRC().lv.w[0].t==="s";if(LS.learn<(isS?3:2)){LS.learn++;LS.solved=null;LS.order=null;LS.cq=null}else{c.learned=c.learned||{};c.learned[SRC().key]=1;LS.learn=0}save();return render()}
@@ -456,16 +493,16 @@ SHOPB.forEach(l=>(l.w||[]).forEach(i=>{BYID[i.id]=i}));
 const shopLv=()=>C().shopLv||0;
 function shopSrc(i){const c=C(),l=SHOPB[i];return{key:"sh"+(i+1),lv:l,older:SHOPB.slice(0,i).flatMap(x=>x.w||[]),rk:"SB"+(i+1),back:"shopb",done:()=>shopLvDone(i+1)}}
 function shopLvDone(n){const c=C();const first=(c.shopLv||0)<n;c.shopLv=Math.max(c.shopLv||0,n);const v=first?pay(20,"SB"+n+"x"):0;c.walkPend=1;save();LS=null;view="shopb";render();window.scrollTo({top:0});
- party(`${L()==="es"?"TIENDA":"SHOP"} · ${L()==="es"?"NIVEL":"LEVEL"} ${n}`,`✓ ${bi(SHOPB[n-1].t)}${v?` · +${fmt(v)} 🪙`:""}`,bi(n===3?{en:"Now you can buy things!",es:"¡Ya puedes comprar!",cs:"Teď můžeš nakupovat!"}:{en:"Next: "+SHOPB[n].t.en,es:"Ahora: "+SHOPB[n].t.es,cs:"Další: "+SHOPB[n].t.cs}),A.CRIT[n%A.CRIT.length],2800)}
+ party(`${L()==="es"?"TIENDA":"SHOP"} · ${L()==="es"?"NIVEL":"LEVEL"} ${n}`,`✓ ${bi(SHOPB[n-1].t)}${v?` · +${fmt(v)} 🪙`:""}`,bi(n===3?{en:"Now you can buy things!",es:"¡Ya puedes comprar!",cs:"Teď můžeš nakupovat!"}:shopOpen(n)?{en:"Next: "+SHOPB[n].t.en,es:"Ahora: "+SHOPB[n].t.es,cs:"Další: "+SHOPB[n].t.cs}:{en:`Level ${n+1} opens after chapter ${SGATE[n]}.`,es:`El nivel ${n+1} se abre tras el capítulo ${SGATE[n]}.`,cs:`Level ${n+1} se otevře po kapitole ${SGATE[n]}.`}),A.CRIT[n%A.CRIT.length],2800)}
 function renderShopB(){
  const c=C(),Lg=L(),n=shopLv(),cur=Math.min(n,SHOPB.length-1);
- const rows=SHOPB.map((l,i)=>{const d=n>i,isCur=i===n,lock=i>n;return `<div class="ccard${isCur?" main":""}${lock?" dim":""}"><div><span class="kap">${Lg==="es"?"Nivel":"Level"} ${i+1}/${SHOPB.length}${d?" · ✓":""}</span><b>${bi(l.t)}</b><span>${["Slova: zboží v obchodě","Věty: fráze k nakupování","Rozhovor s prodavačem – pak můžeš nakupovat"][i]}</span></div>${lock?`<span class="small">🔒</span>`:`<button class="btn${d?" ghost":""}" data-act="shopl-${i}">${d?`🔁 ${ui("practice")}`:bi({en:"Start",es:"Empezar",cs:"Začít"})}</button>`}</div>`}).join("");
+ const rows=SHOPB.map((l,i)=>{const d=n>i,isCur=i===n&&shopOpen(i),lock=i>n||!shopOpen(i);return `<div class="ccard${isCur?" main":""}${lock?" dim":""}"><div><span class="kap">${Lg==="es"?"Nivel":"Level"} ${i+1}/${SHOPB.length}${d?" · ✓":""}</span><b>${bi(l.t)}</b><span>${["Slova: zboží v obchodě","Věty: fráze k nakupování","Rozhovor s prodavačem – pak můžeš nakupovat"][i]}</span></div>${lock?`<span class="lockwhy">🔒 ${!shopOpen(i)?`po kapitole ${SGATE[i]}`:`nejdřív level ${i}`}</span>`:`<button class="btn${d?" ghost":""}" data-act="shopl-${i}">${d?`🔁 ${ui("practice")}`:bi({en:"Start",es:"Empezar",cs:"Začít"})}</button>`}</div>`}).join("");
  body().innerHTML=`${topHead(Lg==="es"?"La tienda":"The shop","Obchod",n>=3?coinPill():"")}
  <div class="shopk small2"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi(n>=3?{en:"Welcome back! Do you want to buy something?",es:"¡Bienvenido! ¿Quiere comprar algo?",cs:"Vítej zpátky! Chceš si něco koupit?"}:{en:"Hello! First learn the words, then you can buy.",es:"¡Hola! Primero aprende las palabras, luego puedes comprar.",cs:"Ahoj! Nejdřív se nauč slova, pak můžeš nakupovat."})}</div></div>
  <div class="cards">${rows}</div>
  <button class="btn ghost wide" data-act="store-open" style="margin-top:10px">🛍️ ${bi({en:"Look around the shop",es:"Mirar la tienda",cs:"Prohlédnout obchod"})}</button>`;
 }
-function startShopLevel(i){const c=C();if(i>shopLv())return;
+function startShopLevel(i){const c=C();if(i>shopLv())return;if(!shopOpen(i))return A.toast(`🔒 Level ${i+1} se otevře po kapitole ${SGATE[i]} v hlavní budově`);
  if(SHOPB[i].conv)return converse(FURN.plant,()=>shopLvDone(3),true);
  const src=shopSrc(i);c.learned=c.learned||{};startBLesson(src,!c.learned[src.key]&&!src.lv.w.some(x=>st(x.id).c>0))}
 function renderMap(){
@@ -477,7 +514,7 @@ function renderMap(){
  if(pend==="shop")cards.push(`<div class="ccard act"><div><b>${bi(OLD[5].done)}</b><span>${COST.shop} 🪙</span></div><button class="btn" data-go="build-shop">${ui("build")}</button></div>`);
  if(c.pet&&hunger()<40)cards.push(`<div class="ccard warn"><div><b>${bi({en:`${c.pet.name} is hungry!`,es:`¡${c.pet.name} tiene hambre!`,cs:`${c.pet.name} má hlad!`})}</b></div><button class="btn" data-go="pet">🦴</button></div>`);
  const tp=testPending();
- if(tp)cards.push(`<div class="ccard main"><div><span class="kap">${bi({en:"Chapter",es:"Capítulo",cs:"Kapitola"})} ${tp} · test</span><b>${bi({en:"Chapter test",es:"Examen del capítulo",cs:"Test kapitoly"})}</b><span>${esc(CHS[tp-1].t.cs)}: shrnutí všeho, co ses v kapitole naučil${P().g==="f"?"a":""}. Po testu se zvedne hlavní level.</span></div>${pend?`<span class="small">Nejdřív dokonči úkol výš.</span>`:`<button class="btn" data-go="test">${bi({en:"Start",es:"Empezar",cs:"Začít"})}</button>`}</div>`);
+ if(tp)cards.push(`<div class="ccard main"><div><span class="kap">${bi({en:"Chapter",es:"Capítulo",cs:"Kapitola"})} ${tp} · test</span><b>${bi({en:"Chapter test",es:"Examen del capítulo",cs:"Test kapitoly"})}</b><span>${esc(CHS[tp-1].t.cs)}: shrnutí všeho, co ses v kapitole naučil${P().g==="f"?"a":""}. Po testu se zvedne hlavní level.</span>${bTodo().length?`<span class="tdwarn">🔒 Nejdřív dokonči levely v budovách:</span><span class="tdchips">${todoChips()}</span>`:""}</div>${pend?`<span class="small">Nejdřív dokonči úkol výš.</span>`:bTodo().length?"":`<button class="btn" data-go="test">${bi({en:"Start",es:"Empezar",cs:"Začít"})}</button>`}</div>`);
  else if(c.lv<=LV.length){
   const lv=LV[c.lv-1],nw=lv.w;
   cards.push(`<div class="ccard main"><div><span class="kap">${bi({en:"Chapter",es:"Capítulo",cs:"Kapitola"})} ${lv.ch} · level ${lv.li}/${chSize(lv.ch)}</span><b>${bi(lv.t)}</b><span>${esc(CHS[lv.ch-1].t.cs)} · ${nw[0].t!=="s"?"nová slova":"věty"}</span>
@@ -485,7 +522,7 @@ function renderMap(){
    ${pend?`<span class="small">Nejdřív dokonči úkol výš.</span>`:`<button class="btn" data-go="lesson">${ui(nw.some(i=>st(i.id).c)?"next":"start")}</button>`}</div>`);
  }else cards.push(`<div class="ccard"><div><span class="kap">A1 ✓</span><b>${bi({en:"Level A1 complete!",es:"¡Nivel A1 completado!",cs:"Úroveň A1 hotová!"})}</b><span>Další úroveň připravujeme. Zatím procvičuj v budovách.</span></div><button class="btn" data-go="practice">${ui("practice")}</button></div>`);
  const hint=picking?`<div class="buildhint"><span class="e">${PIC[pk.id]}</span><div><b>${bi({en:`New building: ${pk.en}!`,es:`Nuevo edificio: ${pk.es}!`,cs:`Nová budova: ${pk.id==="zoo"?"zoo":"obchod"}!`})}</b>Přetáhni ji z panelu budov na volné místo na mapě.</div></div>`:"";
- body().innerHTML=`${hint}<div class="citylay"><div><div class="mapwrap">${mapSVG(picking)}</div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
+ body().innerHTML=`${hint}<div class="citylay"><div><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
  if(c.unfog)setTimeout(()=>{c.unfog=false;save()},1700);
 }
 document.addEventListener("click",e=>{
@@ -508,6 +545,7 @@ document.addEventListener("click",e=>{
  if(a==="zoo"){view="zoo";return render()}
  if(a==="help")return showHelp();
  if(a==="feed")return petModal();
+ if(a.startsWith("tlock-")){const[,k,i]=a.split("-");return A.toast(`🔒 Level ${+i+1} se otevře po kapitole ${TGATE[k][+i]} v hlavní budově`)}
  if(a==="tomap"){view="map";return render()}
  if(a==="go-store")return goWalk("store");
  if(a==="shopb-go2"){view="shopb";return render()}
@@ -584,8 +622,17 @@ function renderLearn(){
   };
   return paint();
  }
+ if(step===1&&lv.tip&&lv.tip[Lg]&&!LS.tipOk){
+  const sen=lv.tip[Lg].split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/).map(x=>x.trim()).filter(Boolean);
+  const fmtT=t=>esc(t).replace(/([A-Za-z¿¡][A-Za-z'’¿¡ñáéíóú]*(?:\s+(?:\/\s+)?[A-Za-z'’ñáéíóú?!]+)*[?!.]?)(?=\s*\()/g,"<b>$1</b>");
+  body().innerHTML=head+bar+`<div class="tipbig"><div class="tiph"><span>💡</span><div><b>Jak se to tvoří</b><small>Přečti si to, v levelu to budeš potřebovat.</small></div></div><ul>${sen.map(x=>`<li>${fmtT(x)}</li>`).join("")}</ul><label class="tipok"><input type="checkbox" id="tipchk"> Přečetl${P().g==="f"?"a":""} jsem si to a rozumím</label><button class="btn wide" id="tipgo" disabled>${bi({en:"Next →",es:"Siguiente →",cs:"Dál →"})}</button></div>`;
+  $("#lBack").onclick=()=>{view=LS&&LS.src?LS.src.back:"map";LS=null;render()};
+  $("#tipchk").onchange=e=>{$("#tipgo").disabled=!e.target.checked};
+  $("#tipgo").onclick=()=>{LS.tipOk=1;render();window.scrollTo({top:0})};
+  return;
+ }
  if(step===1){
-  body().innerHTML=head+bar+(lv.tip&&lv.tip[Lg]?`<div class="tipc"><b>💡 Jak na to</b><p>${esc(lv.tip[Lg])}</p></div>`:"")+`<div class="lrn">${nw.map(it=>`<div class="lcard">${isW?`<div class="cpic">${pic(it.pic)}</div>`:""}<div class="lt"><span class="lcz">${esc(tx(it,"cs"))}</span><span class="lfo">${tx(it,Lg).slice(0,3).map(v=>`<span>${esc(v)}</span>`).join("")}</span></div><button class="say" data-say="${esc(tx(it,Lg)[0])}" aria-label="Přehrát">${A.SPK}</button></div>`).join("")}</div>
+  body().innerHTML=head+bar+(lv.tip&&lv.tip[Lg]?`<details class="tipc"><summary><b>💡 Jak na to</b> <small>(znovu přečíst)</small></summary><p>${esc(lv.tip[Lg])}</p></details>`:"")+`<div class="lrn">${nw.map(it=>`<div class="lcard">${isW?`<div class="cpic">${pic(it.pic)}</div>`:""}<div class="lt"><span class="lcz">${esc(tx(it,"cs"))}</span><span class="lfo">${tx(it,Lg).slice(0,3).map(v=>`<span>${esc(v)}</span>`).join("")}</span></div><button class="say" data-say="${esc(tx(it,Lg)[0])}" aria-label="Přehrát">${A.SPK}</button></div>`).join("")}</div>
   <button class="btn wide" id="lnext" style="margin-top:12px">${bi({en:"Next: match →",es:"Siguiente: unir →",cs:"Dál → spojování"})}</button>`;
   body().querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>A.say(b.dataset.say));
   $("#lnext").onclick=()=>{LS.learn=2;render()};
@@ -677,6 +724,7 @@ function roundDone(){
 let TS=null;
 const TCFG=ch=>ch>=NCH?{n:30,choice:6,pass:.8,old:.6}:ch<=3?{n:10,choice:6,pass:.7,old:.2}:ch<=7?{n:15,choice:5,pass:.8,old:.3}:{n:20,choice:5,pass:.8,old:.4};
 function testInfo(){const ch=testPending();if(!ch)return;const g=TCFG(ch);
+ if(bTodo().length)return openModal(`<h2>🔒 ${bi({en:`Chapter ${ch} test`,es:`Examen del capítulo ${ch}`,cs:`Test kapitoly ${ch}`})}</h2><p>Než půjdeš na test, dokonči otevřené levely v budovách. Procvičíš v nich slovíčka, která budeš v další kapitole potřebovat.</p><div class="tdchips">${todoChips()}</div><button class="btn ghost wide" data-close style="margin-top:12px">OK</button>`,b=>b.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>closeModal())));
  openModal(`<h2>${bi({en:`Chapter ${ch} test`,es:`Examen del capítulo ${ch}`,cs:`Test kapitoly ${ch}`})}</h2><p>${esc(CHS[ch-1].t.cs)}: ${g.n} otázek, nejdřív výběr, pak psaní. Na postup potřebuješ ${Math.round(g.pass*100)} %.</p><p class="small">V testu není nápověda a každá odpověď se píše jen jednou, rovnou přesně${L()==="es"?" (i s diakritikou)":""}. Když to nevyjde, ukážu ti chyby a můžeš to zkusit znovu.</p><button class="btn wide" id="tgo">${bi({en:"Start the test",es:"Empezar",cs:"Začít test"})}</button>`,b=>b.querySelector("#tgo").onclick=()=>{closeModal();startTest()})}
 function startTest(){const ch=testPending();if(!ch)return;const g=TCFG(ch);
  const cur=LV.filter(l=>l.ch===ch).flatMap(l=>l.w),old=LV.filter(l=>l.ch<ch).flatMap(l=>l.w);
@@ -1051,15 +1099,17 @@ const tDone=(k,i)=>!!(C().quiz||{})[tKey(k,i)];
 const TGATE={living:[1,2,3,4,5],body:[1,3,4,4,5],pet:[4,4,4,4,5],zoo:[1,2,3,4,5,6,7]};
 const tOpen=(k,i)=>tDone(k,i)||(TGATE[k][i]||1)<=(C().ch||0);
 function tLim(k){const first=TOPIC[k].findIndex((_,i)=>!tDone(k,i));let lim=first<0?TOPIC[k].length-1:first;while(lim>0&&!tOpen(k,lim))lim--;return lim}
-function lockCard(k){const i=tCur(k);if(tOpen(k,i))return false;$("#game").innerHTML=`<div class="ccard lockc"><div><b>🔒 ${bi({en:"Not yet",es:"Todavía no",cs:"Zatím zamčeno"})}</b><span>Tohle se otevře po kapitole ${TGATE[k][i]} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn" data-go="tomap">← ${bi({en:"Map",es:"Mapa",cs:"Mapa"})}</button></div>`;return true}
+function lockCard(k){const i=tCur(k);if(tOpen(k,i))return false;$("#game").innerHTML=`<div class="ccard lockc big"><div><b>🔒 ${bi({en:"Not yet",es:"Todavía no",cs:"Zatím zamčeno"})}</b><span>Tohle se otevře po kapitole ${TGATE[k][i]} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn" data-go="tomap">← ${bi({en:"Map",es:"Mapa",cs:"Mapa"})}</button></div>`;return true}
 function tCur(k){const c=C();c.tsel=c.tsel||{};const lim=tLim(k);let s=c.tsel[k];if(s==null||s>lim)s=lim;return s}
 function tChips(k){const cur=tCur(k),first=TOPIC[k].findIndex((_,i)=>!tDone(k,i)),Lg=L();
  return `<div class="chips tchips">${TOPIC[k].map((t,i)=>{const open=first<0||i<=first;return `<button class="chip${i===cur?" on":""}" ${open?`data-act="tsel-${k}-${i}"`:"disabled"}>${tDone(k,i)?"✓":open?"":"🔒"} ${i+1}. ${esc(t.t[Lg])}</button>`}).join("")}</div>`}
 
 const coinPill=()=>`<span class="coin">🪙 ${C().coins}</span>`;
 function topHead(title,cs,extra=""){return `<div class="thead"><button class="ib" data-go="tomap" aria-label="Mapa">←</button><div class="tt"><b>${esc(title)}</b>${cs?`<small>${esc(cs)}</small>`:""}</div>${extra}${helpBtn}</div>`}
-function lvNav(k){const cur=tCur(k),N=TOPIC[k].length,lim=tLim(k),T=TOPIC[k][cur],Lg=L(),d=tDone(k,cur);
- return `<div class="lvnav"><button class="ib" ${cur>0?`data-act="tsel-${k}-${cur-1}"`:"disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg==="es"?"Nivel":"Level"} ${cur+1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b><small>${esc(T.t.cs)}</small></div><div class="lvd">${TOPIC[k].map((_,i)=>`<i class="${tDone(k,i)?"ok":""}${i===cur?" cur":""}${i>lim?" lk":""}"></i>`).join("")}<span class="rw">${d?"✓ hotovo":tOpen(k,cur)?"🎁 20 🪙":`🔒 kap. ${TGATE[k][cur]}`}</span>${cur===lim&&cur+1<N&&!tOpen(k,cur+1)&&d?`<span class="rw">· další po kap. ${TGATE[k][cur+1]}</span>`:""}</div></div><button class="ib" ${cur<lim?`data-act="tsel-${k}-${cur+1}"`:"disabled"} aria-label="Další level">${cur<lim||cur+1>=N?"›":"🔒"}</button></div>`}
+function lvNav(k){const cur=tCur(k),N=TOPIC[k].length,lim=tLim(k),T=TOPIC[k][cur],Lg=L(),d=tDone(k,cur),nx=cur+1<N&&!tOpen(k,cur+1);
+ const nums=TOPIC[k].map((_,i)=>{const o=tOpen(k,i)&&i<=lim,dn=tDone(k,i);return `<button class="lvb${dn?" ok":""}${i===cur?" cur":""}${o?"":" lk"}" data-act="${o?`tsel-${k}-${i}`:`tlock-${k}-${i}`}" aria-label="Level ${i+1}">${o?(dn?"✓":i+1):"🔒"}</button>`}).join("");
+ const right=cur<lim?`data-act="tsel-${k}-${cur+1}"`:cur+1<N?`data-act="tlock-${k}-${cur+1}"`:"disabled";
+ return `<div class="lvnav"><button class="ib" ${cur>0?`data-act="tsel-${k}-${cur-1}"`:"disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg==="es"?"Nivel":"Level"} ${cur+1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b><small>${esc(T.t.cs)}</small><span class="rw">${d?"✓":tOpen(k,cur)?"🎁 20 🪙":""}</span></div><div class="lvbs">${nums}</div></div><button class="ib${cur>=lim&&cur+1<N?" lkb":""}" ${right} aria-label="Další level">${cur<lim||cur+1>=N?"›":"🔒"}</button></div>${d&&cur===lim&&nx?`<div class="lockban"><span class="e">🔒</span><div><b>Level ${cur+2} je zatím zamčený</b><span>Otevře se po <b>kapitole ${TGATE[k][cur+1]}</b> v hlavní budově. Tam se naučíš gramatiku, kterou bude level potřebovat.</span></div><button class="btn sm" data-go="tomap">🏛️ ${bi({en:"Main building",es:"Edificio principal",cs:"Hlavní budova"})}</button></div>`:""}`}
 const FURN={
  sofa:{price:80,cs:"pohovka",cs4:"pohovku",en:["sofa","couch"],es:["sofá"],esA:"un",esD:"el",g:[16,185,138,56]},
  tv:{price:120,cs:"televize",cs4:"televizi",en:["TV","television"],es:["televisión","tele"],esA:"una",esD:"la",g:[146,90,68,50]},
@@ -1126,8 +1176,8 @@ function renderHouse(){
  const RM=T.room||ROOMS[0];
  body().innerHTML=`${topHead(RM[Lg],RM.cs,tDone("living",0)?coinPill():"")}${lvNav("living")}<div id="game"></div><div class="cards" id="hinfo"></div>`;
  if(lockCard("living"))return;
- topicGame($("#game"),{key:tKey("living",i),sents:T.sents,qa:T.qa,vb:[0,0,400,300],targets:withLabel(T.targets),svg:g=>T.scene?T.scene():roomSVG(own,g&&i===0,g?c.paint:null,g?0:i),
-  onDone:()=>topicDone("living",i,`${ui("level")} ${i+1} ✓`,bi([{en:"Now you can buy furniture! Tap a + in the room.",es:"¡Ya puedes comprar muebles! Toca un + en la sala.",cs:"Teď můžeš kupovat nábytek! Klepni na + v pokoji."},{en:"Now you can paint the walls!",es:"¡Ya puedes pintar las paredes!",cs:"Teď můžeš malovat zdi!"},{en:"The bedroom opens after the next chapter.",es:"El dormitorio se abre tras el próximo capítulo.",cs:"Ložnice se otevře po další kapitole."},{en:"The bathroom opens after the next chapter.",es:"El baño se abre tras el próximo capítulo.",cs:"Koupelna se otevře po další kapitole."},{en:"Your whole house is open! New things in the living room.",es:"¡Toda tu casa está abierta! Cosas nuevas en el salón.",cs:"Celý dům je otevřený! V obýváku přibyly věci."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),A.CRIT[2])});
+ topicGame($("#game"),{key:tKey("living",i),sents:T.sents,qa:T.qa,vb:[0,0,400,300],targets:withLabel(T.targets),svg:g=>T.scene?T.scene():roomSVG(own,false,g?c.paint:null,g?0:i),
+  onDone:()=>topicDone("living",i,`${ui("level")} ${i+1} ✓`,bi([{en:"The kitchen opens after the next chapter.",es:"La cocina se abre tras el próximo capítulo.",cs:"Kuchyň se otevře po další kapitole."},{en:"The bedroom opens after the next chapter.",es:"El dormitorio se abre tras el próximo capítulo.",cs:"Ložnice se otevře po další kapitole."},{en:"The bedroom opens after the next chapter.",es:"El dormitorio se abre tras el próximo capítulo.",cs:"Ložnice se otevře po další kapitole."},{en:"The bathroom opens after the next chapter.",es:"El baño se abre tras el próximo capítulo.",cs:"Koupelna se otevře po další kapitole."},{en:"Your whole house is open! New things in the living room.",es:"¡Toda tu casa está abierta! Cosas nuevas en el salón.",cs:"Celý dům je otevřený! V obýváku přibyly věci."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),A.CRIT[2])});
  const cards=[];
  if(tDone("living",0))cards.push(c.b.shop?`<div class="ccard"><div><b>🛒 ${bi({en:"Shopping",es:"De compras",cs:"Nákup"})}</b><span>${shopLv()>=3?"Nábytek a barvy na zeď koupíš v obchodě.":"Nábytek si v obchodě prohlédneš. Nakupovat půjde po 3. levelu obchodu."}</span></div><button class="btn" data-act="go-store">${bi({en:"Go to the shop",es:"Ir a la tienda",cs:"Jít do obchodu"})}</button></div>`:`<div class="ccard"><div><b>🔒 🛒 ${bi({en:"Shopping",es:"De compras",cs:"Nákup"})}</b><span>Nábytek koupíš v obchodě. Obchod se otevře po kapitole 2 v hlavní budově.</span></div></div>`);
  $("#hinfo").innerHTML=cards.join("");
