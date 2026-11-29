@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Průchod hrou jako nový hráč (beta test).
+
+Začne s prázdným uložením, projde úvodní stránku, průvodce, zadání jména a pak
+pomocí vývojářského režimu postupuje hrou: hlavní budova, budovy, stavění
+(přetažení na mapu), mazlíček, testy kapitol. Ukládá screenshoty každé nové
+obrazovky a hlídá chyby.
+
+Výstup: tests/out/playthrough.md + tests/out/shots/*.png
+Spuštění: python3 tests/playthrough.py [--chapters 10] [--lang en|es]
+"""
+import argparse, asyncio, json, os, re, time
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "tests", "out")
+SHOTS = os.path.join(OUT, "shots")
+
+log, problems, seen = [], [], set()
+LANG = ["en"]
+shot_n = 0
+
+
+def note(msg):
+    log.append(msg)
+    print(msg, flush=True)
+
+
+async def snap(pg, tag, force=False):
+    """Screenshot nové obrazovky + kontrola přetečení."""
+    global shot_n
+    key = await pg.evaluate("""()=>{const v=document.querySelector('#city')?.dataset.v||'';
+      const t=(document.querySelector('#cityBody .thead .tt b')?.textContent||'')+'|'+(document.querySelector('#devbar span')?.textContent||'');
+      return document.body.dataset.screen+'|'+v+'|'+t.replace(/\\d+\\/\\d+/g,'')}""")
+    ov = await pg.evaluate("()=>document.documentElement.scrollWidth-window.innerWidth")
+    if ov > 2:
+        problems.append(f"Vodorovné přetečení o {ov}px na obrazovce: {tag} ({key})")
+    if key in seen and not force:
+        return
+    seen.add(key)
+    shot_n += 1
+    fn = f"{shot_n:03d}_{re.sub(r'[^a-z0-9]+', '_', tag.lower())[:40]}.png"
+    await pg.screenshot(path=os.path.join(SHOTS, fn), full_page=True)
+    note(f"  📸 {fn} — {tag}")
+
+
+async def close_modals(pg, tag=""):
+    """Odklikne okna (story, test, pes/kočka, jméno…), jak by to udělal hráč."""
+    for _ in range(6):
+        vis = await pg.evaluate("()=>!document.querySelector('#cmodal').hidden")
+        if not vis:
+            return
+        await snap(pg, "okno " + tag)
+        txt = (await pg.inner_text("#cmodal"))[:80].replace("\n", " ")
+        inp = pg.locator("#cmodal input.tin, #cmodal input[type=text], #cmodal textarea")
+        if await inp.count():
+            iid = await inp.first.get_attribute("id") or ""
+            full = await pg.inner_text("#cmodal")
+            es = LANG[0] == "es"
+            ans = "Rex" if iid == "petName" else "Tester" if iid == "avName" else \
+                  ("hombre" if es else "man") if "muž" in full else ("perro" if es else "dog") if "pes" in full else ("perro" if es else "dog")
+            await inp.first.fill(ans)
+        chk = pg.locator("#cmodal input[type=checkbox]")
+        if await chk.count():
+            await chk.first.check()
+        btn = pg.locator("#cmodal .btn:not(.ghost)")
+        if not await btn.count():
+            btn = pg.locator("#cmodal .btn, #cmodal [data-close]")
+        if not await btn.count():
+            problems.append(f"Okno bez tlačítka: „{txt}“")
+            return
+        await btn.last.click(force=True)
+        await pg.wait_for_timeout(350)
+
+
+async def wait_party(pg):
+    for _ in range(30):
+        if not await pg.locator("#lvl").count():
+            return
+        await pg.wait_for_timeout(250)
+
+
+async def dev_next(pg):
+    await pg.click('#devbar [data-dev="1"]', force=True)
+    await pg.wait_for_timeout(300)
+    await wait_party(pg)
+    await close_modals(pg)
+
+
+async def drag_building(pg):
+    t = pg.locator("[data-bdrag]").first
+    bb = await t.bounding_box()
+    pos = await pg.evaluate("""()=>{const g=document.querySelector('#cityBody .drop');if(!g)return null;g.scrollIntoView({block:'center'});const r=g.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}""")
+    bb = await t.bounding_box()
+    if not pos or not bb:
+        problems.append("Stavění: nenašel jsem budovu nebo volné místo na mapě")
+        return False
+    await pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2)
+    await pg.mouse.down()
+    for i in range(1, 12):
+        await pg.mouse.move(bb["x"] + (pos[0] - bb["x"]) * i / 11, bb["y"] + (pos[1] - bb["y"]) * i / 11)
+        await pg.wait_for_timeout(15)
+    await pg.mouse.up()
+    await pg.wait_for_timeout(400)
+    await wait_party(pg)
+    return True
+
+
+async def open_view(pg, act):
+    await pg.evaluate(f"""()=>{{const v=window.CityDebug.view();if(v!=='map')document.querySelector('#cityBody .thead .ib')?.click()}}""")
+    await pg.wait_for_timeout(250)
+    await pg.evaluate(f"""()=>document.querySelector('#cityBody [data-act="{act}"],#cityBody [data-go="{act}"]')?.dispatchEvent(new MouseEvent('click',{{bubbles:true}}))""")
+    await pg.wait_for_timeout(400)
+    await close_modals(pg)
+
+
+async def do_building(pg, k):
+    act = {"living": "house", "body": "me", "zoo": "zoo", "pet": "pet", "shop": "shop"}[k]
+    await open_view(pg, act)
+    if k == "shop":
+        # obchod: klikni na aktuální level a projdi ho
+        b = pg.locator('#cityBody [data-act^="shopl-"]:not(.ghost)')
+        if await b.count():
+            await b.first.click(force=True)
+            await pg.wait_for_timeout(400)
+            await close_modals(pg, "obchod")
+    await snap(pg, f"budova {k}")
+    for _ in range(12):
+        todo = await pg.evaluate("()=>window.CityDebug.todo().map(t=>t.k+':'+t.i)")
+        before = [t for t in todo if t.startswith(k + ":")]
+        if not before:
+            break
+        await dev_next(pg)
+        await snap(pg, f"budova {k} krok")
+    await pg.evaluate("()=>{if(window.CityDebug.view()!=='map')document.querySelector('#cityBody .thead .ib')?.click()}")
+    await pg.wait_for_timeout(300)
+    await close_modals(pg)
+
+
+async def run(args):
+    LANG[0] = args.lang
+    os.makedirs(SHOTS, exist_ok=True)
+    for f in os.listdir(SHOTS):
+        os.remove(os.path.join(SHOTS, f))
+    url = "file://" + os.path.join(ROOT, "index.html") + "?tod=day"
+    t0 = time.time()
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True)
+        pg.on("pageerror", lambda e: problems.append(f"JS chyba: {e}"))
+        pg.on("console", lambda m: m.type == "error" and problems.append(f"Konzole: {m.text[:200]}"))
+        await pg.goto(url)
+        await pg.evaluate("()=>localStorage.clear()")
+        await pg.reload()
+        await pg.wait_for_timeout(500)
+        note("## Úvod")
+        await snap(pg, "úvodní stránka")
+        await pg.click("#hPlay")
+        await pg.wait_for_timeout(600)
+        await close_modals(pg, "průvodce")
+        await snap(pg, "zadání jména")
+        if await pg.locator("#avName").count():
+            await pg.fill("#avName", "Tester")
+            await pg.click("#avGo")
+            await pg.wait_for_timeout(400)
+        await close_modals(pg, "příběh")
+        # jazyk + vývojářský režim
+        await pg.evaluate(f"""()=>{{const S=JSON.parse(localStorage.getItem('frazovy-trener-v1'));S.dev=true;S.lang='{args.lang}';localStorage.setItem('frazovy-trener-v1',JSON.stringify(S))}}""")
+        await pg.reload()
+        await pg.click("#hPlay")
+        await pg.wait_for_timeout(500)
+        await close_modals(pg)
+        await snap(pg, "mapa start", force=True)
+
+        counts = {}
+        for step in range(600):
+            st = await pg.evaluate("""()=>{const D=window.CityDebug,c=D.state();return {ch:c.ch||0,lv:c.lv,todo:D.todo().map(t=>t.k),pick:D.pick(),test:D.test(),pend:D.pending(),view:D.view(),g:!!(JSON.parse(localStorage.getItem('frazovy-trener-v1')).cityP||{}).g}}""")
+            if st["ch"] >= args.chapters:
+                note(f"Hotovo: dokončeno {st['ch']} kapitol.")
+                break
+            sig = json.dumps(st)
+            counts[sig] = counts.get(sig, 0) + 1
+            if counts[sig] >= 6:
+                problems.append(f"Zaseknuto: stav se nemění ({sig})")
+                await snap(pg, "zaseknuto", force=True)
+                break
+            if st["view"] != "map":
+                await pg.evaluate("()=>document.querySelector('#cityBody .thead .ib')?.click()")
+                await pg.wait_for_timeout(300)
+                continue
+            if st["pick"]:
+                note(f"- Kap. {st['ch']}: stavím {st['pick']} přetažením")
+                await snap(pg, f"stavění {st['pick']}", force=True)
+                await drag_building(pg)
+                await close_modals(pg)
+                continue
+            if st["pend"] == "avatar":
+                await pg.evaluate("()=>document.querySelector('[data-go=avatar]')?.click()")
+                await pg.wait_for_timeout(400)
+                await snap(pg, "výběr postavy")
+                await pg.evaluate("()=>{const b=document.querySelector('#cmodal [data-g],#cityBody [data-g],#cmodal .avpick > *');b&&b.click()}")
+                await pg.wait_for_timeout(300)
+                await close_modals(pg, "postava")
+                continue
+            if st["pend"] == "pet":
+                note(f"- Kap. {st['ch']}: mazlíček")
+                await pg.evaluate("()=>document.querySelector('[data-go=pet-adopt]')?.click()")
+                await pg.wait_for_timeout(400)
+                await close_modals(pg, "mazlíček")
+                continue
+            if st["test"] and st["todo"]:
+                for k in dict.fromkeys(st["todo"]):
+                    note(f"- Kap. {st['ch']}: budova {k} (před testem)")
+                    await do_building(pg, k)
+                continue
+            if st["test"]:
+                note(f"- Test kapitoly {st['test']}")
+                await pg.evaluate("()=>document.querySelector('#cityBody [data-go=test].btn')?.click()")
+                await pg.wait_for_timeout(300)
+                await close_modals(pg, "test info")
+                await snap(pg, f"test {st['test']}")
+                for _ in range(40):   # › v testu = další otázka
+                    if await pg.evaluate("()=>window.CityDebug.view()") != "test":
+                        break
+                    await dev_next(pg)
+                await snap(pg, f"po testu {st['test']}", force=True)
+                continue
+            # hlavní level: první level kapitoly projdi celý po krocích, ostatní dokonči ›
+            lvinfo = await pg.evaluate("()=>{const D=window.CityDebug,c=D.state(),l=D.LV[c.lv-1];return l?{ch:l.ch,li:l.li,t:l.t.cs}:null}")
+            if not lvinfo:
+                break
+            if lvinfo["li"] == 1 or lvinfo["li"] == 3:
+                note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']} (celý průchod)")
+                await pg.evaluate("()=>document.querySelector('#cityBody [data-go=lesson].btn')?.click()")
+                await pg.wait_for_timeout(400)
+                await close_modals(pg, "lekce")
+                for _ in range(10):
+                    await snap(pg, f"lekce k{lvinfo['ch']} l{lvinfo['li']}")
+                    if await pg.evaluate("()=>window.CityDebug.view()") == "map":
+                        break
+                    await dev_next(pg)
+            else:
+                note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']}")
+                await dev_next(pg)
+            await snap(pg, "mapa")
+
+        # obrazovky na monitoru
+        note("## Monitor 1280×800")
+        state = await pg.evaluate("()=>localStorage.getItem('frazovy-trener-v1')")
+        pd = await b.new_page(viewport={"width": 1280, "height": 800})
+        pd.on("pageerror", lambda e: problems.append(f"JS chyba (monitor): {e}"))
+        await pd.goto(url)
+        await pd.evaluate("s=>localStorage.setItem('frazovy-trener-v1',s)", state)
+        await pd.reload()
+        await pd.wait_for_timeout(400)
+        await pd.screenshot(path=os.path.join(SHOTS, "900_desktop_home.png"))
+        await pd.click("#hPlay")
+        await pd.wait_for_timeout(500)
+        await pd.screenshot(path=os.path.join(SHOTS, "901_desktop_map.png"))
+        for i, act in enumerate(["house", "zoo", "shop"]):
+            await pd.evaluate(f"""()=>document.querySelector('#cityBody [data-act="{act}"]')?.dispatchEvent(new MouseEvent('click',{{bubbles:true}}))""")
+            await pd.wait_for_timeout(400)
+            h = await pd.evaluate("()=>document.documentElement.scrollHeight")
+            if h > 800 * 1.6:
+                problems.append(f"Monitor: obrazovka {act} je vysoká {h}px (nutné posouvání)")
+            await pd.screenshot(path=os.path.join(SHOTS, f"90{2+i}_desktop_{act}.png"))
+            await pd.evaluate("()=>document.querySelector('#cityBody .thead .ib')?.click()")
+            await pd.wait_for_timeout(300)
+        await b.close()
+
+    rep = ["# Průchod hrou", "", f"Jazyk: {args.lang} · kapitol: {args.chapters} · čas: {int(time.time()-t0)} s · screenshotů: {shot_n}", "",
+           "## Problémy", ""] + ([f"- {p}" for p in dict.fromkeys(problems)] or ["- žádné automaticky zjištěné"]) + ["", "## Průběh", ""] + log
+    open(os.path.join(OUT, "playthrough.md"), "w").write("\n".join(rep) + "\n")
+    print(f"\nProblémy: {len(set(problems))} → {os.path.join(OUT, 'playthrough.md')}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chapters", type=int, default=10)
+    ap.add_argument("--lang", default="en")
+    asyncio.run(run(ap.parse_args()))

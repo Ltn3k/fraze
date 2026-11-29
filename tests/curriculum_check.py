@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Kontrola osnovy: používá věta jen slova, která hráč už zná?
+
+Načte hru v prohlížeči, vytáhne data (window.CityDebug) a projde je v pořadí,
+v jakém je hráč potkává:
+  - hlavní budova: kapitola po kapitole, level po levelu
+  - level budovy s bránou N (otevře se po kapitole N): smí používat hlavní budovu
+    do kapitoly N, budovy s bránou < N a vlastní slova (štítky).
+  - hlavní kapitola M smí používat budovy s bránou <= M-2 (budovy z předchozí
+    kapitoly hráč může dělat souběžně s kapitolou M).
+Vypíše věty s neznámými slovy (anglicky). Výstup: tests/out/curriculum.md
+Spuštění: python3 tests/curriculum_check.py
+"""
+import asyncio, json, os, re, sys
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "tests", "out")
+
+JS = r"""() => {
+ const D = window.CityDebug, c = {g:"m", pet:"dog"}, k = "dog";
+ const v = x => typeof x === "function" ? x(c) : x;
+ const first = x => { x = v(x); return Array.isArray(x) ? x[0] : x };
+ const main = D.LV.map((l, i) => ({n: i+1, ch: l.ch, li: l.li, t: l.t.cs, type: l.w[0].t,
+   tip: (l.tip && l.tip.en) || "", items: l.w.map(w => ({cs: w.cs, en: w.en[0], es: w.es[0]}))}));
+ const bld = [];
+ for (const key of Object.keys(D.TOPIC)) D.TOPIC[key].forEach((T, i) => {
+   const tg = T.targets; let targets = typeof tg === "function" ? tg(k) : tg; if (typeof targets === "function") targets = targets(c); targets = targets || [];
+   bld.push({b: key, i: i+1, gate: D.TGATE[key][i] || 1, t: (T.t && (T.t.cs || T.t.en)) || "kvíz",
+     words: targets.map(x => x.en),
+     sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en)})),
+     qa: (T.qa || []).map(q => { const Q = v(q.q) || {}; const a = v(q.a) || {}; const ae = v(a.en);
+       return {cs: Q.cs, en: Q.en, ans: Array.isArray(ae) ? ae[0] : ae} })});
+ });
+ D.SHOPB.forEach((l, i) => bld.push({b: "shop", i: i+1, gate: D.SGATE[i] || 1, t: l.t.cs,
+   words: (l.w || []).filter(x => x.t !== "s").map(x => x.en[0]),
+   sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0]})), qa: []}));
+ return {main, bld, nch: D.CHS.length};
+}"""
+
+IRR = {"men": "man", "women": "woman", "children": "child", "feet": "foot", "teeth": "tooth",
+       "mice": "mouse", "people": "person", "has": "have", "does": "do", "is": "be", "are": "be",
+       "am": "be", "was": "be", "were": "be"}
+CONTR = [(r"\bcan't\b", "can not"), (r"\bwon't\b", "will not"), (r"n't\b", " not"), (r"'re\b", " are"), (r"'m\b", " am"), (r"'ll\b", " will"),
+         (r"'ve\b", " have"), (r"'s\b", " is"), (r"'d\b", " would")]
+
+
+def toks(s):
+    s = (s or "").replace("’", "'")
+    for a, b in CONTR:
+        s = re.sub(a, b, s, flags=re.I)
+    return [w for w in re.findall(r"[A-Za-z][A-Za-z-]*", s)]
+
+
+def bases(w):
+    w = w.lower()
+    out = {w}
+    if w in IRR:
+        out.add(IRR[w])
+    if w.endswith("ies"):
+        out.add(w[:-3] + "y")
+    if w.endswith("es"):
+        out.add(w[:-2])
+    if w.endswith("s"):
+        out.add(w[:-1])
+    if w.endswith("ing"):
+        out.update({w[:-3], w[:-3] + "e"})
+    if w.endswith("ed"):
+        out.update({w[:-2], w[:-1]})
+    return out
+
+
+def add(known, text):
+    for t in toks(text):
+        known.update(bases(t))
+
+
+def unknown(known, text):
+    bad = []
+    for t in toks(text):
+        if t[0].isupper() and t not in ("I",) and text.strip().find(t) > 0:
+            continue  # jméno uprostřed věty
+        if not (bases(t) & known):
+            bad.append(t)
+    return bad
+
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    url = "file://" + os.path.join(ROOT, "index.html")
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page()
+        await pg.goto(url)
+        await pg.wait_for_timeout(500)
+        D = await pg.evaluate(JS)
+        await b.close()
+
+    main_by_ch = {}
+    for l in D["main"]:
+        main_by_ch.setdefault(l["ch"], []).append(l)
+    known_main = {}   # slova hlavní budovy po kapitolu N (včetně)
+    k = set()
+    for ch in range(1, D["nch"] + 1):
+        for l in main_by_ch.get(ch, []):
+            for it in l["items"]:
+                add(k, it["en"])
+        known_main[ch] = set(k)
+    bgate = {}
+    for x in D["bld"]:
+        bgate.setdefault(x["gate"], []).append(x)
+    known_b = {}  # slova budov s bránou <= N
+    kb = set()
+    for g in range(0, D["nch"] + 2):
+        for x in bgate.get(g, []):
+            for w in x["words"]:
+                add(kb, w)
+            for s in x["sents"]:
+                add(kb, s["en"])
+        known_b[g] = set(kb)
+
+    issues = []
+    # hlavní budova
+    k = set()
+    for ch in range(1, D["nch"] + 1):
+        for l in main_by_ch.get(ch, []):
+            allowed = k | known_b.get(ch - 2, set())
+            add(allowed, l.get("tip", ""))  # gramatika vysvětlená v tipu levelu
+            if l["type"] != "s":
+                for it in l["items"]:
+                    add(k, it["en"])
+                continue
+            lv_words = set()
+            for it in l["items"]:
+                bad = [t for t in unknown(allowed, it["en"])]
+                if bad:
+                    issues.append(("hlavní", f"kap. {ch} · L{l['li']} {l['t']}", it["en"], it["cs"], bad))
+                add(lv_words, it["en"])
+            k |= lv_words
+    # budovy
+    for x in sorted(D["bld"], key=lambda x: (x["gate"], x["b"], x["i"])):
+        g = x["gate"]
+        allowed = known_main.get(min(g, D["nch"]), set()) | known_b.get(g - 1, set())
+        own = set()
+        for w in x["words"]:
+            add(own, w)
+        al = allowed | own
+        where = f"{x['b']} L{x['i']} {x['t']} (po kap. {g})"
+        for s in x["sents"]:
+            bad = unknown(al, s["en"])
+            if bad:
+                issues.append(("budova", where, s["en"], s["cs"], bad))
+            add(al, s["en"])
+        for q in x["qa"]:
+            for txt in (q["en"], q["ans"]):
+                bad = unknown(al, txt)
+                if bad:
+                    issues.append(("kvíz", where, txt, q["cs"], bad))
+
+    lines = ["# Kontrola osnovy", "",
+             "Věty, které používají slovo, jež hráč v tu chvíli ještě nepotkal (podle pořadí kapitol a bran budov).",
+             "Některé nálezy můžou být v pořádku (pevné fráze, slovo vysvětlené v tipu). Posuď je.", "",
+             f"Nalezeno: **{len(issues)}**", ""]
+    for kind, where, en, cs, bad in issues:
+        lines.append(f"- [{kind}] {where}: „{en}“ ({cs}) → neznámé: **{', '.join(sorted(set(bad)))}**")
+    open(os.path.join(OUT, "curriculum.md"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines[:6]))
+    print(f"→ {os.path.join(OUT, 'curriculum.md')}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
