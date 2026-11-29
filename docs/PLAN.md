@@ -10,6 +10,9 @@
 - Vedle psaní i **poslech** a **mluvení**. Každý úkol má ikonu (✍️ / 🎧 / 🎤). Když hráč nemůže mluvit nebo poslouchat (např. v MHD), nesmí za to být penalizován.
 - Nová mapa: širší (ne čtverec, poměr blízký monitoru), stejný styl. Na telefonu se posouvá do stran, budovy musí jít pohodlně trefit prstem. U zamčených budov musí být srozumitelně napsané, kdy se otevřou.
 - Vygenerována mapa vesnice `img/map-vesnice.webp` (2688×1520, 16:9): bez hradby, 6 parcel kolem hlavní budovy, 2 parcely venku, okružní cesta.
+- Vygenerována mapa městečka `img/map-mesto.webp` (2688×1520, 16:9): stejný střed, **vnější okruh s prašnou cestou a 12 parcelami** ve stejných rozestupech jako vnitřní, molo pro přístav u řeky vpravo nahoře. Vnější parcely se odkrývají postupně a doprava se vylepšuje (viz Ekonomika).
+- Ekonomika je postavená na **hodnocení budov** a na **zásobovacím řetězci farma → doprava → obchody**. Úpadek je mírný a nikdy nic nezničí.
+- Zakázky v budovách ano. Přístav u řeky ano.
 
 ## Návrh obsazení budov (k potvrzení)
 | Etapa | Budova | Témata | Otevírá se |
@@ -27,7 +30,53 @@
 
 Odhad rozsahu: A1 10 kapitol (hotovo), A2 asi 12, B1 asi 14, tedy celkem kolem 36 kapitol a 22–25 budov.
 
-## Otevřené: proč se vracet (návrhy, čeká na výběr)
+## Ekonomika (návrh 30. 11., k potvrzení)
+
+**Koloběh:** Farma vyrábí suroviny (ovoce, zelenina, mléko, vejce…) a hráč je musí pravidelně **sklízet**. Sklizeň je krátký úkol: pojmenovat, co sklízí. Doprava suroviny rozváží do Marketu a Café. Obchody prodávají a obsluhují zakázky. Každá budova vydělává **mince za hodinu = základ × hodnocení ⭐ × doprava**.
+
+**Hodnocení budovy (1–5 ⭐)** roste, když:
+- má zásoby (zákazníci najdou, co hledají),
+- plní zakázky,
+- hráč opakuje slova té budovy.
+
+**Mírný úpadek:**
+- Nesklizená farma přestane vyrábět, takže obchodům dojde zboží a zákazníci jsou nespokojení.
+- Hodnocení klesá nejvýš o 1 ⭐ za den a nikdy pod 1 ⭐. Nic se nezavře ani nezboří.
+- Sklad mincí se plní nejvýš 24 hodin.
+- **Návrat:** po výpadku dostaneš balíček „Vítej zpět“. První opakovací lekce vrátí budovám 2 ⭐ a celé město je zase v pořádku asi za 15 minut.
+- 1–2 dny pauzy tedy znamenají jen menší příjem, ne ztrátu postupu.
+
+**Zakázky:** každá budova má 1–3 zakázky s termínem 24 hodin. Příklad: „Paní Brownová chce 2 kávy a jablečný koláč“. Zakázka potřebuje zboží ze skladu (tedy z farmy) a krátký rozhovor (✍️ nebo 🎤). Splněná zakázka přinese mince a ⭐, propadlá jen trochu sníží hodnocení.
+
+**Vývoj dopravy:**
+1. Na začátku lidé nosí zboží v rukou: pomalé a jen trochu.
+2. Po postavení obchodu přijde trakař nebo kára.
+3. Pak koňský povoz.
+4. Etapa Doprava: prašná cesta se změní na silnici, přibudou koleje, autobus a vlak.
+5. Přístav s loděmi.
+6. Letiště.
+
+Každý stupeň zrychlí zásobování a zvýší příjem. Odemyká se kapitolou angličtiny, platí se mincemi a přináší vlastní slovíčka.
+
+**Za co utrácet:**
+1. Stavba budov a **vylepšení budov na úroveň 2 a 3** (větší sklad, vyšší příjem, nový vzhled). Vždy potřebuješ mince a zároveň splněný level angličtiny.
+2. Doprava a infrastruktura: povozy, silnice, dlažba, lampy, zastávky, vozidla.
+3. Farma: nová pole, semínka (každá plodina = nové slovo), zvířata (slepice → vejce, kráva → mléko).
+4. Výzdoba města: stromy, květiny, fontána, sochy, lavičky. Zvedá spokojenost celého města.
+5. Dům, postava, mazlíček: nábytek, oblečení, hračky.
+6. Zoo: nová zvířata.
+7. **Správce na dovolenou:** najmeš ho za mince na 1–3 dny. Sklízí za tebe a drží hodnocení, takže pauza nic nestojí.
+
+Za mince se **nikdy nekupuje postup v jazyce**. Nová látka se odemyká jen učením.
+
+## Katalog budov (návrh)
+- **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
+- **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
+- **Přístav (molo u řeky):** lodě, vodní doprava, ryby, počasí na moři
+- **Další rozšíření, B1:** letiště, nemocnice, radnice/úřad, kancelář/firma, továrna, muzeum, divadlo, TV a noviny, univerzita, stadion, nákupní centrum, hotel, autoservis a čerpací stanice
+- Celkem kolem 33 budov. Každá pokrývá jednu oblast slovní zásoby.
+
+## Dřívější návrhy: proč se vracet
 1. **Spokojenost obyvatel**: každá budova má hvězdičky spokojenosti, které denně klesají. Zvedají se opakováním slov z té budovy. Nízká spokojenost znamená méně zákazníků a mincí. Při nule se budova zavře, otevře ji jedna opakovací lekce.
 2. **Zboží se kazí**: Market a Café ráno dostanou čerstvé zboží. Prodáš ho tím, že obsloužíš zákazníky (krátké rozhovory). Co neprodáš do večera, zkazí se a přijdeš o mince, které jsi za něj zaplatil.
 3. **Zakázky s termínem**: obyvatelé zadávají objednávky na 24–48 hodin. Splněná zakázka dá mince a reputaci, propadlá jen reputaci sebere.
