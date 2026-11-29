@@ -424,9 +424,98 @@ body.nocs .cats button small{display:none}
 #devbar button{border:0;border-radius:8px;min-width:34px;height:30px;font:700 16px system-ui;background:#4a3a28;color:#ffd98a}
 body.devon #city{padding-top:42px}
 body:not([data-screen=city]) #devbar{display:none}
+
+/* ── úvodní stránka ── */
+body[data-screen=home] #home{display:block}
+#home{min-height:100vh}.hdark{background:radial-gradient(120% 80% at 50% 0,#245a3e,#0f2a1e 70%);padding-bottom:30px;border-radius:0 0 32px 32px}
+.hero{position:relative;max-width:980px;margin:0 auto;padding:28px 18px 0;color:#fff;text-align:center}
+.hero .logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 14px;border-radius:99px}
+.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.02;margin:16px 0 10px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffd23f,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(16px,2.4vw,19px);opacity:.88;max-width:620px;margin:0 auto 20px}
+.hero .shot{position:relative;margin:0 auto;max-width:620px;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.08);aspect-ratio:16/10;background:#3d6b2c url(img/map.webp) center 42%/cover}
+.hero .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35))}
+.hero .chip{position:absolute;z-index:1;background:#fff;color:#15181d;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);display:flex;gap:6px;align-items:center;animation:bob 3.4s ease-in-out infinite}
+.hero .chip small{display:block;font-weight:500;color:#5f646c;font-size:11px}
+.hero .c1{left:6%;top:12%}.hero .c2{right:5%;top:40%;animation-delay:-1.2s}.hero .c3{left:10%;bottom:10%;animation-delay:-2.1s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hcta{max-width:620px;margin:22px auto 0;display:grid;gap:10px}
+.hcta .btn{min-height:58px;font-size:19px;border-radius:16px;background:linear-gradient(180deg,#ffcf3a,#f5a400);color:#3a2300;box-shadow:0 8px 0 #c47f00,0 14px 24px -6px rgba(0,0,0,.35);transition:transform .1s}
+.hcta .btn:active{transform:translateY(4px);box-shadow:0 4px 0 #c47f00}
+.hcta .alt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hcta .alt button{background:none;border:0;color:rgba(255,255,255,.75);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.hsec{max-width:980px;margin:34px auto 0;padding:0 18px 40px}
+.hsec h2{font-size:24px;margin:0 0 14px;text-align:center}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.hcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hcard .i{font-size:28px;line-height:1}
+.hcard b{display:block;margin:8px 0 4px;font-size:16px}
+.hcard p{margin:0;color:var(--mute);font-size:14px}
+.hsteps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 0}
+.hsteps span{background:var(--soft);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+/* ── průvodce hrou ── */
+.guide h2{margin:0 0 4px}.guide h3{font-size:15px;margin:16px 0 6px;display:flex;gap:8px;align-items:center}
+.guide p,.guide li{font-size:14px;color:var(--mute);margin:0}
+.guide ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.guide .flow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.guide .flow span{background:var(--soft);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--ink)}
+/* ── panel budov ── */
+.citylay{display:flex;flex-direction:column}.citylay>.bpanel{order:-1}
+@media(min-width:860px){#city .wrap{max-width:1040px}.citylay{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}.citylay>.bpanel{order:0}.bpanel{position:sticky;top:70px}.bpanel .blist{flex-direction:column;overflow:visible}.bpanel .btile{width:auto}}
+.bpanel{margin:10px 0}
+.bpanel h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.blist{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.btile{position:relative;flex:none;width:132px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none}
+.btile .e{font-size:26px;line-height:1}
+.btile b{display:block;font-size:13px;line-height:1.2}
+.btile small{display:block;color:var(--mute);font-size:11px}
+.btile.lock{opacity:.55;filter:grayscale(.7)}
+.btile.done small{color:var(--ok)}
+.btile.ready{border:0;padding:10px 12px;cursor:grab;isolation:isolate;overflow:hidden;background:none;z-index:1}
+.btile.ready::before{content:"";position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#ffd23f,#fff7c9,#ffb400,#ffe680,#ffd23f);animation:bspin 2.2s linear infinite;z-index:-2}
+.btile.ready::after{content:"";position:absolute;inset:3px;border-radius:11px;background:var(--card);z-index:-1}
+.btile.ready small{color:#b07a00;font-weight:700}
+@keyframes bspin{to{rotate:360deg}}
+.spark{position:absolute;pointer-events:none;color:#ffc400;font-size:12px;animation:twk 1.6s ease-in-out infinite;text-shadow:0 0 6px #ffe680}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.1)}}
+.dragghost{position:fixed;z-index:60;pointer-events:none;font-size:46px;translate:-50% -60%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35));transition:scale .1s}
+.dragghost.over{scale:1.25}
+.buildhint{display:flex;gap:10px;align-items:center;background:linear-gradient(90deg,#fff6d1,#ffe9a3);color:#5a3d00;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px;box-shadow:0 0 0 2px #ffd23f inset}
+.buildhint b{display:block}
+.buildhint .e{font-size:28px}
+svg.map .drop rect{transition:fill .15s}
+svg.map .drop.hot rect{fill:rgba(255,210,63,.55);stroke:#ffd23f}
 </style>
 </head>
-<body data-screen="intro" data-tier="A">
+<body data-screen="home" data-tier="A">
+
+<!-- ── ÚVODNÍ STRÁNKA ── -->
+<section id="home" class="screen"><div class="hdark">
+ <div class="hero">
+  <span class="logo">🏡 Moje město</span>
+  <h1>Uč se anglicky <em>hrou</em></h1>
+  <p class="sub">Interaktivní hra, ve které se angličtinu učíš tak, že stavíš vlastní městečko. Každé nové slovo a každá věta ti otevře další budovu, místnost nebo zvíře.</p>
+  <div class="shot">
+   <div class="chip c1">🦁 <span>lion<small>lev</small></span></div>
+   <div class="chip c2">✓ <span>Where is the dog?<small>Kde je pes?</small></span></div>
+   <div class="chip c3">🪙 <span>+20<small>level hotový</small></span></div>
+  </div>
+ </div>
+ <div class="hcta wrap">
+  <button class="btn" id="hPlay">▶ Vstoupit do hry</button>
+  <div class="alt"><button id="hTrainer">Frázový trenér</button><button id="hDict">Slovník</button><button id="hHow">Jak to funguje</button></div>
+ </div></div>
+ <div class="hsec" id="hHowSec">
+  <h2>Jak to funguje</h2>
+  <div class="hgrid">
+   <div class="hcard"><div class="i">🏛️</div><b>Hlavní budova = gramatika</b><p>Učíš se po kapitolách: od „I am“ přes otázky, čísla a barvy až po časy. Kapitola určuje, jaké věty už umíš skládat.</p></div>
+   <div class="hcard"><div class="i">🦁</div><b>Budovy = slovíčka</b><p>Dům, zoo, obchod a další budovy mají vlastní levely. Každý přinese nová slova a věty jen z gramatiky, kterou už znáš.</p></div>
+   <div class="hcard"><div class="i">🧠</div><b>Ukázat, spojit, napsat</b><p>Nové slovo nejdřív uvidíš a uslyšíš, pak ho spojíš s překladem a nakonec napíšeš. Každé musíš dát 2× správně.</p></div>
+   <div class="hcard"><div class="i">🪙</div><b>Mince a nové budovy</b><p>Za levely dostáváš mince a odměny. Po kapitolách se odemykají budovy, které si sám postavíš na mapě.</p></div>
+  </div>
+  <div class="hsteps" style="margin-top:16px"><span>A1 základy</span><span>A2</span><span>B1</span><span>B2</span><span>časy, fráze, hovorová angličtina</span></div>
+ </div>
+</section>
 
 <!-- ── ÚVOD ── -->
 <section id="intro" class="screen"><div class="wrap">
@@ -478,16 +567,16 @@ body:not([data-screen=city]) #devbar{display:none}
 <!-- ── MĚSTO ── -->
 <section id="dict" class="screen"><div class="wrap" id="dictBody"></div></section>
 <section id="city" class="screen">
- <div class="chead"><div class="wrap"><button class="ib" id="cBack">←</button><button class="ib" id="cDev" aria-label="Vývojářský režim" title="Vývojářský režim">🛠</button><div id="cRes"></div></div></div>
+ <div class="chead"><div class="wrap"><button class="ib" id="cBack">←</button><button class="ib" id="cGuide" aria-label="Průvodce hrou" title="Průvodce hrou">📖</button><button class="ib" id="cDev" aria-label="Vývojářský režim" title="Vývojářský režim">🛠</button><div id="cRes"></div></div></div>
  <div class="wrap" id="cityBody"></div>
 </section>
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11290010</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11292012</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
- <button class="btn" id="mCity">🏡 Moje město</button>
+ <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
  <p id="progressAll"></p>
  <div id="stats"></div>
  <ul>
@@ -502,8 +591,8 @@ body:not([data-screen=city]) #devbar{display:none}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11290010"></script>
-<script src="words.js?v=11290010"></script>
+<script src="data.js?v=11292012"></script>
+<script src="words.js?v=11292012"></script>
 <script>
 {
 // ── data ──
@@ -846,8 +935,13 @@ $("#mTiers").addEventListener("click",()=>{$("#menu").hidden=true;show("tiers")}
 $("#mIntro").addEventListener("click",()=>{$("#menu").hidden=true;show("intro")});
 $("#mCity").addEventListener("click",()=>{$("#menu").hidden=true;show("city")});
 $("#toCity").addEventListener("click",()=>show("city"));
-$("#cBack").addEventListener("click",()=>{if(S.started){show("app");if(!round.length)buildRound()}else show("tiers")});
-window.showScreen=()=>{if(S.started){show("app");if(!round.length)buildRound()}else show("tiers")};
+$("#hPlay").addEventListener("click",()=>show("city"));
+$("#hTrainer").addEventListener("click",()=>{if(S.started){show("app");if(!round.length)buildRound()}else show(S.seen?"tiers":"intro")});
+$("#hDict").addEventListener("click",()=>{window.dictFrom="home";show("dict")});
+$("#hHow").addEventListener("click",()=>$("#hHowSec").scrollIntoView({behavior:"smooth"}));
+$("#mHome").addEventListener("click",()=>{$("#menu").hidden=true;show("home")});
+$("#cBack").addEventListener("click",()=>show("home"));
+window.showScreen=()=>{if(window.dictFrom==="home"){window.dictFrom="";return show("home")}if(S.started){show("app");if(!round.length)buildRound()}else show("tiers")};
 window.APP={get S(){return S},save,toast,esc,norm,noAcc,say:t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=LANG[S.lang].tts;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},CRIT,SPK};
 $("#reset").addEventListener("click",e=>{
  if(!armed){armed=true;e.target.textContent="Opravdu? Klepni znovu";return}
@@ -859,11 +953,11 @@ document.querySelectorAll(".langs button[data-l]").forEach(b=>b.classList.toggle
 document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
 document.body.classList.toggle("dict",isW());
 applyTier();
-if(S.started){show("app");buildRound()}else show(S.seen?"tiers":"intro");
+show("home");
 }
 </script>
-<script src="curriculum.js?v=11290010"></script>
-<script src="city.js?v=11290010"></script>
-<script src="dict.js?v=11290010"></script>
+<script src="curriculum.js?v=11292012"></script>
+<script src="city.js?v=11292012"></script>
+<script src="dict.js?v=11292012"></script>
 </body>
 </html>

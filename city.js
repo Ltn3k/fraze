@@ -205,7 +205,7 @@ function siteArt(){return `<polygon points="-34,2 0,-14 38,2 4,18" fill="rgba(40
  `<path d="M-26 -8L-12 -15L2 -21L18 -14L32 -7" stroke="#a56d38" stroke-width="1.5" fill="none"/><rect x="-6" y="-4" width="20" height="4" fill="#c98b4f" transform="rotate(-8)"/><rect x="-4" y="1" width="18" height="4" fill="#b87a40" transform="rotate(6)"/>`}
 function lotArt(){return `<polygon points="-34,0 0,-16 38,0 4,16" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 3"/><g opacity=".28" transform="translate(-4,6) scale(.7)">${bld({w:50,h:28,wall:"#fff",side:"#e8f2dc",roof:"#fff",roofS:"#e8f2dc"})}</g>`}
 
-// parcely na podkladu img/map.webp?v=11290010 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
+// parcely na podkladu img/map.webp?v=11292012 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
 const SLOTP=[[512,222],[795,342],[800,597],[512,717],[220,597],[225,347],[700,900],[118,112]];
 const sp=k=>[SLOTP[k][0]*400/1024,SLOTP[k][1]*400/1024];
 const IMPL=["zoo","shop"],PIC={zoo:"🦁",shop:"🏪",market:"🧺",bus:"🚌",cafe:"☕",school:"🏫",doctor:"🩺",station:"🚉"};
@@ -232,7 +232,7 @@ function walkSVG(p,c){
 }
 function mapSVG(pick,walkTo){
  const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
- out.push(`<image href="img/map.webp?v=11290010" width="400" height="400"/>`);
+ out.push(`<image href="img/map.webp?v=11292012" width="400" height="400"/>`);
  PLOTS.forEach(pl=>{const k=S_[pl.id];if(k==null)return;const[x,y]=sp(k),T=`transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
   if(pl.id==="zoo"){const n=TOPIC.zoo.filter((_,i)=>tDone("zoo",i)).length;out.push(`<g class="tap" data-act="zoo" ${T}><g transform="translate(0,14) scale(1.35)">${zooArt()}</g>${banner("Zoo",26)}${n?`<g transform="translate(34,-22)">${badge(n,"",10)}</g>`:""}</g>`)}
   else if(pl.id==="shop"&&c.b.shop)out.push(`<g class="tap" data-act="shop" ${T}><g transform="translate(-4,16) scale(.85)">${SHOP(shopLbl())}</g>${banner(pl[Lg],28)}</g>`);
@@ -249,7 +249,7 @@ function mapSVG(pick,walkTo){
   if(c.pet){const h=hunger();out.push(`<g class="tap" data-act="pet" transform="translate(126,166) scale(.5)">${PETSVG(c.pet.kind,c.own&&c.own.collar,FURC[c.fur])}${h<40?`<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>`:""}</g>`)}
  }
  out.push(`<g pointer-events="none">${todLayer(t)}</g>`);
- if(pick)freeSlots().forEach(k=>{const[x,y]=sp(k);out.push(`<g class="tap" data-act="slot-${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-40" y="-32" width="80" height="64" rx="10" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><g class="pulse">${badge("+","g",14)}</g></g>`)});
+ if(pick)freeSlots().forEach(k=>{const[x,y]=sp(k);out.push(`<g class="drop tap" data-slot="${k}" data-act="slot-${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-40" y="-32" width="80" height="64" rx="10" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><g class="pulse">${badge("+","g",14)}</g></g>`)});
  if(!pick&&((!c.ch&&!c.fogGone)||c.unfog)){
   out.push(`<defs><mask id="fm"><rect width="400" height="400" fill="#fff"/><ellipse cx="200" cy="175" rx="84" ry="78" fill="#000"/></mask></defs><g class="${c.unfog?"fogout":""}" mask="url(#fm)" pointer-events="none"><rect width="400" height="400" fill="#eef2f7" opacity=".96"/>${[[90,80],[300,70],[80,290],[320,300],[200,360],[200,30],[40,180],[360,180]].map(([x,y])=>`<g transform="translate(${x},${y})" fill="#fff"><circle r="34"/><circle cx="-30" cy="10" r="24"/><circle cx="30" cy="10" r="26"/></g>`).join("")}</g>`);
  }
@@ -302,6 +302,38 @@ function fly(el,text){
 let view="map",LS=null,nextT=null;
 const body=()=>$("#cityBody");
 function resHTML(){const c=C(),out=[];if(wallet())out.push(`<span title="Coins / mince">🪙 ${c.coins}</span>`);return out.join("")}
+
+// ── průvodce hrou (📖) ──
+function guideHTML(first){const en=L()!=="es",lng=en?"anglicky":"španělsky";
+ return `<div class="guide"><h2>📖 ${first?"Vítej ve hře":"Průvodce hrou"}</h2><p>Učíš se ${lng} a z každého levelu roste tvoje městečko.</p>
+ <h3>🏛️ Hlavní budova = gramatika</h3><p>Tvůj dům uprostřed mapy je hlavní budova. Učíš se v ní po <b>kapitolách</b>, každá má několik levelů a na konci test. Kapitola určuje, jakou gramatiku už umíš: nejdřív „I am“, pak otázky, čísla a barvy, mít, předložky, popis… později i časy.</p>
+ <h3>🏠 🦁 🏪 Ostatní budovy = slovíčka</h3><p>Dům, zoo, obchod, postava a mazlíček mají vlastní levely. Každý level přinese nová slova (hlavně podstatná jména, později i slovesa) a věty jen z gramatiky, kterou už znáš. Další level budovy se otevře až po další kapitole v hlavní budově – proto vždycky nejdřív posuň hlavní budovu, pak dorovnej ostatní.</p>
+ <h3>🧠 Jak probíhá level</h3><div class="flow"><span>1 Uč se</span><span>2 Spoj</span><span>3 Slož</span><span>4 Napiš</span></div><p>Nové slovo uvidíš a uslyšíš, spojíš ho s překladem, u vět skládáš slova a nakonec píšeš. Každá položka musí být <b>2× správně</b>. Podruhé už se kontroluje přesněji (otazník u otázky${en?"":", diakritika"}).</p>
+ <h3>👆 Ovládání</h3><ul><li><b>Podrž</b> český text = nápověda se správnými variantami (bez odměny).</li><li>Správná odpověď blikne zeleně a samo se pokračuje.</li><li><b>‹ ›</b> nahoře přepínají levely budovy, <b>?</b> vysvětlí aktuální obrazovku.</li><li>Tlačítka jsou ${lng} s malým českým překladem, který po kapitole 6 zmizí.</li></ul>
+ <h3>🪙 Mince a stavění</h3><p>Za levely dostáváš mince (opakování dává méně). Po kapitolách se odemykají nové budovy: v panelu budov se rozzáří a ty je <b>přetáhneš na volné místo na mapě</b>. V obchodě nakoupíš nábytek a barvy.</p>
+ <button class="btn wide" id="hok" style="margin-top:16px">${first?ui("start"):"OK"}</button></div>`}
+function showGuide(then){openModal(guideHTML(!A.S.guideSeen),b=>b.querySelector("#hok").onclick=()=>{A.S.guideSeen=1;save();closeModal();then&&then()})}
+// ── panel budov: odemčené se rozzáří a přetáhnou se na mapu ──
+function bstate(pl){if(slots()[pl.id]!=null)return"done";if(avail(pl))return"ready";return"lock"}
+function bpanelHTML(){const Lg=L();
+ const order=[...PLOTS].sort((a,b)=>needLv(a)-needLv(b));
+ return `<div class="bpanel"><h4>${bi({en:"Buildings",es:"Edificios",cs:"Budovy"})}</h4><div class="blist">${order.map(pl=>{const s=bstate(pl),n=needLv(pl);
+  const sub=s==="done"?"✓ "+(Lg==="es"?"construido":"built"):s==="ready"?(Lg==="es"?"¡Arrástralo al mapa!":"Drag to the map!"):n<99?`🔒 ${Lg==="es"?"cap.":"ch."} ${n}`:"🔒 brzy";
+  return `<div class="btile ${s}" ${s==="ready"?`data-bdrag="${pl.id}"`:""}><span class="e">${PIC[pl.id]}</span><span><b>${esc(pl[Lg])}</b><small>${sub}</small></span>${s==="ready"?[[8,6],[84,4],[110,30],[40,36]].map(([x,y],k)=>`<i class="spark" style="left:${x}%;top:${y}px;animation-delay:${k*.4}s">✦</i>`).join(""):""}</div>`}).join("")}</div></div>`}
+function placeBuilding(id,k){const pl=PLOTS.find(p=>p.id===id);if(!pl||slots()[id]!=null||!freeSlots().includes(k))return;
+ slots()[id]=k;if(id==="shop")C().b.shop=true;save();render();
+ party(bi({en:"NEW BUILDING",es:"NUEVO EDIFICIO",cs:"NOVÁ BUDOVA"}),PIC[id],id==="zoo"?bi({en:"The zoo is open!",es:"¡El zoo está abierto!",cs:"Zoo je otevřená!"}):bi({en:"The shop is open!",es:"¡La tienda está abierta!",cs:"Obchod je otevřený!"}),A.CRIT[1],2600)}
+let BD=null;
+document.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-bdrag]");if(!t)return;e.preventDefault();
+ const g=document.createElement("div");g.className="dragghost";g.textContent=PIC[t.dataset.bdrag];document.body.appendChild(g);
+ BD={id:t.dataset.bdrag,g,x0:e.clientX,y0:e.clientY,moved:false};mvBD(e);document.body.classList.add("bdragging")});
+function slotAt(x,y){const sv=$("#cityBody svg.map");if(!sv)return null;const pt=sv.createSVGPoint();pt.x=x;pt.y=y;const m=sv.getScreenCTM();if(!m)return null;const q=pt.matrixTransform(m.inverse());let best=null,bd=48;freeSlots().forEach(k=>{const[sx,sy]=sp(k),d=Math.hypot(sx-q.x,sy-q.y);if(d<bd){bd=d;best=k}});return best}
+function mvBD(e){if(!BD)return;BD.g.style.left=e.clientX+"px";BD.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-BD.x0,e.clientY-BD.y0)>8)BD.moved=true;const k=slotAt(e.clientX,e.clientY);BD.g.classList.toggle("over",k!=null);document.querySelectorAll("#cityBody .drop").forEach(d=>d.classList.toggle("hot",+d.dataset.slot===k))}
+document.addEventListener("pointermove",mvBD);
+document.addEventListener("pointerup",e=>{if(!BD)return;const b=BD;BD=null;b.g.remove();document.body.classList.remove("bdragging");document.querySelectorAll("#cityBody .drop.hot").forEach(d=>d.classList.remove("hot"));
+ const k=slotAt(e.clientX,e.clientY);if(k!=null)return placeBuilding(b.id,k);
+ if(!b.moved)A.toast(L()==="es"?"Arrastra el edificio a un lugar libre del mapa":"Drag the building onto a free place on the map · Přetáhni budovu na volné místo na mapě")});
+document.addEventListener("pointercancel",()=>{if(BD){BD.g.remove();BD=null}});
 // ── vývojářský režim: lišta se šipkami pro rychlý přechod mezi levely ──
 const DEV=()=>!!A.S.dev;
 function devStates(){const st=[];CHS.forEach((ch,k)=>{LV.forEach((l,i)=>{if(l.ch===k+1)st.push({lv:i+1,ch:k,lab:`Ch ${k+1} · L ${l.li}/${chSize(k+1)} · ${l.t.cs}`})});st.push({lv:CHEND[k]+1,ch:k,lab:`Ch ${k+1} · test`})});st.push({lv:LV.length+1,ch:NCH,lab:"A1 hotovo"});return st}
@@ -345,7 +377,8 @@ function devToggle(){const S=A.S;
  if(S.dev){S.dev=false;save();A.toast("Vývojářský režim vypnut");return render()}
  openModal(`<h2>🛠 Vývojářský režim</h2><p>Opravdu chceš přejít do vývojářské verze? Nahoře se objeví lišta se šipkami pro přechod mezi levely a tlačítko ⏭ pro přeskočení kroku.</p><div style="display:flex;gap:8px"><button class="btn ghost" data-close style="flex:1">Ne</button><button class="btn" id="devYes" style="flex:1">Ano, zapnout</button></div>`,b=>b.querySelector("#devYes").onclick=()=>{S.dev=true;save();closeModal();render()})}
 function render(){
- devBar();$("#cDev").classList.toggle("on",DEV());$("#cDev").onclick=devToggle;
+ devBar();$("#cDev").classList.toggle("on",DEV());$("#cDev").onclick=devToggle;$("#cGuide").onclick=()=>showGuide();
+ if(!A.S.guideSeen&&$("#cmodal").hidden)setTimeout(()=>{if(!A.S.guideSeen)showGuide()},250);
  $("#cBack").innerHTML="✕";$("#cBack").setAttribute("aria-label","Zavřít hru");
  $("#cRes").innerHTML=P().name?resHTML():"";
  document.body.classList.toggle("nocs",(P().name&&(C().ch||0)>=6)||false);
@@ -437,7 +470,7 @@ function startShopLevel(i){const c=C();if(i>shopLv())return;
  const src=shopSrc(i);c.learned=c.learned||{};startBLesson(src,!c.learned[src.key]&&!src.lv.w.some(x=>st(x.id).c>0))}
 function renderMap(){
  const c=C(),cards=[],pend=pending(),pk=pendingPick();
- if(pk&&P().g){if(c.unfog){c.unfog=false;save()}return renderPick(pk)}
+ const picking=!!(pk&&P().g);if(picking&&c.unfog){c.unfog=false;save()}
  if(c.walkPend){delete c.walkPend;c.walkNow=Math.random()<.6;save()}else if(c.walkNow){c.walkNow=false;save()}
  if(pend==="avatar")cards.push(`<div class="ccard act"><div><b>${bi(OLD[0].done)}</b></div><button class="btn" data-go="avatar">${ui("next")}</button></div>`);
  if(pend==="pet")cards.push(`<div class="ccard act"><div><b>${bi({en:"Your reward: a pet! A dog or a cat?",es:"Tu premio: ¡una mascota! ¿Perro o gato?",cs:"Odměna za kapitolu 4: mazlíček! Pes, nebo kočka?"})}</b><span>🎁 zdarma</span></div><button class="btn" data-go="pet-adopt">${ui("adopt")}</button></div>`);
@@ -451,8 +484,8 @@ function renderMap(){
    <div class="pre">${nw.map(i=>`<span class="pchip">${pic(i.pic)}<i>${"●".repeat(Math.min(st(i.id).c,NEED))}${"○".repeat(NEED-Math.min(st(i.id).c,NEED))}</i></span>`).join("")}</div></div>
    ${pend?`<span class="small">Nejdřív dokonči úkol výš.</span>`:`<button class="btn" data-go="lesson">${ui(nw.some(i=>st(i.id).c)?"next":"start")}</button>`}</div>`);
  }else cards.push(`<div class="ccard"><div><span class="kap">A1 ✓</span><b>${bi({en:"Level A1 complete!",es:"¡Nivel A1 completado!",cs:"Úroveň A1 hotová!"})}</b><span>Další úroveň připravujeme. Zatím procvičuj v budovách.</span></div><button class="btn" data-go="practice">${ui("practice")}</button></div>`);
- const nu=nextUnlocks();
- body().innerHTML=`<div class="mapwrap">${mapSVG()}</div>${nu?`<div class="unls">${nu}</div>`:""}<div class="cards">${cards.join("")}</div>`;
+ const hint=picking?`<div class="buildhint"><span class="e">${PIC[pk.id]}</span><div><b>${bi({en:`New building: ${pk.en}!`,es:`Nuevo edificio: ${pk.es}!`,cs:`Nová budova: ${pk.id==="zoo"?"zoo":"obchod"}!`})}</b>Přetáhni ji z panelu budov na volné místo na mapě.</div></div>`:"";
+ body().innerHTML=`${hint}<div class="citylay"><div><div class="mapwrap">${mapSVG(picking)}</div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
  if(c.unfog)setTimeout(()=>{c.unfog=false;save()},1700);
 }
 document.addEventListener("click",e=>{
@@ -489,7 +522,7 @@ document.addEventListener("click",e=>{
  if(a.startsWith("paint-")){C().paint=a.slice(6);save();return render()}
  if(a.startsWith("fur-")){C().fur=a.slice(4);save();return render()}
  if(a.startsWith("look-")){const[,k,v]=a.split("-");const lk=P().look||(P().look={});lk[k]=v;save();return render()}
- if(a.startsWith("slot-")){const pl=pendingPick();if(!pl)return;slots()[pl.id]=+a.slice(5);if(pl.id==="shop")C().b.shop=true;save();A.toast(`${PIC[pl.id]} ${pl[L()]} ✓`);if(pl.id==="zoo")party(bi({en:"NEW BUILDING",es:"NUEVO EDIFICIO",cs:"NOVÁ BUDOVA"}),"🦁",bi({en:"The zoo is open!",es:"¡El zoo está abierto!",cs:"Zoo je otevřená!"}),A.CRIT[1],2600);return render()}
+ if(a.startsWith("slot-")){const pl=pendingPick();if(pl)placeBuilding(pl.id,+a.slice(5));return}
  if(a.startsWith("locked-")){const pl=PLOTS[+a.slice(7)];return A.toast(`${pl[L()]} · ${L()==="es"?"nivel":"level"} ${pl.lv}`)}
 });
 
