@@ -15,7 +15,9 @@ Web: https://ltn3k.github.io/fraze/ · Repozitář: Ltn3k/fraze · Výchozí sta
 - **Automatické testy** `tests/` – kontrola osnovy (slova, která hráč ještě nezná) + průchod celou hrou v prohlížeči se screenshoty.
 
 ## Známé otevřené věci
-- Kontrola osnovy hlásí 22 vět se slovy, která hráč v daném místě ještě neprobral (část jsou záměrné pevné fráze, např. „I want to buy…“ v obchodě).
+- Kontrola osnovy hlásí 18 vět se slovy, která hráč v daném místě ještě neprobral (většinou záměrné pevné fráze, např. „I want to buy…“ v obchodě).
+- V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 29. 11. – opravy z 1. beta testu: správný počet otázek v testu, tipy (yes/no, how many, was/were), věty bez neprobraných slov (white, nose), ikony před/za, kvíz domu až po kap. 6, štítky na mapě se nepřekrývají, panel budov v mřížce, název „Me“ jednotně, oznámení po kap. 6, scény na monitoru menší
 - 29. 11. – reset hry od nuly, automatický beta test, kapitola 3 přepracována (my/oni, zápor, množné číslo)
