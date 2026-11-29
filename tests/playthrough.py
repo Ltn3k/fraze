@@ -88,9 +88,12 @@ async def dev_next(pg):
 
 
 async def drag_building(pg):
-    t = pg.locator("[data-bdrag]").first
+    t = pg.locator(".buildhint [data-bdrag], [data-bdrag]").first
     bb = await t.bounding_box()
-    pos = await pg.evaluate("""()=>{const g=document.querySelector('#cityBody .drop');if(!g)return null;g.scrollIntoView({block:'center'});const r=g.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}""")
+    await t.scroll_into_view_if_needed()
+    await pg.evaluate("()=>document.querySelector('.buildhint')?.scrollIntoView({block:'start'})")
+    await pg.wait_for_timeout(200)
+    pos = await pg.evaluate("""()=>{const v=[...document.querySelectorAll('#cityBody .drop')].map(g=>g.getBoundingClientRect()).filter(r=>r.width&&r.x>=0&&r.right<=innerWidth&&r.y>=0&&r.bottom<=innerHeight);if(!v.length)return null;const r=v[0];return [r.x+r.width/2,r.y+r.height/2]}""")
     bb = await t.bounding_box()
     if not pos or not bb:
         problems.append("Stavění: nenašel jsem budovu nebo volné místo na mapě")
@@ -193,6 +196,12 @@ async def run(args):
                 await snap(pg, f"stavění {st['pick']}", force=True)
                 await drag_building(pg)
                 await close_modals(pg)
+                if await pg.evaluate("()=>window.CityDebug.pick()"):
+                    problems.append("Stavění přetažením se nepovedlo, použito klepnutí na parcelu")
+                    await pg.evaluate("()=>document.querySelector('#cityBody .drop')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
+                    await pg.wait_for_timeout(400)
+                    await wait_party(pg)
+                    await close_modals(pg)
                 continue
             if st["pend"] == "avatar":
                 await pg.evaluate("()=>document.querySelector('[data-go=avatar]')?.click()")

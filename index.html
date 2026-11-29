@@ -545,6 +545,24 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
  .btile.ready{padding:8px 4px}
 }
 @media(min-width:860px){#city .scene{max-width:min(640px,calc((100vh - 300px)*4/3));margin-left:auto;margin-right:auto}}
+
+/* ── nová široká mapa (Z-03) ── */
+.mapbox{position:relative;margin:0 -16px}
+.mapscroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.mapscroll::-webkit-scrollbar{display:none}
+#cityBody .mapwrap{width:240vw;max-width:none;margin:0;position:relative}
+#cityBody .mapwrap svg.map{width:100%;height:auto;display:block;border-radius:0}
+.mapnav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:26px;font-weight:700;color:#15181d;z-index:3}
+.mapnav.l{left:8px}.mapnav.r{right:8px}.mapnav:disabled{opacity:0;pointer-events:none}
+@media(min-width:860px){
+ #city .wrap{max-width:1500px}
+ .mapbox{margin:0}
+ #cityBody .mapwrap{width:100%;max-width:calc((100vh - 130px)*1344/760);margin:0 auto}
+ #cityBody .mapwrap svg.map{border-radius:18px}
+ .mapnav{display:none}
+ .citylay .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+ .citylay .cards .ccard{margin:0}
+}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -633,7 +651,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11292308</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300036</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -651,8 +669,8 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11292308"></script>
-<script src="words.js?v=11292308"></script>
+<script src="data.js?v=11300036"></script>
+<script src="words.js?v=11300036"></script>
 <script>
 {
 // ── data ──
@@ -1027,12 +1045,12 @@ function goBack(){
 history.replaceState({app:1},"");history.pushState({app:2},"");
 addEventListener("popstate",()=>{if(goBack())history.pushState({app:2},"")});
 let SW=null;
-addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||t.target.closest("input,textarea,.car,.dtray,.tray,[data-bdrag],.chipl,.dchip,svg.map,.blist"))return SW=null;SW={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
+addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||t.target.closest("input,textarea,.car,.dtray,.tray,[data-bdrag],.chipl,.dchip,svg.map,.blist,.mapscroll"))return SW=null;SW={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11292308"></script>
-<script src="city.js?v=11292308"></script>
-<script src="dict.js?v=11292308"></script>
+<script src="curriculum.js?v=11300036"></script>
+<script src="city.js?v=11300036"></script>
+<script src="dict.js?v=11300036"></script>
 </body>
 </html>

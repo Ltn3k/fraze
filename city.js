@@ -144,7 +144,7 @@ function PETSVG(k,collar,pal,ex){
  return `<ellipse cx="42" cy="76" rx="24" ry="5" fill="rgba(0,0,0,.15)"/><path d="M64 66 Q84 60 74 38" stroke="${q.tail}" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="46" cy="60" rx="22" ry="16" fill="${q.fur}"/><path d="M12 30 L16 8 L30 22Z M44 30 L40 8 L26 22Z" fill="${q.head}"/>${q.ear?`<path d="M15 24 L17 13 L24 21Z M41 24 L39 13 L32 21Z" fill="${q.ear}"/>`:""}<circle cx="28" cy="36" r="17" fill="${q.head}"/>${q.eye?`<circle cx="21" cy="33" r="3.4" fill="${q.eye}"/><circle cx="35" cy="33" r="3.4" fill="${q.eye}"/>`:`<path d="M17 33 q4 -4 8 0 M31 33 q4 -4 8 0" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}<path d="M25 41 h6 l-3 3z" fill="${q.nose}"/><path d="M8 40 H20 M8 46 L20 44 M36 40 H48 M36 44 L48 46" stroke="#2a1d14" stroke-width="1.3" opacity=".6"/><ellipse cx="36" cy="74" rx="7" ry="4" fill="${q.paw||q.leg}" ${q.paw?'stroke="#ccc"':""}/><ellipse cx="56" cy="74" rx="7" ry="4" fill="${q.paw||q.leg}" ${q.paw?'stroke="#ccc"':""}/>`+col+X;
 }
 // ── grafika: sdílené přechody ──
-const DEFS=`<defs><radialGradient id="gpad"><stop offset="0" stop-color="#95b43a"/><stop offset=".75" stop-color="#90b23a"/><stop offset="1" stop-color="#8db03b" stop-opacity="0"/></radialGradient><filter id="gblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+const DEFS=`<defs><radialGradient id="gpad"><stop offset="0" stop-color="#95b43a"/><stop offset=".75" stop-color="#90b23a"/><stop offset="1" stop-color="#8db03b" stop-opacity="0"/></radialGradient><filter id="gblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="gblur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
 <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8d6b2"/></linearGradient>
 <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcc69c"/><stop offset="1" stop-color="#bfa173"/></linearGradient>
 <linearGradient id="gRoof" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c24a2c"/><stop offset=".7" stop-color="#e5734a"/><stop offset="1" stop-color="#f39a6c"/></linearGradient>
@@ -213,24 +213,28 @@ function siteArt(){return `<polygon points="-34,2 0,-14 38,2 4,18" fill="rgba(40
 function pad(){return `<g pointer-events="none"><ellipse cx="0" cy="2" rx="40" ry="28" fill="url(#gpad)" filter="url(#gblur)"/>${[[-22,-6],[18,14],[26,-8],[-14,16]].map(([x,y])=>`<path d="M${x} ${y}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}</g>`}
 function lotArt(){return `<polygon points="-34,0 0,-16 38,0 4,16" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 3"/><g opacity=".28" transform="translate(-4,6) scale(.7)">${bld({w:50,h:28,wall:"#fff",side:"#e8f2dc",roof:"#fff",roofS:"#e8f2dc"})}</g>`}
 
-// parcely na podkladu img/map.webp?v=11292308 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
-const SLOTP=[[512,222],[795,342],[800,597],[512,717],[220,597],[225,347],[700,900],[118,112]];
-const sp=k=>[SLOTP[k][0]*400/1024,SLOTP[k][1]*400/1024];
+// parcely na podkladu img/map-vesnice.webp (2688×1520, ve SVG 1344×760); souřadnice v prostoru budov: dům = 200,168, měřítko 2; 0–5 vnitřní okruh, 6–7 venku
+const SLOTP=[[194,87],[306.5,134.5],[306.5,234.5],[196,283],[80,234.5],[80,134.5],[-70,193],[463.5,193]];
+const INNER=[0,1,2,3,4,5],OUTER={6:{id:"doctor",ch:10},7:{id:"bus",ch:10}};
+const sp=k=>SLOTP[k];
+const MW=1344,MH=760,MOX=280,MOY=-26,MS=2;
+const mpos=(x,y)=>[MOX+MS*x,MOY+MS*y];
+const unlockTxt=n=>n>=99?"brzy":`Otevře se po kapitole ${n} – ${CHS[n-1]?CHS[n-1].t.cs:""}`;
 const IMPL=["zoo","shop"],PIC={zoo:"🦁",shop:"🏪",market:"🧺",bus:"🚌",cafe:"☕",school:"🏫",doctor:"🩺",station:"🚉"};
 const avail=pl=>IMPL.includes(pl.id)&&(C().ch>=needLv(pl)||(pl.id==="zoo"&&slots().zoo!=null));
 const needLv=pl=>pl.id==="zoo"?1:pl.id==="shop"?2:99;
 function slots(){const c=C();if(!c.slots){c.slots={};if(c.b.shop)c.slots.shop=0;save()}return c.slots}
 const pendingPick=()=>PLOTS.find(pl=>avail(pl)&&slots()[pl.id]==null);
-const freeSlots=()=>{const u=Object.values(slots());return SLOTP.map((_,k)=>k).filter(k=>!u.includes(k))};
+const freeSlots=()=>{const u=Object.values(slots());return INNER.filter(k=>!u.includes(k))};
 // denní doba: night · blue · day · gold
 function tod(){const q=new URLSearchParams(location.search).get("tod");if(q)return q;const h=new Date().getHours()+new Date().getMinutes()/60;
  return h<5||h>=21?"night":h<7.5||h>=19.5?"blue":h>=16.5?"gold":"day"}
 function todLayer(t){
- if(t==="day")return `<rect width="400" height="400" fill="#fff8e0" opacity=".06" style="mix-blend-mode:screen"/>`;
- if(t==="gold")return `<rect width="400" height="400" fill="#ff9a3c" opacity=".28" style="mix-blend-mode:multiply"/><radialGradient id="tg" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><rect width="400" height="400" fill="url(#tg)" style="mix-blend-mode:screen"/>`;
- const lights=`<radialGradient id="tl"><stop offset="0" stop-color="#ffd76a" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>${[[190,158,22],[214,166,16],[200,192,30],[200,40,16],[24,130,14],[381,130,14],[200,336,20]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#tl)" style="mix-blend-mode:screen"/>`).join("")}`;
- if(t==="blue")return `<rect width="400" height="400" fill="#4d6fc4" opacity=".42" style="mix-blend-mode:multiply"/><rect width="400" height="400" fill="#9ab8ff" opacity=".12" style="mix-blend-mode:screen"/>`+lights.replace(/\.95/,".6");
- return `<rect width="400" height="400" fill="#1a2550" opacity=".66" style="mix-blend-mode:multiply"/><rect width="400" height="400" fill="#203a80" opacity=".18" style="mix-blend-mode:screen"/>`+lights+[[60,30],[140,14],[330,24],[372,60],[250,10],[30,380],[390,340]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k%2?1:1.4}" fill="#fff" opacity=".8"/>`).join("");
+ if(t==="day")return `<rect width="1344" height="760" fill="#fff8e0" opacity=".06" style="mix-blend-mode:screen"/>`;
+ if(t==="gold")return `<rect width="1344" height="760" fill="#ff9a3c" opacity=".28" style="mix-blend-mode:multiply"/><radialGradient id="tg" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><rect width="1344" height="760" fill="url(#tg)" style="mix-blend-mode:screen"/>`;
+ const lights=`<radialGradient id="tl"><stop offset="0" stop-color="#ffd76a" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>${[[190,158,22],[214,166,16],[200,192,30]].map(([x,y,r])=>`<circle cx="${MOX+MS*x}" cy="${MOY+MS*y}" r="${r*2}" fill="url(#tl)" style="mix-blend-mode:screen"/>`).join("")}`;
+ if(t==="blue")return `<rect width="1344" height="760" fill="#4d6fc4" opacity=".42" style="mix-blend-mode:multiply"/><rect width="1344" height="760" fill="#9ab8ff" opacity=".12" style="mix-blend-mode:screen"/>`+lights.replace(/\.95/,".6");
+ return `<rect width="1344" height="760" fill="#1a2550" opacity=".66" style="mix-blend-mode:multiply"/><rect width="1344" height="760" fill="#203a80" opacity=".18" style="mix-blend-mode:screen"/>`+lights+[[60,30],[140,14],[330,24],[372,60],[250,10],[30,380],[390,340]].map(([x,y],k)=>`<circle cx="${x*3.36}" cy="${y}" r="${k%2?1:1.4}" fill="#fff" opacity=".8"/>`).join("");
 }
 function walkSVG(p,c){
  const path="M254 214 C268 238 236 250 200 250 C162 250 134 238 136 216 C137 206 144 200 152 200";
@@ -238,9 +242,14 @@ function walkSVG(p,c){
  const dog=c.pet?`<g><animateMotion dur="16s" begin=".7s" path="${path}" keyPoints="0;1;1;0" keyTimes="0;.45;.55;1" calcMode="linear" fill="freeze"/><g class="walkbob d"><g transform="translate(-19,-33) scale(.42)">${PETSVG(c.pet.kind,c.own&&c.own.collar,FURC[c.fur])}</g></g></g>`:"";
  return `<g class="tap" data-act="me">${dog}${av}</g>`;
 }
+function plotCover(k,sign){const[x,y]=sp(k);
+ return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="2" rx="56" ry="40" fill="#9ab42f" filter="url(#gblur2)"/><ellipse cx="0" cy="2" rx="47" ry="32" fill="#9cb532"/><ellipse cx="-14" cy="-6" rx="20" ry="9" fill="#a6bd38" opacity=".7"/><circle cx="30" cy="14" r="7" fill="#6f9a2c"/><circle cx="35" cy="11" r="5.5" fill="#82ab34"/><circle cx="-34" cy="12" r="6" fill="#6f9a2c"/><circle cx="-30" cy="9" r="4.5" fill="#82ab34"/>${[[-24,-8],[16,12],[26,-10],[-12,16],[2,-14]].map(([a,b])=>`<path d="M${a} ${b}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}<circle cx="-18" cy="10" r="2" fill="#fff"/><circle cx="20" cy="-4" r="2" fill="#fff"/><circle cx="21" cy="-4" r=".9" fill="#ffd23f"/>${sign?`<g class="tap" data-act="plotlock-${k}"><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g>`:""}</g>`}
 function mapSVG(pick,walkTo){
  const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
- out.push(`<image href="img/map.webp?v=11292308" width="400" height="400"/>`);
+ const used=Object.values(S_);
+ // zakryté parcely: vše, co není postavené (při stavění se odkryjí volné vnitřní)
+ INNER.forEach(k=>{if(!used.includes(k)&&!pick)out.push(plotCover(k,true))});
+ Object.keys(OUTER).forEach(k=>out.push(plotCover(+k,true)));
  PLOTS.forEach(pl=>{const k=S_[pl.id];if(k==null)return;const[x,y]=sp(k),T=`transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
   if(pl.id==="zoo"){const n=TOPIC.zoo.filter((_,i)=>tDone("zoo",i)).length;out.push(`<g class="tap" data-act="zoo" ${T}>${pad()}<g transform="translate(0,14) scale(1.35)">${zooArt()}</g></g>`)}
   else if(pl.id==="shop"&&c.b.shop)out.push(`<g class="tap" data-act="shop" ${T}>${pad()}<g transform="translate(-4,16) scale(.85)">${SHOP(shopLbl())}</g></g>`);
@@ -253,17 +262,14 @@ function mapSVG(pick,walkTo){
  if(walkTo)out.push(walkersSVG(walkTo));
  else if(walking)out.push(walkSVG(p,c));
  else{
-  if(p.g)out.push(`<g class="tap" data-act="me" transform="translate(236,166) scale(.36)"><ellipse cx="50" cy="132" rx="30" ry="8" fill="rgba(40,60,20,.25)"/>${AV(p.g)}</g>`);
+  if(p.g)out.push(`<g class="tap" data-act="me" transform="translate(240,170) scale(.36)"><ellipse cx="50" cy="132" rx="30" ry="8" fill="rgba(40,60,20,.25)"/>${AV(p.g)}</g>`);
   if(c.pet){const h=hunger();out.push(`<g class="tap" data-act="pet" transform="translate(126,166) scale(.5)">${PETSVG(c.pet.kind,c.own&&c.own.collar,FURC[c.fur])}${h<40?`<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>`:""}</g>`)}
  }
- out.push(`<g pointer-events="none">${todLayer(t)}</g>`);
  if(pick)freeSlots().forEach(k=>{const[x,y]=sp(k);out.push(`<g class="drop tap" data-slot="${k}" data-act="slot-${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-40" y="-32" width="80" height="64" rx="10" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><g class="pulse">${badge("+","g",14)}</g></g>`)});
- if(!pick&&((!c.ch&&!c.fogGone)||c.unfog)){
-  out.push(`<defs><mask id="fm"><rect width="400" height="400" fill="#fff"/><ellipse cx="200" cy="175" rx="84" ry="78" fill="#000"/></mask></defs><g class="${c.unfog?"fogout":""}" mask="url(#fm)" pointer-events="none"><rect width="400" height="400" fill="#eef2f7" opacity=".96"/>${[[90,80],[300,70],[80,290],[320,300],[200,360],[200,30],[40,180],[360,180]].map(([x,y])=>`<g transform="translate(${x},${y})" fill="#fff"><circle r="34"/><circle cx="-30" cy="10" r="24"/><circle cx="30" cy="10" r="26"/></g>`).join("")}</g>`);
- }
- return `<svg class="map tod-${t}" viewBox="0 0 400 400" role="img" aria-label="Map">${out.join("")}</svg>`;
+ const L_=todLayer(t);
+ return `<svg class="map tod-${t}" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map"><image href="img/map-vesnice.webp?v=11300036" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
 }
-function nextUnlocks(){const c=C();return PLOTS.filter(pl=>IMPL.includes(pl.id)&&!avail(pl)).map(pl=>`<span class="unl">🔒 ${PIC[pl.id]} ${esc(pl[L()])} <i>kap. ${needLv(pl)}</i></span>`).join("")}
+function nextUnlocks(){const c=C();return PLOTS.filter(pl=>IMPL.includes(pl.id)&&!avail(pl)).map(pl=>`<span class="unl">🔒 ${PIC[pl.id]} ${esc(pl[L()])} <i>${unlockTxt(needLv(pl))}</i></span>`).join("")}
 function renderPick(pl){
  body().innerHTML=`<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({en:`Where shall we build the ${pl.en.toLowerCase()}?`,es:`¿Dónde construimos ${pl.id==="zoo"?"el zoo":"la tienda"}?`,cs:`Kde postavíme ${pl.id==="zoo"?"zoo":"obchod"}?`})}</b><span class="small">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
 }
@@ -326,19 +332,20 @@ function bStatus(k){const c=C();
  if(k==="shop"){const n=shopLv();if(n>=SHOPB.length)return{done:1};if(shopOpen(n))return{todo:1,i:n,n:SHOPB.length};return{lock:SGATE[n],i:n,n:SHOPB.length}}
  const T=TOPIC[k],i=T.findIndex((_,j)=>!tDone(k,j));if(i<0)return{done:1,n:T.length};
  if(tOpen(k,i))return{todo:1,i,n:T.length};return{lock:TGATE[k][i],i,n:T.length}}
+const pc=(x,y)=>{const[nx,ny]=mpos(x,y);return `left:${(nx/MW*100).toFixed(2)}%;top:${(ny/MH*100).toFixed(2)}%`};
 function mchip(x,y,act,st,lab,cls=""){const Lg=L();
  const t=st.todo?`<b>${st.i===0&&st.k!=="main"?"✨ ":"▶ "}${esc(lab)}</b><small>${Lg==="es"?"Nivel":"Level"} ${st.i+1}/${st.n} ▶</small>`
-  :st.lock?`<b>🔒 ${esc(lab)}</b><small>${Lg==="es"?"Nivel":"Level"} ${st.i+1} · ${Lg==="es"?"cap.":"ch."} ${st.lock}</small>`
+  :st.lock?`<b>🔒 ${esc(lab)}</b><small>Level ${st.i+1} po kapitole ${st.lock}</small>`
   :`<b>✓ ${esc(lab)}</b><small>${Lg==="es"?"todo hecho":"all done"}</small>`;
- return `<button class="mchip ${st.todo?"todo":st.lock?"lock":"done"} ${cls}" data-act="${act}" style="left:${x/4}%;top:${y/4}%">${t}</button>`}
+ return `<button class="mchip ${st.todo?"todo":st.lock?"lock":"done"} ${cls}" data-act="${act}" style="${pc(x,y)}">${t}</button>`}
 function mapChips(picking){if(picking)return"";const c=C(),Lg=L(),out=[],S_=slots(),tp=testPending();
  // hlavní budova
  if(c.lv<=LV.length||tp){const lv=LV[Math.min(c.lv,LV.length)-1],todo=bTodo().length;
-  out.push(`<button class="mchip main ${tp&&todo?"lock":"todo"}" data-go="${tp?"test":"lesson"}" style="left:50%;top:${124/4}%"><b>${tp?(todo?"🔒 ":"📝 ")+(Lg==="es"?"Examen":"Chapter test"):"🏛️ "+(Lg==="es"?"Capítulo":"Chapter")+" "+lv.ch}</b><small>${tp?(todo?(Lg==="es"?"primero los edificios":"finish the buildings first"):(Lg==="es"?"¡listo!":"ready!")):`Level ${lv.li}/${chSize(lv.ch)}`}</small></button>`)}
+  out.push(`<button class="mchip main ${tp&&todo?"lock":"todo"}" data-go="${tp?"test":"lesson"}" style="${pc(200,124)}"><b>${tp?(todo?"🔒 ":"📝 ")+(Lg==="es"?"Examen":"Chapter test"):"🏛️ "+(Lg==="es"?"Capítulo":"Chapter")+" "+lv.ch}</b><small>${tp?(todo?(Lg==="es"?"primero los edificios":"finish the buildings first"):(Lg==="es"?"¡listo!":"ready!")):`Level ${lv.li}/${chSize(lv.ch)}`}</small></button>`)}
  out.push(mchip(232,226,"house",bStatus("living"),BNAME.living[Lg],"low"));
  if(P().g)out.push(mchip(290,162,"me",bStatus("body"),BNAME.body[Lg],"side"));
- if(c.pet){const h=hunger();out.push(h<40?`<button class="mchip todo warn low" data-act="pet" style="left:${100/4}%;top:${226/4}%"><b>🦴 ${esc(c.pet.name)}</b><small>${Lg==="es"?"tiene hambre":"is hungry"}</small></button>`:mchip(100,226,"pet",bStatus("pet"),c.pet.name,"low"))}
- else if(pending()==="pet")out.push(`<button class="mchip todo low" data-go="pet-adopt" style="left:${100/4}%;top:${226/4}%"><b>🎁 ${Lg==="es"?"¡Una mascota!":"A pet for you!"}</b><small>${Lg==="es"?"toca aquí":"tap here"}</small></button>`);
+ if(c.pet){const h=hunger();out.push(h<40?`<button class="mchip todo warn low" data-act="pet" style="${pc(100,226)}"><b>🦴 ${esc(c.pet.name)}</b><small>${Lg==="es"?"tiene hambre":"is hungry"}</small></button>`:mchip(100,226,"pet",bStatus("pet"),c.pet.name,"low"))}
+ else if(pending()==="pet")out.push(`<button class="mchip todo low" data-go="pet-adopt" style="${pc(100,226)}"><b>🎁 ${Lg==="es"?"¡Una mascota!":"A pet for you!"}</b><small>${Lg==="es"?"toca aquí":"tap here"}</small></button>`);
  if(S_.zoo!=null){const[x,y]=sp(S_.zoo);out.push(mchip(x,y-34,"zoo",bStatus("zoo"),"Zoo"))}
  if(S_.shop!=null&&c.b.shop){const[x,y]=sp(S_.shop);out.push(mchip(x,y-34,"shop",bStatus("shop"),BNAME.shop[Lg]))}
  return `<div class="mchips">${out.join("")}</div>`}
@@ -362,16 +369,16 @@ function bstate(pl){if(slots()[pl.id]!=null)return"done";if(avail(pl))return"rea
 function bpanelHTML(){const Lg=L();
  const order=[...PLOTS].sort((a,b)=>needLv(a)-needLv(b));
  return `<div class="bpanel"><h4>${bi({en:"Buildings",es:"Edificios",cs:"Budovy"})}</h4><div class="blist">${order.map(pl=>{const s=bstate(pl),n=needLv(pl);
-  const sub=s==="done"?"✓ "+(Lg==="es"?"construido":"built"):s==="ready"?(Lg==="es"?"¡Arrástralo al mapa!":"Drag to the map!"):n<99?`🔒 ${Lg==="es"?"cap.":"ch."} ${n}`:"🔒 brzy";
+  const sub=s==="done"?"✓ "+(Lg==="es"?"construido":"built"):s==="ready"?(Lg==="es"?"¡Arrástralo al mapa!":"Drag to the map!"):n<99?`🔒 ${unlockTxt(n)}`:"🔒 brzy";
   return `<div class="btile ${s}" ${s==="ready"?`data-bdrag="${pl.id}"`:""}><span class="e">${PIC[pl.id]}</span><span><b>${esc(pl[Lg])}</b><small>${sub}</small></span>${s==="ready"?[[8,6],[84,4],[110,30],[40,36]].map(([x,y],k)=>`<i class="spark" style="left:${x}%;top:${y}px;animation-delay:${k*.4}s">✦</i>`).join(""):""}</div>`}).join("")}</div></div>`}
 function placeBuilding(id,k){const pl=PLOTS.find(p=>p.id===id);if(!pl||slots()[id]!=null||!freeSlots().includes(k))return;
  slots()[id]=k;if(id==="shop")C().b.shop=true;save();render();
  party(bi({en:"NEW BUILDING",es:"NUEVO EDIFICIO",cs:"NOVÁ BUDOVA"}),PIC[id],id==="zoo"?bi({en:"The zoo is open!",es:"¡El zoo está abierto!",cs:"Zoo je otevřená!"}):bi({en:"The shop is open!",es:"¡La tienda está abierta!",cs:"Obchod je otevřený!"}),A.CRIT[1],2600)}
-let BD=null;
+let BD=null,MAPX=null;
 document.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-bdrag]");if(!t)return;e.preventDefault();
  const g=document.createElement("div");g.className="dragghost";g.textContent=PIC[t.dataset.bdrag];document.body.appendChild(g);
  BD={id:t.dataset.bdrag,g,x0:e.clientX,y0:e.clientY,moved:false};mvBD(e);document.body.classList.add("bdragging")});
-function slotAt(x,y){const sv=$("#cityBody svg.map");if(!sv)return null;const pt=sv.createSVGPoint();pt.x=x;pt.y=y;const m=sv.getScreenCTM();if(!m)return null;const q=pt.matrixTransform(m.inverse());let best=null,bd=48;freeSlots().forEach(k=>{const[sx,sy]=sp(k),d=Math.hypot(sx-q.x,sy-q.y);if(d<bd){bd=d;best=k}});return best}
+function slotAt(x,y){const sv=$("#cityBody svg.map");if(!sv)return null;const pt=sv.createSVGPoint();pt.x=x;pt.y=y;const m=sv.getScreenCTM();if(!m)return null;const q0=pt.matrixTransform(m.inverse()),q={x:(q0.x-MOX)/MS,y:(q0.y-MOY)/MS};let best=null,bd=48;freeSlots().forEach(k=>{const[sx,sy]=sp(k),d=Math.hypot(sx-q.x,sy-q.y);if(d<bd){bd=d;best=k}});return best}
 function mvBD(e){if(!BD)return;BD.g.style.left=e.clientX+"px";BD.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-BD.x0,e.clientY-BD.y0)>8)BD.moved=true;const k=slotAt(e.clientX,e.clientY);BD.g.classList.toggle("over",k!=null);document.querySelectorAll("#cityBody .drop").forEach(d=>d.classList.toggle("hot",+d.dataset.slot===k))}
 document.addEventListener("pointermove",mvBD);
 document.addEventListener("pointerup",e=>{if(!BD)return;const b=BD;BD=null;b.g.remove();document.body.classList.remove("bdragging");document.querySelectorAll("#cityBody .drop.hot").forEach(d=>d.classList.remove("hot"));
@@ -509,13 +516,13 @@ function shopLvDone(n){const c=C();const first=(c.shopLv||0)<n;c.shopLv=Math.max
  party(`${L()==="es"?"TIENDA":"SHOP"} · ${L()==="es"?"NIVEL":"LEVEL"} ${n}`,`✓ ${bi(SHOPB[n-1].t)}${v?` · +${fmt(v)} 🪙`:""}`,bi(n===SHOPB.length?{en:"Now you can buy things!",es:"¡Ya puedes comprar!",cs:"Teď můžeš nakupovat!"}:shopOpen(n)?{en:"Next: "+SHOPB[n].t.en,es:"Ahora: "+SHOPB[n].t.es,cs:"Další: "+SHOPB[n].t.cs}:{en:`Level ${n+1} opens after chapter ${SGATE[n]}.`,es:`El nivel ${n+1} se abre tras el capítulo ${SGATE[n]}.`,cs:`Level ${n+1} se otevře po kapitole ${SGATE[n]}.`}),A.CRIT[n%A.CRIT.length],2800)}
 function renderShopB(){
  const c=C(),Lg=L(),n=shopLv(),cur=Math.min(n,SHOPB.length-1);
- const rows=SHOPB.map((l,i)=>{const d=n>i,isCur=i===n&&shopOpen(i),lock=i>n||!shopOpen(i);return `<div class="ccard${isCur?" main":""}${lock?" dim":""}"><div><span class="kap">${Lg==="es"?"Nivel":"Level"} ${i+1}/${SHOPB.length}${d?" · ✓":""}</span><b>${bi(l.t)}</b><span>${["Slova: zboží v obchodě","Slova: barvy (i barvy na zeď)","Věty: fráze k nakupování","Rozhovor s prodavačem – pak můžeš nakupovat"][i]}</span></div>${lock?`<span class="lockwhy">🔒 ${!shopOpen(i)?`po kapitole ${SGATE[i]}`:`nejdřív level ${i}`}</span>`:`<button class="btn${d?" ghost":""}" data-act="shopl-${i}">${d?`🔁 ${ui("practice")}`:bi({en:"Start",es:"Empezar",cs:"Začít"})}</button>`}</div>`}).join("");
+ const rows=SHOPB.map((l,i)=>{const d=n>i,isCur=i===n&&shopOpen(i),lock=i>n||!shopOpen(i);return `<div class="ccard${isCur?" main":""}${lock?" dim":""}"><div><span class="kap">${Lg==="es"?"Nivel":"Level"} ${i+1}/${SHOPB.length}${d?" · ✓":""}</span><b>${bi(l.t)}</b><span>${["Slova: zboží v obchodě","Slova: barvy (i barvy na zeď)","Věty: fráze k nakupování","Rozhovor s prodavačem – pak můžeš nakupovat"][i]}</span></div>${lock?`<span class="lockwhy">🔒 ${!shopOpen(i)?`${unlockTxt(SGATE[i])}`:`nejdřív level ${i}`}</span>`:`<button class="btn${d?" ghost":""}" data-act="shopl-${i}">${d?`🔁 ${ui("practice")}`:bi({en:"Start",es:"Empezar",cs:"Začít"})}</button>`}</div>`}).join("");
  body().innerHTML=`${topHead(Lg==="es"?"La tienda":"The shop","Obchod",n>=SHOPB.length?coinPill():"")}
  <div class="shopk small2"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi(n>=SHOPB.length?{en:"Welcome back! Do you want to buy something?",es:"¡Bienvenido! ¿Quiere comprar algo?",cs:"Vítej zpátky! Chceš si něco koupit?"}:{en:"Hello! First learn the words, then you can buy.",es:"¡Hola! Primero aprende las palabras, luego puedes comprar.",cs:"Ahoj! Nejdřív se nauč slova, pak můžeš nakupovat."})}</div></div>
  <div class="cards">${rows}</div>
  <button class="btn ghost wide" data-act="store-open" style="margin-top:10px">🛍️ ${bi({en:"Look around the shop",es:"Mirar la tienda",cs:"Prohlédnout obchod"})}</button>`;
 }
-function startShopLevel(i){const c=C();if(i>shopLv())return;if(!shopOpen(i))return A.toast(`🔒 Level ${i+1} se otevře po kapitole ${SGATE[i]} v hlavní budově`);
+function startShopLevel(i){const c=C();if(i>shopLv())return;if(!shopOpen(i))return A.toast(`🔒 Level ${i+1}: ${unlockTxt(SGATE[i])}`);
  if(SHOPB[i].conv)return converse(FURN.plant,()=>shopLvDone(SHOPB.length),true);
  const src=shopSrc(i);c.learned=c.learned||{};startBLesson(src,!c.learned[src.key]&&!src.lv.w.some(x=>st(x.id).c>0))}
 function renderMap(){
@@ -534,8 +541,11 @@ function renderMap(){
    <div class="pre">${nw.map(i=>`<span class="pchip">${pic(i.pic)}<i>${"●".repeat(Math.min(st(i.id).c,NEED))}${"○".repeat(NEED-Math.min(st(i.id).c,NEED))}</i></span>`).join("")}</div></div>
    ${pend?`<span class="small">Nejdřív dokonči úkol výš.</span>`:`<button class="btn" data-go="lesson">${ui(nw.some(i=>st(i.id).c)?"next":"start")}</button>`}</div>`);
  }else cards.push(`<div class="ccard"><div><span class="kap">A1 ✓</span><b>${bi({en:"Level A1 complete!",es:"¡Nivel A1 completado!",cs:"Úroveň A1 hotová!"})}</b><span>Další úroveň připravujeme. Zatím procvičuj v budovách.</span></div><button class="btn" data-go="practice">${ui("practice")}</button></div>`);
- const hint=picking?`<div class="buildhint"><span class="e">${PIC[pk.id]}</span><div><b>${bi({en:`New building: ${pk.en}!`,es:`Nuevo edificio: ${pk.es}!`,cs:`Nová budova: ${pk.id==="zoo"?"zoo":"obchod"}!`})}</b>Přetáhni ji z panelu budov na volné místo na mapě.</div></div>`:"";
- body().innerHTML=`${hint}<div class="citylay"><div><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
+ const hint=picking?`<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({en:`New building: ${pk.en}!`,es:`Nuevo edificio: ${pk.es}!`,cs:`Nová budova: ${pk.id==="zoo"?"zoo":"obchod"}!`})}</b>Přetáhni ji odsud nebo z panelu budov na volné místo na mapě, nebo na volné místo klepni.</div></div>`:"";
+ body().innerHTML=`${hint}<div class="citylay"><div><div class="mapbox"><div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
+ const ms=$("#cityBody .mapscroll");if(ms){const m0=ms.scrollWidth-ms.clientWidth;if(m0>0)ms.scrollLeft=MAPX==null?(MOX+MS*200)/MW*ms.scrollWidth-ms.clientWidth/2:MAPX*m0;
+  const upd=()=>{const m=ms.scrollWidth-ms.clientWidth;MAPX=m>0?ms.scrollLeft/m:null;$("#cityBody .mapnav.l").disabled=ms.scrollLeft<4;$("#cityBody .mapnav.r").disabled=ms.scrollLeft>m-4};ms.addEventListener("scroll",upd,{passive:true});upd();
+  document.querySelectorAll("#cityBody [data-mnav]").forEach(b=>b.onclick=()=>ms.scrollBy({left:+b.dataset.mnav*ms.clientWidth*.6,behavior:"smooth"}))}
  requestAnimationFrame(layoutChips);
  if(c.unfog)setTimeout(()=>{c.unfog=false;save()},1700);
 }
@@ -559,7 +569,9 @@ document.addEventListener("click",e=>{
  if(a==="zoo"){view="zoo";return render()}
  if(a==="help")return showHelp();
  if(a==="feed")return petModal();
- if(a.startsWith("tlock-")){const[,k,i]=a.split("-");return A.toast(`🔒 Level ${+i+1} se otevře po kapitole ${TGATE[k][+i]} v hlavní budově`)}
+ if(a.startsWith("plotlock-")){const k=+a.slice(9);if(OUTER[k]){const pl=PLOTS.find(p=>p.id===OUTER[k].id);return A.toast(`🔒 ${PIC[pl.id]} ${pl[L()]}: ${unlockTxt(OUTER[k].ch)}`)}
+  const nx=PLOTS.filter(pl=>slots()[pl.id]==null).sort((a,b)=>needLv(a)-needLv(b))[0];return A.toast(nx&&needLv(nx)<99?`🔒 Tady může stát ${PIC[nx.id]} ${nx[L()]}. ${unlockTxt(needLv(nx))}.`:"🔒 Tady vyroste další budova – brzy.")}
+ if(a.startsWith("tlock-")){const[,k,i]=a.split("-");return A.toast(`🔒 Level ${+i+1}: ${unlockTxt(TGATE[k][+i])}`)}
  if(a==="tomap"){view="map";return render()}
  if(a==="go-store")return goWalk("store");
  if(a==="shopb-go2"){view="shopb";return render()}
@@ -1115,7 +1127,7 @@ const tDone=(k,i)=>!!(C().quiz||{})[tKey(k,i)];
 const TGATE={living:[1,2,3,4,6],body:[1,4,4,5,6],pet:[4,4,4,5,6],zoo:[1,2,3,4,5,6,7]};
 const tOpen=(k,i)=>tDone(k,i)||(TGATE[k][i]||1)<=(C().ch||0);
 function tLim(k){const first=TOPIC[k].findIndex((_,i)=>!tDone(k,i));let lim=first<0?TOPIC[k].length-1:first;while(lim>0&&!tOpen(k,lim))lim--;return lim}
-function lockCard(k){const i=tCur(k);if(tOpen(k,i))return false;$("#game").innerHTML=`<div class="ccard lockc big"><div><b>🔒 ${bi({en:"Not yet",es:"Todavía no",cs:"Zatím zamčeno"})}</b><span>Tohle se otevře po kapitole ${TGATE[k][i]} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn" data-go="tomap">← ${bi({en:"Map",es:"Mapa",cs:"Mapa"})}</button></div>`;return true}
+function lockCard(k){const i=tCur(k);if(tOpen(k,i))return false;$("#game").innerHTML=`<div class="ccard lockc big"><div><b>🔒 ${bi({en:"Not yet",es:"Todavía no",cs:"Zatím zamčeno"})}</b><span>${unlockTxt(TGATE[k][i])} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn" data-go="tomap">← ${bi({en:"Map",es:"Mapa",cs:"Mapa"})}</button></div>`;return true}
 function tCur(k){const c=C();c.tsel=c.tsel||{};const lim=tLim(k);let s=c.tsel[k];if(s==null||s>lim)s=lim;return s}
 function tChips(k){const cur=tCur(k),first=TOPIC[k].findIndex((_,i)=>!tDone(k,i)),Lg=L();
  return `<div class="chips tchips">${TOPIC[k].map((t,i)=>{const open=first<0||i<=first;return `<button class="chip${i===cur?" on":""}" ${open?`data-act="tsel-${k}-${i}"`:"disabled"}>${tDone(k,i)?"✓":open?"":"🔒"} ${i+1}. ${esc(t.t[Lg])}</button>`}).join("")}</div>`}
@@ -1125,7 +1137,7 @@ function topHead(title,cs,extra=""){return `<div class="thead"><button class="ib
 function lvNav(k){const cur=tCur(k),N=TOPIC[k].length,lim=tLim(k),T=TOPIC[k][cur],Lg=L(),d=tDone(k,cur),nx=cur+1<N&&!tOpen(k,cur+1);
  const nums=TOPIC[k].map((_,i)=>{const o=tOpen(k,i)&&i<=lim,dn=tDone(k,i);return `<button class="lvb${dn?" ok":""}${i===cur?" cur":""}${o?"":" lk"}" data-act="${o?`tsel-${k}-${i}`:`tlock-${k}-${i}`}" aria-label="Level ${i+1}">${o?(dn?"✓":i+1):"🔒"}</button>`}).join("");
  const right=cur<lim?`data-act="tsel-${k}-${cur+1}"`:cur+1<N?`data-act="tlock-${k}-${cur+1}"`:"disabled";
- return `<div class="lvnav"><button class="ib" ${cur>0?`data-act="tsel-${k}-${cur-1}"`:"disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg==="es"?"Nivel":"Level"} ${cur+1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b><small>${esc(T.t.cs)}</small><span class="rw">${d?"✓":tOpen(k,cur)?"🎁 20 🪙":""}</span></div><div class="lvbs">${nums}</div></div><button class="ib${cur>=lim&&cur+1<N?" lkb":""}" ${right} aria-label="Další level">${cur<lim||cur+1>=N?"›":"🔒"}</button></div>${d&&cur===lim&&nx?`<div class="lockban"><span class="e">🔒</span><div><b>Level ${cur+2} je zatím zamčený</b><span>Otevře se po <b>kapitole ${TGATE[k][cur+1]}</b> v hlavní budově. Tam se naučíš gramatiku, kterou bude level potřebovat.</span></div><button class="btn sm" data-go="tomap">🏛️ ${bi({en:"Main building",es:"Edificio principal",cs:"Hlavní budova"})}</button></div>`:""}`}
+ return `<div class="lvnav"><button class="ib" ${cur>0?`data-act="tsel-${k}-${cur-1}"`:"disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg==="es"?"Nivel":"Level"} ${cur+1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b><small>${esc(T.t.cs)}</small><span class="rw">${d?"✓":tOpen(k,cur)?"🎁 20 🪙":""}</span></div><div class="lvbs">${nums}</div></div><button class="ib${cur>=lim&&cur+1<N?" lkb":""}" ${right} aria-label="Další level">${cur<lim||cur+1>=N?"›":"🔒"}</button></div>${d&&cur===lim&&nx?`<div class="lockban"><span class="e">🔒</span><div><b>Level ${cur+2} je zatím zamčený</b><span><b>${unlockTxt(TGATE[k][cur+1])}</b> v hlavní budově. Tam se naučíš gramatiku, kterou bude level potřebovat.</span></div><button class="btn sm" data-go="tomap">🏛️ ${bi({en:"Main building",es:"Edificio principal",cs:"Hlavní budova"})}</button></div>`:""}`}
 const FURN={
  sofa:{price:80,cs:"pohovka",cs4:"pohovku",en:["sofa","couch"],es:["sofá"],esA:"un",esD:"el",g:[16,185,138,56]},
  tv:{price:120,cs:"televize",cs4:"televizi",en:["TV","television"],es:["televisión","tele"],esA:"una",esD:"la",g:[146,90,68,50]},
