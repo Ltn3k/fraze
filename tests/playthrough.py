@@ -118,7 +118,7 @@ async def open_view(pg, act):
 
 
 async def do_building(pg, k):
-    act = {"living": "house", "body": "me", "zoo": "zoo", "pet": "pet", "shop": "shop"}[k]
+    act = {"living": "house", "body": "me", "zoo": "zoo", "pet": "pet", "shop": "shop", "farm": "farm"}[k]
     await open_view(pg, act)
     if k == "shop":
         # obchod: klikni na aktuální level a projdi ho

@@ -563,6 +563,22 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
  .citylay .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
  .citylay .cards .ccard{margin:0}
 }
+
+/* ── ekonomika a farma ── */
+.ratepill{border:0;background:#1d8a4c;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:6px 10px;margin-right:6px}
+.ratepill::before{content:"🪙 "}
+.mcoin{position:absolute;translate:-50% -50%;pointer-events:auto;border:0;border-radius:99px;padding:4px 9px;font-weight:800;font-size:12px;background:linear-gradient(180deg,#ffe27a,#ffc400);color:#5a3d00;box-shadow:0 0 0 2px #fff,0 6px 14px -4px rgba(0,0,0,.45);animation:bob 2.4s ease-in-out infinite}
+.ecobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px}
+.st{color:#f5a400;letter-spacing:1px;font-size:15px}
+.ecot{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+.ecot th,.ecot td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.ecot th{font-size:12px;color:var(--mute)}
+.ecof{font-size:13.5px;line-height:1.6;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}
+.farmc .field{display:flex;gap:12px;align-items:center;margin:8px 0}
+.farmc .fe{font-size:26px;min-width:52px;text-align:center}
+.farmc .field b{display:block}.farmc .field small{color:var(--mute)}
+.farmc .field .btn{margin-left:auto}
+.sowrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -651,7 +667,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300036</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300049</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -669,8 +685,8 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11300036"></script>
-<script src="words.js?v=11300036"></script>
+<script src="data.js?v=11300049"></script>
+<script src="words.js?v=11300049"></script>
 <script>
 {
 // ── data ──
@@ -1049,8 +1065,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11300036"></script>
-<script src="city.js?v=11300036"></script>
-<script src="dict.js?v=11300036"></script>
+<script src="curriculum.js?v=11300049"></script>
+<script src="city.js?v=11300049"></script>
+<script src="dict.js?v=11300049"></script>
 </body>
 </html>

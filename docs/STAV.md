@@ -19,5 +19,6 @@ Web: https://ltn3k.github.io/fraze/ · Repozitář: Ltn3k/fraze · Výchozí sta
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 30. 11. – Z-01 až Z-07: nová široká mapa vesnice s odkrýváním parcel a posouváním na telefonu, lidské texty u zámků, ekonomika (příjem/h, sklad mincí 24 h, údržba, jídlo, doprava „ruce“), hodnocení budov ⭐ s mírným úpadkem a „Vítej zpět“, nová budova Farma (3 levely, výsev a sklizeň). Z-08 až Z-10 zatím nezačaté (Z-08 má základ v ekonomice).
 - 29. 11. – opravy z 1. beta testu: správný počet otázek v testu, tipy (yes/no, how many, was/were), věty bez neprobraných slov (white, nose), ikony před/za, kvíz domu až po kap. 6, štítky na mapě se nepřekrývají, panel budov v mřížce, název „Me“ jednotně, oznámení po kap. 6, scény na monitoru menší
 - 29. 11. – reset hry od nuly, automatický beta test, kapitola 3 přepracována (my/oni, zápor, množné číslo)
