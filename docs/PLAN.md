@@ -30,7 +30,20 @@
 
 Odhad rozsahu: A1 10 kapitol (hotovo), A2 asi 12, B1 asi 14, tedy celkem kolem 36 kapitol a 22–25 budov.
 
-## Ekonomika (návrh 30. 11., k potvrzení)
+## Ekonomika (schváleno 30. 11.)
+
+### Model a startovní čísla (vývoj je může doladit, poměry ať zůstanou)
+- **Populace:** každá budova má zaměstnance. Vesnice 2–3 na budovu, městečko 4–6, B1 8 a víc. Dům přidá obyvatele. Populace P = součet všech.
+- **Spotřeba jídla:** 1 jednotka na obyvatele a den. Denní potřeba je tedy P.
+- **Farma:** úroveň 1 dá 12 jednotek za sklizeň. Sklízet jde každé 4 hodiny a pole pojme nejvýš 2 nesklizené sklizně. Pak farma stojí. Každý výsev stojí semínka (5 mincí). Rozšíření farmy (pole, zvířata, úrovně) zvyšuje výnos.
+- **Kapacita dopravy** (jednotek za den): ruce 10 → trakař 25 → povoz 60 → autobus/vlak 200 → loď 500. Doručí se nejvýš tolik, kolik doprava uveze.
+- **Pokrytí jídlem:** c = min(1, doručeno / potřeba). Násobitel příjmu celého města = 0,5 + 0,5·c. Hlad tedy sníží příjem nejvýš na polovinu, nikdy na nulu.
+- **Příjem budovy za hodinu:** základ × (⭐/3) × násobitel jídla. Základy: Market 6, Café 5, Shop 4, Zoo 3. Dům a Farma nevydělávají, dávají obyvatele a jídlo.
+- **Pravidelné výdaje:** semínka + údržba budov (10 % denního základu budovy). Když dojdou mince, výdaje se pozastaví. Žádné dluhy.
+- **Růst cen:** každá další budova stojí 1,5× víc než předchozí. Vylepšení na úroveň 2 stojí 2× cenu budovy, na úroveň 3 4×. Budovy ve vnějším okruhu mají víc zaměstnanců, takže s nimi roste spotřeba jídla. Proto je potřeba investovat do farmy a dopravy dřív, než se město rozšíří.
+- **Ukazatel produkce:** v liště je vidět „🪙 +X/h“. Klepnutím se otevře seznam budov s příjmem/h, ⭐, údržbou a zaměstnanci. Dole je řádek Jídlo (vyrobeno / doručeno / potřeba) a Doprava (kapacita), aby bylo jasné, co brzdí.
+
+### Princip
 
 **Koloběh:** Farma vyrábí suroviny (ovoce, zelenina, mléko, vejce…) a hráč je musí pravidelně **sklízet**. Sklizeň je krátký úkol: pojmenovat, co sklízí. Doprava suroviny rozváží do Marketu a Café. Obchody prodávají a obsluhují zakázky. Každá budova vydělává **mince za hodinu = základ × hodnocení ⭐ × doprava**.
 
