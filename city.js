@@ -211,7 +211,7 @@ function siteArt(){return `<polygon points="-34,2 0,-14 38,2 4,18" fill="rgba(40
 function pad(){return `<g pointer-events="none"><ellipse cx="0" cy="2" rx="40" ry="28" fill="url(#gpad)" filter="url(#gblur)"/>${[[-22,-6],[18,14],[26,-8],[-14,16]].map(([x,y])=>`<path d="M${x} ${y}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}</g>`}
 function lotArt(){return `<polygon points="-34,0 0,-16 38,0 4,16" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 3"/><g opacity=".28" transform="translate(-4,6) scale(.7)">${bld({w:50,h:28,wall:"#fff",side:"#e8f2dc",roof:"#fff",roofS:"#e8f2dc"})}</g>`}
 
-// parcely na podkladu img/map.webp?v=11292242 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
+// parcely na podkladu img/map.webp?v=11292247 (px obrázku 1024); 0–5 uvnitř hradeb, 6–7 venku
 const SLOTP=[[512,222],[795,342],[800,597],[512,717],[220,597],[225,347],[700,900],[118,112]];
 const sp=k=>[SLOTP[k][0]*400/1024,SLOTP[k][1]*400/1024];
 const IMPL=["zoo","shop"],PIC={zoo:"🦁",shop:"🏪",market:"🧺",bus:"🚌",cafe:"☕",school:"🏫",doctor:"🩺",station:"🚉"};
@@ -238,7 +238,7 @@ function walkSVG(p,c){
 }
 function mapSVG(pick,walkTo){
  const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
- out.push(`<image href="img/map.webp?v=11292242" width="400" height="400"/>`);
+ out.push(`<image href="img/map.webp?v=11292247" width="400" height="400"/>`);
  PLOTS.forEach(pl=>{const k=S_[pl.id];if(k==null)return;const[x,y]=sp(k),T=`transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
   if(pl.id==="zoo"){const n=TOPIC.zoo.filter((_,i)=>tDone("zoo",i)).length;out.push(`<g class="tap" data-act="zoo" ${T}>${pad()}<g transform="translate(0,14) scale(1.35)">${zooArt()}</g></g>`)}
   else if(pl.id==="shop"&&c.b.shop)out.push(`<g class="tap" data-act="shop" ${T}>${pad()}<g transform="translate(-4,16) scale(.85)">${SHOP(shopLbl())}</g></g>`);
@@ -348,8 +348,10 @@ function guideHTML(first){const en=L()!=="es",lng=en?"anglicky":"španělsky";
  <h3>🧠 Jak probíhá level</h3><div class="flow"><span>1 Uč se</span><span>2 Spoj</span><span>3 Slož</span><span>4 Napiš</span></div><p>Nové slovo uvidíš a uslyšíš, spojíš ho s překladem, u vět skládáš slova a nakonec píšeš. Každá položka musí být <b>2× správně</b>. Podruhé už se kontroluje přesněji (otazník u otázky${en?"":", diakritika"}).</p>
  <h3>👆 Ovládání</h3><ul><li><b>Podrž</b> český text = nápověda se správnými variantami (bez odměny).</li><li>Správná odpověď blikne zeleně a samo se pokračuje.</li><li><b>‹ ›</b> nahoře přepínají levely budovy, <b>?</b> vysvětlí aktuální obrazovku.</li><li>Tlačítka jsou ${lng} s malým českým překladem, který po kapitole 6 zmizí.</li></ul>
  <h3>🪙 Mince a stavění</h3><p>Za levely dostáváš mince (opakování dává méně). Po kapitolách se odemykají nové budovy: v panelu budov se rozzáří a ty je <b>přetáhneš na volné místo na mapě</b>. V obchodě nakoupíš nábytek a barvy.</p>
- <button class="btn wide" id="hok" style="margin-top:16px">${first?ui("start"):"OK"}</button></div>`}
-function showGuide(then){openModal(guideHTML(!A.S.guideSeen),b=>b.querySelector("#hok").onclick=()=>{A.S.guideSeen=1;save();closeModal();then&&then()})}
+ <button class="btn wide" id="hok" style="margin-top:16px">${first?ui("start"):"OK"}</button>${first?"":`<button class="btn ghost wide" id="greset" style="margin-top:8px">🔄 Začít hru úplně od začátku</button>`}</div>`}
+function showGuide(then){openModal(guideHTML(!A.S.guideSeen),b=>{b.querySelector("#hok").onclick=()=>{A.S.guideSeen=1;save();closeModal();then&&then()};const r=b.querySelector("#greset");if(r)r.onclick=askReset})}
+function askReset(){openModal(`<h2>🔄 Začít od začátku?</h2><p>Smaže se celý postup ve hře (${L()==="es"?"španělština":"angličtina"}): kapitoly, budovy, mince, mazlíček, jméno i postava. Začneš úplně od nuly – úvodem, průvodcem a zadáním jména. Frázový trenér a slovník zůstanou beze změny.</p><div class="row2"><button class="btn ghost" data-close>Zrušit</button><button class="btn danger" id="rgo">Smazat a začít znovu</button></div>`,b=>b.querySelector("#rgo").onclick=resetGame)}
+function resetGame(){const S=A.S;if(S.city2)delete S.city2[L()];delete S.cityP;delete S.guideSeen;if(S.helpSeen)delete S.helpSeen[L()];save();clearTimeout(nextT);LS=null;TS=null;view="map";closeModal();render();window.scrollTo({top:0});A.toast("Hra začíná od nuly")}
 // ── panel budov: odemčené se rozzáří a přetáhnou se na mapu ──
 function bstate(pl){if(slots()[pl.id]!=null)return"done";if(avail(pl))return"ready";return"lock"}
 function bpanelHTML(){const Lg=L();
@@ -413,8 +415,8 @@ function devStep(){const c=C();
 function devBar(){let b=$("#devbar");if(!DEV()){if(b)b.remove();document.body.classList.remove("devon");return}
  if(!b){b=document.createElement("div");b.id="devbar";document.body.appendChild(b)}
  document.body.classList.add("devon");
- b.innerHTML=`<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button>`;
- b.querySelectorAll("[data-dev]").forEach(x=>x.onclick=()=>{const v=x.dataset.dev;if(v==="off")return devToggle();if(v==="step")return devStep();devMove(+v)})}
+ b.innerHTML=`<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button>`;
+ b.querySelectorAll("[data-dev]").forEach(x=>x.onclick=()=>{const v=x.dataset.dev;if(v==="off")return devToggle();if(v==="reset")return askReset();if(v==="step")return devStep();devMove(+v)})}
 function devToggle(){const S=A.S;
  if(S.dev){S.dev=false;save();A.toast("Vývojářský režim vypnut");return render()}
  openModal(`<h2>🛠 Vývojářský režim</h2><p>Opravdu chceš přejít do vývojářské verze? Nahoře se objeví lišta se šipkami pro přechod mezi levely a tlačítko ⏭ pro přeskočení kroku.</p><div style="display:flex;gap:8px"><button class="btn ghost" data-close style="flex:1">Ne</button><button class="btn" id="devYes" style="flex:1">Ano, zapnout</button></div>`,b=>b.querySelector("#devYes").onclick=()=>{S.dev=true;save();closeModal();render()})}
