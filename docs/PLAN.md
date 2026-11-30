@@ -86,7 +86,7 @@ Za mince se **nikdy nekupuje postup v jazyce**. Nová látka se odemyká jen uč
 
 ## Farma – vlastní scéna (návrh 30. 11.)
 
-Pozadí `img/farma.webp` (2688×1520, 16:9) ve stejném stylu jako mapa: stodola, statek, ohrada na zvířata s napajedlem, studna, sad s mladými stromky a **8 prázdných polí** ve dvou řadách po čtyřech.
+Pozadí `img/farma.webp` (2688×1520, 16:9) ve stejném stylu jako mapa: stodola, statek, **dvě ohrady** (krávy a ovce, každá s napajedlem), studna, sad s mladými stromky a **8 prázdných polí** ve dvou řadách po čtyřech.
 
 **Jednotky:** jídlo se počítá v **porcích**. Jeden obyvatel sní 1 porci za 4 h, tedy 6 porcí za den. V horní liště přibude **👥 počet obyvatel** vedle 🪙 +X/h. Přehled ukazuje vše za 4 h a za den.
 
@@ -103,13 +103,17 @@ Pozadí `img/farma.webp` (2688×1520, 16:9) ve stejném stylu jako mapa: stodola
 | 1 | farma L1 (po kap. 3) | potatoes, carrots, corn, apples (sad) | 5 🪙 | 4 h | 8 porcí | 2 |
 | 2 | farma L2 | tomatoes, beans, cabbage, strawberries | 10 🪙 | 6 h | 18 porcí | 3 |
 | 3 | farma L3 | pumpkins, onions, pears, **skleník**: bananas, pineapples | 20 🪙 | 8 h | 36 porcí | 4,5 |
-| zvířata | ohrada/stodola | hens → eggs, cows → milk, (později sheep → wool, bees → honey) | krmivo 8 🪙 | 4 h | 10 porcí | – |
+| zvířata | ohrada 1: krávy | cow → milk (vyšší levely: butter, cheese) | krmivo 8 🪙 | 4 h | 10 porcí | – |
+| zvířata | ohrada 2: ovce | sheep → wool (není jídlo, prodává se do Shopu na oblečení → mince), lamb | krmivo 8 🪙 | 6 h | 6 klubek vlny | – |
+| zvířata | stodola (volitelně) | hens → eggs | krmivo 5 🪙 | 4 h | 8 porcí | – |
 
 Vyšší plodiny mají lepší výnos na pole, a protože polí je málo, vyplatí se přesazovat.
 
 **Rovnováha (kontrola):** vesnice se všemi 6 budovami má asi 14 obyvatel, tedy 84 porcí za den. 4 pole s úrovní 1 sklízená 2–3× denně dají asi 80 porcí za den. Se zvířaty nebo plodinami úrovně 2 je jídla dost. Vnější okruh pak spotřebu zhruba zdvojnásobí, takže je nutné víc polí, vyšší plodiny a lepší doprava.
 
 **Doprava se musí přepočítat na porce:** dnešní kapacita (10/25/60 za den) je na nový model malá. Nově: košík 40 → trakař 100 → povoz 250 → autobus a vlak 800 → loď 2000 porcí za den.
+
+**Hospodářská zvířata jsou jen na farmě**, v zoo jen divoká a exotická zvířata (fox, bear, deer, lion, monkey…). Slova se neopakují a slepice se uzná jako „hen“ i „chicken“. Zvířata se nesejí, ale **krmí**. Krmivo stojí mince a výnos je mléko, vlna nebo vejce.
 
 **Učení je základ:**
 - každá plodina má kartičku s obrázkem, anglickým slovem v jednotném i množném čísle a jednou větou ze známé gramatiky („Potatoes grow in the ground.“)
