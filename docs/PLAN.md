@@ -88,6 +88,8 @@ Za mince se **nikdy nekupuje postup v jazyce**. Nová látka se odemyká jen uč
 
 Pozadí `img/farma.webp` (2688×1520, 16:9) ve stejném stylu jako mapa: stodola, statek, **dvě ohrady** (krávy a ovce, každá s napajedlem), studna, sad s mladými stromky a **8 prázdných polí** ve dvou řadách po čtyřech.
 
+Na telefonu na výšku se použije `img/farma-vyska.webp` (1520×2688, 9:16), kde je stejná farma uspořádaná pod sebou: pole ve 4 řadách po 2.
+
 **Jednotky:** jídlo se počítá v **porcích**. Jeden obyvatel sní 1 porci za 4 h, tedy 6 porcí za den. V horní liště přibude **👥 počet obyvatel** vedle 🪙 +X/h. Přehled ukazuje vše za 4 h a za den.
 
 **Pole:**
