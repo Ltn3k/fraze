@@ -600,10 +600,22 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 @media(min-width:760px){.farmscene{margin:0 0 8px}.farmscene .fsvg{border-radius:18px;max-width:calc((100vh - 140px)*1344/760);margin:0 auto}}
 .fld{cursor:pointer}.fld:hover rect:first-child{fill:rgba(255,255,255,.12)}
 .wcard{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px;margin:8px 0}
-.wcard .we{font-size:44px}.wcard b{font-size:18px}.wcard small{display:block;color:var(--mute)}.wcard i{display:block;margin-top:4px;font-size:14px}
+.wcard .we{font-size:44px;flex:none}.wcard b{font-size:18px}.wcard small{display:block;color:var(--mute)}.wcard i{display:block;margin-top:4px;font-size:14px}
 .sowlist{display:grid;gap:8px;margin:10px 0}
 .sowb{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;color:var(--ink)}
 .sowb .we{font-size:28px}.sowb b{display:block}.sowb small{display:block;color:var(--mute)}.sowb .sm{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}.sowb em{color:#c0392b;font-style:normal;display:block}
+
+/* ── zoo: karty zvířat ── */
+.zcard .zch{display:flex;gap:12px;align-items:center;margin-bottom:8px}.zcard .zch .we{font-size:46px}.zcard .zch b{font-size:20px;display:block}.zcard .zch small{color:var(--mute)}
+.zcard .zbd{margin-left:auto;font-size:26px}
+.ztag{background:#fff1c2;color:#7a5200;border-radius:8px;padding:1px 6px;font-weight:700}
+.zrow{border-radius:12px;padding:8px 10px;margin:6px 0;background:var(--soft)}
+.zrow b{display:block;font-size:15px}.zrow small{display:block;color:var(--mute);font-size:12.5px}
+.zrow.todo{background:#fff6d1;box-shadow:inset 0 0 0 2px #ffd23f}.zrow.todo .btn{margin-top:6px}
+.zrow.lk{color:var(--mute);font-size:13px;background:transparent;border:1px dashed var(--line)}
+.zrow u{text-decoration:none;color:#c0392b;letter-spacing:2px}
+.ecot tr.sub td{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding-top:0}
+.sowb.bad{box-shadow:inset 0 0 0 2px #e0614f}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -692,7 +704,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300149</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300743</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -710,8 +722,8 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11300149"></script>
-<script src="words.js?v=11300149"></script>
+<script src="data.js?v=11300743"></script>
+<script src="words.js?v=11300743"></script>
 <script>
 {
 // ── data ──
@@ -1090,8 +1102,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11300149"></script>
-<script src="city.js?v=11300149"></script>
-<script src="dict.js?v=11300149"></script>
+<script src="curriculum.js?v=11300743"></script>
+<script src="city.js?v=11300743"></script>
+<script src="dict.js?v=11300743"></script>
 </body>
 </html>

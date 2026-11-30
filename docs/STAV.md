@@ -19,6 +19,7 @@ Web: https://ltn3k.github.io/fraze/ · Repozitář: Ltn3k/fraze · Výchozí sta
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 30. 11. – Z-22 zoo jako scéna s 8 výběhy, nákupem zvířat a ekonomikou návštěvníků a krmení; Z-23 informační karty zvířat rostoucí po kapitolách (+10 % návštěvníků za hotovou kartu). Z-10 za co utrácet (vylepšení budov, výzdoba náměstí, správce na dovolenou).
 - 30. 11. – Z-03 oprava (cíle ≥ 48 px, šipky, otočení), Z-12 zoo L1 Les, Z-13–Z-15 farma jako scéna (8 polí, střídání plodin, zkažení, zvířata s krmením, kartičky slov), Z-16 porce a 👥 obyvatelé, Z-17 opakování 1× denně za odměnu, Z-18 panel budov pod mapou, Z-19 texty, Z-20 průvodce ekonomikou, Z-21 drobnosti osnovy. Z-10 zatím nezačaté.
 - 30. 11. – Z-11 nové pořadí budov (Trh po kap. 2 s barvami a cenami, Farma po kap. 3, Obchod po kap. 5 s novými levely), Z-08 nákup dopravy (trakař, povoz) a postavička na okružní cestě, Z-09 zakázky u Trhu a Zoo s bublinou ❗. Z-10 zatím nezačaté.
 - 30. 11. – Z-01 až Z-07: nová široká mapa vesnice s odkrýváním parcel a posouváním na telefonu, lidské texty u zámků, ekonomika (příjem/h, sklad mincí 24 h, údržba, jídlo, doprava „ruce“), hodnocení budov ⭐ s mírným úpadkem a „Vítej zpět“, nová budova Farma (3 levely, výsev a sklizeň). Z-08 až Z-10 zatím nezačaté (Z-08 má základ v ekonomice).
