@@ -27,7 +27,7 @@ JS = r"""() => {
  for (const key of Object.keys(D.TOPIC)) D.TOPIC[key].forEach((T, i) => {
    const tg = T.targets; let targets = typeof tg === "function" ? tg(k) : tg; if (typeof targets === "function") targets = targets(c); targets = targets || [];
    bld.push({b: key, i: i+1, gate: D.TGATE[key][i] || 1, t: (T.t && (T.t.cs || T.t.en)) || "kvíz",
-     words: targets.map(x => x.en), pl: D.levelPlurals ? D.levelPlurals(T, 'en').map(e => e.pl) : [], tk: targets.map(x => ({k: x.k, en: x.en, es: x.es})),
+     words: targets.map(x => x.en), pl: D.levelPlurals ? D.levelPlurals(T, 'en').map(e => e.pl) : [], pl_es: D.levelPlurals ? D.levelPlurals(T, 'es').map(e => e.pl) : [], tk: targets.map(x => ({k: x.k, en: x.en, es: x.es})),
      sents_es: (T.sents || []).map(s => ({cs: v(s.cs), es: first(s.es)})),
      sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en), tip: (s.n && s.n.en) || ""})),
      qa: (T.qa || []).map(q => { const Q = v(q.q) || {}; const a = v(q.a) || {}; const ae = v(a.en);
@@ -196,6 +196,45 @@ def plural_issues(D):
             for w in re.findall(r"[a-záéíóúñü]+", (s["es"] or "").lower()):
                 if w in esmap and x["gate"] < PL_CH:
                     issues.append(("množné es", where, s["es"], s["cs"], [f"{w} ({esmap[w][1]}) – budova s branou < 3"]))
+                elif w in esmap and tks and x["b"] != "zoocard" and w not in x.get("pl_es", []):
+                    issues.append(("množné es", where, s["es"], s["cs"], [f"{w} ({esmap[w][1]}) – level neukazuje obě podoby"]))
+    # španělsky i v hlavní budově před kap. 3 L2
+    for l in D["main"]:
+        if not before(l["ch"], l["li"]): continue
+        for it in l["items"]:
+            for w in re.findall(r"[a-záéíóúñü]+", (it.get("es") or "").lower()):
+                if w in esmap:
+                    issues.append(("množné es", f"kap. {l['ch']} · L{l['li']} {l['t']}", it.get("es"), it["cs"], [f"{w} ({esmap[w][1]}) – množné číslo se učí v kap. 3"]))
+    return issues
+
+
+# ── Z-63 přídavné jméno před podstatným jménem až po kap. 6 ──
+ADJ_CH = 6
+ADJ = {"red", "blue", "green", "yellow", "orange", "brown", "black", "white", "pink", "purple", "grey", "gray",
+       "big", "small", "little", "long", "short", "tall", "new", "old", "young", "nice", "beautiful", "pretty", "happy", "sad",
+       "hot", "cold", "fast", "slow", "good", "bad", "funny", "cute", "dirty", "clean", "heavy", "light", "strong"}
+
+
+def adj_issues(D):
+    issues = []
+    nouns = en_nouns(D)
+    plmap = {}
+    for n in nouns:
+        plmap.setdefault(en_plural(n)[0], n)
+    isnoun = lambda w: w in nouns or w in plmap or w in PLURALIA
+    def hits(text):
+        tk = [w.lower() for w in toks(text or "")]
+        return [f"{a} {b}" for a, b in zip(tk, tk[1:]) if a in ADJ and isnoun(b) and b not in ADJ]
+    for l in D["main"]:
+        if l["ch"] >= ADJ_CH: continue
+        for it in l["items"]:
+            for h in hits(it["en"]):
+                issues.append(("přídavné", f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it["cs"], [f"„{h}“ – přídavné jméno před podstatným jménem až po kap. 6"]))
+    for x in D["bld"]:
+        if x["gate"] >= ADJ_CH or x["b"] == "zoocard": continue
+        for s in x["sents"]:
+            for h in hits(s["en"]):
+                issues.append(("přídavné", f"{x['b']} L{x['i']} {x['t']} (po kap. {x['gate']})", s["en"], s["cs"], [f"„{h}“ – přídavné jméno před podstatným jménem až po kap. 6"]))
     return issues
 
 
@@ -278,6 +317,7 @@ async def main():
                     issues.append(("kvíz", where, txt, q["cs"], bad))
 
     issues += plural_issues(D)
+    issues += adj_issues(D)
     lines = ["# Kontrola osnovy", "",
              "Věty, které používají slovo, jež hráč v tu chvíli ještě nepotkal (podle pořadí kapitol a bran budov).",
              "Některé nálezy můžou být v pořádku (pevné fráze, slovo vysvětlené v tipu). Posuď je.", "",

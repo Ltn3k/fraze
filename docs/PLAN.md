@@ -34,6 +34,8 @@
 | Městečko (A2) | nádraží, škola, pošta/banka, restaurace, kino/knihovna, hasiči/policie | | A2 |
 | Město (B1) | přístav (řeka), letiště, hotel, nemocnice, radnice, kanceláře, muzeum, noviny/TV | | B1 |
 
+Minulý čas slovesa být (I was, you were…) byl z kap. 10 L4 odstraněn (Z-64), patří na začátek A2.
+
 Odhad rozsahu: A1 10 kapitol (hotovo), A2 asi 12, B1 asi 14, tedy celkem kolem 36 kapitol a 22–25 budov.
 
 ## Ekonomika (schváleno 30. 11.)

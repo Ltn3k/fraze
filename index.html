@@ -697,7 +697,7 @@ body.kbd img.we{width:40px;height:40px}
 body.kbd .ktask{display:flex;align-items:center;gap:12px;margin:0 0 8px}
 body.kbd .ktask .kpic{width:80px;height:80px;border-radius:14px}body.kbd .ktask span.kpic{font-size:56px;width:auto;height:auto}
 body.kbd .ktask b{font-size:24px;line-height:1.2}
-body.kbd .stepbar,body.kbd .scene:has(~.wbox),body.kbd .scene:has(~#sl),body.kbd .wbox>p:not(.gap):not(.amsg),body.kbd .wbox .peekb,body.kbd .thead,body.kbd .gbtns,body.kbd .hud,body.kbd #sl~*,body.kbd .scene~p.small{display:none!important}
+body.kbd .stepbar,body.kbd .scene:has(~.wbox),body.kbd .scene:has(~#sl),body.kbd .wbox>p:not(.gap):not(.amsg):not(.qq),body.kbd .wbox .peekb,body.kbd .thead,body.kbd .gbtns,body.kbd .hud,body.kbd #sl~*,body.kbd .scene~p.small{display:none!important}
 body.kbd .wbox{margin-top:0;padding-top:4px}
 body.kbd .wbox .gap{font-size:20px;margin:4px 0}
 body.kbd #game,body.kbd #cityBody{padding-top:4px}
@@ -755,6 +755,11 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 .basket{position:absolute;bottom:10px;translate:-50% 0;font-size:72px;line-height:1;left:50%;pointer-events:none}
 .gend{text-align:center}.gstars{font-size:44px;letter-spacing:4px}
 .cswatch.gimg{border-radius:50%!important}
+body.kbd .wbox,body.kbd .card,body.kbd .ask,body.kbd .lcard{scroll-margin-top:76px}
+body.kbd .qq{font-size:20px;margin:4px 0}
+@media(max-height:420px){body.kbd .ktask .kpic{width:52px!important;height:52px!important}body.kbd .ktask span.kpic{font-size:40px}body.kbd .ktask b{font-size:19px}body.kbd .qq{font-size:17px}body.kbd .ktask{margin-bottom:4px}}
+.mico.todo2 span{width:24px;height:24px;background:#ff9f0a;color:#fff;font-size:12px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35)}
+.mico{overflow:visible}.micoin{position:absolute;top:38px;left:50%;translate:-50% 0;background:#ffd23f;color:#2a1d14;border-radius:999px;padding:4px 9px;font:800 13px system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);min-height:28px;display:flex;align-items:center}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -843,7 +848,7 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301714</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301731</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -861,8 +866,8 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301714"></script>
-<script src="words.js?v=11301714"></script>
+<script src="data.js?v=11301731"></script>
+<script src="words.js?v=11301731"></script>
 <script>
 {
 // ── data ──
@@ -909,8 +914,11 @@ const tierRange=t=>range(t*PER*BATCH,Math.min((t+1)*PER*BATCH,P.length));
 
 // ── porovnávání ──
 const noAcc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+// Z-63 stažené tvary = plné tvary (they're = they are, aren't = are not, he's not = he isn't = he is not)
+const UNCONTRACT=[[/\b(\w+)'s got\b/g,"$1 has got"],[/\bwon't\b/g,"will not"],[/\bcan't\b/g,"cannot"],[/\bcan not\b/g,"cannot"],[/\b(\w+)n't\b/g,"$1 not"],[/\bi'm\b/g,"i am"],[/\b(you|we|they)'re\b/g,"$1 are"],[/\b(he|she|it|that|there|what|where|who|here|how)'s\b/g,"$1 is"],[/\b(i|you|we|they)'ve\b/g,"$1 have"],[/\b(i|you|he|she|we|they)'d like\b/g,"$1 would like"],[/\b(i|you|he|she|it|we|they)'ll\b/g,"$1 will"]];
 function norm(s){
  s=(s||"").normalize("NFC").trim();
+ {let l=s.toLowerCase().replace(/[’‘`´]/g,"'");if(/'/.test(l)){UNCONTRACT.forEach(([r,b])=>{l=l.replace(r,b)});s=l}}
  const q=/[?？]/.test(s);
  const t=s.toLowerCase().replace(/['’‘`´"“”„«»\-‐–—]/g,"").replace(/[?？¿¡.,!;:…]/g," ").replace(/\s+/g," ").trim();
  return {t,q};
@@ -1241,8 +1249,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301714"></script>
-<script src="city.js?v=11301714"></script>
-<script src="dict.js?v=11301714"></script>
+<script src="curriculum.js?v=11301731"></script>
+<script src="city.js?v=11301731"></script>
+<script src="dict.js?v=11301731"></script>
 </body>
 </html>
