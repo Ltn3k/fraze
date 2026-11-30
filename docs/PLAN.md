@@ -150,6 +150,29 @@ Výběhy se otevírají s levely zoo. Zvířata a věty o nich se drží gramati
 - **Kontrola rovnováhy:** velké zvíře vydělá asi 48 🪙 za den. Minus provoz 1 🪙 a krmení 24 porcí (asi 15 🪙 na semínkách) je to zhruba 32 🪙 čistého za den, takže se zaplatí asi za 4 dny. Čím víc zvířat, tím víc peněz, ale i víc jídla. Proto je nutné rozšiřovat farmu.
 - **Učení:** u každého zvířete je kartička (obrázek, slovo, jednotné a množné číslo, jedna věta). Nákup zvířete je krátký úkol: napsat jeho název. Zvířata z koupených výběhů se zařadí do opakování zoo.
 
+## Informační karty zvířat (30. 11.)
+
+Každé zvíře v zoo má kartu se základními informacemi. Karta **roste s gramatikou**: s každou kapitolou přibude řádek, který hráč doplní u všech zvířat, která vlastní. Příklad pro lišku:
+
+| Po kapitole | Věta | Česky |
+|---|---|---|
+| 1–2 | It is a fox. It is orange. | Je to liška. Je oranžová. |
+| 4 | It has a long tail. | Má dlouhý ocas. |
+| 5 | It is in the forest. | Je v lese. |
+| 6 | It is small and fast. | Je malá a rychlá. |
+| 8 | It lives in the forest. It eats meat. It sleeps in the day. | Žije v lese. Jí maso. Přes den spí. |
+| 10 | It can run fast. It can't fly. | Umí rychle běhat. Neumí létat. |
+
+Štítek *carnivore / herbivore / omnivore* se učí jako slovíčko.
+
+**Postup:**
+1. Nová karta se nejdřív ukáže celá s překladem.
+2. Pak hráč doplňuje vynechaná slova: u nového zvířete výběrem z nabídky, u známého psaním.
+3. Nová kapitola přidá prázdný řádek všem vlastněným zvířatům, což je přirozené opakování.
+4. Kompletní karta dá u výběhu informační tabuli a +10 % návštěvníků daného zvířete.
+
+Princip půjde později použít i na plodiny na farmě a v dalších budovách.
+
 ## Katalog budov (návrh)
 - **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
 - **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
