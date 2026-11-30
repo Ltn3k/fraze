@@ -1,6 +1,6 @@
-Beta test 30. 11. 2026 07:58, verze 11300743, commit bdbb632
+Beta test 30. 11. 2026 08:05, verze 11300743, commit bdbb632
 
-Automatický průchod prošel všech 10 kapitol bez JS chyb a bez zaseknutí. Ze 16 úkolů k ověření je 13 OK a 3 vracím (Z-10, Z-18, Z-23). Nových nálezů je 15, nejzávažnější je, že košík neuveze tolik jídla, kolik obyvatelé potřebují, takže od postavení farmy je město trvale o hladu.
+Automatický průchod prošel všech 10 kapitol bez JS chyb a bez zaseknutí. Ze 17 úkolů k ověření je 13 OK a 4 vracím (Z-10, Z-13, Z-18, Z-23). Nových nálezů je 17, nejzávažnější je, že košík neuveze tolik jídla, kolik obyvatelé potřebují, takže od postavení farmy je město trvale o hladu.
 
 ## Ověření úkolů
 - Z-03 – OK (cedulky parcel 57×59 px na 360×740, 61×64 na 390×844 a 65×68 na 412×915; šipky 48×48 px; při startu je mapa vystředěná a po otočení telefonu se znovu vystředí; monitor bez posouvání)
@@ -9,7 +9,7 @@ Automatický průchod prošel všech 10 kapitol bez JS chyb a bez zaseknutí. Ze
 - Z-10 – VRÁTIT: budovy podle úrovně nemění vzhled, úroveň je vidět jen jako štítek „úr. 2“ v přehledu. Výzdoba je na mapě skoro neviditelná: strom, lavička a fontána jsou emoji o velikosti 13 px kolem hlavní budovy a fontánu zakrývá štítek Shop. Vylepšení, nákup výzdoby napsáním slova i správce fungují.
 - Z-11 – OK (Trh po kap. 2 s ovocem, barvami a cenami, Farma po kap. 3 s textem „Trh potřebuje zboží“, Shop po kap. 5; kontrola osnovy hlásí 3 nálezy, žádný v trhu, farmě ani obchodě)
 - Z-12 – OK (Zoo L1 Les; kráva, ovce a slepice jsou jen na farmě; uznává se hen i chicken)
-- Z-13 – OK (scéna farmy, 8 polí s cílem 139×57 px, výběr plodiny EN + CZ, cena, čas a výnos, ikona a název na poli)
+- Z-13 – VRÁTIT: na telefonu na výšku je vše v pořádku (farma-vyska.webp, pole 139×57 px na 390×844). Naležato (844×390) se načte farma.webp, ale scéna má jen 442×250 px, tedy asi polovinu šířky. Pole pak mají 46×33 px, ohrady 62×33 px a popisky „+ kráva“ a „Sow“ jsou kolem 7 px. Na 360×740 mají ohrady 65×46 px. Scénu naležato roztáhnout na celou šířku (s posouváním) a cílům dát min-height 48 px. Výběr plodiny EN + CZ, cena, čas, výnos a název na poli fungují.
 - Z-14 – OK (kráva, ovce a slepice se kupují a krmí; vidět v ohradách)
 - Z-15 – OK (sklizeň uznala jednotné „potato“; před první sklizní se ukáže kartička slova)
 - Z-16 – OK podle zadání (👥 v liště, porce za 4 h i za den, košík 40, trakař 100, povoz 250). Čísla ale nesedí, viz nález 1.
@@ -18,7 +18,7 @@ Automatický průchod prošel všech 10 kapitol bez JS chyb a bez zaseknutí. Ze
 - Z-19 – OK (bannery podle budovy, dev lišta „Farma“, nábytek „Otevře se po 4. levelu obchodu“)
 - Z-20 – OK (sekce „🪙 Město vydělává“ existuje; nepřesnosti viz nález 9)
 - Z-21 – OK („čas / time“ v kap. 8 L1, brown v barvách na trhu, falešné nálezy tail/ear/nose zmizely)
-- Z-22 – OK (scéna zoo na výšku i na šířku, 8 výběhů po levelech, nákup za 30/60/120 🪙 napsáním názvu, návštěvníci, krmení a hlad; přehled ukazuje zvířata, návštěvníky a jídlo). Problémy s ekonomikou viz nálezy 1, 4 a 5.
+- Z-22 – OK (scéna zoo na výšku i na šířku, 8 výběhů po levelech, nákup za 30/60/120 🪙 napsáním názvu, návštěvníci, krmení a hlad; přehled ukazuje zvířata, návštěvníky a jídlo). Výběhy mají na výšku 154×87 px, naležato jen 82×46 px (viz Z-13). Problémy s ekonomikou viz nálezy 1, 4 a 5.
 - Z-23 – VRÁTIT: ve španělštině se u 5 zvířat ženského rodu na kartě neukáže mezera. Jde o řádek „Popis“ (kap. 6): jirafa „Es muy alta“, cebra a foca „rápida“, serpiente „larga“, tortuga „lenta“. Za první tvar odpovědi („alto“, „rápido“…) se nic nedosadí, takže hráč vidí celou větu i s odpovědí a při výběru ze 3 se nabízí špatný tvar „alto“. Mezeru je potřeba hledat podle tvaru, který ve větě opravdu je. V angličtině je celá karta až po kap. 10 v pořádku, tabule 📋 i bonus +10 % fungují.
 
 ## Nové nálezy
@@ -36,4 +36,6 @@ Automatický průchod prošel všech 10 kapitol bez JS chyb a bez zaseknutí. Ze
 12. Osnova: Zoo L1 („This is a fox.“, „That is a wolf.“) a Dům L1 („This is a wall.“) se otevírají po kap. 1, ale this/that se učí až v kap. 2. – Věty změnit na „It is a fox.“, nebo this/that vysvětlit v tipu levelu.
 13. Obsah, překlepy v uznávaných odpovědích: Zoo L4 uznává „I've got got five flies.“, Shop L3 uznává „Here you're.“ (nesprávná angličtina). Body L3 překládá čepici „hat“ jako „la gorra“ (gorra je kšiltovka, klobouk je sombrero). – Překlepy smazat a ve španělštině přidat „el gorro“ nebo „el sombrero“.
 14. Obsah, návaznost slov: Zoo L5 učí „turtle / tortuga“, ale ve výběhu Poušť je „tortoise“. „Shoes“ se učí v Me L3 i v Shop L1 a „pear“ na Trhu L1 i na Farmě L3. Plodina „beans / fazole“ je v nabídce výsevu, ale žádný level ji neučí. Výběhy se otevírají levely zoo, jejichž zvířata do nich nepatří (bazén s tučňákem po L3 „Čísla“ s velrybami). – Sjednotit turtle/tortoise, duplicitní slova nahradit novými a beans přidat do Farmy L1 nebo L3.
-15. Drobnosti: v testu 10 je otázka „sport → sport“ (stejné slovo v obou jazycích). Na farmě jsou štítky zvířat jen česky („+ kráva“) a koupě krávy neukáže „cow“. Tlačítko „🔁 Opakovat slova (+1 ⭐)“ slibuje odměnu i po dnešní odměně. V „Za co utrácet“ stojí „potřeba 2 hotových levelů“ a vylepšení zoo bez zvířat nic nepřidá. – Shodná slova do testu nedávat, štítky psát „cow / kráva“, po odměně psát „(dnes už bez odměny)“, opravit na „2 hotové levely“ a u zoo bez zvířat vylepšení skrýt.
+15. Karty zvířat, řádek po kap. 1: „It is a fox. It is orange.“ obsahuje barvu (orange, grey, black and white…), ale barvy se učí až na Trhu L2 po kap. 3. Barva navíc není doplňovaná, je jen vidět. – Do kap. 3 ukazovat jen „It is a fox.“ a barvu přidat jako samostatný řádek po kap. 3 (do ECO.ZOO.ROW_CH přidat 3). Ostatní řádky (4 has, 5 in/on, 6 very + vlastnost, 8 eats/sleeps, 10 can/can't) odpovídají kapitolám.
+16. Karty zvířat, věcně: gorila a papoušek mají „It eats fruit“ se štítkem omnivore (gorila je spíš herbivore). Ve španělštině „Come pescado“ u tučňáka a tuleně (o zvířatech se říká „come peces“). Anglické „It sleeps in the day“ je méně přirozené než „It sleeps during the day“. – Opravit štítky, ve španělštině použít „peces“ a „in the day“ ponechat jen s poznámkou, nebo zvolit jinou větu.
+17. Drobnosti: v testu 10 je otázka „sport → sport“ (stejné slovo v obou jazycích). Na farmě jsou štítky zvířat jen česky („+ kráva“) a koupě krávy neukáže „cow“. Tlačítko „🔁 Opakovat slova (+1 ⭐)“ slibuje odměnu i po dnešní odměně. V „Za co utrácet“ stojí „potřeba 2 hotových levelů“ a vylepšení zoo bez zvířat nic nepřidá. – Shodná slova do testu nedávat, štítky psát „cow / kráva“, po odměně psát „(dnes už bez odměny)“, opravit na „2 hotové levely“ a u zoo bez zvířat vylepšení skrýt.
