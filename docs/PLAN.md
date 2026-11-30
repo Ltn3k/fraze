@@ -84,6 +84,40 @@ Každý stupeň zrychlí zásobování a zvýší příjem. Odemyká se kapitolo
 
 Za mince se **nikdy nekupuje postup v jazyce**. Nová látka se odemyká jen učením.
 
+## Farma – vlastní scéna (návrh 30. 11.)
+
+Pozadí `img/farma.webp` (2688×1520, 16:9) ve stejném stylu jako mapa: stodola, statek, ohrada na zvířata s napajedlem, studna, sad s mladými stromky a **8 prázdných polí** ve dvou řadách po čtyřech.
+
+**Jednotky:** jídlo se počítá v **porcích**. Jeden obyvatel sní 1 porci za 4 h, tedy 6 porcí za den. V horní liště přibude **👥 počet obyvatel** vedle 🪙 +X/h. Přehled ukazuje vše za 4 h a za den.
+
+**Pole:**
+- Na začátku jsou otevřená 4 pole, dvě další s levelem farmy 2 a poslední dvě s levelem 3.
+- Hráč klepne na pole a vybere plodinu. Výsev stojí mince.
+- Plodina roste podle tabulky. Zralá úroda na poli počká 24 h, pak se polovina zkazí.
+- Sklizeň je úkol se slovem a přijímá jednotné i množné číslo.
+
+**Střídání plodin:** stejná plodina na stejném poli podruhé za sebou dá −20 % výnosu, potřetí −40 % a tak dál, nejméně však 40 %. Jiná plodina výnos vrátí na 100 %. Hráč tak musí přesazovat a pořád potkává nová slova.
+
+| Úroveň | Otevírá se | Plodiny | Výsev | Růst | Výnos | porce/h na pole |
+|---|---|---|---|---|---|---|
+| 1 | farma L1 (po kap. 3) | potatoes, carrots, corn, apples (sad) | 5 🪙 | 4 h | 8 porcí | 2 |
+| 2 | farma L2 | tomatoes, beans, cabbage, strawberries | 10 🪙 | 6 h | 18 porcí | 3 |
+| 3 | farma L3 | pumpkins, onions, pears, **skleník**: bananas, pineapples | 20 🪙 | 8 h | 36 porcí | 4,5 |
+| zvířata | ohrada/stodola | hens → eggs, cows → milk, (později sheep → wool, bees → honey) | krmivo 8 🪙 | 4 h | 10 porcí | – |
+
+Vyšší plodiny mají lepší výnos na pole, a protože polí je málo, vyplatí se přesazovat.
+
+**Rovnováha (kontrola):** vesnice se všemi 6 budovami má asi 14 obyvatel, tedy 84 porcí za den. 4 pole s úrovní 1 sklízená 2–3× denně dají asi 80 porcí za den. Se zvířaty nebo plodinami úrovně 2 je jídla dost. Vnější okruh pak spotřebu zhruba zdvojnásobí, takže je nutné víc polí, vyšší plodiny a lepší doprava.
+
+**Doprava se musí přepočítat na porce:** dnešní kapacita (10/25/60 za den) je na nový model malá. Nově: košík 40 → trakař 100 → povoz 250 → autobus a vlak 800 → loď 2000 porcí za den.
+
+**Učení je základ:**
+- každá plodina má kartičku s obrázkem, anglickým slovem v jednotném i množném čísle a jednou větou ze známé gramatiky („Potatoes grow in the ground.“)
+- při výsevu se ukazuje anglický i český název
+- první sklizeň nové plodiny slovo nejdřív ukáže, teprve pak ho chce napsat
+- na poli je u rostoucí plodiny vždy vidět anglický název
+- slova z farmy se zařadí do opakování budovy, takže se pravidelně vracejí
+
 ## Katalog budov (návrh)
 - **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
 - **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
