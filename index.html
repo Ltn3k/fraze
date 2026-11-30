@@ -704,6 +704,20 @@ body.kbd #game,body.kbd #cityBody{padding-top:4px}
 .plbox{background:#fff8e6;border:2px solid #ffd98a;border-radius:16px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .plbox>b{width:100%;font-size:15px}.plbox .plp{border:0;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .plbox .plp small{color:var(--mute)}.plbox p{width:100%;margin:4px 0 0}
+.pv .fpimg{height:80%;width:auto;aspect-ratio:1;border-radius:18px}.pv span.fpimg{font-size:90px;height:auto}
+.pimg{width:100%;height:100%;object-fit:cover;border-radius:14px;background:#FFF8EC}
+.bldhead{display:block;width:100%;max-width:720px;margin:0 auto 10px;border-radius:18px;aspect-ratio:4/3;object-fit:cover}
+@media(min-width:760px){.bldhead{aspect-ratio:auto;height:min(34vh,300px)}}
+@media(max-width:759px){.bldhead{border-radius:0;margin:0 -16px 10px;width:calc(100% + 32px);max-width:none}}
+.petpick img{width:min(40vw,150px);height:auto;aspect-ratio:1;object-fit:contain}
+.btile .e img{width:42px;height:42px;object-fit:contain;display:block}
+.zcard2{display:flex;flex-direction:column;gap:10px}
+.zcard2 .zbig{width:100%;max-width:420px;aspect-ratio:1;height:auto;margin:0 auto;border-radius:20px}.zcard2 span.zbig{font-size:120px;display:grid;place-items:center;background:#FFF8EC}
+.zcard2 .zname{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.zcard2 .zname b{font-size:28px}.zcard2 .zname small{color:var(--mute);font-size:16px}.zcard2 .zbd{margin-left:auto;font-size:22px}
+.zcard2 .zdesc{font-size:19px;line-height:1.45;margin:0}.zcard2 .zdesc.cs{font-size:14px;color:var(--mute);font-weight:400}
+@media(min-width:760px){.zcard2 .zbig{max-width:300px}}
+body:has(#cmodal:not([hidden])) .twb{display:none}
+.pimg.mapi{background:transparent;object-fit:contain}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -792,7 +806,7 @@ body.kbd #game,body.kbd #cityBody{padding-top:4px}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301206</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301257</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -810,8 +824,8 @@ body.kbd #game,body.kbd #cityBody{padding-top:4px}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301206"></script>
-<script src="words.js?v=11301206"></script>
+<script src="data.js?v=11301257"></script>
+<script src="words.js?v=11301257"></script>
 <script>
 {
 // ── data ──
@@ -1190,8 +1204,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301206"></script>
-<script src="city.js?v=11301206"></script>
-<script src="dict.js?v=11301206"></script>
+<script src="curriculum.js?v=11301257"></script>
+<script src="city.js?v=11301257"></script>
+<script src="dict.js?v=11301257"></script>
 </body>
 </html>

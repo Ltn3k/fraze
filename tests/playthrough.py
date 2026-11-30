@@ -58,7 +58,7 @@ async def close_modals(pg, tag=""):
             full = await pg.inner_text("#cmodal")
             es = LANG[0] == "es"
             ans = "Rex" if iid == "petName" else "Tester" if iid == "avName" else \
-                  ("hombre" if es else "man") if "muž" in full else ("perro" if es else "dog") if "pes" in full else ("perro" if es else "dog")
+                  ("niño" if es else "boy") if "chlapec" in full else ("hombre" if es else "man") if "muž" in full else ("perro" if es else "dog") if "pes" in full else ("perro" if es else "dog")
             await inp.first.fill(ans)
         chk = pg.locator("#cmodal input[type=checkbox]")
         if await chk.count():
