@@ -124,6 +124,32 @@ Vyšší plodiny mají lepší výnos na pole, a protože polí je málo, vyplat
 - na poli je u rostoucí plodiny vždy vidět anglický název
 - slova z farmy se zařadí do opakování budovy, takže se pravidelně vracejí
 
+## Zoo – vlastní scéna (30. 11.)
+
+Pozadí `img/zoo.webp` (2688×1520, 16:9) a `img/zoo-vyska.webp` (1520×2688, 9:16, telefon na výšku), ve stejném stylu jako farma. Dole je vstupní brána s pokladnou, stánek s občerstvením, sklad krmiva a domek ošetřovatele. Kolem okružní cesty je **8 výběhů**:
+
+| # | Výběh | Zvířata (EN) |
+|---|---|---|
+| 1 | savana | lion, giraffe, zebra |
+| 2 | les s jeskyní | bear, wolf, fox, deer |
+| 3 | džungle | monkey, gorilla, tiger |
+| 4 | bazén s ledem | penguin, seal, polar bear |
+| 5 | louka s jezírkem | elephant, rhino, kangaroo |
+| 6 | rybník s můstkem | hippo, crocodile, flamingo |
+| 7 | poušť | camel, snake, tortoise |
+| 8 | voliéra | parrot, owl, eagle |
+
+Výběhy se otevírají s levely zoo. Zvířata a věty o nich se drží gramatiky dané kapitoly.
+
+**Ekonomika zoo:**
+- **Nákup zvířete** stojí mince: malé (fox, penguin, parrot, snake…) 30 🪙, střední (zebra, monkey, deer, seal, camel, flamingo…) 60 🪙, velké (lion, bear, elephant, giraffe, hippo, gorilla, crocodile, polar bear…) 120 🪙.
+- **Návštěvnost:** každé zvíře přitahuje návštěvníky, malé +0,5/h, střední +1/h, velké +2/h. Příjem zoo za hodinu = návštěvníci × vstupné (1 🪙) × (⭐/3).
+- **Krmení:** zvířata jedí ze zásob jídla města (farma). Malé 1 porci, střední 2 porce a velké 4 porce za 4 h. S každým zvířetem tedy roste spotřeba města.
+- **Provoz:** ošetřovatel stojí 1 🪙 za zvíře a den.
+- **Hlad:** když jídlo nestačí, atraktivita hladových zvířat klesne na polovinu a ⭐ zoo klesá. Zvířata ale nikdy neumírají ani neodcházejí.
+- **Kontrola rovnováhy:** velké zvíře vydělá asi 48 🪙 za den. Minus provoz 1 🪙 a krmení 24 porcí (asi 15 🪙 na semínkách) je to zhruba 32 🪙 čistého za den, takže se zaplatí asi za 4 dny. Čím víc zvířat, tím víc peněz, ale i víc jídla. Proto je nutné rozšiřovat farmu.
+- **Učení:** u každého zvířete je kartička (obrázek, slovo, jednotné a množné číslo, jedna věta). Nákup zvířete je krátký úkol: napsat jeho název. Zvířata z koupených výběhů se zařadí do opakování zoo.
+
 ## Katalog budov (návrh)
 - **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
 - **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
