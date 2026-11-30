@@ -730,6 +730,31 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 .whereq{display:flex;align-items:center;gap:10px;background:#fff8e6;border:2px solid #ffd98a;border-radius:16px;padding:8px 12px;margin:8px 0}
 .whereq b{font-size:20px;display:block}.whereq small{color:var(--mute)}.whereq .wk{margin-left:auto;font-weight:800;color:var(--mute)}
 .wardr{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.wardr .wi{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center}.wardr .wimg{width:72px;height:72px;border-radius:14px}.wardr small{color:var(--mute)}
+.gbtn span{font-size:13px;font-weight:800}@media(max-width:380px){.gbtn span{display:none}}
+.glist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.gitem{display:flex;align-items:center;gap:12px;min-height:56px;border:0;border-radius:14px;background:var(--soft,#f1f4ee);padding:8px 12px;text-align:left;font:inherit;color:inherit}
+.gitem:disabled{opacity:.5}.gitem .ge{font-size:28px}.gitem small{display:block;color:var(--mute)}.gitem .gr{margin-left:auto}
+.gq{display:flex;align-items:center;gap:10px;background:#fff8e6;border:2px solid #ffd98a;border-radius:16px;padding:8px 12px;margin:8px 0}
+.gq b{font-size:24px}.gq small{color:var(--mute)}.gq .wk{margin-left:auto;font-weight:800;color:var(--mute);white-space:nowrap}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:12px auto}
+.gopt{aspect-ratio:1;border:3px solid transparent;border-radius:20px;background:#FFF8EC;padding:6px;box-shadow:0 2px 8px rgba(0,0,0,.12);min-height:64px;display:grid;place-items:center}
+.gopt .gimg{width:100%;height:100%;border-radius:14px}.gopt .cswatch.gimg{width:80%;height:80%}.gopt span.cemo.gimg{font-size:64px}
+.gopt.ok{border-color:#2f9e6a}.gopt.no,.tile.no,.bin.no,.basket.no{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.gsp{display:flex;align-items:center;gap:14px;margin:8px 0}.gspp .gimg{width:120px;height:120px;border-radius:18px}.gspp span.gimg{font-size:80px}.gspp .cswatch.gimg{width:110px;height:110px}.gcs{font-size:26px;display:block}
+.slots{display:flex;gap:6px;justify-content:center;margin:14px 0;flex-wrap:wrap}.slot{width:44px;height:52px;border-bottom:4px solid #2a1d14;font:800 30px system-ui;display:grid;place-items:center;text-transform:none}
+.slots.ok .slot{border-color:#2f9e6a;color:#2f9e6a}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.tile{width:56px;height:56px;border:0;border-radius:14px;background:#ffd23f;font:800 28px system-ui;box-shadow:0 3px 0 #c9a22c;color:#2a1d14}.tile.used{visibility:hidden}
+.sortc{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto;width:180px;background:#fff;border-radius:20px;padding:12px;box-shadow:0 3px 10px rgba(0,0,0,.15);touch-action:none;cursor:grab}
+.sortc .gimg{width:140px;height:140px;border-radius:16px}.sortc span.gimg{font-size:90px}.sortc .cswatch.gimg{width:120px;height:120px}.sortc b{font-size:22px}.sortc small{color:var(--mute)}
+.sortc.drag{position:fixed;z-index:300;pointer-events:none;translate:-50% -50%;width:140px;opacity:.9}.sortc.drag .gimg{width:100px;height:100px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:12px auto}.bin{min-height:110px;border:3px dashed #2f9e6a;border-radius:20px;background:#eefaf2;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bin b{font-size:22px}.bin small{color:var(--mute)}.bin.ok{background:#c8f0d6}
+.carea{position:relative;height:min(60vh,520px);background:linear-gradient(#e7f6ff,#f7fbef);border-radius:20px;overflow:hidden;touch-action:none;max-width:640px;margin:8px auto}
+.fall{position:absolute;left:0;top:0;width:64px;height:64px}.fall .gimg{width:64px;height:64px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.2)}.fall span.gimg{font-size:52px}.fall .cswatch.gimg{width:60px;height:60px}
+.basket{position:absolute;bottom:10px;translate:-50% 0;font-size:72px;line-height:1;left:50%;pointer-events:none}
+.gend{text-align:center}.gstars{font-size:44px;letter-spacing:4px}
+.cswatch.gimg{border-radius:50%!important}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -818,7 +843,7 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301507</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301714</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -836,8 +861,8 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301507"></script>
-<script src="words.js?v=11301507"></script>
+<script src="data.js?v=11301714"></script>
+<script src="words.js?v=11301714"></script>
 <script>
 {
 // ── data ──
@@ -1216,8 +1241,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301507"></script>
-<script src="city.js?v=11301507"></script>
-<script src="dict.js?v=11301507"></script>
+<script src="curriculum.js?v=11301714"></script>
+<script src="city.js?v=11301714"></script>
+<script src="dict.js?v=11301714"></script>
 </body>
 </html>

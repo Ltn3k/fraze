@@ -22,7 +22,7 @@ const cardSrc=en=>{if(!en)return null;let k=String(en).split("|")[0].toLowerCase
 let EMOC=null;const emoCard=e=>{if(!EMOC){EMOC={"🐶":"dog","🐕":"dog","🐱":"cat","🐈":"cat","👦":"boy","👧":"girl","👶":"baby","👩":"mother","👨":"father","🐰":"rabbit","🐿️":"squirrel","🦔":"hedgehog","🐸":"frog","🐷":"pig","🐦":"bird","🦆":"duck","🍞":"bread","💶":"money","👛":"wallet","👜":"bag","⚖️":"scale","🦴":"bone","🥣":"bowl","🛏️":"bed","🪑":"chair","🛋️":"sofa","💡":"lamp","📺":"tv","🚪":"door","🪟":"window","🕐":"clock","⏰":"clock","📖":"book","📚":"book","☕":"cup","🍽️":"plate","🪞":"mirror","🧼":"soap","🚽":"toilet","🖼️":"picture","⚽":"ball","👕":"t-shirt","🩳":"shorts","👟":"shoes","👞":"shoes","🎩":"hat","🧢":"cap","👓":"glasses","🧥":"jacket","👗":"dress","👁️":"eye","👂":"ear","👃":"nose","👄":"mouth","✋":"hand","🦵":"leg","🐾":"paw","🐟":"fish","🐠":"fish","🥚":"egg","🥛":"milk","🧶":"wool"};
   ZA.forEach(a=>{EMOC[a.e]=EMOC[a.e]||a.en1});CROPS.forEach(c=>{EMOC[c.e]=EMOC[c.e]||c.en1})}return EMOC[e]||null};
 // Z-49 malované obrázky na mapě (img/map, průhledné, 512×512): w = šířka v jednotkách mapy, kotva = střed spodního okraje
-const MAPV="11301308",MAPIMG=new Set(["zoo","market","farm","shop","cafe","school","doctor"]);
+const MAPV="11301714",MAPIMG=new Set(["zoo","market","farm","shop","cafe","school","doctor"]);
 const mimg=(n,w,dy=0)=>`<image href="img/map/${n}.webp?v=${MAPV}" x="${-w/2}" y="${-w*.78+dy}" width="${w}" height="${w}"/>`;
 // HTML obrázek kartičky, nebo emoji, když obrázek není
 const cpic=(en,emo,cls="")=>{const s=cardSrc(en);return s?`<img class="cimg ${cls}" src="${s}" alt="${esc(String(en).split("|")[0])}" loading="lazy" decoding="async">`:`<span class="cemo ${cls}">${emo||"❓"}</span>`};
@@ -579,7 +579,7 @@ const wordPic=w=>{const m=enOf(w.cs);const pc=picFor({cs:w.cs,en:m&&m.en||(L()==
 
 // ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
 ECO.DAILY={N:3,COINS:[20,30,40,50],BIG:7};
-const DTASK={review:{e:"🔁",cs:"Zopakuj dnešní slova",en:"Review"},harvest:{e:"🧺",cs:"Skliď úrodu na farmě",en:"Harvest"},card:{e:"✏️",cs:"Doplň řádek karty zvířete",en:"Animal card"},pexeso:{e:"🃏",cs:"Zahraj si pexeso",en:"Memory game"},order:{e:"❗",cs:"Splň zakázku",en:"Order"},lesson:{e:"📘",cs:"Dokonči lekci nebo level budovy",en:"Lesson"}};
+const DTASK={review:{e:"🔁",cs:"Zopakuj dnešní slova",en:"Review"},harvest:{e:"🧺",cs:"Skliď úrodu na farmě",en:"Harvest"},card:{e:"✏️",cs:"Doplň řádek karty zvířete",en:"Animal card"},pexeso:{e:"🎮",cs:"Zahraj si minihru",en:"Mini game"},order:{e:"❗",cs:"Splň zakázku",en:"Order"},lesson:{e:"📘",cs:"Dokonči lekci nebo level budovy",en:"Lesson"}};
 function dailyAvail(){const c=C(),s=slots(),out=[];
  if(s.farm!=null)out.push("harvest");
  if((s.zoo!=null&&owned().some(a=>rowsToFill(a)))||(s.farm!=null&&FA.some(a=>animInfo(a.id).st!=="none"&&rowsToFill(a))))out.push("card");
@@ -628,12 +628,13 @@ function pexPool(){const seen=new Set(),out=[];const add=w=>{const pc=wordPic(w)
  if(out.length<12){const Lg=L();Object.keys(TOPIC).forEach(k=>(TOPIC[k]||[]).forEach((T,i)=>{if(!tDone(k,i)||typeof T.targets==="function"||!T.targets)return;T.targets.forEach(t=>add({cs:t.cs,a:String(t[Lg]).split("|"),p:t.emo}))}))}
  return out}
 let PX=null;
-function pexStart(){const pool=pexPool();if(pool.length<6)return A.toast("Na pexeso potřebuješ aspoň 6 naučených slov s obrázkem. Dokonči pár levelů v zoo nebo na farmě.");
+let PXPOOL=null,PXMETA=null;
+function pexStart(pool0,meta){const pool=pool0||pexPool();PXPOOL=pool;PXMETA=meta||null;if(pool.length<6)return A.toast("Na pexeso potřebuješ aspoň 6 naučených slov s obrázkem. Dokonči pár levelů v zoo nebo na farmě.");
  const rec=A.S.pexRec||{};openModal(`<h2>🃏 Pexeso</h2><p>Najdi dvojice: obrázek a ${L()==="es"?"španělské":"anglické"} slovo. Slabá slova mají přednost.</p>
  <div class="pxsz">${[6,8,12].map(n=>`<button class="btn${pool.length<n?" ghost":""}" data-px="${n}" ${pool.length<n?"disabled":""}>${n} dvojic${rec[n]?`<small>rekord ${rec[n]} s</small>`:""}</button>`).join("")}</div>
  <label class="pxkid"><input type="checkbox" id="pxk"${A.S.pexKid?" checked":""}> Pro nejmenší: obrázek ↔ obrázek (slovo se ukáže po otočení)</label><button class="btn ghost wide" data-close>Zavřít</button>`,
  b=>b.querySelectorAll("[data-px]").forEach(x=>x.onclick=()=>{A.S.pexKid=b.querySelector("#pxk").checked;save();closeModal();pexGame(+x.dataset.px,A.S.pexKid)}))}
-function pexGame(n,kid){const ws=pickWords(n,pexPool());n=ws.length;
+function pexGame(n,kid){const pool=PXPOOL||pexPool(),ws=PXMETA&&PXMETA.dev?shuffle(pool.slice()).slice(0,n):pickWords(n,pool);n=ws.length;
  const cards=shuffle(ws.flatMap((w,i)=>[{p:i,pic:1},{p:i,pic:kid?1:0}]));
  PX={n,kid,ws,cards,open:[],found:new Set(),seen:new Set(),bad:new Set(),moves:0,t0:Date.now(),lock:false};view="pexeso";render()}
 function renderPexeso(){const P_=PX,Lg=L();if(!P_){view="map";return renderMap()}
@@ -647,12 +648,14 @@ function pexFlip(i){const P_=PX;if(!P_||P_.lock)return;const c=P_.cards[i];if(P_
  P_.open.push(i);const w=P_.ws[c.p];if(!c.pic||P_.kid)A.say&&A.say(w.a[0]);
  if(P_.open.length<2){renderPexeso();return}
  P_.moves++;const[a,b]=P_.open.map(k=>P_.cards[k]);renderPexeso();
- if(a.p===b.p){P_.found.add(a.p);P_.open=[];const ww=P_.ws[a.p];SR.res(ww.cs,ww.a,!P_.bad.has(a.p));
+ if(a.p===b.p){P_.found.add(a.p);P_.open=[];const ww=P_.ws[a.p];if(!(PXMETA&&PXMETA.dev))SR.res(ww.cs,ww.a,!P_.bad.has(a.p));
   if(P_.found.size===P_.n)return setTimeout(pexEnd,500);renderPexeso();return}
  // omyl: karta, jejíž dvojici už hráč viděl → slabé slovo
- [i,P_.open[0]].forEach(k=>{const c2=P_.cards[k],partner=P_.cards.findIndex((x,j)=>j!==k&&x.p===c2.p);if(P_.seen.has(partner)&&!P_.bad.has(c2.p)){P_.bad.add(c2.p);const ww=P_.ws[c2.p];SR.res(ww.cs,ww.a,false)}});
+ [i,P_.open[0]].forEach(k=>{const c2=P_.cards[k],partner=P_.cards.findIndex((x,j)=>j!==k&&x.p===c2.p);if(P_.seen.has(partner)&&!P_.bad.has(c2.p)){P_.bad.add(c2.p);const ww=P_.ws[c2.p];if(!(PXMETA&&PXMETA.dev))SR.res(ww.cs,ww.a,false)}});
  P_.open.forEach(k=>P_.seen.add(k));P_.lock=true;setTimeout(()=>{P_.open=[];P_.lock=false;renderPexeso()},900)}
-function pexEnd(){const P_=PX,s=Math.round((Date.now()-P_.t0)/1000),r=P_.moves/P_.n,stars=r<=1.6?3:r<=2.3?2:1,rec=A.S.pexRec||(A.S.pexRec={}),best=!rec[P_.n]||s<rec[P_.n];
+function pexEnd(){const P_=PX,s=Math.round((Date.now()-P_.t0)/1000),r=P_.moves/P_.n,stars=r<=1.6?3:r<=2.3?2:1;
+ if(PXMETA){GM={id:"pexeso",bid:PXMETA.bid,dev:PXMETA.dev,t0:P_.t0};PX=null;PXMETA=null;return gEnd(stars,`${P_.n} dvojic · ${P_.moves} tahů`)}
+ const rec=A.S.pexRec||(A.S.pexRec={}),best=!rec[P_.n]||s<rec[P_.n];
  if(best)rec[P_.n]=s;dailyMark("pexeso");save();const n=P_.n;PX=null;view="map";render();
  party(bi({en:"WELL DONE",es:"¡MUY BIEN!",cs:"HOTOVO"}),"⭐".repeat(stars),`${n} dvojic · ${s} s · ${Math.round(r*n)} tahů${best?" · 🏆 nový rekord!":""}`,A.CRIT[2],3200)}
 ECO.DECO_BONUS=.02;ECO.DECO_MAX=.2;ECO.MANAGER_DAY=30;
@@ -887,8 +890,8 @@ function devStep(){const c=C();
 function devBar(){let b=$("#devbar");if(!DEV()){if(b)b.remove();document.body.classList.remove("devon");return}
  if(!b){b=document.createElement("div");b.id="devbar";document.body.appendChild(b)}
  document.body.classList.add("devon");
- b.innerHTML=`<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button>`;
- b.querySelectorAll("[data-dev]").forEach(x=>x.onclick=()=>{const v=x.dataset.dev;if(v==="off")return devToggle();if(v==="reset")return askReset();if(v==="step")return devStep();devMove(+v)})}
+ b.innerHTML=`<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button>`;
+ b.querySelectorAll("[data-dev]").forEach(x=>x.onclick=()=>{const v=x.dataset.dev;if(v==="off")return devToggle();if(v==="reset")return askReset();if(v==="games")return devGamesMenu();if(v==="step")return devStep();devMove(+v)})}
 function devToggle(){const S=A.S;
  if(S.dev){S.dev=false;save();A.toast("Vývojářský režim vypnut");return render()}
  openModal(`<h2>🛠 Vývojářský režim</h2><p>Opravdu chceš přejít do vývojářské verze? Nahoře se objeví lišta se šipkami pro přechod mezi levely a tlačítko ⏭ pro přeskočení kroku.</p><div style="display:flex;gap:8px"><button class="btn ghost" data-close style="flex:1">Ne</button><button class="btn" id="devYes" style="flex:1">Ano, zapnout</button></div>`,b=>b.querySelector("#devYes").onclick=()=>{S.dev=true;save();closeModal();render()})}
@@ -913,6 +916,7 @@ function render(){
  if(view==="store")return renderStore();
  if(view==="shopb")return renderShopB();
  if(view==="pexeso")return renderPexeso();
+ if(view==="game")return renderGame();
  renderMap();
 }
 function renderStart(){
@@ -1014,6 +1018,7 @@ document.addEventListener("click",e=>{
  if(a==="main"){if(testPending())return testInfo();if(C().lv<=LV.length)return startLesson(false);return startLesson(true)}
  if(a==="exit")return $("#cBack").click();
  if(a==="guide")return showGuide();
+ if(a.startsWith("games-"))return gamesMenu(a.slice(6));
  if(a==="srs")return srsReview();
  if(a==="daily")return dailyModal();
  if(a==="devtoggle")return devToggle();
@@ -1631,7 +1636,8 @@ function tChips(k){const cur=tCur(k),first=TOPIC[k].findIndex((_,i)=>!tDone(k,i)
  return `<div class="chips tchips">${TOPIC[k].map((t,i)=>{const open=first<0||i<=first;return `<button class="chip${i===cur?" on":""}" ${open?`data-act="tsel-${k}-${i}"`:"disabled"}>${tDone(k,i)?"✓":open?"":"🔒"} ${i+1}. ${esc(t.t[Lg])}</button>`}).join("")}</div>`}
 
 const coinPill=()=>`<span class="coin">🪙 ${C().coins}</span>`;
-function topHead(title,cs,extra=""){return `<div class="thead"><button class="ib" data-go="tomap" aria-label="Mapa">←</button><div class="tt"><b>${esc(title)}</b>${cs?`<small>${esc(cs)}</small>`:""}</div>${extra}${helpBtn}</div>`}
+const VIEW_GB={zoo:"zoo",farm:"farm",market:"market",house:"house",shopb:"shop",me:"me",petv:"pet"};
+function topHead(title,cs,extra=""){const gb=VIEW_GB[view];return `<div class="thead"><button class="ib" data-go="tomap" aria-label="Mapa">←</button><div class="tt"><b>${esc(title)}</b>${cs?`<small>${esc(cs)}</small>`:""}</div>${extra}${gb&&view!=="game"?`<button class="ib wide gbtn" data-act="games-${gb}" aria-label="Hry">🎮 <span>Hry</span></button>`:""}${helpBtn}</div>`}
 function lvNav(k){const cur=tCur(k),N=TOPIC[k].length,lim=tLim(k),T=TOPIC[k][cur],Lg=L(),d=tDone(k,cur),nx=cur+1<N&&!tOpen(k,cur+1);
  const nums=TOPIC[k].map((_,i)=>{const o=tOpen(k,i)&&i<=lim,dn=tDone(k,i);return `<button class="lvb${dn?" ok":""}${i===cur?" cur":""}${o?"":" lk"}" data-act="${o?`tsel-${k}-${i}`:`tlock-${k}-${i}`}" aria-label="Level ${i+1}">${o?(dn?"✓":i+1):"🔒"}</button>`}).join("");
  const right=cur<lim?`data-act="tsel-${k}-${cur+1}"`:cur+1<N?`data-act="tlock-${k}-${cur+1}"`:"disabled";
@@ -1671,7 +1677,7 @@ const FART={
 const PAINT=[["#f6efe3","white"],["#d6e6fb","blue"],["#dff2e3","green"],["#f8dcd6","red"]];
 function chairArt(x){return sh(x+16,252,20,3.5,.22)+`<path d="M${x+2} 196 q0 -16 14 -16 q14 0 14 16 v28 h-28z" fill="url(#rRed)"/><path d="M${x+6} 194 q1 -9 10 -10" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="${x-3}" y="214" width="38" height="14" rx="6" fill="#e0614f"/><rect x="${x-3}" y="214" width="38" height="4" rx="2" fill="rgba(255,255,255,.35)"/><rect x="${x-5}" y="206" width="8" height="24" rx="4" fill="#c94a37"/><rect x="${x+29}" y="206" width="8" height="24" rx="4" fill="#c94a37"/><path d="M${x+1} 228 l-2 24 M${x+31} 228 l2 24" stroke="#6a3a1e" stroke-width="3.5" stroke-linecap="round"/>`}
 // Z-49 místnosti jako malované obrázky (img/scenes, 4:3 = 400×300); obývák je prázdný a koupený nábytek se do něj vykreslí na pevná místa
-const SCENE_V="11301308";
+const SCENE_V="11301714";
 const sceneImg=n=>`<image href="img/scenes/${n}.webp?v=${SCENE_V}" width="300" height="400"/>`;
 const sticker=(en,emo,x,y,s)=>{const src=cardSrc(en);return src?`<g><rect x="${x-s/2+2}" y="${y-s/2+3}" width="${s}" height="${s}" rx="${s*.2}" fill="rgba(60,30,10,.22)"/><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="${s*.2}" fill="#FFF8EC"/><image href="${src}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" style="clip-path:inset(0 round ${s*.2}px)"/></g>`:`<text x="${x}" y="${y+s*.32}" font-size="${s*.9}" text-anchor="middle">${emo}</text>`};
 const LIV_WALL=["0,28 300,28 300,203 0,203"];
@@ -2138,6 +2144,112 @@ function levelPlurals(T,Lg=L()){const m=plMap(Lg),out=new Map(),c={g:"m",pet:"do
   if(e.pl===e.sg&&!(PNUM.test(w[i-1]||"")||PNUM.test(w[i-2]||"")||(w.includes("are")&&i===w.length-1)))return;
   if(/^(it|he|she)$/.test(w[i-1]||""))return;out.set(e.pl,e)})});
  return [...out.values()]}
-window.CityDebug={FA,levelPlurals,px:()=>PX,SR,pexPool,daily:()=>daily(),ZA,cardRows,LV,CHS,TOPIC,SHOPB,TGATE,SGATE,CHEND,state:()=>C(),todo:()=>bTodo(),pick:()=>{const p=pendingPick();return p?p.id:null},test:()=>testPending(),pending:()=>pending(),view:()=>view};
+// ══ Z-53–Z-59 MINIHRY: 🎮 Hry v každé budově; 1–2 min, 1–3 ⭐ a rekord, bez mincí, úkol dne, chytré opakování ══
+const GB={zoo:{cs:"Zoo",en:"Zoo",e:"🦁",t:"zoo"},farm:{cs:"Farma",en:"Farm",e:"🚜",t:"farm"},market:{cs:"Trh",en:"Market",e:"🧺",t:"market"},house:{cs:"Dům",en:"House",e:"🏠",t:"living"},shop:{cs:"Obchod",en:"Shop",e:"🛍️"},me:{cs:"Postava",en:"Me",e:"🙂",t:"body"},pet:{cs:"Mazlíček",en:"Pet",e:"🐾",t:"pet"}};
+const FRUIT=new Set(["apple","banana","pear","orange","lemon","strawberry","grapes","pineapple","melon","cherry","plum"]),VEG=new Set(["potato","carrot","tomato","cabbage","onion","pumpkin","corn","beans","pepper","cucumber"]);
+const GAMES=[{id:"pexeso",e:"🃏",cs:"Pexeso",en:"Memory",need:6,pic:1},{id:"listen",e:"👂",cs:"Poslouchej a ukaž",en:"Listen and point",need:4,pic:1},{id:"spell",e:"🔤",cs:"Poskládej slovo",en:"Spell it",need:3},
+ {id:"find",e:"🔍",cs:"Najdi",en:"Find it",need:3,only:["house","me","pet"]},{id:"catch",e:"🧺",cs:"Chytej do košíku",en:"Catch",need:4,pic:1,only:["market","farm"]},{id:"sort",e:"🗂️",cs:"Kam to patří?",en:"Where does it go?",need:6,pic:1}];
+let GM=null;
+const gDev=()=>!!(GM&&GM.dev);
+// slova, která hráč v budově už potkal (v dev režimu všechna)
+function gWords(bid,dev){const Lg=L(),c=C(),out=[],seen=new Set(),p=P();
+ const add=(t,grp,extra={})=>{const a=String(t[Lg]||"").split("|").map(s=>s.trim()).filter(Boolean);if(!a.length||!t.cs)return;const k=SR.key(a[0]);if(seen.has(k))return;seen.add(k);
+  const en=(t.sg&&t.sg.en)||String(t.en||"").split("|")[0]||t.k||"";out.push({cs:t.cs,a,label:a[0],en,es:t.es,emo:t.emo,k:t.k||en,grp,pic:picFor({cs:t.cs,en,es:t.es,emo:t.emo}),...extra})};
+ const met=(tk,i)=>dev||tDone(tk,i)||!!((c.qs||{})[tKey(tk,i)]);
+ const tgOf=(tk,T)=>{let tg=T.targets;if(typeof tg==="function")tg=tg(tk==="pet"?((c.pet&&c.pet.kind)||"dog"):(p.g||"m"));return Array.isArray(tg)?tg:[]};
+ const B=GB[bid];
+ if(B&&B.t)(TOPIC[B.t]||[]).forEach((T,i)=>{if(T.t===QZ||!met(B.t,i))return;tgOf(B.t,T).forEach(t=>{
+  let grp=T.t;const key=String(t.k||t.en||"").toLowerCase();
+  if(bid==="market"||bid==="farm"){if(FRUIT.has(key))grp={en:"fruit",es:"fruta",cs:"ovoce"};else if(VEG.has(key))grp={en:"vegetables",es:"verduras",cs:"zelenina"}}
+  add(t,grp,{lvl:i,ax:t.ax,ay:t.ay,room:bid==="house"?i:null})})});
+ if(bid==="farm"&&(dev||slots().farm!=null))FA.forEach(a=>add({cs:a.cs,en:a.en1,es:(a.esg==="f"?"la ":"el ")+a.es1,k:a.en1,emo:a.e},{en:"animals",es:"animales",cs:"zvířata"}));
+ if(bid==="shop"){SHOPB[0].w.forEach(w=>{if(!(dev||shopLv()>=1||shopOpen(0)))return;add({cs:w.cs,en:w.en.join("|"),es:w.es.join("|"),k:w.en[0].toLowerCase(),emo:w.pic},/jacket|dress/i.test(w.en[0])?{en:"clothes",es:"ropa",cs:"oblečení"}:{en:"furniture",es:"muebles",cs:"nábytek"})});
+  if(dev||tDone("body",2))tgOf("body",TOPIC.body[2]).forEach(t=>add(t,{en:"clothes",es:"ropa",cs:"oblečení"}))}
+ return out}
+const lockOf=(tk,i)=>{try{return !!(TGATE[tk]&&C().ch<(TGATE[tk][i]||0))}catch(e){return false}};
+const gPic=w=>w.pic;
+const spellable=w=>{const s=String(w.label).toLowerCase().replace(/^(the|a|an|el|la|los|las|un|una) /,"");return /^[a-záéíóúñü]+$/.test(s)&&s.length>=2&&s.length<=8?s:null};
+function gAvail(bid,dev){const ws=gWords(bid,dev),pics=ws.filter(gPic);
+ return GAMES.filter(g=>!g.only||g.only.includes(bid)).map(g=>{let n=g.pic?pics.length:ws.length;
+  if(g.id==="spell")n=ws.filter(spellable).length;
+  if(g.id==="find")n=bid==="house"?ws.filter(w=>w.room!=null&&w.ax!=null).length:ws.filter(w=>w.ax!=null&&/^(el|la|los|las) /i.test(String(w.es||""))).length;
+  if(g.id==="sort"){const gr={};pics.filter(w=>!w.pic.color).forEach(w=>{const k=JSON.stringify(w.grp);gr[k]=(gr[k]||0)+1});n=Object.values(gr).filter(x=>x>=3).length>=2?pics.length:0}
+  return {...g,n,ok:n>=g.need}})}
+function gamesMenu(bid,dev=false){const list=gAvail(bid,dev),rec=A.S.gRec||{};
+ openModal(`<h2>🎮 ${bi({en:"Games",es:"Juegos",cs:"Hry"})} <small>${esc(GB[bid].e+" "+GB[bid].cs)}</small></h2><p class="small">Krátké hry se slovy, která už z této budovy znáš. Nedávají mince, ale počítají se do úkolu dne a do opakování.</p>
+ <div class="glist">${list.map(g=>{const r=rec[g.id+":"+bid];return `<button class="gitem" data-g="${g.id}" ${g.ok?"":"disabled"}><span class="ge">${g.e}</span><span><b>${esc(g.en)}</b><small>${esc(g.cs)}${g.ok?"":` · potřebuješ víc naučených slov (${g.n}/${g.need})`}</small></span>${r?`<span class="gr">${"⭐".repeat(r.s||0)}</span>`:""}</button>`}).join("")}</div>
+ <button class="btn ghost wide" data-close>Zavřít</button>`,b=>b.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{closeModal();gStart(x.dataset.g,bid,dev)}))}
+function devGamesMenu(){openModal(`<h2>🎮 Všechny minihry <small>dev</small></h2><p class="small">Slova ze všech témat, i neprobraná. Výsledky se nepočítají do úkolů dne ani do opakování.</p>
+ ${Object.keys(GB).map(bid=>`<h3 style="margin:10px 0 4px">${GB[bid].e} ${esc(GB[bid].cs)}</h3><div class="glist">${gAvail(bid,true).map(g=>`<button class="gitem" data-g="${g.id}" data-b="${bid}" ${g.ok?"":"disabled"}><span class="ge">${g.e}</span><span><b>${esc(g.en)}</b><small>${esc(g.cs)} · ${g.n} slov</small></span></button>`).join("")}</div>`).join("")}
+ <button class="btn ghost wide" data-close>Zavřít</button>`,b=>b.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{closeModal();gStart(x.dataset.g,x.dataset.b,true)}))}
+function gStart(id,bid,dev){const ws=gWords(bid,dev);GM={id,bid,dev,t0:Date.now(),err:0,ok:0};
+ if(id==="pexeso"){const pool=ws.filter(gPic).map(w=>({cs:w.cs,a:w.a,pic:{...w.pic,en:w.pic.key}}));return pexStart(pool,{bid,dev})}
+ const pick=(n,arr)=>dev?shuffle(arr.slice()).slice(0,n):pickWords(n,arr);
+ if(id==="listen"){const pics=ws.filter(gPic);GM.items=pick(8,pics).map(w=>({w,opts:shuffle([w,...shuffle(pics.filter(x=>x!==w&&x.pic.key!==w.pic.key)).slice(0,3)])}))}
+ if(id==="spell")GM.items=pick(6,ws.filter(spellable)).map(w=>({w,s:spellable(w)}));
+ if(id==="find"){const f=bid==="house"?ws.filter(w=>w.room!=null&&w.ax!=null):ws.filter(w=>w.ax!=null&&/^(el|la|los|las) /i.test(String(w.es||"")));GM.items=pick(6,f).map(w=>({w}))}
+ if(id==="catch"){GM.pool=ws.filter(gPic);GM.score=0;GM.end=Date.now()+60000}
+ if(id==="sort"){const pics=ws.filter(w=>gPic(w)&&!w.pic.color),gr={};pics.forEach(w=>{const k=JSON.stringify(w.grp);(gr[k]=gr[k]||[]).push(w)});const gs=shuffle(Object.values(gr).filter(x=>x.length>=3)).slice(0,2);
+  GM.groups=gs.map(x=>x[0].grp);GM.items=shuffle(gs.flatMap((x,gi)=>pick(5,x).map(w=>({w,g:gi})))).slice(0,10)}
+ GM.k=0;view="game";render()}
+const gRes=(w,ok)=>{if(!gDev())SR.res(w.cs,w.a,ok,w.emo)};
+function gEnd(stars,detail,score){const g=GAMES.find(x=>x.id===GM.id),key=GM.id+":"+GM.bid,secs=Math.round((Date.now()-GM.t0)/1000),rec=A.S.gRec||(A.S.gRec={}),old=rec[key];
+ let best=false;if(!GM.dev){if(!old||stars>old.s||(stars===old.s&&(score!=null?score>(old.sc||0):secs<(old.t||1e9)))){rec[key]={s:stars,t:secs,sc:score};best=!!old||true}dailyMark("pexeso");save()}
+ const bid=GM.bid,id=GM.id,dev=GM.dev;GM=null;view=bid==="me"?"me":bid==="pet"?"petv":bid==="house"?"house":bid==="shop"?"shopb":bid;render();
+ openModal(`<div class="gend"><div class="gstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${esc(g.e+" "+g.en)}</h2><p>${detail} · ${secs} s</p>${best&&old?`<p><b>🏆 Nový rekord!</b></p>`:""}${dev?`<p class="small">Dev režim: nepočítá se.</p>`:""}
+ <div class="row2"><button class="btn ghost" data-close>Zpět</button><button class="btn" id="gagain">🔁 Znovu</button></div></div>`,b=>b.querySelector("#gagain").onclick=()=>{closeModal();gStart(id,bid,dev)})}
+function renderGame(){if(!GM){view="map";return renderMap()}const g=GAMES.find(x=>x.id===GM.id),Lg=L();
+ const head=topHead(`${g.e} ${g.en}`,`${g.cs} · ${GB[GM.bid].cs}${GM.dev?" · dev":""}`);
+ const sayW=w=>A.say&&A.say(w.label);
+ if(GM.id==="listen"){const it=GM.items[GM.k];if(!it)return gEnd(GM.err<=1?3:GM.err<=3?2:1,`${GM.items.length-Math.min(GM.items.length,GM.err)}/${GM.items.length} napoprvé`);let miss=false;
+  body().innerHTML=`${head}<div class="gq"><button class="ib" id="gs">🔊</button><b>${esc(it.w.label)}</b><span class="wk">${GM.k+1}/${GM.items.length}</span></div><div class="g4">${it.opts.map((w,i)=>`<button class="gopt" data-i="${i}">${picHTML(w.pic,"gimg")}</button>`).join("")}</div><p class="small" style="text-align:center">Poslechni si slovo a klepni na správný obrázek.</p>`;
+  sayW(it.w);body().querySelector("#gs").onclick=()=>sayW(it.w);
+  body().querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const w=it.opts[+b.dataset.i];if(w===it.w){b.classList.add("ok");gRes(it.w,!miss);setTimeout(()=>{GM.k++;renderGame()},600)}else{if(!miss){GM.err++;miss=true}b.classList.remove("no");void b.offsetWidth;b.classList.add("no");A.toast(`To je ${w.label} (${w.cs})`)}});return}
+ if(GM.id==="spell"){const it=GM.items[GM.k];if(!it)return gEnd(GM.err<=2?3:GM.err<=6?2:1,`${GM.items.length} slov, ${GM.err} chyb`);
+  const s=[...it.s],tiles=shuffle(s.map((ch,i)=>({ch,i})));let pos=0,miss=false;
+  body().innerHTML=`${head}<div class="gsp"><div class="gspp">${picHTML(it.w.pic,"gimg")||`<span class="cemo gimg">❔</span>`}</div><div><b class="gcs">${esc(it.w.cs)}</b><span class="wk">${GM.k+1}/${GM.items.length}</span></div></div><div class="slots">${s.map((_,i)=>`<span class="slot" data-s="${i}"></span>`).join("")}</div><div class="tiles">${tiles.map((t,i)=>`<button class="tile" data-t="${i}">${esc(t.ch)}</button>`).join("")}</div><p class="small" style="text-align:center">Klepni na písmena ve správném pořadí. Špatné písmeno se vrátí.</p>`;
+  body().querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=tiles[+b.dataset.t];if(t.ch===s[pos]){body().querySelector(`[data-s="${pos}"]`).textContent=t.ch;b.disabled=true;b.classList.add("used");pos++;if(pos===s.length){A.say&&A.say(it.w.label);gRes(it.w,!miss);body().querySelector(".slots").classList.add("ok");setTimeout(()=>{GM.k++;renderGame()},800)}}else{GM.err++;miss=true;b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}});return}
+ if(GM.id==="find"){const it=GM.items[GM.k];if(!it)return gEnd(GM.err<=1?3:GM.err<=3?2:1,`${GM.items.length} věcí, ${GM.err} omylů`);const w=it.w;let miss=false;
+  const sc=GM.bid==="house"?(w.room===0?roomSVG(C().own||{},false,C().paint,0):sceneImg(["living","kitchen","bedroom","bathroom"][w.room]||"living")):GM.bid==="me"?meScene(P().g,w.lvl===2?TOPIC.body[2].wardrobe:null):petScene((C().pet&&C().pet.kind)||"dog");
+  const q=Lg==="es"?`¡Busca ${esc(String(w.es||w.label).split("|")[0])}!`:`Find the ${esc(w.label)}!`;
+  body().innerHTML=`${head}<div class="gq"><button class="ib" id="gs">🔊</button><b>${q}</b><span class="wk">${GM.k+1}/${GM.items.length}</span></div><div class="scene" style="aspect-ratio:3/4;max-width:min(640px,calc((100vh - 170px)*.75))"><svg viewBox="0 0 300 400">${sc}</svg></div><p class="small" style="text-align:center">${esc(w.cs)} – klepni na to v obrázku.</p>`;
+  const say=()=>A.say&&A.say(Lg==="es"?String(w.es||w.label).split("|")[0]:`Find the ${w.label}`);say();body().querySelector("#gs").onclick=say;
+  const sv=body().querySelector(".scene svg");sv.onclick=e=>{const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(sv.getScreenCTM().inverse());
+   const mark=(ok,x,y)=>sv.insertAdjacentHTML("beforeend",`<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${ok?"#2f9e6a":"#e0614f"}" stroke-width="5"/>`);
+   if(Math.hypot(p.x-w.ax,p.y-w.ay)<=36){mark(true,w.ax,w.ay);A.say&&A.say(w.label);gRes(w,!miss);sv.onclick=null;setTimeout(()=>{GM.k++;renderGame()},700)}
+   else{mark(false,p.x,p.y);if(!miss){GM.err++;miss=true}A.toast("Tady to není");setTimeout(()=>sv.querySelectorAll("circle[stroke='#e0614f']").forEach(n=>n.remove()),600)}};return}
+ if(GM.id==="sort"){const it=GM.items[GM.k];if(!it)return gEnd(GM.err<=1?3:GM.err<=3?2:1,`${GM.items.length} obrázků, ${GM.err} omylů`);let miss=false;
+  body().innerHTML=`${head}<div class="gq"><b>${bi({en:"Where does it go?",es:"¿Dónde va?",cs:"Kam to patří?"})}</b><span class="wk">${GM.k+1}/${GM.items.length}</span></div>
+  <div class="sortc" id="scard">${picHTML(it.w.pic,"gimg")}<b>${esc(it.w.label)}</b><small>${esc(it.w.cs)}</small></div>
+  <div class="bins">${GM.groups.map((g,i)=>`<button class="bin" data-b="${i}"><b>${esc(g[Lg]||g.en)}</b><small>${esc(g.cs)}</small></button>`).join("")}</div><p class="small" style="text-align:center">Klepni na správnou skupinu (nebo obrázek přetáhni).</p>`;
+  A.say&&A.say(it.w.label);
+  const choose=i=>{const b=body().querySelector(`[data-b="${i}"]`);if(i===it.g){b.classList.add("ok");gRes(it.w,!miss);setTimeout(()=>{GM.k++;renderGame()},450)}else{if(!miss){GM.err++;miss=true}b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}};
+  body().querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>choose(+b.dataset.b));
+  const card=body().querySelector("#scard");card.addEventListener("pointerdown",e=>{e.preventDefault();const g=card.cloneNode(true);g.classList.add("drag");document.body.appendChild(g);
+   const mv=ev=>{g.style.left=ev.clientX+"px";g.style.top=ev.clientY+"px"};mv(e);
+   const up=ev=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);g.remove();const el=document.elementFromPoint(ev.clientX,ev.clientY),b=el&&el.closest("[data-b]");if(b)choose(+b.dataset.b)};
+   document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)});return}
+ if(GM.id==="catch")return catchGame(head)}
+// chytej do košíku: padají 3–4 obrázky, košík se ovládá tahem prstu nebo šipkami, 60 s
+function catchGame(head){const G=GM,pool=G.pool;let target=pickWords(1,pool)[0]||pool[0],items=[],last=0,raf=0,bx=.5,shake=0;
+ body().innerHTML=`${head}<div class="gq"><button class="ib" id="gs">🔊</button><b id="cw">${esc(target.label)}</b><small id="ccs">${esc(target.cs)}</small><span class="wk"><span id="csc">0</span> · <span id="ctm">60</span> s</span></div><div class="carea" id="carea"><div class="basket" id="bsk">🧺</div></div><p class="small" style="text-align:center">Chytej jen to, co je napsané nahoře. Košík posouvej prstem nebo šipkami.</p>`;
+ const area=body().querySelector("#carea"),bsk=body().querySelector("#bsk"),say=()=>A.say&&A.say(target.label);say();body().querySelector("#gs").onclick=say;
+ const setT=()=>{target=(G.dev?pool[Math.floor(Math.random()*pool.length)]:pickWords(3,pool)[Math.floor(Math.random()*3)])||pool[0];body().querySelector("#cw").textContent=target.label;body().querySelector("#ccs").textContent=target.cs;say()};
+ const mvX=x=>{const r=area.getBoundingClientRect();bx=Math.max(.08,Math.min(.92,(x-r.left)/r.width))};
+ area.addEventListener("pointerdown",e=>mvX(e.clientX));area.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType!=="mouse")mvX(e.clientX)});
+ const key=e=>{if(e.key==="ArrowLeft")bx=Math.max(.08,bx-.08);if(e.key==="ArrowRight")bx=Math.min(.92,bx+.08)};document.addEventListener("keydown",key);
+ const spawn=()=>{const live=items.filter(i=>!i.done);if(live.length>=4)return;const w=Math.random()<.45||!live.some(i=>i.w===target)?target:pool[Math.floor(Math.random()*pool.length)];
+  const el=document.createElement("div");el.className="fall";el.innerHTML=picHTML(w.pic,"gimg");area.appendChild(el);items.push({w,el,x:.1+Math.random()*.8,y:-70,v:55+Math.random()*25})};
+ let t0=performance.now();
+ const tick=now=>{if(GM!==G){document.removeEventListener("keydown",key);return}const dt=Math.min(.05,(now-t0)/1000);t0=now;const H=area.clientHeight,W=area.clientWidth;
+  if(now-last>1300){spawn();last=now}
+  items.forEach(i=>{if(i.done)return;i.y+=i.v*dt;i.el.style.transform=`translate(${i.x*W-32}px,${i.y}px)`;
+   if(i.y>H-110&&i.y<H-50&&Math.abs(i.x-bx)*W<56){i.done=1;i.el.remove();if(i.w===target){G.score++;gRes(i.w,true);body().querySelector("#csc").textContent=G.score;setT()}else{shake=now;bsk.classList.remove("no");void bsk.offsetWidth;bsk.classList.add("no")}}
+   else if(i.y>H){i.done=1;i.el.remove()}});
+  bsk.style.left=(bx*100)+"%";const left=Math.max(0,Math.ceil((G.end-Date.now())/1000));body().querySelector("#ctm").textContent=left;
+  if(left<=0){document.removeEventListener("keydown",key);return gEnd(G.score>=8?3:G.score>=5?2:1,`chyceno ${G.score}`,G.score)}
+  raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick)}
+window.CityDebug={gWords,gAvail,gStart,gm:()=>GM,FA,levelPlurals,px:()=>PX,SR,pexPool,daily:()=>daily(),ZA,cardRows,LV,CHS,TOPIC,SHOPB,TGATE,SGATE,CHEND,state:()=>C(),todo:()=>bTodo(),pick:()=>{const p=pendingPick();return p?p.id:null},test:()=>testPending(),pending:()=>pending(),view:()=>view};
 window.City={render:()=>{if(view==="lesson"&&LS&&LS.lang!==L()){clearTimeout(nextT);view="map";LS=null}render()}};
 })();
