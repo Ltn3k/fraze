@@ -175,6 +175,16 @@ Každé zvíře v zoo má kartu se základními informacemi. Karta **roste s gra
 
 Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
+## Chytré opakování, denní truhla, pexeso (30. 11., schváleno)
+
+**Chytré opakování (jádro):** každé naučené slovo má krabičku 0–5. Správná odpověď ho posune výš a znovu se objeví za 1 → 2 → 4 → 8 → 16 dní. Chyba ho vrátí na 0 a označí jako **slabé**. Slabá a dnes splatná slova mají přednost všude: v zakázkách, na kartách zvířat, v pexesu i v opakování budov. Na mapě je malý ukazatel „🔁 Dnes zopakovat: N slov“.
+
+**Denní truhla:** každý den 3 krátké úkoly. První je vždy „zopakuj dnešní slova“, další dva se losují (sklidit, doplnit kartu, zahrát pexeso, splnit zakázku, lekce). Po splnění všech se otevře **truhla, 1× denně**. Obsah je náhodný: mince, vzácné semínko, malé zvíře zdarma nebo oblečení pro postavu. **Bez zlatých kartiček.** Sedmý den v řadě je větší truhla. Vynechaný den nic nebere a 1 den v týdnu se dá vynechat bez přerušení série.
+
+**Pexeso:** dvojice obrázek ↔ anglické slovo; 6, 8 nebo 12 dvojic. Karty se berou z naučených slov s předností slabých. Režim pro nejmenší: obrázek ↔ obrázek, po otočení se ukáže i slovo. Výsledek: čas a 1–3 ⭐, osobní rekord. **Minihra nedává mince**, jen splní úkol dne a posune slova v chytrém opakování.
+
+**Grafika kartiček:** zvířata (24 ze zoo + kráva, ovce, slepice) a plodiny ve stylu farmy a zoo, generované jako mřížka 3×3 a rozřezané na jednotlivé obrázky v `img/cards/`.
+
 ## Katalog budov (návrh)
 - **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
 - **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
