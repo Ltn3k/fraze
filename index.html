@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#eaf1ff">
 <title>Frázový trenér</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -691,6 +691,19 @@ body.kbd img.we{width:40px;height:40px}
 #cityBody .mapbox.port .mapnav{display:none}
 #cityBody .mapbox.port .hud:not(.b){top:max(8px,env(safe-area-inset-top))}
 #cityBody .mapbox.port .hud.b{bottom:12px}
+
+/* Z-27 kompaktní úkol při otevřené klávesnici */
+.ktask{display:none}
+body.kbd .ktask{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+body.kbd .ktask .kpic{width:80px;height:80px;border-radius:14px}body.kbd .ktask span.kpic{font-size:56px;width:auto;height:auto}
+body.kbd .ktask b{font-size:24px;line-height:1.2}
+body.kbd .stepbar,body.kbd .scene:has(~.wbox),body.kbd .scene:has(~#sl),body.kbd .wbox>p:not(.gap):not(.amsg),body.kbd .wbox .peekb,body.kbd .thead,body.kbd .gbtns,body.kbd .hud,body.kbd #sl~*,body.kbd .scene~p.small{display:none!important}
+body.kbd .wbox{margin-top:0;padding-top:4px}
+body.kbd .wbox .gap{font-size:20px;margin:4px 0}
+body.kbd #game,body.kbd #cityBody{padding-top:4px}
+.plbox{background:#fff8e6;border:2px solid #ffd98a;border-radius:16px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plbox>b{width:100%;font-size:15px}.plbox .plp{border:0;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.plbox .plp small{color:var(--mute)}.plbox p{width:100%;margin:4px 0 0}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -779,7 +792,7 @@ body.kbd img.we{width:40px;height:40px}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301134</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301206</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -797,8 +810,8 @@ body.kbd img.we{width:40px;height:40px}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301134"></script>
-<script src="words.js?v=11301134"></script>
+<script src="data.js?v=11301206"></script>
+<script src="words.js?v=11301206"></script>
 <script>
 {
 // ── data ──
@@ -1177,8 +1190,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301134"></script>
-<script src="city.js?v=11301134"></script>
-<script src="dict.js?v=11301134"></script>
+<script src="curriculum.js?v=11301206"></script>
+<script src="city.js?v=11301206"></script>
+<script src="dict.js?v=11301206"></script>
 </body>
 </html>

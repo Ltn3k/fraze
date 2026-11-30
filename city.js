@@ -234,13 +234,13 @@ const INNER=[0,1,2,3,4,5],OUTER={6:{id:"doctor",ch:10},7:{id:"bus",ch:10}};
 let PORT=false;
 const isPort=()=>innerWidth<760&&innerHeight>innerWidth;
 const sp=k=>(PORT&&SLOTP_P[k])||SLOTP[k];
-let MW=1344,MH=760,MOX=280,MOY=-26,MS=2,MIMG="img/map-vesnice.webp?v=11301134";
+let MW=1344,MH=760,MOX=280,MOY=-26,MS=2,MIMG="img/map-vesnice.webp?v=11301206";
 let VB={x:0,y:0,w:MW,h:MH};
 // výška mapy na výšku = obrazovka bez horního okraje a panelu budov
 const PORT_FREE=86;
 function mapVB(){PORT=isPort();
- if(!PORT){MW=1344;MH=760;MOX=280;MOY=-26;MS=2;MIMG="img/map-vesnice.webp?v=11301134";return VB={x:0,y:0,w:MW,h:MH}}
- MW=760;MH=1344;MS=1.8;MOX=380-MS*200;MOY=643-MS*168;MIMG="img/map-vesnice-vyska.webp?v=11301134";
+ if(!PORT){MW=1344;MH=760;MOX=280;MOY=-26;MS=2;MIMG="img/map-vesnice.webp?v=11301206";return VB={x:0,y:0,w:MW,h:MH}}
+ MW=760;MH=1344;MS=1.8;MOX=380-MS*200;MOY=643-MS*168;MIMG="img/map-vesnice-vyska.webp?v=11301206";
  const W=Math.max(300,innerWidth),H=Math.max(360,((window.visualViewport&&!document.body.classList.contains("kbd"))?visualViewport.height:innerHeight)-PORT_FREE),a=W/H;
  if(a<MW/MH){const w=Math.max(560,MH*a);return VB={x:(MW-w)/2,y:0,w,h:w/a}}
  const h=MW/a;return VB={x:0,y:Math.min(MH-h,Math.max(0,643-h/2)),w:MW,h}}
@@ -756,8 +756,20 @@ document.addEventListener("pointerdown",e=>{const t=e.target.closest(".tw");if(!
 document.addEventListener("pointerup",e=>{if(TWT&&TWT!=="done")clearTimeout(TWT);if(TWT==="done"){e.preventDefault();e.stopPropagation()}TWT=null},true);
 document.addEventListener("click",e=>{if(e.target.closest(".tw")&&e.target.closest(".tw").dataset.hold)e.stopPropagation()},true);
 // ── Z-27: klávesnice na telefonu nezakryje úkol ──
-if(window.visualViewport){const vv=visualViewport,fit=()=>{const kb=innerHeight-vv.height>120;document.body.classList.toggle("kbd",kb);document.documentElement.style.setProperty("--vvh",vv.height+"px");
- if(kb){const f=document.activeElement;if(f&&/INPUT|TEXTAREA/.test(f.tagName)){const box=f.closest(".sheet")||f.closest(".lesson,.ask,#game")||f;setTimeout(()=>{f.scrollIntoView({block:"center"});const m=$("#cmodal");if(m&&!m.hidden)m.scrollTop=0},60)}}};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+// Z-27 klávesnice: zjistí ji podle zmenšení viditelné výšky (i s interactive-widget=resizes-content), přepne body.kbd a posune zadání nad klávesnici
+if(window.visualViewport){const vv=visualViewport;let baseH=0,baseW=0;
+ const typing=()=>{const f=document.activeElement;return f&&/INPUT|TEXTAREA/.test(f.tagName)&&!f.readOnly&&!/checkbox|radio|range|button/.test(f.type||"")};
+ const fit=()=>{if(Math.abs(innerWidth-baseW)>40){baseW=innerWidth;baseH=0}if(!typing()||vv.height>baseH)baseH=Math.max(baseH,vv.height);
+  const kb=typing()&&baseH-vv.height>120;const was=document.body.classList.contains("kbd");document.body.classList.toggle("kbd",kb);document.documentElement.style.setProperty("--vvh",vv.height+"px");
+  if(kb&&!was)setTimeout(kbScroll,80)};
+ vv.addEventListener("resize",fit);vv.addEventListener("scroll",()=>document.documentElement.style.setProperty("--vvh",vv.height+"px"));
+ document.addEventListener("focusin",()=>setTimeout(fit,350));document.addEventListener("focusout",()=>setTimeout(fit,120));
+ baseH=vv.height;baseW=innerWidth}
+function kbScroll(){const f=document.activeElement;if(!f||!/INPUT|TEXTAREA/.test(f.tagName))return;
+ const m=$("#cmodal");if(m&&!m.hidden&&m.contains(f)){const sh=f.closest(".sheet");if(sh)sh.scrollTop=0;m.scrollTop=0;return}
+ // začátek bloku se zadáním (obrázek + české slovo), ne střed pole
+ const box=f.closest(".wbox")||f.closest(".card")||f.closest(".ask")||f;box.scrollIntoView({block:"start",behavior:"auto"});
+ const r=f.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight;if(r.bottom>vh-8)scrollBy(0,r.bottom-vh+60)}
 // ── průvodce hrou (📖) ──
 function guideHTML(first){const en=L()!=="es",lng=en?"anglicky":"španělsky";
  return `<div class="guide">${first?"":`<button class="btn ghost sm" id="greset2" style="float:right;margin:0 0 6px 8px">🔄 Od začátku</button>`}<h2>📖 ${first?"Vítej ve hře":"Průvodce hrou"}</h2><p>Učíš se ${lng} a z každého levelu roste tvoje městečko.</p>
@@ -1311,11 +1323,15 @@ function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
  const scene=(ghost,frame)=>`<div class="scene" style="aspect-ratio:${w}/${h}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${lines}</svg>${targets.map((t,i)=>{const f=frame(t,i);return `<div class="frame ${f[0]}" data-i="${i}" style="left:${(t.lx-x0)/w*100}%;top:${(t.ly-y0)/h*100}%">${f[1]}</div>`}).join("")}</div>`;
  const go=n=>{step=n;if(!done){stt.step=n;save()}practice=false;draw()};
  const btn=(id,cls,html)=>`<button class="btn ${cls}" id="${id}">${html}</button>`;
+ // kompaktní zadání pro otevřenou klávesnici: malý obrázek vedle českého slova
+ const ktask=(t,cs)=>{const m=enOf(t.cs);return `<div class="ktask">${cpic((m&&m.en)||(Lg==="en"?t.label:""),t.emo,"kpic")}<b>${esc(cs||t.cs)}</b></div>`};
  const draw=()=>[study,study,drag,write,fill,sentences][Math.min(step,5)]();
  function study(){
-  el.innerHTML=bar()+scene(done,t=>["ok",`${lab(t)} <span class="spk">🔊</span>`])
+  const pls=levelPlurals({targets,sents},Lg);
+  el.innerHTML=bar()+scene(done,t=>["ok",`${lab(t)} <span class="spk">🔊</span>`])+(pls.length?`<div class="plbox"><b>👥 ${bi({en:"One → many",es:"Uno → muchos",cs:"Jeden → víc"})}</b>${pls.map(e=>`<button class="plp" data-pl="${esc(e.pl)}"><b>${esc(e.sg)} → ${esc(e.pl)}</b><small>${esc(e.cs)}${e.csP?` → ${esc(e.csP)}`:""}</small></button>`).join("")}<p class="small">${Lg==="es"?"Víc věcí: -s, po souhlásce -es, z → ces (pez → peces).":"Víc věcí: -s; po s, x, ch, sh -es (fox → foxes); souhláska + y → -ies (fly → flies); fish, sheep, deer se nemění."}</p></div>`:"")
    +`<p class="small" style="text-align:center">${done?`Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).`:"Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done?btn("gP","ghost",`🙈 ${ui("practice")}`):btn("gN","",`${ui("next")} →`)}</div>`;
   el.querySelectorAll(".frame").forEach(f=>f.onclick=()=>A.say(targets[+f.dataset.i].label));
+  el.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>A.say(b.dataset.pl));
   const n=el.querySelector("#gN");if(n)n.onclick=()=>go(2);
   const p=el.querySelector("#gP");if(p)p.onclick=()=>{practice=true;step=2;draw()};
  }
@@ -1355,7 +1371,7 @@ function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
   const paint=()=>{
    const cur=order[k],t=targets[cur];
    el.innerHTML=bar()+scene(false,(t,i)=>filled[i]?["ok",lab(t)]:i===cur?["cur","?"]:["","&nbsp;"]);
-   askBox(`<p>${bi({en:"What is it? Write it.",es:"¿Qué es? Escríbelo.",cs:"Co to je? Napiš to."})} <span class="small">(${k+1}/${targets.length})</span></p><p class="hold peekb" data-alt="${esc(t.cs)} → ${esc(t.label)}">💡 Podrž pro nápovědu</p>`,t.alts||[t.label],()=>{filled[cur]=1;A.say(t.label);k++;if(k===targets.length)setTimeout(()=>go(4),600);else paint()},t.cs,null,t.cs,t.emo);
+   askBox(`${ktask(t)}<p>${bi({en:"What is it? Write it.",es:"¿Qué es? Escríbelo.",cs:"Co to je? Napiš to."})} <span class="small">(${k+1}/${targets.length})</span></p><p class="hold peekb" data-alt="${esc(t.cs)} → ${esc(t.label)}">💡 Podrž pro nápovědu</p>`,t.alts||[t.label],()=>{filled[cur]=1;A.say(t.label);k++;if(k===targets.length)setTimeout(()=>go(4),600);else paint()},t.cs,null,t.cs,t.emo);
   };
   paint();
  }
@@ -1364,7 +1380,7 @@ function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
   const paint=()=>{
    const s=order[k],g=typeof s.g[Lg]==="function"?s.g[Lg](ctx()):s.g[Lg],[pre,post]=g[0].split("_");
    el.innerHTML=bar()+scene(false,(t,i)=>i===s.ti?["cur","?"]:dn.has(i)?["ok",lab(t)]:["","&nbsp;"]);
-   askBox(`<p>${bi({en:"Fill in the missing word.",es:"Completa la palabra.",cs:"Doplň chybějící slovo."})} <span class="small">(${k+1}/${order.length})</span></p><p class="gcs hold" data-alt="${esc(tx(s,Lg).slice(0,3).join("  ·  "))}">${esc(tx(s,"cs"))}</p><p class="gap">${esc(pre)}<span>?</span>${esc(post)}</p>`,g[1],r=>{dn.add(s.ti);A.say(tx(s,Lg)[0]);k++;if(k===order.length)setTimeout(()=>go(5),600);else paint()},null,null,(targets[s.ti]||{}).cs,(targets[s.ti]||{}).emo);
+   askBox(`${ktask(targets[s.ti]||{},tx(s,"cs"))}<p>${bi({en:"Fill in the missing word.",es:"Completa la palabra.",cs:"Doplň chybějící slovo."})} <span class="small">(${k+1}/${order.length})</span></p><p class="gcs hold" data-alt="${esc(tx(s,Lg).slice(0,3).join("  ·  "))}">${esc(tx(s,"cs"))}</p><p class="gap">${esc(pre)}<span>?</span>${esc(post)}</p>`,g[1],r=>{dn.add(s.ti);A.say(tx(s,Lg)[0]);k++;if(k===order.length)setTimeout(()=>go(5),600);else paint()},null,null,(targets[s.ti]||{}).cs,(targets[s.ti]||{}).emo);
   };
   paint();
  }
@@ -1515,12 +1531,12 @@ const TOPIC={
  pet:[
   {t:{en:"Body",es:"Cuerpo",cs:"Tělo"},targets:k=>k==="cat"?[T3("head","hlava","head","la cabeza",28,24,-32,6),T3("eye","oko","eye","el ojo",21,33,-32,32),T3("nose","nos","nose","la nariz",28,42,-32,58),T3("ear","ucho","ear","la oreja",41,13,122,10),T3("tail","ocas","tail","la cola",77,46,122,36),T3("paw","tlapka","paw","la pata",56,75,122,66)]
      :[T3("head","hlava","head","la cabeza",24,24,-32,6),T3("eye","oko","eye","el ojo",21,36,-32,32),T3("nose","nos","nose","la nariz",26,45,-32,58),T3("ear","ucho","ear","la oreja",41,42,122,10),T3("tail","ocas","tail","la cola",74,32,122,36),T3("paw","tlapka","paw","la pata",58,75,122,66)],
-   sents:[SX("p1_0",0,"Toto je hlava.",E("This is the head.","This is a head."),["Esta es la cabeza.","Es la cabeza."],["This is the _.",["head"]],["Esta es la _.",["cabeza"]]),
+   sents:[SX("p1_0",0,"To je hlava.",E("It is the head.","It is a head.","This is the head.","This is a head."),["Es la cabeza.","Esta es la cabeza."],["It is the _.",["head"]],["Es la _.",["cabeza"]]),
     SX("p1_1",1,"Je to oko?",E("Is it an eye?","Is this an eye?"),["¿Es un ojo?"],["Is it an _?",["eye"]],["¿Es un _?",["ojo"]]),
     SX("p1_2",2,"Kde je nos?",E("Where is the nose?"),["¿Dónde está la nariz?"],["Where is the _?",["nose"]],["¿Dónde está la _?",["nariz"]],{es:"Nariz je ženského rodu."}),
     SX("p1_3",3,"Tady je ucho.",E("Here is the ear.","Here is an ear."),["Aquí está la oreja."],["Here is the _.",["ear"]],["Aquí está la _.",["oreja"]]),
-    SX("p1_4",4,"To je ocas.",E("That is the tail.","That is a tail."),["Esa es la cola.","Es la cola."],["That is the _.",["tail"]],["Esa es la _.",["cola"]]),
-    SX("p1_5",5,"Toto je tlapka.",E("This is a paw.","This is the paw."),["Esta es una pata.","Es una pata."],["This is a _.",["paw"]],["Esta es una _.",["pata"]])]},
+    SX("p1_4",4,"To je ocas.",E("It is the tail.","It is a tail.","That is the tail.","That is a tail."),["Es la cola.","Esa es la cola."],["It is the _.",["tail"]],["Es la _.",["cola"]]),
+    SX("p1_5",5,"To je tlapka.",E("It is a paw.","It is the paw.","This is a paw.","This is the paw."),["Es una pata.","Esta es una pata."],["It is a _.",["paw"]],["Es una _.",["pata"]])]},
   {t:{en:"Looks",es:"Aspecto",cs:"Jak vypadá"},pal:{eye:"#3b6fd8",nose:"#1a1a1a",fur:"#b87a40",head:"#c98b4f",leg:"#a86f3a",tail:"#b87a40"},
    targets:k=>k==="cat"?[TW("long",77,46,122,10),TW("big",41,13,-32,6),TW("black",28,42,-32,58),TW("blue",21,33,-32,32),TW("brown",48,60,122,40)]
      :[TW("long",74,32,122,10),TW("big",12,42,-32,6),TW("black",26,45,-32,58),TW("blue",21,36,-32,32),TW("brown",52,58,122,40)],
@@ -1708,7 +1724,7 @@ function bathroomSVG(){return wallBase("#e3f1f6")+`${Array.from({length:10},(_,i
 const ZP=[[80,100],[200,92],[320,100],[80,200],[200,200],[320,200]];
 const ZP2=[[64,46],[200,46],[336,46],[64,166],[200,166],[336,166]];
 const ZQ=(x,y,k,cs,en,es,emo,n=1)=>({...T3(k,cs,en,es,x,y+22,x,y+56),emo,n});
-const ZN=(i,k,cs,en,es,emo,n)=>({...T3(k,cs,en,es,ZP2[i][0],ZP2[i][1]+22,ZP2[i][0],ZP2[i][1]+56),emo,n});
+const ZN=(i,k,cs,en,es,emo,n,sg)=>({...T3(k,cs,en,es,ZP2[i][0],ZP2[i][1]+22,ZP2[i][0],ZP2[i][1]+56),emo,n,sg});
 const ZT=(i,k,cs,en,es,emo,n=1)=>({...T3(k,cs,en,es,ZP[i][0],ZP[i][1]+22,ZP[i][0],ZP[i][1]+54),emo,n});
 const ZBG={forest:["#d6efc8","#7fb35a"],stall:["#fff3d6","#e9c98f"],field:["#cfeaf7","#b5d67a"],barn:["#d6ecf7","#a9d17a"],garden:["#d9f0ff","#9ccf6c"],farm:["#c9e9a8","#9fd17d"],safari:["#f6e3a1","#e2c46a"],water:["#bfe3f7","#6fb6e6"],insects:["#d9f2c4","#a6d690"],reptiles:["#efe2c6","#cdb68a"],birds:["#dcefff","#bfe3a5"]};
 TOPIC.zoo=[
@@ -1726,7 +1742,7 @@ TOPIC.zoo=[
    SX("z2_3",3,"Co je to? Je to zebra.",E("What is it? It is a zebra.","What is this? It is a zebra."),["¿Qué es? Es una cebra.","¿Qué es esto? Es una cebra."],["What is it? It is a _.",["zebra"]],["¿Qué es? Es una _.",["cebra"]]),
    SX("z2_4",4,"Kde je opice? Je tady.",E("Where is the monkey? It is here."),["¿Dónde está el mono? Está aquí."],["Where is the _? It is here.",["monkey"]],["¿Dónde está el _? Está aquí.",["mono"]]),
    SX("z2_5",5,"Je to hroch?",E("Is it a hippo?","Is this a hippo?"),["¿Es un hipopótamo?"],["Is it a _?",["hippo"]],["¿Es un _?",["hipopótamo"]])]},
- {t:{en:"Numbers",es:"Números",cs:"Čísla"},bg:"water",targets:[ZN(0,"whale","jedna velryba","one whale","una ballena","🐋",1),ZN(1,"dolphin","dva delfíni","two dolphins","dos delfines","🐬",2),ZN(2,"shark","tři žraloci","three sharks","tres tiburones","🦈",3),ZN(3,"crab","čtyři krabi","four crabs","cuatro cangrejos","🦀",4),ZN(4,"fish","pět ryb","five fish","cinco peces","🐟",5),ZN(5,"octopus","šest chobotnic","six octopuses","seis pulpos","🐙",6)],
+ {t:{en:"Numbers",es:"Números",cs:"Čísla"},bg:"water",targets:[ZN(0,"whale","jedna velryba","one whale","una ballena","🐋",1,{en:"whale",es:"ballena",cs:"velryba",csP:"velryby"}),ZN(1,"dolphin","dva delfíni","two dolphins","dos delfines","🐬",2,{en:"dolphin",es:"delfín",cs:"delfín",csP:"delfíni"}),ZN(2,"shark","tři žraloci","three sharks","tres tiburones","🦈",3,{en:"shark",es:"tiburón",cs:"žralok",csP:"žraloci"}),ZN(3,"crab","čtyři krabi","four crabs","cuatro cangrejos","🦀",4,{en:"crab",es:"cangrejo",cs:"krab",csP:"krabi"}),ZN(4,"fish","pět ryb","five fish","cinco peces","🐟",5,{en:"fish",es:"pez",cs:"ryba",csP:"ryby"}),ZN(5,"octopus","šest chobotnic","six octopuses","seis pulpos","🐙",6,{en:"octopus",es:"pulpo",cs:"chobotnice",csP:"chobotnice"})],
   sents:[SX("z3_0",1,"Devět delfínů je tam.",E("Nine dolphins are there."),["Nueve delfines están allí.","Nueve delfines están ahí."],["_ dolphins are there.",["nine"]],["_ delfines están allí.",["nueve"]],{en:"9 = nine. Víc kusů: + s.",es:"9 = nueve. Po souhlásce + es: delfín → delfines."}),
    SX("z3_1",2,"Sedm žraloků je tady.",E("Seven sharks are here."),["Siete tiburones están aquí."],["_ sharks are here.",["seven"]],["_ tiburones están aquí.",["siete"]],{en:"7 = seven.",es:"7 = siete."}),
    SX("z3_2",4,"Nejsou to žraloci, jsou to ryby.",E("They are not sharks, they are fish."),["No son tiburones, son peces."],["They are not sharks, they are _.",["fish"]],["No son tiburones, son _.",["peces"]],{en:"Fish má v množném čísle taky fish.",es:"Pez → peces (z se mění na c)."}),
@@ -1797,7 +1813,7 @@ TOPIC.zoo.push({t:QZ,bg:"forest",targets:[ZT(0,"lion","lev","lion","el león","�
 TOPIC.market=[
  {t:{en:"Fruit",es:"Fruta",cs:"Ovoce"},bg:"stall",targets:[ZT(0,"apple","jablko","apple","la manzana","🍎"),ZT(1,"banana","banán","banana","el plátano|la banana","🍌"),ZT(2,"orange","pomeranč","orange","la naranja","🍊"),ZT(3,"lemon","citron","lemon","el limón","🍋"),ZT(4,"pear","hruška","pear","la pera","🍐"),ZT(5,"melon","meloun","melon","el melón","🍈")],
   sents:[SX("m1_0",1,"Co je to? Je to banán.",E("What is it? It is a banana.","What is this? It is a banana."),["¿Qué es? Es un plátano.","¿Qué es esto? Es un plátano.","¿Qué es? Es una banana."],["What is it? It is a _.",["banana"]],["¿Qué es? Es un _.",["plátano"]]),
-   SX("m1_1",0,"To je jablko.",E("This is an apple.","It is an apple."),["Esto es una manzana.","Es una manzana."],["This is an _.",["apple"]],["Esto es una _.",["manzana"]],{en:"Před samohláskou an: an apple, an orange."}),
+   SX("m1_1",0,"To je jablko.",E("It is an apple.","This is an apple."),["Es una manzana.","Esto es una manzana."],["It is an _.",["apple"]],["Es una _.",["manzana"]],{en:"Před samohláskou an: an apple, an orange."}),
    SX("m1_2",3,"Kde je citron?",E("Where is the lemon?"),["¿Dónde está el limón?"],["Where is the _?",["lemon"]],["¿Dónde está el _?",["limón"]]),
    SX("m1_3",2,"Pomeranč je tady.",E("The orange is here."),["La naranja está aquí."],["The _ is here.",["orange"]],["La _ está aquí.",["naranja"]]),
    SX("m1_4",5,"Meloun je tam.",E("The melon is there."),["El melón está allí.","El melón está ahí."],["The _ is there.",["melon"]],["El _ está allí.",["melón"]]),
@@ -2024,6 +2040,37 @@ function converse(item,onBought,practice){
 }
 
 // data pro automatické testy (tests/)
-window.CityDebug={px:()=>PX,SR,pexPool,daily:()=>daily(),ZA,cardRows,LV,CHS,TOPIC,SHOPB,TGATE,SGATE,CHEND,state:()=>C(),todo:()=>bTodo(),pick:()=>{const p=pendingPick();return p?p.id:null},test:()=>testPending(),pending:()=>pending(),view:()=>view};
+// ══ Z-45 Množné číslo: dvojice jednotné ↔ množné, které level používá (ukáže se v kroku Uč se) ══
+const EN_IRR={man:"men",woman:"women",child:"children",foot:"feet",tooth:"teeth",mouse:"mice",person:"people",goose:"geese"},EN_SAME=new Set(["fish","sheep","deer"]),
+ EN_VES=new Set(["leaf","wolf","knife","shelf","half","wife","life","calf","loaf","scarf","thief","elf"]),EN_OES=new Set(["potato","tomato","hero","mango"]),
+ PL_STOP=new Set(["i","it","is","this","that","he","she","we","you","they","here","there","not","and","who","what","where","when","how","why","yes","no","has","was","his","its","us","bus","glasses","trousers","jeans","shorts","clothes"]);
+const enPl=n=>EN_IRR[n]||(EN_SAME.has(n)?n:EN_VES.has(n)?n.replace(/fe?$/,"ves"):/(s|x|z|ch|sh)$/.test(n)||EN_OES.has(n)?n+"es":/[^aeiou]y$/.test(n)?n.slice(0,-1)+"ies":n+"s");
+const esPl=n=>/z$/.test(n)?n.slice(0,-1)+"ces":/[aeiouáéó]$/.test(n)?n+"s":(n.replace(/[áéíóú](?=[^aeiouáéíóú]*$)/,ch=>({á:"a",é:"e",í:"i",ó:"o",ú:"u"})[ch])+"es");
+// české množné číslo (1. pád) pro slova, která budovy používají v množném čísle
+const CSPL={polštář:"polštáře",tlapka:"tlapky",mince:"mince",euro:"eura",rajče:"rajčata",moucha:"mouchy",mravenec:"mravenci",včela:"včely",pavouk:"pavouci",motýl:"motýli",beruška:"berušky",velryba:"velryby",delfín:"delfíni",žralok:"žraloci",krab:"krabi",ryba:"ryby",chobotnice:"chobotnice",ovce:"ovce",kráva:"krávy",slepice:"slepice",vejce:"vejce",prase:"prasata",kůň:"koně",kočka:"kočky",pes:"psi",lev:"lvi",opice:"opice",slon:"sloni",žirafa:"žirafy",zebra:"zebry",hroch:"hroši",medvěd:"medvědi",vlk:"vlci",liška:"lišky",jelen:"jeleni",pták:"ptáci",tučňák:"tučňáci",papoušek:"papoušci",sova:"sovy",orel:"orli",had:"hadi",želva:"želvy",žába:"žáby",krokodýl:"krokodýli",ještěrka:"ještěrky",banán:"banány",jablko:"jablka",hruška:"hrušky",pomeranč:"pomeranče",citron:"citrony",oko:"oči",ucho:"uši",ruka:"ruce",noha:"nohy",bota:"boty",kniha:"knihy",židle:"židle",stůl:"stoly",dům:"domy",auto:"auta",dítě:"děti",muž:"muži",žena:"ženy",kamarád:"kamarádi"};
+let PLX=null;
+function plMap(Lg){PLX=PLX||{};if(PLX[Lg])return PLX[Lg];const m={},strip=s=>String(s||"").split("|")[0].trim().toLowerCase().replace(/^(the|a|an|el|la|los|las|un|una) /,"");
+ const put=(pl,sg,cs,csP,ex)=>{pl=strip(pl);sg=strip(sg);if(!pl||!sg||/\s/.test(sg)||PL_STOP.has(sg)||sg.length<3)return;if(pl===sg&&!EN_SAME.has(sg))return;if(!m[pl]||ex)m[pl]={sg,pl,cs,csP:csP||CSPL[cs]||""}};
+ ZA.forEach(a=>put(Lg==="es"?a.es:a.en,Lg==="es"?a.es1:a.en1,a.cs,"",1));
+ CROPS.forEach(c=>{if(c[Lg]!==c[Lg+"1"])put(c[Lg],c[Lg+"1"],c.cs1,c.cs,1)});
+ const CSSG=Object.fromEntries(Object.entries(CSPL).map(([s,p])=>[p,s]));Object.assign(CSSG,{uši:"ucho",tlapky:"tlapka",eura:"euro",oči:"oko",nohy:"noha",ruce:"ruka"});
+ const unPl=(w,f)=>[w.slice(0,-1),w.slice(0,-2),w.slice(0,-3)+"y",w.slice(0,-3)+"z"].find(c=>c&&f(c)===w);
+ Object.values(TOPIC).forEach(arr=>(arr||[]).forEach(T=>{const tg=topicTargets(T);tg.forEach(t=>{
+  if(t.sg){put(String(t[Lg]).split(" ").slice(1).join(" "),t.sg[Lg],t.sg.cs,t.sg.csP,1);return}
+  const raw=String(t[Lg]||"").split("|")[0].trim(),w=strip(raw);if(!w||/\s/.test(w))return;
+  const f=Lg==="es"?esPl:enPl,plural=Lg==="es"?/^(los|las) /i.test(raw):(t.k&&f(t.k)===w&&t.k!==w)||(/s$/.test(w)&&!!unPl(w,f)&&/s$/.test(t.k||""));
+  if(plural){const sg=Lg==="en"&&t.k&&f(t.k)===w?t.k:unPl(w,f);if(sg)put(w,sg,CSSG[t.cs]||"",t.cs);return}
+  if(Lg==="es"&&!/^(el|la|un|una) /i.test(raw))return;put(f(w),w,t.cs)})}));
+ return PLX[Lg]=m}
+const PNUM=/^(two|three|four|five|six|seven|eight|nine|ten|many|some|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|muchos|muchas)$/;
+const topicTargets=T=>{let tg=T.targets;if(typeof tg==="function")tg=tg("dog");if(typeof tg==="function")tg=tg({g:"m",pet:"dog"});return Array.isArray(tg)?tg:[]};
+function levelPlurals(T,Lg=L()){const m=plMap(Lg),out=new Map(),c={g:"m",pet:"dog"},v=x=>typeof x==="function"?x(c):x;
+ const texts=[];(T.sents||[]).forEach(s=>{const a=v(s[Lg]);texts.push(Array.isArray(a)?a[0]:a);const g=v(s.g&&s.g[Lg]);if(g)texts.push(String(g[0]).replace("_",(g[1]||[])[0]||""))});
+ topicTargets(T).forEach(t=>texts.push(String(t[Lg]||"").split("|")[0]));
+ texts.forEach(tx_=>{const w=String(tx_||"").toLowerCase().match(/[a-záéíóúñü]+/g)||[];w.forEach((x,i)=>{const e=m[x];if(!e)return;
+  if(e.pl===e.sg&&!(PNUM.test(w[i-1]||"")||PNUM.test(w[i-2]||"")||(w.includes("are")&&i===w.length-1)))return;
+  if(/^(it|he|she)$/.test(w[i-1]||""))return;out.set(e.pl,e)})});
+ return [...out.values()]}
+window.CityDebug={levelPlurals,px:()=>PX,SR,pexPool,daily:()=>daily(),ZA,cardRows,LV,CHS,TOPIC,SHOPB,TGATE,SGATE,CHEND,state:()=>C(),todo:()=>bTodo(),pick:()=>{const p=pendingPick();return p?p.id:null},test:()=>testPending(),pending:()=>pending(),view:()=>view};
 window.City={render:()=>{if(view==="lesson"&&LS&&LS.lang!==L()){clearTimeout(nextT);view="map";LS=null}render()}};
 })();

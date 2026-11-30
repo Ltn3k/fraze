@@ -22,12 +22,13 @@ JS = r"""() => {
  const v = x => typeof x === "function" ? x(c) : x;
  const first = x => { x = v(x); return Array.isArray(x) ? x[0] : x };
  const main = D.LV.map((l, i) => ({n: i+1, ch: l.ch, li: l.li, t: l.t.cs, type: l.w[0].t,
-   tip: (l.tip && l.tip.en) || "", items: l.w.map(w => ({cs: w.cs, en: w.en[0], es: w.es[0]}))}));
+   tip: (l.tip && l.tip.en) || "", items: l.w.map(w => ({cs: v(w.cs), en: first(w.en), all: [].concat(v(w.en)).join(" "), es: first(w.es), t: w.t}))}));
  const bld = [];
  for (const key of Object.keys(D.TOPIC)) D.TOPIC[key].forEach((T, i) => {
    const tg = T.targets; let targets = typeof tg === "function" ? tg(k) : tg; if (typeof targets === "function") targets = targets(c); targets = targets || [];
    bld.push({b: key, i: i+1, gate: D.TGATE[key][i] || 1, t: (T.t && (T.t.cs || T.t.en)) || "kvíz",
-     words: targets.map(x => x.en),
+     words: targets.map(x => x.en), pl: D.levelPlurals ? D.levelPlurals(T, 'en').map(e => e.pl) : [], tk: targets.map(x => ({k: x.k, en: x.en, es: x.es})),
+     sents_es: (T.sents || []).map(s => ({cs: v(s.cs), es: first(s.es)})),
      sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en), tip: (s.n && s.n.en) || ""})),
      qa: (T.qa || []).map(q => { const Q = v(q.q) || {}; const a = v(q.a) || {}; const ae = v(a.en);
        return {cs: Q.cs, en: Q.en, ans: Array.isArray(ae) ? ae[0] : ae} })});
@@ -87,6 +88,117 @@ def unknown(known, text):
     return bad
 
 
+# ── množné číslo (Z-45): učí se v kap. 3 L3; zvláštní tvary tamtéž ──
+PL_CH, PL_LI = 3, 2  # kap. 3 L2 „Jeden a víc“, vysvětlení v tipu kap. 3 L3
+EN_IRR = {"man": "men", "woman": "women", "child": "children", "foot": "feet", "tooth": "teeth", "mouse": "mice", "person": "people", "goose": "geese"}
+EN_SAME = {"fish", "sheep", "deer"}
+EN_VES = {"leaf", "wolf", "knife", "shelf", "half", "wife", "life", "calf", "loaf", "scarf", "thief", "elf"}
+EN_OES = {"potato", "tomato", "hero", "mango"}
+NUMW = {"two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "many", "some", "lots", "twenty"}
+STOP = {"i", "it", "is", "this", "that", "he", "she", "we", "you", "they", "here", "there", "not", "and", "who", "what", "where", "when", "how", "why", "yes", "no", "has", "was", "his", "its", "us", "bus", "yours", "this"}
+PLURALIA = {"glasses", "trousers", "jeans", "shorts", "clothes", "pants", "scissors", "sunglasses"}
+
+
+def en_plural(n):
+    if n in EN_IRR: return EN_IRR[n], "nepravidelné"
+    if n in EN_SAME: return n, "stejný tvar"
+    if n in EN_VES: return re.sub(r"fe?$", "ves", n), "-ves"
+    if re.search(r"(s|x|z|ch|sh)$", n) or n in EN_OES: return n + "es", "-es"
+    if re.search(r"[^aeiou]y$", n): return n[:-1] + "ies", "-ies"
+    return n + "s", "pravidelné"
+
+
+def en_nouns(D):
+    out = set()
+    strip = lambda s: re.sub(r"^(the|a|an) ", "", s.strip().lower())
+    for x in D["bld"]:
+        for tk in x.get("tk", []):
+            for w in [tk.get("k") or ""] + str(tk.get("en") or "").split("|"):
+                w = strip(w)
+                if w and " " not in w and w not in PLURALIA and w not in STOP and len(w) > 2 and not w.endswith("s"):
+                    out.add(w)
+    for l in D["main"]:
+        for it in l["items"]:
+            if it.get("t") != "s":
+                w = strip(it["en"] or "")
+                if w and " " not in w and w not in PLURALIA and w not in STOP and len(w) > 2 and not re.search(r"(s|ing|ed)$", w):
+                    out.add(w)
+    return out
+
+
+def en_plural_hits(text, plmap):
+    """vrátí [(slovo, jednotné, druh)] pro podstatná jména v množném čísle"""
+    tk = [w.lower() for w in toks(text)]
+    hits = []
+    for i, w in enumerate(tk):
+        prev = tk[max(0, i - 2):i]
+        if w in plmap:
+            sg, kind = plmap[w]
+            if kind == "stejný tvar":
+                if not (set(prev) & NUMW or ("are" in tk[:i] and i == len(tk) - 1)):
+                    continue
+            elif prev[-1:] in (["it"], ["he"], ["she"]):
+                continue  # sloveso (it flies)
+            hits.append((w, sg, kind))
+    return hits
+
+
+ES_ART = r"^(el|la|los|las|un|una|unos|unas) "
+
+
+def es_plural(n):
+    if n.endswith("z"): return n[:-1] + "ces", "z → ces"
+    if re.search(r"[aeiouáéó]$", n): return n + "s", "pravidelné"
+    return n + "es", "-es"
+
+
+def plural_issues(D):
+    issues = []
+    nouns = en_nouns(D)
+    plmap = {}
+    for n in nouns:
+        p, kind = en_plural(n)
+        if p != n or kind == "stejný tvar":
+            plmap.setdefault(p, (n, kind))
+    esn = set()
+    for x in D["bld"]:
+        for tk in x.get("tk", []):
+            for w in str(tk.get("es") or "").split("|"):
+                w = w.strip().lower()
+                if re.match(ES_ART, w) and not re.match(r"^(los|las|unos|unas) ", w):
+                    w = re.sub(ES_ART, "", w)
+                    if " " not in w: esn.add(w)
+    esmap = {es_plural(n)[0]: (n, es_plural(n)[1]) for n in esn}
+    esmap = {k: v for k, v in esmap.items() if k not in esn}
+    before = lambda ch, li=99: ch < PL_CH or (ch == PL_CH and li < PL_LI)
+    # hlavní budova před kap. 3 L3
+    for l in D["main"]:
+        if not before(l["ch"], l["li"]): continue
+        for it in l["items"]:
+            for w, sg, kind in en_plural_hits(it["en"] or "", plmap):
+                issues.append(("množné", f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it["cs"], [f"{w} ({kind}) – množné číslo se učí v kap. 3 L3"]))
+    for x in D["bld"]:
+        where = f"{x['b']} L{x['i']} {x['t']} (po kap. {x['gate']})"
+        tks = x.get("tk", [])
+        own = set()
+        for tk in tks:
+            for w in [tk.get("k") or ""] + str(tk.get("en") or "").split("|"):
+                own.add(re.sub(r"^(the|a|an) ", "", w.strip().lower()))
+                own.update(w.strip().lower().split())
+        texts = [(s["en"], s["cs"]) for s in x["sents"]] + [(str(tk.get("en") or "").split("|")[0], "") for tk in tks]
+        for en, cs in texts:
+            for w, sg, kind in en_plural_hits(en or "", plmap):
+                if x["gate"] < PL_CH:
+                    issues.append(("množné", where, en, cs, [f"{w} ({kind}) – budova s branou < 3"]))
+                elif tks and x["b"] != "zoocard" and w not in x.get("pl", []):
+                    issues.append(("množné", where, en, cs, [f"{w} ({kind}) – level neukazuje obě podoby"]))
+        for s in x.get("sents_es", []):
+            for w in re.findall(r"[a-záéíóúñü]+", (s["es"] or "").lower()):
+                if w in esmap and x["gate"] < PL_CH:
+                    issues.append(("množné es", where, s["es"], s["cs"], [f"{w} ({esmap[w][1]}) – budova s branou < 3"]))
+    return issues
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     url = "file://" + os.path.join(ROOT, "index.html")
@@ -107,6 +219,8 @@ async def main():
         for l in main_by_ch.get(ch, []):
             for it in l["items"]:
                 add(k, it["en"])
+                if l["type"] != "s":
+                    add(k, it.get("all", ""))  # slovíčko se učí se všemi variantami (to = it / this / that)
         known_main[ch] = set(k)
     bgate = {}
     for x in D["bld"]:
@@ -131,6 +245,7 @@ async def main():
             if l["type"] != "s":
                 for it in l["items"]:
                     add(k, it["en"])
+                    add(k, it.get("all", ""))
                 continue
             lv_words = set()
             for it in l["items"]:
@@ -162,6 +277,7 @@ async def main():
                 if bad:
                     issues.append(("kvíz", where, txt, q["cs"], bad))
 
+    issues += plural_issues(D)
     lines = ["# Kontrola osnovy", "",
              "Věty, které používají slovo, jež hráč v tu chvíli ještě nepotkal (podle pořadí kapitol a bran budov).",
              "Některé nálezy můžou být v pořádku (pevné fráze, slovo vysvětlené v tipu). Posuď je.", "",
