@@ -651,6 +651,38 @@ body.kbd #cmodal .sheet{max-height:calc(var(--vvh,100vh) - 12px);overflow:auto}
 body.kbd .wcard .we,body.kbd .zcard .zch .we{font-size:26px}
 body.kbd .ask .pic,body.kbd #game .tsvg,body.kbd #game svg.tg{max-height:110px}
 body.kbd .lpic,body.kbd .bigpic{max-height:90px;font-size:48px}
+
+/* Z-44 obrázky kartiček */
+.cimg{display:block;object-fit:cover;background:#FFF8EC;border-radius:14px;flex:none}
+.cemo{display:inline-grid;place-items:center;flex:none}
+img.we{width:64px;height:64px}.zcard .zch img.we{width:72px;height:72px}.sowb img.we{width:44px;height:44px;border-radius:10px}
+.ordc{align-items:center}.ordc .oimg{width:48px;height:48px;border-radius:10px;margin-right:4px}.ordc span.oimg{font-size:30px}
+.mpic{width:96px;height:96px;margin:4px auto 8px}span.mpic{font-size:56px}
+body.kbd img.we{width:40px;height:40px}
+/* Z-41/42 ukazatele na mapě */
+.hud.b{top:auto;bottom:8px;left:8px}.hb.dim{opacity:.72}.hb.pulse{animation:pulse 1.6s ease-in-out infinite}
+.dlist{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.dtask{display:flex;align-items:center;gap:10px;min-height:52px;border:0;border-radius:14px;background:var(--soft,#f1f4ee);padding:8px 12px;text-align:left;font:inherit;color:inherit}
+.dtask .e{font-size:24px}.dtask small{display:block;color:var(--mute)}.dtask .go{margin-left:auto;font-weight:800;color:var(--acc)}.dtask.ok{opacity:.6}
+.dchest{text-align:center}.dchest .chimg{width:110px;height:110px;margin:0 auto}.dchest span.chimg{font-size:64px}
+.chest{text-align:center}.chest .chimg{width:180px;height:180px;margin:6px auto}.chest span.chimg{font-size:96px}
+.chwrap.shake{animation:chshake .35s ease-in-out 3}.chwrap.pop{animation:pop .4s ease-out}
+@keyframes chshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.04)}75%{transform:rotate(7deg) scale(1.04)}}
+.rw{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}.rwi{display:flex;align-items:center;gap:12px;text-align:left;background:#FFF8EC;border-radius:14px;padding:8px}.rwi .rimg{width:56px;height:56px;font-size:36px}
+/* Z-43 pexeso */
+.pxsz{display:flex;gap:8px;margin:10px 0}.pxsz .btn{flex:1;display:flex;flex-direction:column;align-items:center}.pxsz small{font-size:11px;font-weight:600;opacity:.8}
+.pxkid{display:flex;gap:8px;align-items:center;margin:6px 0 12px;font-size:14px}.pxkid input{width:22px;height:22px}
+.pxg{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:8px;max-width:520px;margin:8px auto;padding:0 4px}
+.pxc{position:relative;aspect-ratio:1;min-width:64px;min-height:64px;border:0;padding:0;border-radius:14px;background:none;perspective:600px;cursor:pointer}
+.pxc .bk,.pxc .fr{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;transition:transform .35s;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pxc .bk{background:#FFF8EC url(img/cards/card-back.webp) center/cover}
+.pxc .fr{background:#FFF8EC;transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+.pxc.up .bk{transform:rotateY(-180deg)}.pxc.up .fr{transform:rotateY(0)}
+.pxc .fr img{width:100%;height:100%;object-fit:cover;border-radius:12px}.pxc .fr .pe{font-size:clamp(30px,10vw,52px)}
+.pxc .fr b{font-size:clamp(14px,4.2vw,20px);line-height:1.1;text-align:center;word-break:break-word;color:#2a1d14}
+.pxc .fr i{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.9);font-style:normal;font-weight:800;font-size:13px;padding:2px}
+.pxc.ok .fr{box-shadow:0 0 0 3px #4cc26a}
+@media(max-width:420px){.pxg{gap:6px}}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -739,7 +771,7 @@ body.kbd .lpic,body.kbd .bigpic{max-height:90px;font-size:48px}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300943</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301002</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -757,8 +789,8 @@ body.kbd .lpic,body.kbd .bigpic{max-height:90px;font-size:48px}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11300943"></script>
-<script src="words.js?v=11300943"></script>
+<script src="data.js?v=11301002"></script>
+<script src="words.js?v=11301002"></script>
 <script>
 {
 // ── data ──
@@ -1137,8 +1169,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11300943"></script>
-<script src="city.js?v=11300943"></script>
-<script src="dict.js?v=11300943"></script>
+<script src="curriculum.js?v=11301002"></script>
+<script src="city.js?v=11301002"></script>
+<script src="dict.js?v=11301002"></script>
 </body>
 </html>
