@@ -3,6 +3,7 @@
 Živý dokument brainstormu. Schválené věci se převádějí na úkoly v `ZADANI.md`. Stav k 29. 11. 2026.
 
 ## Rozhodnuto
+- **Vzhled aplikace (30. 11.):** tmavá zelená #1F4D3A + zlatá #C9A227/#F2D675 + krémová #FFF8EC, oranžová jen pro upozornění, font Baloo 2 / Nunito. Výrazné, čitelné, žádný šedý text na bílém. Budovy začínají na 2 ⭐, hvězdy se získávají prací.
 - **Hráč je pravděpodobně dítě (8–12 let):** vše co nejjednodušší, žádné složité herní mechaniky (zrušeno: střídání plodin, úrovně budov, výzdoba). Pole se po sklizni automaticky znovu oseje.
 - **Jednotný vizuál:** všechny obrázky (lidé, mazlíčci, zvířata, hmyz, plodiny, nábytek, oblečení, části těla, ikony) ve stejném ručně malovaném stylu jako mapa, farma a zoo, v `img/cards/` na krémovém pozadí.
 - **Princip (30. 11.): učení má přednost.** Na obrazovce jen to, co jde právě dělat. Hotové věci se zmenší na malou ikonu, žádné úrovně budov ani výzdoba. Všechna čísla jsou celá.
