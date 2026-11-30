@@ -3,6 +3,8 @@
 Živý dokument brainstormu. Schválené věci se převádějí na úkoly v `ZADANI.md`. Stav k 29. 11. 2026.
 
 ## Rozhodnuto
+- **Hráč je pravděpodobně dítě (8–12 let):** vše co nejjednodušší, žádné složité herní mechaniky (zrušeno: střídání plodin, úrovně budov, výzdoba). Pole se po sklizni automaticky znovu oseje.
+- **Jednotný vizuál:** všechny obrázky (lidé, mazlíčci, zvířata, hmyz, plodiny, nábytek, oblečení, části těla, ikony) ve stejném ručně malovaném stylu jako mapa, farma a zoo, v `img/cards/` na krémovém pozadí.
 - **Princip (30. 11.): učení má přednost.** Na obrazovce jen to, co jde právě dělat. Hotové věci se zmenší na malou ikonu, žádné úrovně budov ani výzdoba. Všechna čísla jsou celá.
 - Trakař je dostupný hned s farmou. Do kapitol se vstupuje přes hlavní budovu. Mince a obyvatelé jsou přímo na mapě.
 - Hradba zmizí. Na začátku je vidět jen hlavní budova a parcely se odkrývají po kapitolách. 1–2 parcely jsou mimo okruh vesnice.
@@ -100,7 +102,7 @@ Na telefonu na výšku se použije `img/farma-vyska.webp` (1520×2688, 9:16), kd
 - Plodina roste podle tabulky. Zralá úroda na poli počká 24 h, pak se polovina zkazí.
 - Sklizeň je úkol se slovem a přijímá jednotné i množné číslo.
 
-**Střídání plodin:** stejná plodina na stejném poli podruhé za sebou dá −20 % výnosu, potřetí −40 % a tak dál, nejméně však 40 %. Jiná plodina výnos vrátí na 100 %. Hráč tak musí přesazovat a pořád potkává nová slova.
+~~**Střídání plodin:**~~ **ZRUŠENO 30. 11.** (pro děti zbytečně složité, stejná plodina dává vždy 100 %). Původně: stejná plodina na stejném poli podruhé za sebou dá −20 % výnosu, potřetí −40 % a tak dál, nejméně však 40 %. Jiná plodina výnos vrátí na 100 %. Hráč tak musí přesazovat a pořád potkává nová slova.
 
 | Úroveň | Otevírá se | Plodiny | Výsev | Růst | Výnos | porce/h na pole |
 |---|---|---|---|---|---|---|
