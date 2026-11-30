@@ -22,7 +22,7 @@ const cardSrc=en=>{if(!en)return null;let k=String(en).split("|")[0].toLowerCase
 let EMOC=null;const emoCard=e=>{if(!EMOC){EMOC={"🐶":"dog","🐕":"dog","🐱":"cat","🐈":"cat","👦":"boy","👧":"girl","👶":"baby","👩":"mother","👨":"father","🐰":"rabbit","🐿️":"squirrel","🦔":"hedgehog","🐸":"frog","🐷":"pig","🐦":"bird","🦆":"duck","🍞":"bread","💶":"money","👛":"wallet","👜":"bag","⚖️":"scale","🦴":"bone","🥣":"bowl","🛏️":"bed","🪑":"chair","🛋️":"sofa","💡":"lamp","📺":"tv","🚪":"door","🪟":"window","🕐":"clock","⏰":"clock","📖":"book","📚":"book","☕":"cup","🍽️":"plate","🪞":"mirror","🧼":"soap","🚽":"toilet","🖼️":"picture","⚽":"ball","👕":"t-shirt","🩳":"shorts","👟":"shoes","👞":"shoes","🎩":"hat","🧢":"cap","👓":"glasses","🧥":"jacket","👗":"dress","👁️":"eye","👂":"ear","👃":"nose","👄":"mouth","✋":"hand","🦵":"leg","🐾":"paw","🐟":"fish","🐠":"fish","🥚":"egg","🥛":"milk","🧶":"wool"};
   ZA.forEach(a=>{EMOC[a.e]=EMOC[a.e]||a.en1});CROPS.forEach(c=>{EMOC[c.e]=EMOC[c.e]||c.en1})}return EMOC[e]||null};
 // Z-49 malované obrázky na mapě (img/map, průhledné, 512×512): w = šířka v jednotkách mapy, kotva = střed spodního okraje
-const MAPV="11301257",MAPIMG=new Set(["zoo","market","farm","shop","cafe","school","doctor"]);
+const MAPV="11301308",MAPIMG=new Set(["zoo","market","farm","shop","cafe","school","doctor"]);
 const mimg=(n,w,dy=0)=>`<image href="img/map/${n}.webp?v=${MAPV}" x="${-w/2}" y="${-w*.78+dy}" width="${w}" height="${w}"/>`;
 // HTML obrázek kartičky, nebo emoji, když obrázek není
 const cpic=(en,emo,cls="")=>{const s=cardSrc(en);return s?`<img class="cimg ${cls}" src="${s}" alt="${esc(String(en).split("|")[0])}" loading="lazy" decoding="async">`:`<span class="cemo ${cls}">${emo||"❓"}</span>`};
@@ -932,7 +932,7 @@ function renderStore(){
  const CAT=CATS.find(k=>k.id===cat);
  let slides=[];
  if(CAT.items)slides=CAT.items.map(id=>{const f=FURN[id],has=own[id];return `<div class="slide"><div class="pv">${furnPreview(f,c.paint)}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${has?`<span class="owned">✓ ${bi({en:"At home",es:"En casa",cs:"Doma"})}</span>`:`<span class="price">${f.price} 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="fbuy-${id}">${bi({en:"Buy",es:"Comprar",cs:"Koupit"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`});
- else if(cat==="paint")slides=PAINT.map(p=>{const on=(c.paint||"#f6efe3")===p[0];return `<div class="slide"><div class="pv"><svg viewBox="0 0 400 300">${roomSVG(own,false,p[0],0)}</svg></div><div class="pinfo"><div><b>${Lg==="es"?{white:"blanco",blue:"azul",green:"verde",red:"rojo"}[p[1]]:p[1]}</b><small>${esc({white:"bílá",blue:"modrá",green:"zelená",red:"červená"}[p[1]]||"")}</small></div>${on?`<span class="owned">✓ ${bi({en:"On the walls",es:"En las paredes",cs:"Na zdech"})}</span>`:`<span class="price">0 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="paint-${p[0]}">${bi({en:"Paint",es:"Pintar",cs:"Vymalovat"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`});
+ else if(cat==="paint")slides=PAINT.map(p=>{const on=(c.paint||"#f6efe3")===p[0];return `<div class="slide"><div class="pv"><svg viewBox="0 0 300 400">${roomSVG(own,false,p[0],0)}</svg></div><div class="pinfo"><div><b>${Lg==="es"?{white:"blanco",blue:"azul",green:"verde",red:"rojo"}[p[1]]:p[1]}</b><small>${esc({white:"bílá",blue:"modrá",green:"zelená",red:"červená"}[p[1]]||"")}</small></div>${on?`<span class="owned">✓ ${bi({en:"On the walls",es:"En las paredes",cs:"Na zdech"})}</span>`:`<span class="price">0 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="paint-${p[0]}">${bi({en:"Paint",es:"Pintar",cs:"Vymalovat"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`});
  else slides=Object.entries(GOODS).map(([k,g])=>`<div class="slide"><div class="pv emo">${g.pic}</div><div class="pinfo"><div><b>${esc(BYID[k][Lg][0])}</b><small>${esc(BYID[k].cs)}</small></div><span class="price">${g.price} 🪙</span><button class="btn" data-act="shop">${bi({en:"Buy",es:"Comprar",cs:"Koupit"})}</button></div></div>`);
  const N=slides.length,idx=Math.min((c.storeIdx||{})[cat]||0,N-1);
  body().innerHTML=`${topHead(Lg==="es"?"La tienda":"The shop","Obchod",coinPill())}
@@ -1342,7 +1342,7 @@ function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
  const SN=[{en:"Learn",es:"Aprende",cs:"Uč se"},{en:"Drag",es:"Arrastra",cs:"Přetáhni"},{en:"Write",es:"Escribe",cs:"Napiš"},{en:"Fill in",es:"Completa",cs:"Doplň"},{en:"Sentences",es:"Frases",cs:"Věty"}];
  const bar=()=>{if(done)return"";const k=Math.max(1,step)-1,s0=SN[k];return `<div class="stepbar"><div class="segs">${SN.map((_,i)=>`<i class="${i<k?"ok":i===k?"on":""}"></i>`).join("")}</div><span><b>${k+1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>`};
  const lines=targets.map(t=>`<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3*sw}" stroke-dasharray="${4*sw} ${3*sw}" opacity=".5"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.4*sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2*sw}"/>`).join("");
- const scene=(ghost,frame)=>`<div class="scene" style="aspect-ratio:${w}/${h}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${lines}</svg>${targets.map((t,i)=>{const f=frame(t,i);return `<div class="frame ${f[0]}" data-i="${i}" style="left:${(t.lx-x0)/w*100}%;top:${(t.ly-y0)/h*100}%">${f[1]}</div>`}).join("")}</div>`;
+ const scene=(ghost,frame)=>`<div class="scene" style="aspect-ratio:${w}/${h}${h>w?`;max-width:min(640px,calc((100vh - 150px)*${(w/h).toFixed(3)}))`:""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${lines}</svg>${targets.map((t,i)=>{const f=frame(t,i);return `<div class="frame ${f[0]}" data-i="${i}" style="left:${(t.lx-x0)/w*100}%;top:${(t.ly-y0)/h*100}%">${f[1]}</div>`}).join("")}</div>`;
  const go=n=>{step=n;if(!done){stt.step=n;save()}practice=false;draw()};
  const btn=(id,cls,html)=>`<button class="btn ${cls}" id="${id}">${html}</button>`;
  // kompaktní zadání pro otevřenou klávesnici: malý obrázek vedle českého slova
@@ -1350,10 +1350,12 @@ function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
  const draw=()=>[study,study,drag,write,fill,sentences][Math.min(step,5)]();
  function study(){
   const pls=levelPlurals({targets,sents},Lg);
+  const hot=targets.map((t,i)=>`<circle class="hot" data-hi="${i}" cx="${t.ax}" cy="${t.ay}" r="${26*sw}" fill="transparent"/>`).join("");
   el.innerHTML=bar()+scene(done,t=>["ok",`${lab(t)} <span class="spk">🔊</span>`])+(pls.length?`<div class="plbox"><b>👥 ${bi({en:"One → many",es:"Uno → muchos",cs:"Jeden → víc"})}</b>${pls.map(e=>`<button class="plp" data-pl="${esc(e.pl)}"><b>${esc(e.sg)} → ${esc(e.pl)}</b><small>${esc(e.cs)}${e.csP?` → ${esc(e.csP)}`:""}</small></button>`).join("")}<p class="small">${Lg==="es"?"Víc věcí: -s, po souhlásce -es, z → ces (pez → peces).":"Víc věcí: -s; po s, x, ch, sh -es (fox → foxes); souhláska + y → -ies (fly → flies); fish, sheep, deer se nemění."}</p></div>`:"")
    +`<p class="small" style="text-align:center">${done?`Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).`:"Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done?btn("gP","ghost",`🙈 ${ui("practice")}`):btn("gN","",`${ui("next")} →`)}</div>`;
   el.querySelectorAll(".frame").forEach(f=>f.onclick=()=>A.say(targets[+f.dataset.i].label));
   el.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>A.say(b.dataset.pl));
+  {const sv=el.querySelector(".scene svg");if(sv){sv.insertAdjacentHTML("beforeend",hot);sv.querySelectorAll("[data-hi]").forEach(h=>h.onclick=()=>{const t=targets[+h.dataset.hi];A.say(t.label);A.toast(`${t.label} = ${t.cs}`)})}}
   const n=el.querySelector("#gN");if(n)n.onclick=()=>go(2);
   const p=el.querySelector("#gP");if(p)p.onclick=()=>{practice=true;step=2;draw()};
  }
@@ -1491,7 +1493,7 @@ const COLS={white:WD.white,blue:WD.blue,green:WD.green,brown:WD.brown,black:WD.b
 
 // ── dům ──
 const ROOMS=[{id:"living",en:"Living room",es:"Salón",cs:"Obývák",lv:1},{id:"kitchen",en:"Kitchen",es:"Cocina",cs:"Kuchyň",lv:8},{id:"bedroom",en:"Bedroom",es:"Dormitorio",cs:"Ložnice",lv:9},{id:"bathroom",en:"Bathroom",es:"Baño",cs:"Koupelna",lv:10},{id:"garage",en:"Garage",es:"Garaje",cs:"Garáž",lv:11}];
-const ROOM_P=[[240,48,200,22],[110,110,70,22],[318,140,340,22],[72,250,42,276],[195,205,225,276],[140,232,125,276]];
+const ROOM_P=[[150,60,150,22],[80,130,45,22],[255,160,255,22],[40,345,40,378],[165,290,185,378],[100,300,110,378]];
 const TOPIC={
  living:[
   {t:{en:"Things",es:"Cosas",cs:"Věci"},targets:[T3("wall","zeď","wall","la pared",...ROOM_P[0]),T3("window","okno","window","la ventana",...ROOM_P[1]),T3("door","dveře","door","la puerta",...ROOM_P[2]),T3("floor","podlaha","floor","el suelo",...ROOM_P[3]),T3("table","stůl","table","la mesa",...ROOM_P[4]),T3("chair","židle","chair","la silla",...ROOM_P[5])],
@@ -1501,21 +1503,21 @@ const TOPIC={
     SX("h1_3",3,"Ano, to je podlaha.",E("Yes, it is the floor.","Yes, it is a floor."),["Sí, es el suelo.","Sí, es un suelo."],["Yes, it is the _.",["floor"]],["Sí, es el _.",["suelo"]]),
     SX("h1_4",4,"Je to stůl?",E("Is it a table?","Is this a table?"),["¿Es una mesa?","¿Esto es una mesa?"],["Is it a _?",["table"]],["¿Es una _?",["mesa"]]),
     SX("h1_5",5,"Ne, to není židle.",E("No, it is not a chair.","No, it isn't a chair."),["No, no es una silla."],["No, it is not a _.",["chair"]],["No, no es una _.",["silla"]],{en:"Zápor: is not (isn't).",es:"Zápor: no před sloveso – no es."})]},
-  {t:{en:"Kitchen",es:"Cocina",cs:"Kuchyň"},room:{en:"Kitchen",es:"La cocina",cs:"Kuchyň"},scene:()=>sceneImg("kitchen"),targets:[T3("fridge","lednice","fridge","la nevera",53,150,42,22),T3("cupboard","skříňka","cupboard","el armario",330,140,345,22),T3("cup","hrnek","cup","la taza",160,70,200,22),T3("oven","trouba","oven","el horno",122,165,110,276),T3("sink","dřez","sink","el fregadero",222,130,240,276),T3("plate","talíř","plate","el plato",133,66,118,22)],
+  {t:{en:"Kitchen",es:"Cocina",cs:"Kuchyň"},room:{en:"Kitchen",es:"La cocina",cs:"Kuchyň"},scene:()=>sceneImg("kitchen"),targets:[T3("fridge","lednice","fridge","la nevera",18,180,35,378),T3("cupboard","skříňka","cupboard","el armario",258,165,258,22),T3("cup","hrnek","cup","la taza",58,86,110,22),T3("oven","trouba","oven","el horno",75,215,110,378),T3("sink","dřez","sink","el fregadero",162,178,185,378),T3("plate","talíř","plate","el plato",25,82,35,22)],
    sents:[SX("k1_0",0,"Co je to? Je to lednice.",E("What is it? It is a fridge."),["¿Qué es? Es una nevera.","¿Qué es? Es un refrigerador."],["What is it? It is a _.",["fridge"]],["¿Qué es? Es una _.",["nevera"]]),
     SX("k1_1",3,"Kde je trouba?",E("Where is the oven?"),["¿Dónde está el horno?"],["Where is the _?",["oven"]],["¿Dónde está el _?",["horno"]]),
     SX("k1_2",4,"Dřez je tady.",E("The sink is here."),["El fregadero está aquí."],["The _ is here.",["sink"]],["El _ está aquí.",["fregadero"]]),
     SX("k1_3",1,"Skříňka je tam.",E("The cupboard is there."),["El armario está allí.","El armario está ahí."],["The _ is there.",["cupboard"]],["El _ está allí.",["armario"]]),
     SX("k1_4",2,"Kde je hrnek? Je tady.",E("Where is the cup? It is here."),["¿Dónde está la taza? Está aquí."],["Where is the _? It is here.",["cup"]],["¿Dónde está la _? Está aquí.",["taza"]]),
     SX("k1_5",5,"Je to talíř?",E("Is it a plate?","Is this a plate?"),["¿Es un plato?"],["Is it a _?",["plate"]],["¿Es un _?",["plato"]])]},
-  {t:{en:"Bedroom",es:"Dormitorio",cs:"Ložnice"},room:{en:"Bedroom",es:"El dormitorio",cs:"Ložnice"},scene:()=>sceneImg("bedroom"),targets:[T3("book","kniha","book","el libro",147,147,120,22),T3("clock","hodiny","clock","el reloj",234,77,234,22),T3("wardrobe","skříň","wardrobe","el armario",305,140,345,22),T3("pillow","polštář","pillow","la almohada",82,166,45,276),T3("bed","postel","bed","la cama",150,228,250,276),T3("blanket","deka","blanket","la manta",112,196,145,276)],
+  {t:{en:"Bedroom",es:"Dormitorio",cs:"Ložnice"},room:{en:"Bedroom",es:"El dormitorio",cs:"Ložnice"},scene:()=>sceneImg("bedroom"),targets:[T3("book","kniha","book","el libro",130,205,110,22),T3("clock","hodiny","clock","el reloj",225,75,230,22),T3("wardrobe","skříň","wardrobe","el armario",232,200,258,378),T3("pillow","polštář","pillow","la almohada",55,210,35,22),T3("bed","postel","bed","la cama",60,295,40,378),T3("blanket","deka","blanket","la manta",85,250,125,378)],
    sents:[SX("r1_0",4,"Je to postel? Ano.",E("Is it a bed? Yes, it is.","Is it a bed? Yes."),["¿Es una cama? Sí.","¿Es una cama? Sí, es una cama."],["Is it a _? Yes, it is.",["bed"]],["¿Es una _? Sí.",["cama"]]),
     SX("r1_1",3,"To jsou polštáře.",E("They are pillows.","These are pillows."),["Son almohadas.","Estas son almohadas."],["They are _.",["pillows"]],["Son _.",["almohadas"]],{en:"Víc kusů: + s."}),
     SX("r1_2",5,"Deka je tady.",E("The blanket is here."),["La manta está aquí."],["The _ is here.",["blanket"]],["La _ está aquí.",["manta"]]),
     SX("r1_3",2,"To není postel, je to skříň.",E("It is not a bed, it is a wardrobe."),["No es una cama, es un armario."],["It is not a bed, it is a _.",["wardrobe"]],["No es una cama, es un _.",["armario"]]),
     SX("r1_4",1,"Hodiny jsou tam.",E("The clock is there."),["El reloj está allí.","El reloj está ahí."],["The _ is there.",["clock"]],["El _ está allí.",["reloj"]],{en:"Hodiny = a clock (anglicky jednotné číslo)."}),
     SX("r1_5",0,"Knihy jsou tady.",E("The books are here."),["Los libros están aquí."],["The _ are here.",["books"]],["Los _ están aquí.",["libros"]],{es:"El libro → los libros."})]},
-  {t:{en:"Bathroom",es:"Baño",cs:"Koupelna"},room:{en:"Bathroom",es:"El baño",cs:"Koupelna"},scene:()=>sceneImg("bathroom"),targets:[T3("shower","sprcha","shower","la ducha",102,92,55,22),T3("mirror","zrcadlo","mirror","el espejo",257,65,260,22),T3("towel","ručník","towel","la toalla",160,92,155,22),T3("bath","vana","bath","la bañera",110,172,70,276),T3("soap","mýdlo","soap","el jabón",281,135,205,276),T3("toilet","záchod","toilet","el váter",320,185,335,276)],
+  {t:{en:"Bathroom",es:"Baño",cs:"Koupelna"},room:{en:"Bathroom",es:"El baño",cs:"Koupelna"},scene:()=>sceneImg("bathroom"),targets:[T3("shower","sprcha","shower","la ducha",48,122,35,22),T3("mirror","zrcadlo","mirror","el espejo",180,100,185,22),T3("towel","ručník","towel","la toalla",100,112,110,22),T3("bath","vana","bath","la bañera",60,258,40,378),T3("soap","mýdlo","soap","el jabón",226,210,185,378),T3("toilet","záchod","toilet","el váter",262,245,260,378)],
    sents:[SX("t1_0",3,"Máme vanu.",E("We have a bath.","We have a bathtub."),["Tenemos una bañera."],["We have a _.",["bath","bathtub"]],["Tenemos una _.",["bañera"]],{en:"We have = máme.",es:"Tenemos = máme."}),
     SX("t1_1",0,"Máš sprchu?",E("Do you have a shower?","Have you got a shower?"),["¿Tienes una ducha?","¿Tienes ducha?"],["Do you have a _?",["shower"]],["¿Tienes una _?",["ducha"]]),
     SX("t1_2",5,"Kde je záchod?",E("Where is the toilet?"),["¿Dónde está el váter?","¿Dónde está el baño?"],["Where is the _?",["toilet"]],["¿Dónde está el _?",["váter","baño"]]),
@@ -1599,12 +1601,12 @@ function lvNav(k){const cur=tCur(k),N=TOPIC[k].length,lim=tLim(k),T=TOPIC[k][cur
  const right=cur<lim?`data-act="tsel-${k}-${cur+1}"`:cur+1<N?`data-act="tlock-${k}-${cur+1}"`:"disabled";
  return `<div class="lvnav"><button class="ib" ${cur>0?`data-act="tsel-${k}-${cur-1}"`:"disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg==="es"?"Nivel":"Level"} ${cur+1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b><small>${esc(T.t.cs)}</small><span class="rw">${d?"✓":tOpen(k,cur)?"🎁 20 🪙":""}</span></div><div class="lvbs">${nums}</div></div><button class="ib${cur>=lim&&cur+1<N?" lkb":""}" ${right} aria-label="Další level">${cur<lim||cur+1>=N?"›":"🔒"}</button></div>${d&&cur===lim&&nx?`<div class="lockban"><span class="e">🔒</span><div><b>Level ${cur+2} je zatím zamčený</b><span><b>${unlockTxt(TGATE[k][cur+1])}</b> v hlavní budově. Tam se naučíš gramatiku, kterou bude level potřebovat.</span></div><button class="btn sm" data-go="tomap">🏛️ ${bi({en:"Main building",es:"Edificio principal",cs:"Hlavní budova"})}</button></div>`:""}`}
 const FURN={
- sofa:{price:80,cs:"pohovka",cs4:"pohovku",en:["sofa","couch"],es:["sofá"],esA:"un",esD:"el",g:[229,129,72,72]},
- tv:{price:120,cs:"televize",cs4:"televizi",en:["TV","television"],es:["televisión","tele"],esA:"una",esD:"la",g:[68,173,54,54]},
- picture:{price:40,cs:"obraz",cs4:"obraz",en:["picture","painting"],es:["cuadro"],esA:"un",esD:"el",g:[235,55,40,40]},
- lamp:{price:50,cs:"lampa",cs4:"lampu",en:["lamp"],es:["lámpara"],esA:"una",esD:"la",g:[143,113,44,44]},
- plant:{price:30,cs:"květina",cs4:"květinu",en:["plant","flower"],es:["planta"],esA:"una",esD:"la",g:[44,206,36,36]},
- rug:{price:60,cs:"koberec",cs4:"koberec",en:["rug","carpet"],es:["alfombra"],esA:"una",esD:"la",g:[150,160,100,70]}};
+ sofa:{price:80,cs:"pohovka",cs4:"pohovku",en:["sofa","couch"],es:["sofá"],esA:"un",esD:"el",g:[114,179,72,72]},
+ tv:{price:120,cs:"televize",cs4:"televizi",en:["TV","television"],es:["televisión","tele"],esA:"una",esD:"la",g:[248,214,46,46]},
+ picture:{price:40,cs:"obraz",cs4:"obraz",en:["picture","painting"],es:["cuadro"],esA:"un",esD:"el",g:[160,105,40,40]},
+ lamp:{price:50,cs:"lampa",cs4:"lampu",en:["lamp"],es:["lámpara"],esA:"una",esD:"la",g:[190,190,36,36]},
+ plant:{price:30,cs:"květina",cs4:"květinu",en:["plant","flower"],es:["planta"],esA:"una",esD:"la",g:[10,250,34,34]},
+ rug:{price:60,cs:"koberec",cs4:"koberec",en:["rug","carpet"],es:["alfombra"],esA:"una",esD:"la",g:[80,260,140,70]}};
 Object.keys(FURN).forEach(k=>FURN[k].id=k);
 const RDEFS=`<defs>
 <linearGradient id="rShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
@@ -1633,15 +1635,15 @@ const FART={
 const PAINT=[["#f6efe3","white"],["#d6e6fb","blue"],["#dff2e3","green"],["#f8dcd6","red"]];
 function chairArt(x){return sh(x+16,252,20,3.5,.22)+`<path d="M${x+2} 196 q0 -16 14 -16 q14 0 14 16 v28 h-28z" fill="url(#rRed)"/><path d="M${x+6} 194 q1 -9 10 -10" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="${x-3}" y="214" width="38" height="14" rx="6" fill="#e0614f"/><rect x="${x-3}" y="214" width="38" height="4" rx="2" fill="rgba(255,255,255,.35)"/><rect x="${x-5}" y="206" width="8" height="24" rx="4" fill="#c94a37"/><rect x="${x+29}" y="206" width="8" height="24" rx="4" fill="#c94a37"/><path d="M${x+1} 228 l-2 24 M${x+31} 228 l2 24" stroke="#6a3a1e" stroke-width="3.5" stroke-linecap="round"/>`}
 // Z-49 místnosti jako malované obrázky (img/scenes, 4:3 = 400×300); obývák je prázdný a koupený nábytek se do něj vykreslí na pevná místa
-const SCENE_V="11301257";
-const sceneImg=n=>`<image href="img/scenes/${n}.webp?v=${SCENE_V}" width="400" height="300"/>`;
+const SCENE_V="11301308";
+const sceneImg=n=>`<image href="img/scenes/${n}.webp?v=${SCENE_V}" width="300" height="400"/>`;
 const sticker=(en,emo,x,y,s)=>{const src=cardSrc(en);return src?`<g><rect x="${x-s/2+2}" y="${y-s/2+3}" width="${s}" height="${s}" rx="${s*.2}" fill="rgba(60,30,10,.22)"/><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="${s*.2}" fill="#FFF8EC"/><image href="${src}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" style="clip-path:inset(0 round ${s*.2}px)"/></g>`:`<text x="${x}" y="${y+s*.32}" font-size="${s*.9}" text-anchor="middle">${emo}</text>`};
-const LIV_WALL=["12,98 200,10 200,128 28,206","200,10 388,98 372,196 200,128"];
+const LIV_WALL=["0,28 300,28 300,203 0,203"];
 function roomSVG(own,ghost,wall,li=0){
  const o=[sceneImg("living")];
  if(wall&&wall!=="#f6efe3")o.push(`<g style="mix-blend-mode:multiply" opacity=".45">${LIV_WALL.map(p=>`<polygon points="${p}" fill="${wall}"/>`).join("")}</g>`);
  // stůl a židle (1. level domu: Věci)
- o.push(sticker("table","🪑",195,205,58),sticker("chair","🪑",140,232,44));
+ o.push(sticker("table","🪑",165,290,62),sticker("chair","🪑",100,300,46));
  ["rug","plant","picture","lamp","tv","sofa"].forEach(k=>{if(!own[k])return;const[x,y,w,h]=FURN[k].g;if(k==="rug")o.push(`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2}" ry="${h/3}" fill="#e0614f" opacity=".55"/>`);else o.push(sticker(k,k==="plant"?"🪴":"",x+w/2,y+h/2,w))});
  if(ghost)Object.values(FURN).forEach(f=>{if(own[f.id])return;const[x,y,w,h]=f.g;o.push(`<g class="tap ghost" data-act="fbuy-${f.id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="rgba(255,255,255,.45)" stroke="#2f9e6a" stroke-width="2" stroke-dasharray="5 4"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2f9e6a">+</text></g>`)});
  return o.join("");
@@ -1653,7 +1655,7 @@ function renderHouse(){
  const RM=T.room||ROOMS[0];
  body().innerHTML=`${topHead(RM[Lg],RM.cs,tDone("living",0)?coinPill():"")}${lvNav("living")}<div id="game"></div><div class="cards" id="hinfo"></div>`;
  if(lockCard("living"))return;
- topicGame($("#game"),{key:tKey("living",i),sents:T.sents,qa:T.qa,vb:[0,0,400,300],targets:withLabel(T.targets),svg:g=>T.scene?T.scene():roomSVG(own,false,g?c.paint:null,g?0:i),
+ topicGame($("#game"),{key:tKey("living",i),sents:T.sents,qa:T.qa,vb:[0,0,300,400],targets:withLabel(T.targets),svg:g=>T.scene?T.scene():roomSVG(own,false,g?c.paint:null,g?0:i),
   onDone:()=>topicDone("living",i,`${ui("level")} ${i+1} ✓`,bi([{en:"The kitchen opens after the next chapter.",es:"La cocina se abre tras el próximo capítulo.",cs:"Kuchyň se otevře po další kapitole."},{en:"The bedroom opens after the next chapter.",es:"El dormitorio se abre tras el próximo capítulo.",cs:"Ložnice se otevře po další kapitole."},{en:"The bedroom opens after the next chapter.",es:"El dormitorio se abre tras el próximo capítulo.",cs:"Ložnice se otevře po další kapitole."},{en:"The bathroom opens after the next chapter.",es:"El baño se abre tras el próximo capítulo.",cs:"Koupelna se otevře po další kapitole."},{en:"Your whole house is open! New things in the living room.",es:"¡Toda tu casa está abierta! Cosas nuevas en el salón.",cs:"Celý dům je otevřený! V obýváku přibyly věci."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),A.CRIT[2])});
  const cards=[];
  if(tDone("living",0))cards.push(c.b.shop?`<div class="ccard"><div><b>🛒 ${bi({en:"Shopping",es:"De compras",cs:"Nákup"})}</b><span>${shopLv()>=SHOPB.length?"Nábytek a barvy na zeď koupíš v obchodě.":"Nábytek si v obchodě prohlédneš. Nakupovat půjde po 4. levelu obchodu."}</span></div><button class="btn" data-act="go-store">${bi({en:"Go to the shop",es:"Ir a la tienda",cs:"Jít do obchodu"})}</button></div>`:`<div class="ccard"><div><b>🔒 🛒 ${bi({en:"Shopping",es:"De compras",cs:"Nákup"})}</b><span>Nábytek koupíš v obchodě. Obchod se otevře po kapitole 2 v hlavní budově.</span></div></div>`);
