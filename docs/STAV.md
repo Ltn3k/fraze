@@ -19,6 +19,7 @@ Web: https://ltn3k.github.io/fraze/ · Repozitář: Ltn3k/fraze · Výchozí sta
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 30. 11. – Z-50: místo textových štítků na mapě jen malé ikonky ❗ (něco čeká) a 🔒 (teď nic), bez překryvů.
 - 30. 11. – Z-46 automatický výsev a krmení, ✕ změna plodiny / přestat krmit (vrácení do 10 min). Z-47 nový vzhled karet (obrázek, popis, jedno tlačítko) a karty pro krávu, ovci a slepici. Z-48 obrázky z img/cards všude přes jednu mapu slovo → obrázek, postava chlapec/dívka. Z-49 malované budovy, postavy a doprava na mapě, místnosti domu a hlavičky trhu a obchodu z img/scenes.
 - 30. 11. – Z-27 (vráceno): kompaktní zadání nad klávesnicí (obrázek + české slovo + pole), interactive-widget=resizes-content, posun na začátek zadání. Z-45: zvláštní množné číslo v kap. 3, rámeček „Jeden → víc“ v levelech budov, kontrola množného čísla v curriculum_check (0 nálezů).
 - 30. 11. – Z-28 (vráceno): mapa na telefonu na výšku používá obrázek vesnice na výšku a vyplní celou plochu nad panelem budov, vnější parcely jsou skryté.

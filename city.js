@@ -389,20 +389,22 @@ function bAction(id){const c=C(),O_=(c.orders||[]).filter(o=>o.b===id);
  const st=bStatus(id);if(st.todo)return[st.i===0?"✨":"▶",`${tw("Level","úroveň")} ${st.i+1}/${st.n}`,""];
  return null}
 function bchip(id,x,y,lab){const act=bAction(id),st=bStatus(id);return act?mtodo(x,y,id,act[0],act[1],act[2]?`${esc(lab)} · ${act[2]}`:esc(lab)):mmini(x,y,id,st.lock?"🔒":"✓")}
-function mapChips(picking){if(picking)return"";const c=C(),Lg=L(),out=[],S_=slots(),tp=testPending();
- // hlavní budova – vstup do kapitol (Z-29)
- if(c.lv<=LV.length||tp){const lv=LV[Math.min(c.lv,LV.length)-1],todo=bTodo().length,newbie=!c.ch&&c.lv<=2;
-  out.push(`<button class="mchip main ${tp&&todo?"lock":"todo pulse"}" data-act="main" style="${pc(200,118)}"><b>${tp?(todo?"🔒 ":"📝 ")+"Test kapitoly "+tp:`▶ Kap. ${lv.ch} · L${lv.li}`}</b><small>${newbie?"👆 Klepni na hlavní budovu":tp?(todo?"nejdřív dokonči budovy":"připraveno"):esc(lv.t.cs)}</small></button>`)}
- else out.push(mmini(200,118,"main","✓"));
- const hs=bStatus("living");out.push(hs.todo?mtodo(232,226,"house","🏠",`${tw("Home","dům")}`,`${tw("Level","úroveň")} ${hs.i+1}/${hs.n}`,"low"):mmini(232,232,"house",hs.lock?"🔒":"✓"));
- if(P().g){const bs=bStatus("body");out.push(bs.todo?mtodo(292,150,"me","🙂",tw("Me","já"),`${tw("Level","úroveň")} ${bs.i+1}/${bs.n}`,"side"):mmini(276,150,"me",bs.lock?"🔒":"✓"))}
- if(c.pet){const h=hunger();out.push(h<40?mtodo(100,226,"pet","🦴",esc(c.pet.name),tw("Hungry","hlad"),"warn low"):(()=>{const ps=bStatus("pet");return ps.todo?mtodo(100,226,"pet","🐾",esc(c.pet.name),`${tw("Level","úroveň")} ${ps.i+1}/${ps.n}`,"low"):mmini(112,226,"pet",ps.lock?"🔒":"✓")})())}
- else if(pending()==="pet")out.push(`<button class="mchip todo low" data-go="pet-adopt" style="${pc(100,226)}"><b>🎁 Mazlíček!</b><small>klepni sem</small></button>`);
- [["zoo","Zoo"],["market",BNAME.market[Lg]],["farm",BNAME.farm[Lg]],["shop",BNAME.shop[Lg]]].forEach(([id,lab])=>{if(S_[id]==null||(id==="shop"&&!c.b.shop))return;const[x,y]=sp(S_[id]);out.push(bchip(id,x,y-34,lab))});
- const E_=ecoTick();ordersTick();Object.keys(E_.bank||{}).forEach(id=>{const v=Math.floor(E_.bank[id]);if(v>=1&&S_[id]!=null){const[x,y]=sp(S_[id]);out.push(`<button class="mcoin" data-act="collect-${id}" style="${pc(x+30,y+10)}">🪙 ${v}</button>`)}});
+// Z-50 na mapě jen malé kulaté ikonky v pravém horním rohu: ❗ = něco čeká, šedý 🔒 = teď nic; podrobnosti až po klepnutí
+function mico(x,y,act,todo,what,go){return `<button class="mico ${todo?"todo":"idle"}" ${go?`data-go="${go}"`:`data-act="${act}"`} style="${pc(x,y)}" aria-label="${esc(what)}" title="${esc(what)}"><span>${todo?"❗":"🔒"}</span></button>`}
+function mapChips(picking){if(picking)return"";const c=C(),out=[],S_=slots(),tp=testPending();
+ // hlavní budova: ❗ = čeká lekce nebo test kapitoly
+ const mainTodo=(c.lv<=LV.length&&!tp)||(tp&&!bTodo().length);out.push(mico(236,126,"main",mainTodo,mainTodo?"Hlavní budova – čeká lekce":"Hlavní budova"));
+ const hs=bStatus("living");out.push(mico(164,124,"house",!!hs.todo,"Dům"));
+ if(P().g){const bs=bStatus("body");out.push(mico(284,170,"me",!!bs.todo,"Já"))}
+ if(c.pet){const ps=bStatus("pet");out.push(mico(118,172,"pet",hunger()<40||!!ps.todo,hunger()<40?"Mazlíček má hlad":"Mazlíček"))}
+ else if(pending()==="pet")out.push(mico(130,206,"pet",true,"Mazlíček!","pet-adopt"));
+ ["zoo","market","farm","shop"].forEach(id=>{if(S_[id]==null||(id==="shop"&&!c.b.shop))return;const[x,y]=sp(S_[id]),a=bAction(id);out.push(mico(x+34,y-52,id,!!a,a?`${BNAME[id]?BNAME[id].cs:id}: ${String(a[2]||"").replace(/<[^>]+>/g,"")}`:(BNAME[id]?BNAME[id].cs:id)))});
+ const E_=ecoTick();ordersTick();Object.keys(E_.bank||{}).forEach(id=>{const v=Math.floor(E_.bank[id]);if(v>=1&&S_[id]!=null){const[x,y]=sp(S_[id]);out.push(`<button class="mcoin" data-act="collect-${id}" style="${pc(x-30,y+16)}">🪙 ${v}</button>`)}});
  return `<div class="mchips">${out.join("")}</div>`}
+function layoutIcons(){const ic=[...document.querySelectorAll("#cityBody .mico,#cityBody .mcoin")];ic.forEach(x=>x.style.marginLeft="0");
+ for(let it=0;it<4;it++){let moved=false;for(let i=0;i<ic.length;i++)for(let j=0;j<i;j++){const a=ic[j].getBoundingClientRect(),b=ic[i].getBoundingClientRect();if(a.left<b.right-4&&b.left<a.right-4&&a.top<b.bottom-4&&b.top<a.bottom-4){ic[i].style.marginLeft=(parseFloat(ic[i].style.marginLeft)||0)+(b.left>=a.left?1:-1)*(Math.min(a.right,b.right)-Math.max(a.left,b.left)+4)+"px";moved=true}}if(!moved)break}}
 // rozestrčit štítky, aby se nepřekrývaly
-function layoutChips(){const ch=[...document.querySelectorAll("#cityBody .mchip")];if(!ch.length)return;ch.forEach(x=>x.style.marginTop="0");
+function layoutChips(){layoutIcons();const ch=[...document.querySelectorAll("#cityBody .mchip")];if(!ch.length)return;ch.forEach(x=>x.style.marginTop="0");
  for(let it=0;it<4;it++){let moved=false;for(let i=0;i<ch.length;i++)for(let j=0;j<i;j++){const a=ch[j].getBoundingClientRect(),b=ch[i].getBoundingClientRect();if(a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2){const up=b.top<a.top,el=ch[i].classList.contains("main")?ch[j]:ch[i],dy=up?-(b.bottom-a.top+3):(a.bottom-b.top+3);el.style.marginTop=(parseFloat(el.style.marginTop)||0)+(el===ch[i]?dy:-dy)+"px";moved=true}}if(!moved)break}}
 
 // ══ EKONOMIKA (Z-05, Z-06, Z-08 základ) – všechny konstanty tady ══

@@ -718,6 +718,12 @@ body.kbd #game,body.kbd #cityBody{padding-top:4px}
 @media(min-width:760px){.zcard2 .zbig{max-width:300px}}
 body:has(#cmodal:not([hidden])) .twb{display:none}
 .pimg.mapi{background:transparent;object-fit:contain}
+.mico{position:absolute;translate:-50% -50%;pointer-events:auto;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;z-index:2}
+.mico span{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center;font-size:15px;line-height:1}
+.mico.todo span{background:#ff9f0a;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.4);animation:micop 1.6s ease-in-out infinite}
+.mico.idle span{background:rgba(255,255,255,.85);font-size:12px;filter:grayscale(1);opacity:.85;width:26px;height:26px}
+@keyframes micop{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.mico.todo span{animation:none}}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -806,7 +812,7 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301308</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301507</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -824,8 +830,8 @@ body:has(#cmodal:not([hidden])) .twb{display:none}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301308"></script>
-<script src="words.js?v=11301308"></script>
+<script src="data.js?v=11301507"></script>
+<script src="words.js?v=11301507"></script>
 <script>
 {
 // ── data ──
@@ -1204,8 +1210,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301308"></script>
-<script src="city.js?v=11301308"></script>
-<script src="dict.js?v=11301308"></script>
+<script src="curriculum.js?v=11301507"></script>
+<script src="city.js?v=11301507"></script>
+<script src="dict.js?v=11301507"></script>
 </body>
 </html>
