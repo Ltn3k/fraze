@@ -185,6 +185,9 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
 **Grafika kartiček:** zvířata (24 ze zoo + kráva, ovce, slepice) a plodiny ve stylu farmy a zoo, generované jako mřížka 3×3 a rozřezané na jednotlivé obrázky v `img/cards/`.
 
+## Poznámky k osnově
+- **have / have got:** v A1 se učí jen *have* a *have got* se uznává jako správná varianta. V A2 přidat krátkou zmínku: „Britové často říkají *I've got* = *I have*“ (otázka *Have you got…?*, zápor *I haven't got…*), ať ho hráč pozná.
+
 ## Katalog budov (návrh)
 - **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
 - **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
