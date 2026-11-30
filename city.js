@@ -228,11 +228,22 @@ function lotArt(){return `<polygon points="-34,0 0,-16 38,0 4,16" fill="rgba(255
 
 // parcely na podkladu img/map-vesnice.webp (2688×1520, ve SVG 1344×760); souřadnice v prostoru budov: dům = 200,168, měřítko 2; 0–5 vnitřní okruh, 6–7 venku
 const SLOTP=[[194,87],[306.5,134.5],[306.5,234.5],[196,283],[80,234.5],[80,134.5],[-70,193],[463.5,193]];
+// Z-28 telefon na výšku: img/map-vesnice-vyska.webp (1520×2688, ve SVG 760×1344), dům 380,643, parcely změřené na obrázku; vnější parcely se nezobrazují
+const SLOTP_P=[[200,67.4],[313.9,116.9],[313.9,219.7],[200,271.4],[86.1,219.7],[86.1,116.9]];
 const INNER=[0,1,2,3,4,5],OUTER={6:{id:"doctor",ch:10},7:{id:"bus",ch:10}};
-const sp=k=>SLOTP[k];
-const MW=1344,MH=760,MOX=280,MOY=-26,MS=2;
+let PORT=false;
+const isPort=()=>innerWidth<760&&innerHeight>innerWidth;
+const sp=k=>(PORT&&SLOTP_P[k])||SLOTP[k];
+let MW=1344,MH=760,MOX=280,MOY=-26,MS=2,MIMG="img/map-vesnice.webp?v=11301134";
 let VB={x:0,y:0,w:MW,h:MH};
-const mapVB=()=>VB=(innerWidth<760&&innerHeight>innerWidth)?{x:60,y:30,w:1224,h:620}:{x:0,y:0,w:MW,h:MH};
+// výška mapy na výšku = obrazovka bez horního okraje a panelu budov
+const PORT_FREE=86;
+function mapVB(){PORT=isPort();
+ if(!PORT){MW=1344;MH=760;MOX=280;MOY=-26;MS=2;MIMG="img/map-vesnice.webp?v=11301134";return VB={x:0,y:0,w:MW,h:MH}}
+ MW=760;MH=1344;MS=1.8;MOX=380-MS*200;MOY=643-MS*168;MIMG="img/map-vesnice-vyska.webp?v=11301134";
+ const W=Math.max(300,innerWidth),H=Math.max(360,((window.visualViewport&&!document.body.classList.contains("kbd"))?visualViewport.height:innerHeight)-PORT_FREE),a=W/H;
+ if(a<MW/MH){const w=Math.max(560,MH*a);return VB={x:(MW-w)/2,y:0,w,h:w/a}}
+ const h=MW/a;return VB={x:0,y:Math.min(MH-h,Math.max(0,643-h/2)),w:MW,h}}
 const mpos=(x,y)=>[MOX+MS*x,MOY+MS*y];
 const unlockTxt=n=>n>=99?"brzy":`Otevře se po kapitole ${n} – ${CHS[n-1]?CHS[n-1].t.cs:""}`;
 const IMPL=["zoo","shop","farm","market"],PIC={farm:"🚜",zoo:"🦁",shop:"🏪",market:"🧺",bus:"🚌",cafe:"☕",school:"🏫",doctor:"🩺",station:"🚉"};
@@ -245,11 +256,11 @@ const freeSlots=()=>{const u=Object.values(slots());return INNER.filter(k=>!u.in
 function tod(){const q=new URLSearchParams(location.search).get("tod");if(q)return q;const h=new Date().getHours()+new Date().getMinutes()/60;
  return h<5||h>=21?"night":h<7.5||h>=19.5?"blue":h>=16.5?"gold":"day"}
 function todLayer(t){
- if(t==="day")return `<rect width="1344" height="760" fill="#fff8e0" opacity=".06" style="mix-blend-mode:screen"/>`;
- if(t==="gold")return `<rect width="1344" height="760" fill="#ff9a3c" opacity=".28" style="mix-blend-mode:multiply"/><radialGradient id="tg" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><rect width="1344" height="760" fill="url(#tg)" style="mix-blend-mode:screen"/>`;
+ if(t==="day")return `<rect width="${MW}" height="${MH}" fill="#fff8e0" opacity=".06" style="mix-blend-mode:screen"/>`;
+ if(t==="gold")return `<rect width="${MW}" height="${MH}" fill="#ff9a3c" opacity=".28" style="mix-blend-mode:multiply"/><radialGradient id="tg" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><rect width="${MW}" height="${MH}" fill="url(#tg)" style="mix-blend-mode:screen"/>`;
  const lights=`<radialGradient id="tl"><stop offset="0" stop-color="#ffd76a" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>${[[190,158,22],[214,166,16],[200,192,30]].map(([x,y,r])=>`<circle cx="${MOX+MS*x}" cy="${MOY+MS*y}" r="${r*2}" fill="url(#tl)" style="mix-blend-mode:screen"/>`).join("")}`;
- if(t==="blue")return `<rect width="1344" height="760" fill="#4d6fc4" opacity=".42" style="mix-blend-mode:multiply"/><rect width="1344" height="760" fill="#9ab8ff" opacity=".12" style="mix-blend-mode:screen"/>`+lights.replace(/\.95/,".6");
- return `<rect width="1344" height="760" fill="#1a2550" opacity=".66" style="mix-blend-mode:multiply"/><rect width="1344" height="760" fill="#203a80" opacity=".18" style="mix-blend-mode:screen"/>`+lights+[[60,30],[140,14],[330,24],[372,60],[250,10],[30,380],[390,340]].map(([x,y],k)=>`<circle cx="${x*3.36}" cy="${y}" r="${k%2?1:1.4}" fill="#fff" opacity=".8"/>`).join("");
+ if(t==="blue")return `<rect width="${MW}" height="${MH}" fill="#4d6fc4" opacity=".42" style="mix-blend-mode:multiply"/><rect width="${MW}" height="${MH}" fill="#9ab8ff" opacity=".12" style="mix-blend-mode:screen"/>`+lights.replace(/\.95/,".6");
+ return `<rect width="${MW}" height="${MH}" fill="#1a2550" opacity=".66" style="mix-blend-mode:multiply"/><rect width="${MW}" height="${MH}" fill="#203a80" opacity=".18" style="mix-blend-mode:screen"/>`+lights+[[60,30],[140,14],[330,24],[372,60],[250,10],[30,380],[390,340]].map(([x,y],k)=>`<circle cx="${x*3.36}" cy="${y}" r="${k%2?1:1.4}" fill="#fff" opacity=".8"/>`).join("");
 }
 function walkSVG(p,c){
  const path="M254 214 C268 238 236 250 200 250 C162 250 134 238 136 216 C137 206 144 200 152 200";
@@ -260,11 +271,11 @@ function walkSVG(p,c){
 function plotCover(k,sign){const[x,y]=sp(k);
  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="2" rx="56" ry="40" fill="#9ab42f" filter="url(#gblur2)"/><ellipse cx="0" cy="2" rx="47" ry="32" fill="#9cb532"/><ellipse cx="-14" cy="-6" rx="20" ry="9" fill="#a6bd38" opacity=".7"/><circle cx="30" cy="14" r="7" fill="#6f9a2c"/><circle cx="35" cy="11" r="5.5" fill="#82ab34"/><circle cx="-34" cy="12" r="6" fill="#6f9a2c"/><circle cx="-30" cy="9" r="4.5" fill="#82ab34"/>${[[-24,-8],[16,12],[26,-10],[-12,16],[2,-14]].map(([a,b])=>`<path d="M${a} ${b}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}<circle cx="-18" cy="10" r="2" fill="#fff"/><circle cx="20" cy="-4" r="2" fill="#fff"/><circle cx="21" cy="-4" r=".9" fill="#ffd23f"/>${sign?`<g class="tap" data-act="plotlock-${k}"><rect x="-44" y="-36" width="88" height="76" fill="transparent"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g>`:""}</g>`}
 function mapSVG(pick,walkTo){
- const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
+ mapVB();const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
  const used=Object.values(S_);
  // zakryté parcely: vše, co není postavené (při stavění se odkryjí volné vnitřní)
  INNER.forEach(k=>{if(!used.includes(k)&&!pick)out.push(plotCover(k,true))});
- Object.keys(OUTER).forEach(k=>out.push(plotCover(+k,true)));
+ if(!PORT)Object.keys(OUTER).forEach(k=>out.push(plotCover(+k,true)));
  PLOTS.forEach(pl=>{const k=S_[pl.id];if(k==null)return;const[x,y]=sp(k),T=`transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
   if(pl.id==="zoo"){const n=TOPIC.zoo.filter((_,i)=>tDone("zoo",i)).length;out.push(`<g class="tap" data-act="zoo" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${pad()}<g transform="translate(0,14) scale(1.35)">${zooArt()}</g></g>`)}
   else if(pl.id==="market")out.push(`<g class="tap" data-act="market" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${pad()}<g transform="translate(0,8)">${marketArt()}</g></g>`);
@@ -286,8 +297,7 @@ function mapSVG(pick,walkTo){
  }
  if(pick)freeSlots().forEach(k=>{const[x,y]=sp(k);out.push(`<g class="drop tap" data-slot="${k}" data-act="slot-${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-40" y="-32" width="80" height="64" rx="10" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><g class="pulse">${badge("+","g",14)}</g></g>`)});
  const L_=todLayer(t);
- mapVB();
- return `<svg class="map tod-${t}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Map"><image href="img/map-vesnice.webp?v=11301002" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
+ return `<svg class="map tod-${t}${PORT?" port":""}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Map"><image href="${MIMG}" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
 }
 function nextUnlocks(){const c=C();return PLOTS.filter(pl=>IMPL.includes(pl.id)&&!avail(pl)).map(pl=>`<span class="unl">🔒 ${PIC[pl.id]} ${esc(pl[L()])} <i>${unlockTxt(needLv(pl))}</i></span>`).join("")}
 function renderPick(pl){
@@ -938,7 +948,7 @@ function renderMap(){
  if(pend==="shop")cards.push(`<div class="ccard act"><div><b>${bi(OLD[5].done)}</b><span>${COST.shop} 🪙</span></div><button class="btn" data-go="build-shop">${ui("build")}</button></div>`);
  if(c.pet&&hunger()<40)cards.push(`<div class="ccard warn"><div><b>${bi({en:`${c.pet.name} is hungry!`,es:`¡${c.pet.name} tiene hambre!`,cs:`${c.pet.name} má hlad!`})}</b></div><button class="btn" data-go="pet">🦴</button></div>`);
  const hint=picking?`<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({en:`New building: ${pk.en}!`,es:`Nuevo edificio: ${pk.es}!`,cs:`Nová budova: ${BNAME[pk.id]?BNAME[pk.id].cs.toLowerCase():pk.id}!`})}</b>Přetáhni ji odsud nebo z panelu budov na volné místo na mapě, nebo na volné místo klepni.</div></div>`:"";
- body().innerHTML=`${hint}<div class="citylay"><div><div class="mapbox">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
+ body().innerHTML=`${hint}<div class="citylay"><div><div class="mapbox${isPort()?" port":""}">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
  const ms=$("#cityBody .mapscroll");if(ms){const m0=ms.scrollWidth-ms.clientWidth;if(m0>0)ms.scrollLeft=MAPX==null?(MOX+MS*200)/MW*ms.scrollWidth-ms.clientWidth/2:MAPX*m0;
   const upd=()=>{const m=ms.scrollWidth-ms.clientWidth;MAPX=m>0?ms.scrollLeft/m:null;$("#cityBody .mapnav.l").disabled=ms.scrollLeft<4;$("#cityBody .mapnav.r").disabled=ms.scrollLeft>m-4};ms.addEventListener("scroll",upd,{passive:true});upd();
   document.querySelectorAll("#cityBody [data-mnav]").forEach(b=>b.onclick=()=>ms.scrollBy({left:+b.dataset.mnav*ms.clientWidth*.6,behavior:"smooth"}))}

@@ -683,6 +683,14 @@ body.kbd img.we{width:40px;height:40px}
 .pxc .fr i{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.9);font-style:normal;font-weight:800;font-size:13px;padding:2px}
 .pxc.ok .fr{box-shadow:0 0 0 3px #4cc26a}
 @media(max-width:420px){.pxg{gap:6px}}
+
+/* Z-28 mapa na výšku: obrázek vesnice na výšku vyplní plochu nad panelem budov, HUD leží přes krajinu */
+#cityBody .mapbox.port{padding-top:0;margin:-14px -16px 0}
+#cityBody .mapbox.port .mapwrap{width:100%;max-width:none}
+#cityBody .mapbox.port svg.map{border-radius:0}
+#cityBody .mapbox.port .mapnav{display:none}
+#cityBody .mapbox.port .hud:not(.b){top:max(8px,env(safe-area-inset-top))}
+#cityBody .mapbox.port .hud.b{bottom:12px}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -771,7 +779,7 @@ body.kbd img.we{width:40px;height:40px}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301002</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301134</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -789,8 +797,8 @@ body.kbd img.we{width:40px;height:40px}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301002"></script>
-<script src="words.js?v=11301002"></script>
+<script src="data.js?v=11301134"></script>
+<script src="words.js?v=11301134"></script>
 <script>
 {
 // ── data ──
@@ -1169,8 +1177,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301002"></script>
-<script src="city.js?v=11301002"></script>
-<script src="dict.js?v=11301002"></script>
+<script src="curriculum.js?v=11301134"></script>
+<script src="city.js?v=11301134"></script>
+<script src="dict.js?v=11301134"></script>
 </body>
 </html>
