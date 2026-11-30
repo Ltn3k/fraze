@@ -210,9 +210,9 @@ function banner(t,y=12){const w=Math.max(40,t.length*6.4+14);return `<g transfor
 function tree(x,y,s=1,k=0){return k%3===2?`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="3" cy="1" rx="7" ry="3" fill="rgba(40,60,20,.25)"/><ellipse cy="-14" rx="5.5" ry="15" fill="#2f6e2a"/><ellipse cx="-1.5" cy="-17" rx="3" ry="11" fill="#4f9a3a"/></g>`:`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="4" cy="1" rx="12" ry="4" fill="rgba(40,60,20,.25)"/><rect x="-1.5" y="-8" width="3" height="9" fill="#7a4e24"/><circle cy="-15" r="11" fill="url(#gTree)"/><circle cx="-4" cy="-19" r="4" fill="rgba(255,255,255,.18)"/></g>`}
 function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
 const shopLbl=()=>L()==="es"?"TIENDA":"SHOP";
-function pic(p,en){
+function pic(p,en,cs){
  if(typeof p==="function")p=p(ctx());
- {const src=cardSrc(en)||(typeof p==="string"&&!/^[\x00-\x7f]*$/.test(p)?cardSrc(emoCard(p)):null)||(p==="dog"||p==="cat"?cardSrc(p):null);if(src)return `<img class="cimg pimg" src="${src}" alt="" loading="lazy" decoding="async">`}
+ {const col=colorOf(cs);if(col)return swatch(COLOR_HEX[col],"pimg");const abs=ABSTRACT.test(String(en||"").toLowerCase());const src=abs?null:cardSrc(en)||(typeof p==="string"&&!/^[\x00-\x7f]*$/.test(p)?cardSrc(emoCard(p)):null)||(p==="dog"||p==="cat"?cardSrc(p):null);if(src)return `<img class="cimg pimg" src="${src}" alt="" loading="lazy" decoding="async">`}
  if(p==="m"||p==="f")return `<svg viewBox="0 0 100 140">${AV(p,{})}</svg>`;
  if(p==="house"||p==="shop")return `<img class="pimg mapi" src="img/map/${p}.webp?v=${MAPV}" alt="">`;
  if(p==="behind")return `<svg viewBox="0 0 100 100"><g transform="translate(22,-12) scale(.8)" opacity=".9">${`<g fill="#3b6fd8"><circle cx="50" cy="30" r="10" fill="#f3c9a0"/><rect x="40" y="42" width="20" height="30" rx="7"/><rect x="42" y="70" width="6" height="22" rx="3" fill="#3b3f58"/><rect x="52" y="70" width="6" height="22" rx="3" fill="#3b3f58"/></g>`}</g>${`<rect x="22" y="48" width="56" height="44" rx="4" fill="#d9a066" stroke="#a56d38" stroke-width="3"/><path d="M22 48 L50 26 L78 48Z" fill="#e0614f"/>`}</svg>`;
@@ -561,7 +561,21 @@ function enOf(cs){if(!ENMAP){ENMAP={};const put=(c,en,e)=>{if(!c||!en)return;con
   Object.values(TOPIC).forEach(arr=>(arr||[]).forEach(T=>{const tg=typeof T.targets==="function"?[]:(T.targets||[]);tg.forEach(t=>put(t.cs,t.en,t.emo))}));
   LV.forEach(l=>(l.w||[]).forEach(w=>{if(w.t!=="s"&&w.en)put(typeof w.cs==="string"?w.cs:"",w.en[0],/^[\x00-\x7f]*$/.test(w.pic||"")?"":w.pic)}))}
  return ENMAP[String(cs||"").toLowerCase()]||null}
-const wordPic=w=>{const m=enOf(w.cs),en=m&&m.en,src=cardSrc(en)||(L()==="en"?cardSrc(w.a[0]):null),e=w.p||(m&&m.e)||"";return src||e?{src,e,en}:null};
+// ══ Z-51 obrázek musí jednoznačně ukazovat slovo: barva = puntík, abstraktní slova a počty bez obrázku ══
+const COLOR_HEX={red:"#e53935",blue:"#1e88e5",green:"#43a047",yellow:"#fdd835",orange:"#fb8c00",brown:"#8d5524",black:"#222222",white:"#ffffff",pink:"#f06292",purple:"#8e44ad",grey:"#9e9e9e"};
+const CS_COLOR=[[/^červen/,"red"],[/^modr/,"blue"],[/^zelen/,"green"],[/^žlut/,"yellow"],[/^oranžov/,"orange"],[/^hněd/,"brown"],[/^čern/,"black"],[/^bíl/,"white"],[/^růžov/,"pink"],[/^fialov/,"purple"],[/^šed/,"grey"]];
+const colorOf=cs=>{const s=String(cs||"").toLowerCase().trim();if(/\s/.test(s))return null;const m=CS_COLOR.find(([r])=>r.test(s));return m?m[1]:null};
+const ABSTRACT=/^(big|small|little|long|short|tall|hot|cold|warm|fast|slow|quick|happy|sad|old|new|young|good|bad|nice|beautiful|pretty|ugly|heavy|light|strong|weak|clean|dirty|full|empty|hungry|thirsty|tired|funny|kind|clever|lazy|busy|rich|poor|cheap|expensive|easy|difficult|right|wrong|many|much|some|very|too|here|there|today|tomorrow|yesterday|now|always|never|yes|no|please|thank you|thanks|hello|goodbye|hi|bye)$/;
+const NUMWORD=/^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|\d+)\b/;
+// slovo {cs,en,emo,k} → {color}|{src}|{e}|null
+function picFor(w){if(!w)return null;const col=colorOf(w.cs);if(col)return{color:COLOR_HEX[col],key:col};
+ let en=String(w.en||w.k||"").split("|")[0].toLowerCase().trim().replace(/^(the|a|an) /,"");if(!en){const m=enOf(w.cs);en=m?m.en.toLowerCase():""}
+ if(!en||ABSTRACT.test(en)||NUMWORD.test(en)&&!/^one /.test(en))return null;en=en.replace(/^one /,"");
+ const src=cardSrc(en);if(src)return{src,key:en};
+ const noun=/^(el|la|los|las|un|una) /i.test(String(w.es||""))||(w.e&&!w.es);return noun&&(w.emo||w.e)?{e:w.emo||w.e,key:en}:null}
+const swatch=(hex,cls="")=>`<span class="cswatch ${cls}" style="--c:${hex}"></span>`;
+const picHTML=(pc,cls="")=>!pc?"":pc.color?swatch(pc.color,cls):pc.src?`<img class="cimg ${cls}" src="${pc.src}" alt="" loading="lazy" decoding="async">`:`<span class="cemo ${cls}">${pc.e}</span>`;
+const wordPic=w=>{const m=enOf(w.cs);const pc=picFor({cs:w.cs,en:m&&m.en||(L()==="en"?w.a[0]:""),emo:w.p||(m&&m.e),e:m&&m.e});return pc?{...pc,en:pc.key}:null};
 
 // ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
 ECO.DAILY={N:3,COINS:[20,30,40,50],BIG:7};
@@ -624,7 +638,7 @@ function pexGame(n,kid){const ws=pickWords(n,pexPool());n=ws.length;
  PX={n,kid,ws,cards,open:[],found:new Set(),seen:new Set(),bad:new Set(),moves:0,t0:Date.now(),lock:false};view="pexeso";render()}
 function renderPexeso(){const P_=PX,Lg=L();if(!P_){view="map";return renderMap()}
  const face=(c,i)=>{const w=P_.ws[c.p],up=P_.open.includes(i)||P_.found.has(c.p);
-  const inner=c.pic?`${w.pic.src?`<img src="${w.pic.src}" alt="" loading="lazy">`:`<span class="pe">${w.pic.e}</span>`}${P_.kid&&up?`<i>${esc(w.a[0])}</i>`:""}`:`<b>${esc(w.a[0])}</b>`;
+  const inner=c.pic?`${w.pic.color?swatch(w.pic.color,"pxsw"):w.pic.src?`<img src="${w.pic.src}" alt="" loading="lazy">`:`<span class="pe">${w.pic.e}</span>`}${P_.kid&&up?`<i>${esc(w.a[0])}</i>`:""}`:`<b>${esc(w.a[0])}</b>`;
   return `<button class="pxc${up?" up":""}${P_.found.has(c.p)?" ok":""}" data-pc="${i}" aria-label="Karta"><span class="bk"></span><span class="fr">${inner}</span></button>`};
  const cols=P_.cards.length>16?4:P_.cards.length>12?4:3;
  body().innerHTML=`${topHead("🃏 Pexeso",`${P_.found.size}/${P_.n} dvojic · tahy ${P_.moves}`)}<div class="pxg c${cols}" style="--cols:${cols}">${P_.cards.map(face).join("")}</div>`;
@@ -1114,7 +1128,7 @@ function renderLearn(){
   return;
  }
  if(step===1){
-  body().innerHTML=head+bar+(lv.tip&&lv.tip[Lg]?`<details class="tipc"><summary><b>💡 Jak na to</b> <small>(znovu přečíst)</small></summary><p>${esc(lv.tip[Lg])}</p></details>`:"")+`<div class="lrn">${nw.map(it=>`<div class="lcard">${isW?`<div class="cpic">${pic(it.pic,tx(it,"en")[0])}</div>`:""}<div class="lt"><span class="lcz">${esc(tx(it,"cs"))}</span><span class="lfo">${tx(it,Lg).slice(0,3).map(v=>`<span>${esc(v)}</span>`).join("")}</span></div><button class="say" data-say="${esc(tx(it,Lg)[0])}" aria-label="Přehrát">${A.SPK}</button></div>`).join("")}</div>
+  body().innerHTML=head+bar+(lv.tip&&lv.tip[Lg]?`<details class="tipc"><summary><b>💡 Jak na to</b> <small>(znovu přečíst)</small></summary><p>${esc(lv.tip[Lg])}</p></details>`:"")+`<div class="lrn">${nw.map(it=>`<div class="lcard">${isW?`<div class="cpic">${pic(it.pic,tx(it,"en")[0],it.t==="w"?tx(it,"cs"):"")}</div>`:""}<div class="lt"><span class="lcz">${esc(tx(it,"cs"))}</span><span class="lfo">${tx(it,Lg).slice(0,3).map(v=>`<span>${esc(v)}</span>`).join("")}</span></div><button class="say" data-say="${esc(tx(it,Lg)[0])}" aria-label="Přehrát">${A.SPK}</button></div>`).join("")}</div>
   <button class="btn wide" id="lnext" style="margin-top:12px">${bi({en:"Next: match →",es:"Siguiente: unir →",cs:"Dál → spojování"})}</button>`;
   body().querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>A.say(b.dataset.say));
   $("#lnext").onclick=()=>{LS.learn=2;render()};
@@ -1122,7 +1136,7 @@ function renderLearn(){
   const solved=LS.solved||(LS.solved=new Set()),order=LS.order||(LS.order=shuffle(nw.map((_,i)=>i)));let sel=null;
   const paint=()=>{
    body().innerHTML=head+bar+`<p class="small" style="margin:0 4px 8px">Přetáhni ${Lg==="es"?"španělský":"anglický"} překlad na české ${isW?"slovo":"větu"} (nebo klepni na překlad a pak na ${isW?"slovo":"větu"}).</p>
-   <div class="dlist">${nw.map((it,i)=>`<div class="drow drop${solved.has(i)?" ok":""}" data-i="${i}">${isW?`<div class="cpic sm">${pic(it.pic,it.t==="w"?tx(it,"en")[0]:"")}</div>`:""}<span class="cz">${esc(tx(it,"cs"))}</span><span class="slot">${solved.has(i)?esc(tx(it,Lg)[0]):""}</span></div>`).join("")}</div>
+   <div class="dlist">${nw.map((it,i)=>`<div class="drow drop${solved.has(i)?" ok":""}" data-i="${i}">${isW?`<div class="cpic sm">${pic(it.pic,it.t==="w"?tx(it,"en")[0]:"",it.t==="w"?tx(it,"cs"):"")}</div>`:""}<span class="cz">${esc(tx(it,"cs"))}</span><span class="slot">${solved.has(i)?esc(tx(it,Lg)[0]):""}</span></div>`).join("")}</div>
    <div class="dtray">${order.filter(i=>!solved.has(i)).map(i=>`<button class="dchip${sel===i?" sel":""}" data-i="${i}">${esc(tx(nw[i],Lg)[0])}</button>`).join("")||`<button class="btn" id="lgo">${isW?"✏️ "+bi({en:"Now write it",es:"Ahora escríbelo",cs:"Teď to napiš"}):"🧩 "+bi({en:"Now build the sentences",es:"Ahora forma las frases",cs:"Teď slož věty"})}</button>`}</div>`;
    bindL();
   };
@@ -1158,7 +1172,7 @@ function renderLesson(){
  LS.items.forEach(it=>{
   const isNew=!LS.practice&&(LS.src?lv.w.includes(it):it.lv===c.lv),ans=tx(it,Lg),rew=RW[it.t],el=document.createElement("div"),s0=st(it.id);
   el.className="card cc";
-  el.innerHTML=`<div class="crow"><div class="cpic">${pic(it.pic,it.t==="w"?tx(it,"en")[0]:"")}</div><div class="cs">${esc(tx(it,"cs"))}</div></div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map(k=>`<i class="${k<s0.c?"on":""}"></i>`).join("")}</span>${isNew?`<span class="tag new">${ui("new")}</span>`:""}${L()==="es"&&s0.c>=2?`<span class="tag st">přesně s diakritikou</span>`:""}${ans.length>1?`<span class="tag">${ans.length} ${ans.length>=5?"variant":"varianty"}</span>`:""}</div>
+  el.innerHTML=`<div class="crow"><div class="cpic">${pic(it.pic,it.t==="w"?tx(it,"en")[0]:"",it.t==="w"?tx(it,"cs"):"")}</div><div class="cs">${esc(tx(it,"cs"))}</div></div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map(k=>`<i class="${k<s0.c?"on":""}"></i>`).join("")}</span>${isNew?`<span class="tag new">${ui("new")}</span>`:""}${L()==="es"&&s0.c>=2?`<span class="tag st">přesně s diakritikou</span>`:""}${ans.length>1?`<span class="tag">${ans.length} ${ans.length>=5?"variant":"varianty"}</span>`:""}</div>
   <div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info"></div>`;
   list.appendChild(el);
   const inp=el.querySelector("textarea"),cs=el.querySelector(".crow"),stt={done:false,peek:false,wrong:false};cards.push({el,inp,stt});
@@ -1227,7 +1241,7 @@ function renderTest(){
  let main;
  if(q.mode==="c")main=`<p class="small">${bi({en:"Choose the translation.",es:"Elige la traducción.",cs:"Vyber překlad."})}</p><div class="topts">${q.opts.map((o,k)=>`<button class="topt${TS.ans?(o===ans[0]?" ok":TS.ans.pick===k?" no":""):""}" data-o="${k}" ${TS.ans?"disabled":""}>${esc(o)}</button>`).join("")}</div>`;
  else main=`<p class="small">${bi({en:"Write it.",es:"Escríbelo.",cs:"Napiš překlad."})} <span class="tag st">${Lg==="es"?"přesně, s diakritikou":"přesně"}</span></p><textarea class="tin tta" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" ${TS.ans?"readonly":""}>${TS.ans?esc(TS.ans.val):""}</textarea>${TS.ans?"":`<button class="btn wide" id="tok" style="margin-top:8px">${bi({en:"Check",es:"Comprobar",cs:"Zkontrolovat"})}</button>`}`;
- body().innerHTML=head+`<div class="ccard tq"><div class="tqcz">${it.t==="w"&&it.pic?`<span class="cpic sm">${pic(it.pic,tx(it,"en")[0])}</span>`:""}<b>${esc(tx(it,"cs"))}</b></div>${main}${fb}</div>`;
+ body().innerHTML=head+`<div class="ccard tq"><div class="tqcz">${it.t==="w"&&it.pic?`<span class="cpic sm">${pic(it.pic,tx(it,"en")[0],it.t==="w"?tx(it,"cs"):"")}</span>`:""}<b>${esc(tx(it,"cs"))}</b></div>${main}${fb}</div>`;
  $("#tBack").onclick=()=>{view="map";TS=null;render()};
  const next=()=>{TS.i++;TS.ans=null;if(TS.i>=N)return testFinish();render()};
  const answer=(ok,extra)=>{if(TS.ans)return;TS.ans=Object.assign({ok},extra);if(ok){TS.ok++;okFlash();A.say(ans[0])}else TS.wrong.push({it,val:extra.val!=null?extra.val:q.opts[extra.pick]});render();if(ok)setTimeout(next,750)};
@@ -1284,7 +1298,7 @@ function adopt(){
   openModal(`<div class="petpick"><img src="img/map/${kind}.webp" alt="${kind}"></div><h2>${bi({en:"What is its name?",es:"¿Cómo se llama?",cs:"Jak se jmenuje?"})}</h2><input class="tin" id="petName" maxlength="16" placeholder="${kind==="dog"?"Rex":"Micka"}"><button class="btn wide" id="petOk">${ui("ok")}</button>`,b=>{
    const go=()=>{const name=b.querySelector("#petName").value.trim()||(kind==="dog"?"Rex":"Micka");
     c.pet={kind,name,h:100,ts:0};save();closeModal();render();
-    party(bi({en:"NEW FRIEND",es:"NUEVO AMIGO",cs:"NOVÝ PARŤÁK"}),esc(name),bi(kind==="dog"?{en:"This is your dog!",es:"¡Este es tu perro!",cs:"Tohle je tvůj pes!"}:{en:"This is your cat!",es:"¡Este es tu gato!",cs:"Tohle je tvoje kočka!"}),`<svg viewBox="0 0 90 84" style="width:100%;height:100%">${PETSVG(kind)}</svg>`,3200).then(()=>storyModal(C().lv))};
+    party(bi({en:"NEW FRIEND",es:"NUEVO AMIGO",cs:"NOVÝ PARŤÁK"}),esc(name),bi(kind==="dog"?{en:"This is your dog!",es:"¡Este es tu perro!",cs:"Tohle je tvůj pes!"}:{en:"This is your cat!",es:"¡Este es tu gato!",cs:"Tohle je tvoje kočka!"}),`<img src="img/map/${kind==="cat"?"cat":"dog"}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`,3200).then(()=>storyModal(C().lv))};
    b.querySelector("#petOk").onclick=go;b.querySelector("#petName").addEventListener("keydown",e=>{if(e.key==="Enter")go()});setTimeout(()=>b.querySelector("#petName").focus(),50);
   })}});
 }
@@ -1317,7 +1331,7 @@ function shop(knowPrice){
 function petModal(){
  const c=C(),p=c.pet;if(!p)return;const h=hunger(),fed=true;
  const feed=v=>{p.h=Math.min(100,hunger()+v);p.ts=Date.now();save();A.toast(pick(["Mňam!","Ňam ňam!",L()==="es"?"¡Gracias!":"Thank you!"]));petModal();render()};
- openModal(`<div class="petpick"><svg viewBox="0 0 90 84" class="${h<40?"":"happy"}">${PETSVG(p.kind)}</svg></div><h2>${esc(p.name)}</h2>
+ openModal(`<div class="petpick"><img src="img/map/${p.kind==="cat"?"cat":"dog"}.webp" alt="" class="${h<40?"":"happy"}"></div><h2>${esc(p.name)}</h2>
   ${fed?`<p>${ui("hungry")}</p><div class="hbar"><div style="width:${100-h}%;background:${h<40?"#e0614f":"#3fae5a"}"></div></div>
   <div class="items" style="margin-top:12px">
    <button class="item" data-f="petfood" ${c.coins>=GOODS.petfood.price?"":"disabled"}><span class="emo">🦴</span><b>Granule</b><span>${GOODS.petfood.price} 🪙</span></button>
@@ -1335,29 +1349,48 @@ Object.assign(UI,UI2);
 function okFlash(){const f=document.createElement("div");f.className="okflash";f.textContent="✓";document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
 function holdPeek(root,def){if(!root)return;root.querySelectorAll(".hold").forEach(h=>{let t;const alt=h.dataset.alt||def,show=()=>{h.dataset.o=h.innerHTML;h.textContent=alt;h.classList.add("peek")},hide=()=>{clearTimeout(t);if(h.dataset.o!=null){h.innerHTML=h.dataset.o;delete h.dataset.o;h.classList.remove("peek")}};
  h.addEventListener("pointerdown",e=>{e.preventDefault();t=setTimeout(show,350)});["pointerup","pointerleave","pointercancel"].forEach(ev=>h.addEventListener(ev,hide));h.addEventListener("contextmenu",e=>e.preventDefault())})}
-function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
+function topicGame(el,{key,svg,vb,targets,sents,onDone,qa,tap,parts}){
  firstHelp();
  const c=C(),qs=c.qs||(c.qs={}),stt=qs[key]||(qs[key]={step:1}),q=c.quiz||(c.quiz={}),Lg=L();
  const done=!!q[key],[x0,y0,w,h]=vb,sw=w/400;
  let step=done?0:stt.step,practice=false;
  const lab=t=>`<b>${esc(t.label)}</b><small>${esc(t.cs)}</small>`;
- const SN=[{en:"Learn",es:"Aprende",cs:"Uč se"},{en:"Drag",es:"Arrastra",cs:"Přetáhni"},{en:"Write",es:"Escribe",cs:"Napiš"},{en:"Fill in",es:"Completa",cs:"Doplň"},{en:"Sentences",es:"Frases",cs:"Věty"}];
+ const SN=[{en:"Learn",es:"Aprende",cs:"Uč se"},tap?{en:"Tap",es:"Toca",cs:"Ukaž"}:{en:"Drag",es:"Arrastra",cs:"Přetáhni"},{en:"Write",es:"Escribe",cs:"Napiš"},{en:"Fill in",es:"Completa",cs:"Doplň"},{en:"Sentences",es:"Frases",cs:"Věty"}];
  const bar=()=>{if(done)return"";const k=Math.max(1,step)-1,s0=SN[k];return `<div class="stepbar"><div class="segs">${SN.map((_,i)=>`<i class="${i<k?"ok":i===k?"on":""}"></i>`).join("")}</div><span><b>${k+1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>`};
  const lines=targets.map(t=>`<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3*sw}" stroke-dasharray="${4*sw} ${3*sw}" opacity=".5"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.4*sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2*sw}"/>`).join("");
- const scene=(ghost,frame)=>`<div class="scene" style="aspect-ratio:${w}/${h}${h>w?`;max-width:min(640px,calc((100vh - 150px)*${(w/h).toFixed(3)}))`:""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${lines}</svg>${targets.map((t,i)=>{const f=frame(t,i);return `<div class="frame ${f[0]}" data-i="${i}" style="left:${(t.lx-x0)/w*100}%;top:${(t.ly-y0)/h*100}%">${f[1]}</div>`}).join("")}</div>`;
+ const scene=(ghost,frame,noLines)=>`<div class="scene" style="aspect-ratio:${w}/${h}${h>w?`;max-width:min(640px,calc((100vh - 150px)*${(w/h).toFixed(3)}))`:""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines?"":lines}</svg>${targets.map((t,i)=>{const f=frame(t,i);return `<div class="frame ${f[0]}" data-i="${i}" style="left:${(t.lx-x0)/w*100}%;top:${(t.ly-y0)/h*100}%">${f[1]}</div>`}).join("")}</div>`;
  const go=n=>{step=n;if(!done){stt.step=n;save()}practice=false;draw()};
  const btn=(id,cls,html)=>`<button class="btn ${cls}" id="${id}">${html}</button>`;
  // kompaktní zadání pro otevřenou klávesnici: malý obrázek vedle českého slova
- const ktask=(t,cs)=>{const m=enOf(t.cs);return `<div class="ktask">${cpic((m&&m.en)||(Lg==="en"?t.label:""),t.emo,"kpic")}<b>${esc(cs||t.cs)}</b></div>`};
- const draw=()=>[study,study,drag,write,fill,sentences][Math.min(step,5)]();
+ const ktask=(t,cs)=>{const pc=picFor({cs:t.cs,en:(t.sg&&t.sg.en)||t.en||t.k,es:t.es,emo:t.emo});return `<div class="ktask">${picHTML(pc,"kpic")}<b>${esc(cs||t.cs)}</b></div>`};
+ const draw=()=>[study,study,tap?tapWhere:drag,write,fill,sentences][Math.min(step,5)]();
+ // bod v obrázku → souřadnice SVG
+ const svgPt=(sv,e)=>{const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=sv.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0}};
+ // štítek s čárkou ukazující na místo (EN + CZ)
+ const popLabel=(sv,x,y,word,cs,ok=true)=>{sv.querySelectorAll(".pop").forEach(n=>n.remove());const fs=13*w/300,tw=Math.max(word.length,cs.length)*fs*.58+16*w/300,th=fs*2.6;
+  let lx=x<x0+w/2?x+tw*.45+18*w/300:x-tw*.45-18*w/300;lx=Math.max(x0+tw/2+4,Math.min(x0+w-tw/2-4,lx));let ly=y<y0+th*1.6?y+th*1.2:y-th*1.1;
+  sv.insertAdjacentHTML("beforeend",`<g class="pop"><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${ok?"#2f9e6a":"#e0614f"}" stroke-width="${2.2*w/300}"/><circle cx="${x}" cy="${y}" r="${4*w/300}" fill="${ok?"#2f9e6a":"#e0614f"}"/><rect x="${lx-tw/2}" y="${ly-th/2}" width="${tw}" height="${th}" rx="${8*w/300}" fill="#fff" stroke="${ok?"#2f9e6a":"#e0614f"}" stroke-width="${2*w/300}"/><text x="${lx}" y="${ly-fs*.15}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#2a1d14">${esc(word)}</text><text x="${lx}" y="${ly+fs*.95}" font-size="${fs*.8}" text-anchor="middle" fill="#6b6259">${esc(cs)}</text></g>`)};
+ const hotList=()=>parts&&parts.length?parts.map(q=>({x:q.x,y:q.y,r:q.r,word:Lg==="es"?q.es:q.en,cs:q.cs})):targets.map(t=>({x:t.ax,y:t.ay,r:26*sw,word:t.label,cs:t.cs}));
+ const nearest=(list,p)=>{let best=null,bd=1e9;list.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y)-q.r;if(d<bd){bd=d;best=i}});return bd<=14*w/300?best:null};
+ function tapWhere(){const order=shuffle(targets.map((_,i)=>i));let k=0,miss=0;
+  const ask=t=>{const pl=/s$/.test(t.label)&&!/(glasses|shorts)$/.test(t.label)&&t.k!=="hair",pl2=/^(los|las) /i.test(String(t.es||""));
+   return Lg==="es"?`¿Dónde está${pl2?"n":""} ${esc(String(t.es).split("|")[0])}?`:`Where ${pl?"are":"is"} the ${esc(t.label)}?`};
+  const paint=()=>{const t=targets[order[k]];el.innerHTML=bar()+`<div class="whereq"><button class="ib" id="wsay" aria-label="Přehrát">🔊</button><div><b>${ask(t)}</b><small>Kde ${/^(oči|uši|ruce|nohy|prsty|tlapky|boty|kraťasy|brýle|vlasy)$/.test(t.cs)?"jsou":"je"} ${esc(t.cs)}? Klepni na obrázek.</small></div><span class="wk">${k+1}/${targets.length}</span></div>`+scene(false,()=>["hide",""],true)+`<p class="small" style="text-align:center">Klepni přímo na místo v obrázku.</p>`;
+   A.say&&A.say(Lg==="es"?String(t.es).split("|")[0]:`Where ${/s$/.test(t.label)&&t.k!=="hair"&&!/(glasses|shorts)$/.test(t.label)?"are":"is"} the ${t.label}?`);el.querySelector("#wsay").onclick=()=>A.say(t.label);
+   const sv=el.querySelector(".scene svg");sv.style.cursor="pointer";
+   sv.onclick=e=>{const p=svgPt(sv,e),tt=targets[order[k]],d=Math.hypot(tt.ax-p.x,tt.ay-p.y);
+    if(d<=34*w/300){popLabel(sv,tt.ax,tt.ay,tt.label,tt.cs,true);A.say(tt.label);SR.res(tt.cs,tt.alts||[tt.label],!miss,tt.emo);sv.onclick=null;
+     setTimeout(()=>{k++;miss=0;if(k<targets.length)return paint();if(practice){const v=pay(8,key);A.toast(`+${fmt(v)} 🪙`);step=4;draw()}else go(3)},900)}
+    else{miss++;const hl=hotList(),j=nearest(hl,p);if(j!=null)popLabel(sv,hl[j].x,hl[j].y,hl[j].word,hl[j].cs,false);else{sv.querySelectorAll(".pop").forEach(n=>n.remove())}
+     A.toast(miss>=2?"Ukážu ti to – podívej se na zelenou čárku.":"Tady to není, zkus to znovu");if(miss>=2)setTimeout(()=>popLabel(sv,tt.ax,tt.ay,tt.label,tt.cs,true),700)}}};
+  paint()}
  function study(){
   const pls=levelPlurals({targets,sents},Lg);
-  const hot=targets.map((t,i)=>`<circle class="hot" data-hi="${i}" cx="${t.ax}" cy="${t.ay}" r="${26*sw}" fill="transparent"/>`).join("");
   el.innerHTML=bar()+scene(done,t=>["ok",`${lab(t)} <span class="spk">🔊</span>`])+(pls.length?`<div class="plbox"><b>👥 ${bi({en:"One → many",es:"Uno → muchos",cs:"Jeden → víc"})}</b>${pls.map(e=>`<button class="plp" data-pl="${esc(e.pl)}"><b>${esc(e.sg)} → ${esc(e.pl)}</b><small>${esc(e.cs)}${e.csP?` → ${esc(e.csP)}`:""}</small></button>`).join("")}<p class="small">${Lg==="es"?"Víc věcí: -s, po souhlásce -es, z → ces (pez → peces).":"Víc věcí: -s; po s, x, ch, sh -es (fox → foxes); souhláska + y → -ies (fly → flies); fish, sheep, deer se nemění."}</p></div>`:"")
    +`<p class="small" style="text-align:center">${done?`Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).`:"Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done?btn("gP","ghost",`🙈 ${ui("practice")}`):btn("gN","",`${ui("next")} →`)}</div>`;
   el.querySelectorAll(".frame").forEach(f=>f.onclick=()=>A.say(targets[+f.dataset.i].label));
   el.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>A.say(b.dataset.pl));
-  {const sv=el.querySelector(".scene svg");if(sv){sv.insertAdjacentHTML("beforeend",hot);sv.querySelectorAll("[data-hi]").forEach(h=>h.onclick=()=>{const t=targets[+h.dataset.hi];A.say(t.label);A.toast(`${t.label} = ${t.cs}`)})}}
+  {const sv=el.querySelector(".scene svg");if(sv){const hl=hotList();sv.addEventListener("click",e=>{if(e.target.closest(".frame"))return;const j=nearest(hl,svgPt(sv,e));if(j==null)return;popLabel(sv,hl[j].x,hl[j].y,hl[j].word,hl[j].cs,true);A.say(hl[j].word)})}}
   const n=el.querySelector("#gN");if(n)n.onclick=()=>go(2);
   const p=el.querySelector("#gP");if(p)p.onclick=()=>{practice=true;step=2;draw()};
  }
@@ -1485,7 +1518,7 @@ const XC=[[/^That is /,"That's "],[/^It is /,"It's "],[/^Here is /,"Here's "],[/
 const E=(...a)=>a.flatMap(s=>[s,...XC.filter(([r])=>r.test(s)).map(([r,b])=>s.replace(r,b))]);
 const SX=(id,ti,cs,en,es,gen,ges,n)=>({id,ti,cs,en,es,g:{en:gen,es:ges},n});
 const T3=(k,cs,en,es,ax,ay,lx,ly)=>({k,cs,en,es,ax,ay,lx,ly});
-const WD={white:["bílá","white","blanco"],blue:["modrá","blue","azul"],green:["zelená","green","verde"],brown:["hnědá","brown","marrón"],black:["černá","black","negro"],red:["červená","red","rojo"],
+const WD={white:["bílá","white","blanco"],blue:["modrá","blue","azul"],green:["zelená","green","verde"],brown:["hnědá","brown","marrón"],black:["černá","black","negro"],red:["červená","red","rojo"],orange:["oranžová","orange","naranja"],pink:["růžová","pink","rosa"],
  big:["velký","big","grande"],small:["malý","small","pequeño"],long:["dlouhý","long","largo"],short:["krátký","short","corto"],
  one:["jeden","one","uno"],two:["dva","two","dos"],three:["tři","three","tres"],four:["čtyři","four","cuatro"],five:["pět","five","cinco"]};
 const TW=(k,ax,ay,lx,ly)=>T3(k,WD[k][0],WD[k][1],WD[k][2],ax,ay,lx,ly);
@@ -1527,7 +1560,7 @@ const TOPIC={
     SX("t1_4",2,"To je můj ručník.",E("It is my towel.","This is my towel."),["Es mi toalla.","Esta es mi toalla."],["It is my _.",["towel"]],["Es mi _.",["toalla"]]),
     SX("t1_5",4,"Je to moje mýdlo?",E("Is it my soap?","Is this my soap?"),["¿Es mi jabón?","¿Es mi jabón?"],["Is it my _?",["soap"]],["¿Es mi _?",["jabón"]])]}],
  body:[
-  {t:{en:"My body",es:"Mi cuerpo",cs:"Moje tělo"},targets:[T3("hair","vlasy","hair","el pelo",50,20,-35,14),T3("eye","oko","eye","el ojo",42,44,-35,46),T3("hand","ruka","hand","la mano",20,92,-35,92),T3("head","hlava","head","la cabeza",71,34,135,16),T3("mouth","pusa","mouth","la boca",54,54,135,54),T3("leg","noha","leg","la pierna",57,118,135,112)],
+  {t:{en:"My body",es:"Mi cuerpo",cs:"Moje tělo"},targets:[T3("hair","vlasy","hair","el pelo",140,24,50,22),T3("eye","oko","eye","el ojo",131,77,35,100),T3("hand","ruka","hand","la mano",68,226,35,300),T3("head","hlava","head","la cabeza",176,62,255,22),T3("mouth","pusa","mouth","la boca",148,104,265,100),T3("leg","noha","leg","la pierna",176,288,265,300)],
    sents:[SX("b1_0",0,"To jsou vlasy.",E("It is hair.","This is hair.","It is the hair."),["Es el pelo.","Es pelo."],["It is _.",["hair"]],["Es el _.",["pelo"]],{en:"Hair je anglicky jednotné číslo a bez a."}),
     SX("b1_1",1,"To je oko.",E("It is an eye.","This is an eye."),["Es un ojo.","Esto es un ojo."],["It is an _.",["eye"]],["Es un _.",["ojo"]],{en:"Před samohláskou se píše an: an eye."}),
     SX("b1_2",2,"Je to ruka?",E("Is it a hand?","Is this a hand?"),["¿Es una mano?"],["Is it a _?",["hand"]],["¿Es una _?",["mano"]],{es:"Mano je ženského rodu: una mano."}),
@@ -1535,28 +1568,28 @@ const TOPIC={
     SX("b1_4",4,"To je pusa.",E("It is a mouth.","This is a mouth.","It is the mouth."),["Es una boca.","Es la boca."],["It is a _.",["mouth"]],["Es una _.",["boca"]]),
     SX("b1_5",5,"Ne, to není ruka, je to noha.",E("No, it is not a hand, it is a leg."),["No, no es una mano, es una pierna."],["No, it is not a hand, it is a _.",["leg"]],["No, no es una mano, es una _.",["pierna"]])]},
   {t:{en:"Looks",es:"Aspecto",cs:"Jak vypadám"},look:{shirt:"#e0614f",eye:"#3b6fd8",nose:"big",lips:"small"},
-   targets:g=>[TW(g==="f"?"long":"short",50,20,-35,14),TW("blue",42,44,-35,46),TW("red",38,80,-35,92),TW("big",50,49,135,26),TW("small",50,55,135,64)],
+   targets:g=>[TW(g==="f"?"long":"short",g==="f"?205:140,g==="f"?110:24,50,22),TW("brown",131,77,35,100),TW("white",150,180,265,160),TW("big",176,62,255,22),TW("small",228,226,265,300)],
    sents:[SX("b2_0",0,c=>c.g==="f"?"Moje vlasy jsou dlouhé.":"Moje vlasy jsou krátké.",c=>E(`My hair is ${c.g==="f"?"long":"short"}.`),c=>[`Mi pelo es ${c.g==="f"?"largo":"corto"}.`],c=>["My hair is _.",[c.g==="f"?"long":"short"]],c=>["Mi pelo es _.",[c.g==="f"?"largo":"corto"]]),
-    SX("b2_1",1,"Oko je modré.",E("The eye is blue."),["El ojo es azul."],["The eye is _.",["blue"]],["El ojo es _.",["azul"]]),
+    SX("b2_1",1,"Oko je hnědé.",E("The eye is brown."),["El ojo es marrón."],["The eye is _.",["brown"]],["El ojo es _.",["marrón"]]),
     SX("b2_2",3,"Moje hlava je velká.",E("My head is big."),["Mi cabeza es grande."],["My head is _.",["big"]],["Mi cabeza es _.",["grande"]]),
-    SX("b2_3",4,"Pusa je malá.",E("The mouth is small."),["La boca es pequeña."],["The mouth is _.",["small"]],["La boca es _.",["pequeña"]],AG),
-    SX("b2_4",2,"Mám červené tričko.",E("I have a red T-shirt.","I have a red shirt."),["Tengo una camiseta roja."],["I have a _ T-shirt.",["red"]],["Tengo una camiseta _.",["roja"]],{en:"T-shirt = tričko.",es:"Camiseta = tričko."})]},
-  {t:{en:"Clothes",es:"Ropa",cs:"Oblečení"},look:{hat:"#e0614f",glasses:true,shirt:"#4a7bd6",trousers:"#2a2a2a",shoes:"#ffffff"},
-   targets:[T3("hat","čepice","hat|cap","el gorro|el sombrero|la gorra",50,16,-35,10),T3("glasses","brýle","glasses","las gafas",42,44,-35,44),T3("tshirt","tričko","T-shirt","la camiseta",38,80,-35,88),T3("trousers","kalhoty","trousers","los pantalones",57,110,135,96),T3("shoes","boty","shoes","los zapatos",58,131,135,128)],
+    SX("b2_3",4,"Ruka je malá.",E("The hand is small."),["La mano es pequeña."],["The hand is _.",["small"]],["La mano es _.",["pequeña"]],AG),
+    SX("b2_4",2,"Moje tričko je bílé.",E("My T-shirt is white.","My shirt is white."),["Mi camiseta es blanca."],["My T-shirt is _.",["white"]],["Mi camiseta es _.",["blanca"]],{en:"T-shirt = tričko.",es:"Camiseta = tričko, la camiseta → blanca."})]},
+  {t:{en:"Clothes",es:"Ropa",cs:"Oblečení"},wardrobe:["hat","glasses"],
+   targets:[T3("hat","čepice","hat|cap","el gorro|el sombrero|la gorra",34,200,35,130),T3("glasses","brýle","glasses","las gafas",266,200,265,130),T3("tshirt","tričko","T-shirt","la camiseta",165,170,255,22),T3("shorts","kraťasy","shorts","los pantalones cortos",150,262,35,300),T3("shoes","boty","shoes","los zapatos",180,362,265,300)],
    sents:[SX("b3_0",0,"Mám čepici.",E("I have a hat.","I have a cap."),["Tengo un gorro.","Tengo un sombrero.","Tengo una gorra."],["I have a _.",["hat","cap"]],["Tengo un _.",["gorro","sombrero"]],{en:"I have = mám."}),
     SX("b3_1",1,"Mám brýle.",E("I have glasses."),["Tengo gafas.","Tengo unas gafas."],["I have _.",["glasses"]],["Tengo _.",["gafas"]],{en:"Glasses jsou vždy množné číslo, bez a.",es:"Gafas jsou vždy množné číslo."}),
-    SX("b3_2",2,"Moje tričko je modré.",E("My T-shirt is blue.","My shirt is blue."),["Mi camiseta es azul."],["My _ is blue.",["T-shirt","shirt"]],["Mi _ es azul.",["camiseta"]]),
-    SX("b3_3",3,"Mám černé kalhoty.",E("I have black trousers.","I have black pants."),["Tengo pantalones negros.","Tengo unos pantalones negros."],["I have black _.",["trousers","pants"]],["Tengo _ negros.",["pantalones"]],{en:"Trousers = Británie, pants = USA. Vždy množné číslo."}),
-    SX("b3_4",4,"Mám bílé boty.",E("I have white shoes."),["Tengo zapatos blancos.","Tengo unos zapatos blancos."],["I have white _.",["shoes"]],["Tengo _ blancos.",["zapatos"]])]},
+    SX("b3_2",2,"Mám tričko.",E("I have a T-shirt.","I have a shirt."),["Tengo una camiseta."],["I have a _.",["T-shirt","shirt"]],["Tengo una _.",["camiseta"]]),
+    SX("b3_3",3,"Mám kraťasy.",E("I have shorts."),["Tengo pantalones cortos.","Tengo unos pantalones cortos."],["I have _.",["shorts"]],["Tengo _ cortos.",["pantalones"]],{en:"Shorts je vždy množné číslo, bez a.",es:"Kraťasy = pantalones cortos (krátké kalhoty)."}),
+    SX("b3_4",4,"Mám boty.",E("I have shoes."),["Tengo zapatos.","Tengo unos zapatos."],["I have _.",["shoes"]],["Tengo _.",["zapatos"]])]},
   {t:{en:"How many",es:"Cuántos",cs:"Kolik"},
-   targets:[T3("eyes","oči","eyes","los ojos",50,44,-35,40),T3("hands","ruce","hands","las manos",20,92,-35,92),T3("fingers","prsty","fingers","los dedos",82,95,135,80),T3("legs","nohy","legs","las piernas",50,115,135,118)],
+   targets:[T3("eyes","oči","eyes","los ojos",145,77,50,22),T3("hands","ruce","hands","las manos",68,226,35,300),T3("fingers","prsty","fingers","los dedos",236,240,265,160),T3("legs","nohy","legs","las piernas",150,290,265,300)],
    sents:[SX("b4_0",0,"Mám dvě oči.",E("I have two eyes."),["Tengo dos ojos."],["I have two _.",["eyes"]],["Tengo dos _.",["ojos"]],{en:"Množné číslo: eye → eyes.",es:"Množné číslo: ojo → ojos."}),
     SX("b4_1",1,"Mám dvě ruce.",E("I have two hands."),["Tengo dos manos."],["I have two _.",["hands"]],["Tengo dos _.",["manos"]]),
     SX("b4_2",2,"Mám deset prstů.",E("I have ten fingers."),["Tengo diez dedos."],["I have _ fingers.",["ten"]],["Tengo _ dedos.",["diez"]],{en:"Ten = deset.",es:"Diez = deset."}),
     SX("b4_3",3,"Mám dvě nohy.",E("I have two legs."),["Tengo dos piernas."],["I have two _.",["legs"]],["Tengo dos _.",["piernas"]])]}],
  pet:[
-  {t:{en:"Body",es:"Cuerpo",cs:"Tělo"},targets:k=>k==="cat"?[T3("head","hlava","head","la cabeza",28,24,-32,6),T3("eye","oko","eye","el ojo",21,33,-32,32),T3("nose","nos","nose","la nariz",28,42,-32,58),T3("ear","ucho","ear","la oreja",41,13,122,10),T3("tail","ocas","tail","la cola",77,46,122,36),T3("paw","tlapka","paw","la pata",56,75,122,66)]
-     :[T3("head","hlava","head","la cabeza",24,24,-32,6),T3("eye","oko","eye","el ojo",21,36,-32,32),T3("nose","nos","nose","la nariz",26,45,-32,58),T3("ear","ucho","ear","la oreja",41,42,122,10),T3("tail","ocas","tail","la cola",74,32,122,36),T3("paw","tlapka","paw","la pata",58,75,122,66)],
+  {t:{en:"Body",es:"Cuerpo",cs:"Tělo"},targets:k=>k==="cat"?[T3("head","hlava","head","la cabeza",122,62,200,22),T3("eye","oko","eye","el ojo",136,98,265,90),T3("nose","nos","nose","la nariz",93,112,35,150),T3("ear","ucho","ear","la oreja",70,48,40,22),T3("tail","ocas","tail","la cola",258,150,265,230),T3("paw","tlapka","paw","la pata",75,335,150,378)]
+     :[T3("head","hlava","head","la cabeza",110,60,200,22),T3("eye","oko","eye","el ojo",117,95,265,70),T3("nose","nos","nose","la nariz",65,95,40,22),T3("ear","ucho","ear","la oreja",35,110,35,210),T3("tail","ocas","tail","la cola",245,140,265,230),T3("paw","tlapka","paw","la pata",65,345,150,378)],
    sents:[SX("p1_0",0,"To je hlava.",E("It is the head.","It is a head.","This is the head.","This is a head."),["Es la cabeza.","Esta es la cabeza."],["It is the _.",["head"]],["Es la _.",["cabeza"]]),
     SX("p1_1",1,"Je to oko?",E("Is it an eye?","Is this an eye?"),["¿Es un ojo?"],["Is it an _?",["eye"]],["¿Es un _?",["ojo"]]),
     SX("p1_2",2,"Kde je nos?",E("Where is the nose?"),["¿Dónde está la nariz?"],["Where is the _?",["nose"]],["¿Dónde está la _?",["nariz"]],{es:"Nariz je ženského rodu."}),
@@ -1564,23 +1597,24 @@ const TOPIC={
     SX("p1_4",4,"To je ocas.",E("It is the tail.","It is a tail.","That is the tail.","That is a tail."),["Es la cola.","Esa es la cola."],["It is the _.",["tail"]],["Es la _.",["cola"]]),
     SX("p1_5",5,"To je tlapka.",E("It is a paw.","It is the paw.","This is a paw.","This is the paw."),["Es una pata.","Esta es una pata."],["It is a _.",["paw"]],["Es una _.",["pata"]])]},
   {t:{en:"Looks",es:"Aspecto",cs:"Jak vypadá"},pal:{eye:"#3b6fd8",nose:"#1a1a1a",fur:"#b87a40",head:"#c98b4f",leg:"#a86f3a",tail:"#b87a40"},
-   targets:k=>k==="cat"?[TW("long",77,46,122,10),TW("big",41,13,-32,6),TW("black",28,42,-32,58),TW("blue",21,33,-32,32),TW("brown",48,60,122,40)]
-     :[TW("long",74,32,122,10),TW("big",12,42,-32,6),TW("black",26,45,-32,58),TW("blue",21,36,-32,32),TW("brown",52,58,122,40)],
+   targets:k=>k==="cat"?[TW("long",258,150,265,230),TW("big",70,48,40,22),TW("pink",93,112,35,150),TW("white",128,230,35,300),TW("orange",190,240,265,320)]
+     :[TW("long",245,140,265,230),TW("big",35,110,35,210),TW("black",65,95,40,22),TW("white",65,345,150,378),TW("brown",185,205,265,320)],
    sents:[SX("p2_0",0,"Ocas je dlouhý.",E("The tail is long."),["La cola es larga."],["The tail is _.",["long"]],["La cola es _.",["larga"]],AG),
     SX("p2_1",1,"Ucho je velké.",E("The ear is big."),["La oreja es grande."],["The ear is _.",["big"]],["La oreja es _.",["grande"]]),
-    SX("p2_2",2,"Nos je černý.",E("The nose is black."),["La nariz es negra."],["The nose is _.",["black"]],["La nariz es _.",["negra"]],AG),
-    SX("p2_3",3,"Má modré oko.",E("It has a blue eye."),["Tiene un ojo azul."],["It has a _ eye.",["blue"]],["Tiene un ojo _.",["azul"]]),
-    SX("p2_4",4,c=>c.pet==="cat"?"Moje kočka je hnědá.":"Můj pes je hnědý.",c=>E(`My ${c.pet||"dog"} is brown.`),c=>c.pet==="cat"?["Mi gato es marrón.","Mi gata es marrón."]:["Mi perro es marrón."],c=>[`My ${c.pet||"dog"} is _.`,["brown"]],c=>[c.pet==="cat"?"Mi gato es _.":"Mi perro es _.",["marrón"]])]},
-  {t:{en:"It has",es:"Tiene",cs:"Má"},vb:[-70,-5,230,100],collar:true,ex:true,
-   targets:k=>[T3("collar","obojek","collar","el collar",k==="cat"?28:37,k==="cat"?55:57,-45,8),k==="cat"?T3("fish","ryba","fish","el pez",8,66,-45,38):T3("bone","kost","bone","el hueso",6,52,-45,38),T3("ball","míč","ball","la pelota",-5,84,-45,70),T3("fur","srst","fur","el pelo",k==="cat"?48:52,k==="cat"?60:58,135,14),T3("bowl","miska","bowl","el cuenco",90,84,135,70)],
+    SX("p2_2",2,c=>c.pet==="cat"?"Nos je růžový.":"Nos je černý.",c=>E(`The nose is ${c.pet==="cat"?"pink":"black"}.`),c=>[c.pet==="cat"?"La nariz es rosa.":"La nariz es negra."],c=>["The nose is _.",[c.pet==="cat"?"pink":"black"]],c=>["La nariz es _.",[c.pet==="cat"?"rosa":"negra"]],AG),
+    SX("p2_3",3,"Tlapka je bílá.",E("The paw is white."),["La pata es blanca."],["The paw is _.",["white"]],["La pata es _.",["blanca"]],AG),
+    SX("p2_4",4,c=>c.pet==="cat"?"Moje kočka je oranžová.":"Můj pes je hnědý.",c=>E(`My ${c.pet||"dog"} is ${c.pet==="cat"?"orange":"brown"}.`),c=>c.pet==="cat"?["Mi gato es naranja.","Mi gata es naranja."]:["Mi perro es marrón."],c=>[`My ${c.pet||"dog"} is _.`,[c.pet==="cat"?"orange":"brown"]],c=>[c.pet==="cat"?"Mi gato es _.":"Mi perro es _.",[c.pet==="cat"?"naranja":"marrón"]])]},
+  {t:{en:"It has",es:"Tiene",cs:"Má"},
+   targets:k=>k==="cat"?[T3("collar","obojek","collar","el collar",100,182,35,150),T3("ball","míč","ball","la pelota",265,360,265,300),T3("fur","srst","fur","el pelo",170,240,265,170),T3("bowl","miska","bowl","el cuenco",55,362,40,300)]
+     :[T3("collar","obojek","collar","el collar",110,160,35,210),T3("bone","kost","bone","el hueso",190,355,265,300),T3("fur","srst","fur","el pelo",180,205,265,170),T3("bowl","miska","bowl","el cuenco",65,375,40,300)],
    sents:[SX("p3_0",0,c=>c.pet==="cat"?"Moje kočka má obojek.":"Můj pes má obojek.",c=>E(`My ${c.pet||"dog"} has a collar.`),c=>[c.pet==="cat"?"Mi gato tiene un collar.":"Mi perro tiene un collar."],c=>[`My ${c.pet||"dog"} has a _.`,["collar"]],c=>[c.pet==="cat"?"Mi gato tiene un _.":"Mi perro tiene un _.",["collar"]],{en:"Has = má (on, ona, ono): I have, ale it has.",es:"Tiene = má."}),
-    SX("p3_1",1,c=>c.pet==="cat"?"Má rybu.":"Má kost.",c=>E(c.pet==="cat"?"It has a fish.":"It has a bone."),c=>[c.pet==="cat"?"Tiene un pez.":"Tiene un hueso."],c=>["It has a _.",[c.pet==="cat"?"fish":"bone"]],c=>["Tiene un _.",[c.pet==="cat"?"pez":"hueso"]]),
-    SX("p3_2",2,"Míč je červený.",E("The ball is red."),["La pelota es roja."],["The _ is red.",["ball"]],["La _ es roja.",["pelota"]]),
-    SX("p3_3",3,"Má hnědou srst.",E("It has brown fur."),["Tiene el pelo marrón.","Tiene pelo marrón."],["It has brown _.",["fur"]],["Tiene el _ marrón.",["pelo"]],{en:"Fur = srst (bez a).",es:"Srst = el pelo."}),
-    SX("p3_4",4,"Miska je modrá.",E("The bowl is blue."),["El cuenco es azul."],["The _ is blue.",["bowl"]],["El _ es azul.",["cuenco"]])]},
+    SX("p3_1",1,c=>c.pet==="cat"?"Má míček.":"Má kost.",c=>E(c.pet==="cat"?"It has a ball.":"It has a bone."),c=>[c.pet==="cat"?"Tiene una pelota.":"Tiene un hueso."],c=>["It has a _.",[c.pet==="cat"?"ball":"bone"]],c=>[c.pet==="cat"?"Tiene una _.":"Tiene un _.",[c.pet==="cat"?"pelota":"hueso"]]),
+    SX("p3_2",2,c=>c.pet==="cat"?"Míček je růžový.":"Kost je bílá.",c=>E(c.pet==="cat"?"The ball is pink.":"The bone is white."),c=>[c.pet==="cat"?"La pelota es rosa.":"El hueso es blanco."],c=>c.pet==="cat"?["The _ is pink.",["ball"]]:["The _ is white.",["bone"]],c=>c.pet==="cat"?["La _ es rosa.",["pelota"]]:["El _ es blanco.",["hueso"]]),
+    SX("p3_3",3,c=>c.pet==="cat"?"Má oranžovou srst.":"Má hnědou srst.",c=>E(`It has ${c.pet==="cat"?"orange":"brown"} fur.`),c=>c.pet==="cat"?["Tiene el pelo naranja.","Tiene pelo naranja."]:["Tiene el pelo marrón.","Tiene pelo marrón."],c=>[`It has ${c.pet==="cat"?"orange":"brown"} _.`,["fur"]],c=>[`Tiene el _ ${c.pet==="cat"?"naranja":"marrón"}.`,["pelo"]],{en:"Fur = srst (bez a).",es:"Srst = el pelo."}),
+    SX("p3_4",4,c=>c.pet==="cat"?"Miska je růžová.":"Miska je červená.",c=>E(`The bowl is ${c.pet==="cat"?"pink":"red"}.`),c=>[c.pet==="cat"?"El cuenco es rosa.":"El cuenco es rojo."],c=>[`The _ is ${c.pet==="cat"?"pink":"red"}.`,["bowl"]],c=>[`El _ es ${c.pet==="cat"?"rosa":"rojo"}.`,["cuenco"]])]},
   {t:{en:"How many",es:"Cuántos",cs:"Kolik"},
-   targets:k=>k==="cat"?[T3("ears","uši","ears","las orejas",16,18,-32,6),T3("eyes","oči","eyes","los ojos",28,33,-32,34),T3("tail","ocas","tail","la cola",77,46,122,14),T3("paws","tlapky","paws","las patas",46,75,122,66)]
-     :[T3("ears","uši","ears","las orejas",12,42,-32,6),T3("eyes","oči","eyes","los ojos",26,36,-32,34),T3("tail","ocas","tail","la cola",74,32,122,14),T3("paws","tlapky","paws","las patas",46,76,122,66)],
+   targets:k=>k==="cat"?[T3("ears","uši","ears","las orejas",70,48,40,22),T3("eyes","oči","eyes","los ojos",118,96,265,90),T3("tail","ocas","tail","la cola",258,150,265,230),T3("paws","tlapky","paws","las patas",100,335,150,378)]
+     :[T3("ears","uši","ears","las orejas",35,110,35,210),T3("eyes","oči","eyes","los ojos",96,85,200,22),T3("tail","ocas","tail","la cola",245,140,265,230),T3("paws","tlapky","paws","las patas",90,350,150,378)],
    sents:[SX("p4_0",3,c=>c.pet==="cat"?"Moje kočka má čtyři tlapky.":"Můj pes má čtyři tlapky.",c=>E(`My ${c.pet||"dog"} has four paws.`),c=>[c.pet==="cat"?"Mi gato tiene cuatro patas.":"Mi perro tiene cuatro patas."],c=>[`My ${c.pet||"dog"} has four _.`,["paws"]],c=>[c.pet==="cat"?"Mi gato tiene cuatro _.":"Mi perro tiene cuatro _.",["patas"]]),
     SX("p4_1",0,"Má dvě uši.",E("It has two ears."),["Tiene dos orejas."],["It has two _.",["ears"]],["Tiene dos _.",["orejas"]],{en:"Množné číslo: ear → ears."}),
     SX("p4_2",1,"Má dvě oči.",E("It has two eyes."),["Tiene dos ojos."],["It has two _.",["eyes"]],["Tiene dos _.",["ojos"]]),
@@ -1668,16 +1702,26 @@ function renderHouse(){
 // ── postava ──
 const HAIRC=[["#6b4226","brown"],["#2a1d14","black"],["#c0522b","red"],["#e8e4dc","white"]];
 const SHIRTC=[["#4a7bd6","blue"],["#e0614f","red"],["#3fae5a","green"],["#2a2a2a","black"],["#f4f4f4","white"]];
+// Z-52 postava a mazlíček: malované obrázky 3:4 (img/scenes/me-*, pet-*), klikací části těla, oblečení jako kartičky (šatník)
+const BODYP=[["head","hlava","la cabeza",176,58,26],["hair","vlasy","el pelo",140,26,18],["eye","oko","el ojo",131,77,9],["ear","ucho","la oreja",98,86,11],["nose","nos","la nariz",147,89,8],["mouth","pusa","la boca",148,105,11],["neck","krk","el cuello",148,124,10],["arm","paže","el brazo",100,168,16],["hand","ruka","la mano",68,226,18],["finger","prst","el dedo",236,242,9],["belly","bříško","la barriga",150,200,22],["leg","noha","la pierna",176,282,18],["knee","koleno","la rodilla",124,306,11],["foot","chodidlo","el pie",118,362,20]];
+const PETP={dog:[["head","hlava","la cabeza",112,58,30],["ear","ucho","la oreja",35,110,24],["eye","oko","el ojo",117,95,10],["nose","nos","la nariz",65,95,12],["mouth","pusa","la boca",86,122,13],["collar","obojek","el collar",110,160,16],["fur","srst","el pelo",182,205,34],["leg","noha","la pata",130,282,18],["paw","tlapka","la pata",65,345,18],["tail","ocas","la cola",245,140,28],["bowl","miska","el cuenco",65,375,30],["bone","kost","el hueso",190,355,26]],
+ cat:[["head","hlava","la cabeza",122,62,30],["ear","ucho","la oreja",70,48,18],["eye","oko","el ojo",136,98,10],["nose","nos","la nariz",93,112,8],["mouth","pusa","la boca",101,126,10],["collar","obojek","el collar",100,182,14],["fur","srst","el pelo",170,240,34],["leg","noha","la pata",130,290,16],["paw","tlapka","la pata",75,335,16],["tail","ocas","la cola",258,150,26],["bowl","miska","el cuenco",55,362,28],["ball","míč","la pelota",265,360,25]]};
+const partsOf=a=>a.map(([en,cs,es,x,y,r])=>({en,cs,es,x,y,r}));
+const meScene=(g,ward)=>`<image href="img/scenes/me-${g==="f"?"girl":"boy"}.webp?v=${SCENE_V}" width="300" height="400"/>${(ward||[]).map(k=>{const[x,y]=k==="hat"?[34,200]:[266,200];return sticker(k,"",x,y,52)}).join("")}`;
+const petScene=k=>`<image href="img/scenes/pet-${k==="cat"?"cat":"dog"}.webp?v=${SCENE_V}" width="300" height="400"/>`;
+const nounLevel=tg=>tg.every(x=>/^(el|la|los|las) /i.test(String(x.es||"")));
+// šatník: naučené (level Oblečení) a získané (truhla) oblečení jako kartičky
+function wardrobe(){const p=P(),lk=p.look||{},out=[];if(tDone("body",2))out.push(["hat","čepice"],["glasses","brýle"],["t-shirt","tričko"],["shorts","kraťasy"],["shoes","boty"]);
+ if(lk.hat&&!out.some(x=>x[0]==="cap"))out.push(["cap","kšiltovka"]);if(lk.glasses&&!out.some(x=>x[0]==="glasses"))out.push(["glasses","brýle"]);if(lk.shirt&&!out.some(x=>x[0]==="t-shirt"))out.push(["t-shirt","tričko"]);if(lk.shoes&&!out.some(x=>x[0]==="shoes"))out.push(["shoes","boty"]);return out}
 function renderMe(){
- const c=C(),p=P(),Lg=L(),lk=p.look||{},i=tCur("body"),T=TOPIC.body[i];
+ const c=C(),p=P(),Lg=L(),i=tCur("body"),T=TOPIC.body[i];
  body().innerHTML=`${topHead(Lg==="es"?"Yo":"Me",`Já · ${p.name||""}`)}${lvNav("body")}<div id="game"></div><div class="cards" id="minfo"></div>`;
  if(lockCard("body"))return;
- topicGame($("#game"),{key:tKey("body",i),sents:T.sents,qa:T.qa,vb:[-75,0,250,145],targets:withLabel(typeof T.targets==="function"?T.targets(p.g):T.targets),svg:()=>AV(p.g||"m",T.look?Object.assign({},lk,T.look):undefined),
-  onDone:()=>topicDone("body",i,`${ui("level")} ${i+1} ✓`,bi([{en:"Great! Next: how you look.",es:"¡Genial! Ahora: tu aspecto.",cs:"Výborně! Dál: jak vypadáš."},{en:"Now you can change your hair and T-shirt!",es:"¡Ya puedes cambiar tu pelo y tu camiseta!",cs:"Teď si můžeš změnit vlasy a tričko!"},{en:"Now you can wear a hat and glasses!",es:"¡Ya puedes llevar gorra y gafas!",cs:"Teď můžeš nosit čepici a brýle!"},{en:"Great! More levels soon.",es:"¡Genial! Pronto más niveles.",cs:"Výborně! Další levely brzy."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),`<svg viewBox="0 0 100 140" style="width:100%;height:100%">${AV(p.g||"m")}</svg>`)});
- const cards=[];
- if(tDone("body",1))cards.push(`<div class="ccard slim"><div><b>${ui("hair")}</b><div class="swatches">${HAIRC.map(h=>`<button class="sw2${(lk.hair||"#6b4226")===h[0]?" on":""}" data-act="look-hair-${h[0]}"><i style="background:${h[0]}"></i>${colName(h[1])}</button>`).join("")}</div>
-   <b style="margin-top:10px">${ui("shirt")}</b><div class="swatches">${SHIRTC.map(h=>`<button class="sw2${(lk.shirt||(p.g==="f"?"#e86f9a":"#4a7bd6"))===h[0]?" on":""}" data-act="look-shirt-${h[0]}"><i style="background:${h[0]}"></i>${colName(h[1])}</button>`).join("")}</div>${tDone("body",2)?`<b style="margin-top:10px">${bi({en:"Hat and glasses",es:"Gorra y gafas",cs:"Čepice a brýle"})}</b><div class="swatches"><button class="sw2${lk.hat?" on":""}" data-act="wear-hat">🧢 ${esc(L()==="es"?"la gorra":"hat")}<small>čepice</small></button><button class="sw2${lk.glasses?" on":""}" data-act="wear-glasses">👓 ${esc(L()==="es"?"las gafas":"glasses")}<small>brýle</small></button></div>`:""}</div></div>`);
- $("#minfo").innerHTML=cards.join("");
+ const tg=withLabel(typeof T.targets==="function"?T.targets(p.g):T.targets);
+ topicGame($("#game"),{key:tKey("body",i),sents:T.sents,qa:T.qa,vb:[0,0,300,400],targets:tg,svg:()=>meScene(p.g,T.wardrobe),tap:nounLevel(tg),parts:partsOf(BODYP),
+  onDone:()=>topicDone("body",i,`${ui("level")} ${i+1} ✓`,bi([{en:"Great! Next: how you look.",es:"¡Genial! Ahora: tu aspecto.",cs:"Výborně! Dál: jak vypadáš."},{en:"Great! Next: clothes.",es:"¡Genial! Ahora: la ropa.",cs:"Výborně! Dál: oblečení."},{en:"Your clothes are in the wardrobe!",es:"¡Tu ropa está en el armario!",cs:"Oblečení máš v šatníku!"},{en:"Great! More levels soon.",es:"¡Genial! Pronto más niveles.",cs:"Výborně! Další levely brzy."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),`<img src="img/map/${p.g==="f"?"girl":"boy"}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`)});
+ const w=wardrobe();
+ $("#minfo").innerHTML=w.length?`<div class="ccard slim"><div><b>👕 ${bi({en:"Wardrobe",es:"Armario",cs:"Šatník"})}</b><div class="wardr">${w.map(([k,cs])=>`<div class="wi">${cpic(k,"👕","wimg")}<b>${esc(k==="t-shirt"?"T-shirt":k)}</b><small>${esc(cs)}</small></div>`).join("")}</div></div></div>`:"";
 }
 
 // ── mazlíček ──
@@ -1691,11 +1735,10 @@ function renderPetV(){
  const i=tCur("pet"),T=TOPIC.pet[i];
  body().innerHTML=`${topHead(p.name,"",(tDone("pet",0)?coinPill():"")+`<button class="ib wide" data-act="feed">🦴</button>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
  if(lockCard("pet"))return;
- topicGame($("#game"),{key:tKey("pet",i),sents:T.sents,qa:T.qa,vb:T.vb||[-60,-5,210,90],targets:withLabel(T.targets(p.kind)),svg:()=>PETSVG(p.kind,own.collar||T.collar,T.pal||FURC[c.fur],T.ex),
-  onDone:()=>topicDone("pet",i,`${ui("level")} ${i+1} ✓`,bi([{en:`Now you can buy things for ${p.name}!`,es:`¡Ya puedes comprar cosas para ${p.name}!`,cs:`Teď můžeš kupovat věci pro ${p.name}!`},{en:`Now you can choose ${p.name}'s color!`,es:`¡Ya puedes elegir el color de ${p.name}!`,cs:`Teď můžeš vybrat barvu srsti!`},{en:`${p.name} loves the new ball!`,es:`¡A ${p.name} le encanta la pelota!`,cs:`${p.name} má radost z míče!`},{en:"Great! More levels soon.",es:"¡Genial! Pronto más niveles.",cs:"Výborně! Další levely brzy."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),`<svg viewBox="0 0 90 84" style="width:100%;height:100%">${PETSVG(p.kind,own.collar,FURC[c.fur])}</svg>`)});
+ const tg=withLabel(T.targets(p.kind));topicGame($("#game"),{key:tKey("pet",i),sents:T.sents,qa:T.qa,vb:[0,0,300,400],targets:tg,svg:()=>petScene(p.kind),tap:nounLevel(tg),parts:partsOf(PETP[p.kind==="cat"?"cat":"dog"]),
+  onDone:()=>topicDone("pet",i,`${ui("level")} ${i+1} ✓`,bi([{en:`Now you can buy things for ${p.name}!`,es:`¡Ya puedes comprar cosas para ${p.name}!`,cs:`Teď můžeš kupovat věci pro ${p.name}!`},{en:`Now you can choose ${p.name}'s color!`,es:`¡Ya puedes elegir el color de ${p.name}!`,cs:`Teď můžeš vybrat barvu srsti!`},{en:`${p.name} loves the new ball!`,es:`¡A ${p.name} le encanta la pelota!`,cs:`${p.name} má radost z míče!`},{en:"Great! More levels soon.",es:"¡Genial! Pronto más niveles.",cs:"Výborně! Další levely brzy."}][i]||{en:"Great job!",es:"¡Muy bien!",cs:"Výborně!"}),`<img src="img/map/${p.kind==="cat"?"cat":"dog"}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`)});
  const items=["collar","home"].map(petItem),cards=[];
  if(tDone("pet",0))cards.push(`<div class="ccard slim"><div><b>${bi({en:`Things for ${p.name}`,es:`Cosas para ${p.name}`,cs:`Věci pro ${p.name}`})}</b><div class="pre strip">${items.map(f=>`<button class="pchip fbtn" ${own[f.id]?"disabled":`data-act="pbuy-${f.id}"`}><b>${esc(f[Lg][0])}</b><i>${own[f.id]?"✓":f.price+" 🪙"}</i></button>`).join("")}</div></div></div>`);
- if(tDone("pet",1))cards.push(`<div class="ccard slim"><div><b>${bi({en:"Fur color",es:"Color del pelo",cs:"Barva srsti"})}</b><div class="swatches">${Object.keys(FURC).map(k=>`<button class="sw2${(c.fur||"brown")===k?" on":""}" data-act="fur-${k}"><i style="background:${k==="brown"?(p.kind==="cat"?"#f0a050":"#c98b4f"):FURC[k].fur}"></i>${colName(k)}</button>`).join("")}</div></div></div>`);
  $("#pinfo").innerHTML=cards.join("");
 }
 
@@ -1801,20 +1844,20 @@ TOPIC.living.push({t:QZ,qa:[
   Q("h5_4",null,{en:"Do you have a table?",es:"¿Tienes una mesa?",cs:"Máš stůl?"},{en:["Yes, I do.","Yes.","Yes, I have a table.","Yes, I have."],es:["Sí.","Sí, tengo una mesa.","Sí, tengo."]}),
   Q("h5_5",null,{en:"Is it your house?",es:"¿Es tu casa?",cs:"Je to tvůj dům?"},{en:["Yes, it is.","Yes.","Yes, it is my house.","Yes, it's my house."],es:["Sí.","Sí, es mi casa."]})],
  targets:[T3("chair","židle","chair","la silla",288,222,335,276),T3("door","dveře","door","la puerta",350,130,350,22),T3("table","stůl","table","la mesa",215,204,200,276),T3("window","okno","window","la ventana",70,90,70,22)]});
-TOPIC.body.push({t:QZ,look:{shirt:"#4a7bd6",trousers:"#2a2a2a",shoes:"#ffffff"},qa:[
+TOPIC.body.push({t:QZ,qa:[
   Q("b5_0",0,WHAT,{en:itIs("hand"),es:esIt("una","mano")}),
   Q("b5_1",null,{en:"How many eyes do you have?",es:"¿Cuántos ojos tienes?",cs:"Kolik máš očí?"},{en:["Two.","I have two eyes.","Two eyes.","2"],es:["Dos.","Tengo dos ojos.","Dos ojos.","2"]}),
   Q("b5_2",1,{en:"Is your hair long?",es:"¿Tienes el pelo largo?",cs:"Máš dlouhé vlasy?"},{en:c=>c.g==="f"?["Yes, it is.","Yes.","Yes, my hair is long.","Yes, it's long.","Yes, it is long."]:["No, it isn't.","No.","No, it is not.","No, it's short.","No, it is short.","No, my hair is short."],es:c=>c.g==="f"?["Sí.","Sí, es largo.","Sí, tengo el pelo largo."]:["No.","No, es corto.","No, tengo el pelo corto."]}),
-  Q("b5_3",2,{en:"What color are your shoes?",es:"¿De qué color son tus zapatos?",cs:"Jakou barvu mají tvoje boty?"},{en:["White.","They are white.","They're white.","My shoes are white."],es:["Blancos.","Son blancos.","Mis zapatos son blancos."]}),
+  Q("b5_3",2,{en:"What color are your shoes?",es:"¿De qué color son tus zapatos?",cs:"Jakou barvu mají tvoje boty?"},{en:["Red.","They are red.","They're red.","My shoes are red."],es:["Rojos.","Son rojos.","Mis zapatos son rojos."]}),
   Q("b5_4",null,{en:"How many fingers do you have?",es:"¿Cuántos dedos tienes?",cs:"Kolik máš prstů?"},{en:["Ten.","I have ten fingers.","Ten fingers.","10"],es:["Diez.","Tengo diez dedos.","Diez dedos.","10"]})],
- targets:[T3("hand","ruka","hand","la mano",20,92,-35,92),T3("hair","vlasy","hair","el pelo",50,20,-35,14),T3("shoes","boty","shoes","los zapatos",58,131,135,128)]});
-TOPIC.pet.push({t:QZ,vb:[-70,-5,230,100],collar:true,ex:true,qa:[
+ targets:[T3("hand","ruka","hand","la mano",68,226,35,300),T3("hair","vlasy","hair","el pelo",140,24,50,22),T3("shoes","boty","shoes","los zapatos",180,362,265,300)]});
+TOPIC.pet.push({t:QZ,qa:[
   Q("p5_0",0,WHAT,{en:itIs("tail"),es:esIt("una","cola")}),
   Q("p5_1",null,c=>({en:`How many paws does your ${c.pet||"dog"} have?`,es:"¿Cuántas patas tiene tu mascota?",cs:"Kolik tlapek má tvůj mazlíček?"}),{en:c=>["Four.","It has four paws.","Four paws.","4",`My ${c.pet||"dog"} has four paws.`],es:["Cuatro.","Tiene cuatro patas.","Cuatro patas.","4"]}),
-  Q("p5_2",1,{en:"What color is the ball?",es:"¿De qué color es la pelota?",cs:"Jakou barvu má míč?"},{en:["Red.","It is red.","It's red.","The ball is red."],es:["Roja.","Es roja.","La pelota es roja."]}),
+  Q("p5_2",1,{en:"What color is the collar?",es:"¿De qué color es el collar?",cs:"Jakou barvu má obojek?"},{en:c=>c.pet==="cat"?["Pink.","It is pink.","It's pink.","The collar is pink."]:["Red.","It is red.","It's red.","The collar is red."],es:c=>c.pet==="cat"?["Rosa.","Es rosa.","El collar es rosa."]:["Rojo.","Es rojo.","El collar es rojo."]}),
   Q("p5_3",null,c=>({en:`Is your ${c.pet||"dog"} big?`,es:"¿Es grande tu mascota?",cs:"Je tvůj mazlíček velký?"}),{en:["No, it isn't.","No.","No, it is not.","No, it is small.","No, it's small.","Yes, it is.","Yes.","Yes, it is big."],es:["No.","No, es pequeño.","No, es pequeña.","Sí.","Sí, es grande."]}),
   Q("p5_4",0,{en:"Is the tail long?",es:"¿Es larga la cola?",cs:"Je ocas dlouhý?"},{en:["Yes, it is.","Yes.","Yes, it's long.","Yes, it is long.","Yes, the tail is long."],es:["Sí.","Sí, es larga.","Sí, la cola es larga."]})],
- targets:k=>[T3("tail","ocas","tail","la cola",k==="cat"?77:74,k==="cat"?46:32,135,14),T3("ball","míč","ball","la pelota",-5,84,-45,70)]});
+ targets:k=>[T3("tail","ocas","tail","la cola",k==="cat"?258:245,k==="cat"?150:140,265,230),T3("collar","obojek","collar","el collar",k==="cat"?100:110,k==="cat"?182:160,35,150)]});
 TOPIC.zoo.push({t:QZ,bg:"forest",targets:[ZT(0,"lion","lev","lion","el león","🦁"),ZT(1,"giraffe","žirafa","giraffe","la jirafa","🦒"),ZT(2,"penguin","tučňák","penguin","el pingüino","🐧"),ZT(3,"bee","včela","bee","la abeja","🐝",2),ZT(4,"crab","krab","crab","el cangrejo","🦀"),ZT(5,"snake","had","snake","la serpiente","🐍")],qa:[
   Q("z7_0",0,WHAT,{en:itIs("lion"),es:esIt("un","león")}),
   Q("z7_1",1,{en:"Is the giraffe tall?",es:"¿Es alta la jirafa?",cs:"Je žirafa vysoká?"},{en:["Yes, it is.","Yes.","Yes, it's tall.","Yes, it is tall.","Yes, the giraffe is tall."],es:["Sí.","Sí, es alta.","Sí, la jirafa es alta."]}),
@@ -1886,6 +1929,7 @@ function zooSVG(i,k="zoo"){
   birds:`<ellipse cx="80" cy="40" rx="34" ry="12" fill="#fff"/><ellipse cx="310" cy="56" rx="40" ry="13" fill="#fff"/>`}[T.bg];
  return `<rect width="400" height="300" fill="${b[0]}"/><rect y="150" width="400" height="150" fill="${b[1]}" opacity=".55"/>${deco}`+T.targets.map(t=>{
   const n=t.n||1,offs=n===1?[[0,0]]:n===2?[[-16,0],[16,4]]:n===3?[[-20,4],[0,-6],[20,4]]:n===4?[[-18,-10],[14,-10],[-14,10],[18,10]]:n===5?[[-24,-10],[0,-12],[24,-10],[-12,10],[12,10]]:[[-26,-10],[0,-10],[26,-10],[-26,10],[0,10],[26,10]];
+  const col=colorOf(t.cs);if(col)return `<circle cx="${t.ax}" cy="${t.ay-22}" r="26" fill="${COLOR_HEX[col]}" stroke="${col==="white"?"#9a8f80":"#fff"}" stroke-width="3"/>`;
   const src=cardSrc((t.sg&&t.sg.en)||t.k)||cardSrc(emoCard(t.emo)),s=n===1?62:n>4?26:n>2?30:36;
   if(src)return offs.map(([dx,dy])=>{const x=t.ax+dx*(s/26),y=t.ay-22+dy*(s/22);return `<g><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="${s*.2}" fill="#FFF8EC" stroke="rgba(0,0,0,.12)"/><image href="${src}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" style="clip-path:inset(0 round ${s*.2}px)"/></g>`}).join("");
   return offs.map(([dx,dy])=>`<text x="${t.ax+dx}" y="${t.ay-22+dy}" font-size="${n===1?46:n>4?22:28}" text-anchor="middle" dominant-baseline="central">${t.emo}</text>`).join("")}).join("");
@@ -2066,14 +2110,14 @@ function converse(item,onBought,practice){
 // ══ Z-45 Množné číslo: dvojice jednotné ↔ množné, které level používá (ukáže se v kroku Uč se) ══
 const EN_IRR={man:"men",woman:"women",child:"children",foot:"feet",tooth:"teeth",mouse:"mice",person:"people",goose:"geese"},EN_SAME=new Set(["fish","sheep","deer"]),
  EN_VES=new Set(["leaf","wolf","knife","shelf","half","wife","life","calf","loaf","scarf","thief","elf"]),EN_OES=new Set(["potato","tomato","hero","mango"]),
- PL_STOP=new Set(["i","it","is","this","that","he","she","we","you","they","here","there","not","and","who","what","where","when","how","why","yes","no","has","was","his","its","us","bus","glasses","trousers","jeans","shorts","clothes"]);
+ PL_STOP=new Set(["i","it","is","this","that","he","she","we","you","they","here","there","not","and","who","what","where","when","how","why","yes","no","has","was","his","its","us","bus","glasses","trousers","jeans","shorts","clothes","pants","pantalones","gafas"]);
 const enPl=n=>EN_IRR[n]||(EN_SAME.has(n)?n:EN_VES.has(n)?n.replace(/fe?$/,"ves"):/(s|x|z|ch|sh)$/.test(n)||EN_OES.has(n)?n+"es":/[^aeiou]y$/.test(n)?n.slice(0,-1)+"ies":n+"s");
 const esPl=n=>/z$/.test(n)?n.slice(0,-1)+"ces":/[aeiouáéó]$/.test(n)?n+"s":(n.replace(/[áéíóú](?=[^aeiouáéíóú]*$)/,ch=>({á:"a",é:"e",í:"i",ó:"o",ú:"u"})[ch])+"es");
 // české množné číslo (1. pád) pro slova, která budovy používají v množném čísle
 const CSPL={polštář:"polštáře",tlapka:"tlapky",mince:"mince",euro:"eura",rajče:"rajčata",moucha:"mouchy",mravenec:"mravenci",včela:"včely",pavouk:"pavouci",motýl:"motýli",beruška:"berušky",velryba:"velryby",delfín:"delfíni",žralok:"žraloci",krab:"krabi",ryba:"ryby",chobotnice:"chobotnice",ovce:"ovce",kráva:"krávy",slepice:"slepice",vejce:"vejce",prase:"prasata",kůň:"koně",kočka:"kočky",pes:"psi",lev:"lvi",opice:"opice",slon:"sloni",žirafa:"žirafy",zebra:"zebry",hroch:"hroši",medvěd:"medvědi",vlk:"vlci",liška:"lišky",jelen:"jeleni",pták:"ptáci",tučňák:"tučňáci",papoušek:"papoušci",sova:"sovy",orel:"orli",had:"hadi",želva:"želvy",žába:"žáby",krokodýl:"krokodýli",ještěrka:"ještěrky",banán:"banány",jablko:"jablka",hruška:"hrušky",pomeranč:"pomeranče",citron:"citrony",oko:"oči",ucho:"uši",ruka:"ruce",noha:"nohy",bota:"boty",kniha:"knihy",židle:"židle",stůl:"stoly",dům:"domy",auto:"auta",dítě:"děti",muž:"muži",žena:"ženy",kamarád:"kamarádi"};
 let PLX=null;
 function plMap(Lg){PLX=PLX||{};if(PLX[Lg])return PLX[Lg];const m={},strip=s=>String(s||"").split("|")[0].trim().toLowerCase().replace(/^(the|a|an|el|la|los|las|un|una) /,"");
- const put=(pl,sg,cs,csP,ex)=>{pl=strip(pl);sg=strip(sg);if(!pl||!sg||/\s/.test(sg)||PL_STOP.has(sg)||sg.length<3)return;if(pl===sg&&!EN_SAME.has(sg))return;if(!m[pl]||ex)m[pl]={sg,pl,cs,csP:csP||CSPL[cs]||""}};
+ const put=(pl,sg,cs,csP,ex)=>{pl=strip(pl);sg=strip(sg);if(!pl||!sg||/\s/.test(sg)||PL_STOP.has(sg)||PL_STOP.has(pl)||sg.length<3)return;if(pl===sg&&!EN_SAME.has(sg))return;if(!m[pl]||ex)m[pl]={sg,pl,cs,csP:csP||CSPL[cs]||""}};
  ZA.forEach(a=>put(Lg==="es"?a.es:a.en,Lg==="es"?a.es1:a.en1,a.cs,"",1));
  CROPS.forEach(c=>{if(c[Lg]!==c[Lg+"1"])put(c[Lg],c[Lg+"1"],c.cs1,c.cs,1)});
  const CSSG=Object.fromEntries(Object.entries(CSPL).map(([s,p])=>[p,s]));Object.assign(CSSG,{uši:"ucho",tlapky:"tlapka",eura:"euro",oči:"oko",nohy:"noha",ruce:"ruka"});

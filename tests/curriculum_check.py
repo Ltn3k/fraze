@@ -132,7 +132,7 @@ def en_plural_hits(text, plmap):
     hits = []
     for i, w in enumerate(tk):
         prev = tk[max(0, i - 2):i]
-        if w in plmap:
+        if w in plmap and w not in PLURALIA:
             sg, kind = plmap[w]
             if kind == "stejný tvar":
                 if not (set(prev) & NUMW or ("are" in tk[:i] and i == len(tk) - 1)):
