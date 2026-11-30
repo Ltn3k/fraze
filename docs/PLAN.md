@@ -3,6 +3,8 @@
 Živý dokument brainstormu. Schválené věci se převádějí na úkoly v `ZADANI.md`. Stav k 29. 11. 2026.
 
 ## Rozhodnuto
+- **Princip (30. 11.): učení má přednost.** Na obrazovce jen to, co jde právě dělat. Hotové věci se zmenší na malou ikonu, žádné úrovně budov ani výzdoba. Všechna čísla jsou celá.
+- Trakař je dostupný hned s farmou. Do kapitol se vstupuje přes hlavní budovu. Mince a obyvatelé jsou přímo na mapě.
 - Hradba zmizí. Na začátku je vidět jen hlavní budova a parcely se odkrývají po kapitolách. 1–2 parcely jsou mimo okruh vesnice.
 - Růst města po etapách: **Vesnice (A1)** → **Doprava** (místo hradby silnice, chodníky, koleje, zastávky, jízdenky) → **Městečko (A2)** s větší mapou a vnějším okruhem parcel → **Město (B1)** → případně dál.
 - Cíl: dostat hráče tak vysoko, jak to hra s komunikací umí. Reálně jistá **B1**, B2 jako rozšíření.
