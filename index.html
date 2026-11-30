@@ -565,7 +565,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 }
 
 /* ── ekonomika a farma ── */
-.ratepill{border:0;background:#1d8a4c;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:6px 10px;margin-right:6px}
+.ratepill{border:0;background:#1d8a4c;color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:5px 8px;margin-right:4px}
 .ratepill::before{content:"🪙 "}
 .mcoin{position:absolute;translate:-50% -50%;pointer-events:auto;border:0;border-radius:99px;padding:4px 9px;font-weight:800;font-size:12px;background:linear-gradient(180deg,#ffe27a,#ffc400);color:#5a3d00;box-shadow:0 0 0 2px #fff,0 6px 14px -4px rgba(0,0,0,.45);animation:bob 2.4s ease-in-out infinite}
 .ecobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px}
@@ -582,6 +582,28 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 
 .mexcl{position:absolute;translate:-50% -50%;pointer-events:auto;border:0;border-radius:99px;padding:4px 8px;font-weight:900;font-size:12px;background:#e0614f;color:#fff;box-shadow:0 0 0 2px #fff,0 6px 14px -4px rgba(0,0,0,.45);animation:bob 1.8s ease-in-out infinite}
 .ordc{align-items:center}.ordc b{display:block}.ordc span{display:block;font-size:14px}.ordc small{display:block;color:var(--mute);font-size:12px}
+
+/* ── Z-03 šipky, Z-18 panel pod mapou, farma ── */
+.mapnav{width:48px;height:48px;top:auto;bottom:10px;translate:0 0;background:rgba(255,255,255,.6);backdrop-filter:blur(2px)}
+@media(max-width:859px){
+ .citylay>div:first-child{display:contents}
+ .citylay .mapbox{order:0}.citylay>.bpanel{order:1;margin:8px 0 4px}.citylay .cards{order:2}
+ .bpanel h4{display:none}
+ .blist{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 2px 6px;scroll-snap-type:x proximity}
+ .btile{flex:none;width:auto;min-width:108px;max-width:150px;flex-direction:row;text-align:left;padding:6px 8px;scroll-snap-align:start}
+ .btile .e{font-size:20px}
+}
+.btile.more{opacity:.7;border-style:dashed}.btile.more small{white-space:normal}
+.poppill{background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:800;font-size:12px;border-radius:99px;padding:4px 8px;margin-right:4px}
+.farmscene{margin:0 -16px 8px}
+.farmscene .fsvg{width:100%;height:auto;display:block;max-height:calc(100vh - 120px)}
+@media(min-width:760px){.farmscene{margin:0 0 8px}.farmscene .fsvg{border-radius:18px;max-width:calc((100vh - 140px)*1344/760);margin:0 auto}}
+.fld{cursor:pointer}.fld:hover rect:first-child{fill:rgba(255,255,255,.12)}
+.wcard{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px;margin:8px 0}
+.wcard .we{font-size:44px}.wcard b{font-size:18px}.wcard small{display:block;color:var(--mute)}.wcard i{display:block;margin-top:4px;font-size:14px}
+.sowlist{display:grid;gap:8px;margin:10px 0}
+.sowb{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;color:var(--ink)}
+.sowb .we{font-size:28px}.sowb b{display:block}.sowb small{display:block;color:var(--mute)}.sowb .sm{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}.sowb em{color:#c0392b;font-style:normal;display:block}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -670,7 +692,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300118</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300149</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -688,8 +710,8 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11300118"></script>
-<script src="words.js?v=11300118"></script>
+<script src="data.js?v=11300149"></script>
+<script src="words.js?v=11300149"></script>
 <script>
 {
 // ── data ──
@@ -1068,8 +1090,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11300118"></script>
-<script src="city.js?v=11300118"></script>
-<script src="dict.js?v=11300118"></script>
+<script src="curriculum.js?v=11300149"></script>
+<script src="city.js?v=11300149"></script>
+<script src="dict.js?v=11300149"></script>
 </body>
 </html>

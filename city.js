@@ -247,7 +247,7 @@ function walkSVG(p,c){
  return `<g class="tap" data-act="me">${dog}${av}</g>`;
 }
 function plotCover(k,sign){const[x,y]=sp(k);
- return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="2" rx="56" ry="40" fill="#9ab42f" filter="url(#gblur2)"/><ellipse cx="0" cy="2" rx="47" ry="32" fill="#9cb532"/><ellipse cx="-14" cy="-6" rx="20" ry="9" fill="#a6bd38" opacity=".7"/><circle cx="30" cy="14" r="7" fill="#6f9a2c"/><circle cx="35" cy="11" r="5.5" fill="#82ab34"/><circle cx="-34" cy="12" r="6" fill="#6f9a2c"/><circle cx="-30" cy="9" r="4.5" fill="#82ab34"/>${[[-24,-8],[16,12],[26,-10],[-12,16],[2,-14]].map(([a,b])=>`<path d="M${a} ${b}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}<circle cx="-18" cy="10" r="2" fill="#fff"/><circle cx="20" cy="-4" r="2" fill="#fff"/><circle cx="21" cy="-4" r=".9" fill="#ffd23f"/>${sign?`<g class="tap" data-act="plotlock-${k}"><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g>`:""}</g>`}
+ return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="2" rx="56" ry="40" fill="#9ab42f" filter="url(#gblur2)"/><ellipse cx="0" cy="2" rx="47" ry="32" fill="#9cb532"/><ellipse cx="-14" cy="-6" rx="20" ry="9" fill="#a6bd38" opacity=".7"/><circle cx="30" cy="14" r="7" fill="#6f9a2c"/><circle cx="35" cy="11" r="5.5" fill="#82ab34"/><circle cx="-34" cy="12" r="6" fill="#6f9a2c"/><circle cx="-30" cy="9" r="4.5" fill="#82ab34"/>${[[-24,-8],[16,12],[26,-10],[-12,16],[2,-14]].map(([a,b])=>`<path d="M${a} ${b}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`).join("")}<circle cx="-18" cy="10" r="2" fill="#fff"/><circle cx="20" cy="-4" r="2" fill="#fff"/><circle cx="21" cy="-4" r=".9" fill="#ffd23f"/>${sign?`<g class="tap" data-act="plotlock-${k}"><rect x="-28" y="-30" width="44" height="46" fill="transparent"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g>`:""}</g>`}
 function mapSVG(pick,walkTo){
  const c=C(),p=P(),Lg=L(),out=[DEFS],S_=slots(),t=tod();
  const used=Object.values(S_);
@@ -274,7 +274,7 @@ function mapSVG(pick,walkTo){
  }
  if(pick)freeSlots().forEach(k=>{const[x,y]=sp(k);out.push(`<g class="drop tap" data-slot="${k}" data-act="slot-${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-40" y="-32" width="80" height="64" rx="10" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><g class="pulse">${badge("+","g",14)}</g></g>`)});
  const L_=todLayer(t);
- return `<svg class="map tod-${t}" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map"><image href="img/map-vesnice.webp?v=11300118" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
+ return `<svg class="map tod-${t}" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map"><image href="img/map-vesnice.webp?v=11300149" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
 }
 function nextUnlocks(){const c=C();return PLOTS.filter(pl=>IMPL.includes(pl.id)&&!avail(pl)).map(pl=>`<span class="unl">🔒 ${PIC[pl.id]} ${esc(pl[L()])} <i>${unlockTxt(needLv(pl))}</i></span>`).join("")}
 function renderPick(pl){
@@ -322,7 +322,7 @@ function fly(el,text){
 // ── obrazovky ──
 let view="map",LS=null,nextT=null;
 const body=()=>$("#cityBody");
-function resHTML(){const c=C(),out=[];if(view==="map"&&ecoBuilt().length){ecoTick();out.push(`<button class="ratepill" data-act="eco" title="Příjem města">+${incomeH().toFixed(1)}/h</button>`)}if(wallet())out.push(`<span title="Coins / mince">🪙 ${c.coins}</span>`);return out.join("")}
+function resHTML(){const c=C(),out=[];if(view==="map"&&ecoBuilt().length){ecoTick();out.push(`<button class="ratepill" data-act="eco" title="Příjem města">+${incomeH().toFixed(1)}/h</button><button class="poppill" data-act="eco" title="Obyvatelé">👥 ${population()}</button>`)}if(wallet())out.push(`<span title="Coins / mince">🪙 ${c.coins}</span>`);return out.join("")}
 
 
 // ── budovy: co je otevřené a nehotové (bez toho nejde test kapitoly) ──
@@ -339,7 +339,7 @@ function bStatus(k){const c=C();
  if(k==="shop"){const n=shopLv();if(n>=SHOPB.length)return{done:1};if(shopOpen(n))return{todo:1,i:n,n:SHOPB.length};return{lock:SGATE[n],i:n,n:SHOPB.length}}
  const T=TOPIC[k],i=T.findIndex((_,j)=>!tDone(k,j));if(i<0)return{done:1,n:T.length};
  if(tOpen(k,i))return{todo:1,i,n:T.length};return{lock:TGATE[k][i],i,n:T.length}}
-const pc=(x,y)=>{const[nx,ny]=mpos(x,y);return `left:${(nx/MW*100).toFixed(2)}%;top:${(ny/MH*100).toFixed(2)}%`};
+const pc=(x,y)=>{const[nx,ny]=mpos(x,y);return `left:${Math.min(95,Math.max(5,nx/MW*100)).toFixed(2)}%;top:${(ny/MH*100).toFixed(2)}%`};
 function mchip(x,y,act,st,lab,cls=""){const Lg=L();
  const t=st.harvest?`<b>🧺 ${esc(lab)}</b><small>${Lg==="es"?"¡Cosecha lista!":"Harvest ready!"} ×${st.harvest}</small>`:st.todo?`<b>${st.i===0&&st.k!=="main"?"✨ ":"▶ "}${esc(lab)}</b><small>${Lg==="es"?"Nivel":"Level"} ${st.i+1}/${st.n} ▶</small>`
   :st.lock?`<b>🔒 ${esc(lab)}</b><small>Level ${st.i+1} po kapitole ${st.lock}</small>`
@@ -370,15 +370,17 @@ const ECO={
  HOME:2,                                       // obyvatelé domu
  BANK_H:24,                                    // sklad mincí nejvýš na 24 h
  MAINT:.1,                                     // údržba = 10 % denního základu
- TRANS:[{cs:"ruce a košík",en:"basket",es:"cesta",cap:10,e:"🚶🧺"},
-  {cs:"trakař",en:"wheelbarrow",es:"carretilla",cap:25,e:"🧑‍🌾🛒",price:80,need:()=>slots().shop!=null&&C().b.shop,why:"po postavení obchodu (kapitola 5 – Kde to je)"},
-  {cs:"koňský povoz",en:"cart",es:"carro",cap:60,e:"🐎🛞",price:200,need:()=>(C().ch||0)>=7,why:"po kapitole 7 – Chci a mám rád"}],
- FARM_YIELD:12,FARM_H:4,FARM_MAX:2,SEED:5,     // farma
+ PORTION_DAY:6,                                // 1 obyvatel = 1 porce / 4 h
+ TRANS:[{cs:"ruce a košík",en:"basket",es:"cesta",cap:40,e:"🚶🧺"},
+  {cs:"trakař",en:"wheelbarrow",es:"carretilla",cap:100,e:"🧑‍🌾🛒",price:80,need:()=>slots().shop!=null&&C().b.shop,why:"po postavení obchodu (kapitola 5 – Kde to je)"},
+  {cs:"koňský povoz",en:"cart",es:"carro",cap:250,e:"🐎🛞",price:200,need:()=>(C().ch||0)>=7,why:"po kapitole 7 – Chci a mám rád"}],
+ // farma: viz ECO.FARM níže
  STAR0:3,DAY:864e5};
 function eco(){const c=C();if(!c.eco)c.eco={t:Date.now(),active:Date.now(),bank:{},stars:{},food:{stock:0,cov:1,prod:0},tr:0};return c.eco}
 const ecoBuilt=()=>Object.keys(ECO.BASE).filter(id=>slots()[id]!=null&&(id!=="shop"||C().b.shop));
+const starBuilt=()=>[...ecoBuilt(),...(slots().farm!=null?["farm"]:[])];
 const stars=id=>{const e=eco();return e.stars[id]==null?(e.stars[id]=ECO.STAR0):e.stars[id]};
-function addStar(id,n){const e=eco();if(!ECO.BASE[id])return;e.stars[id]=Math.max(1,Math.min(5,stars(id)+n));save()}
+function addStar(id,n){const e=eco();if(!ECO.BASE[id]&&id!=="farm")return;e.stars[id]=Math.max(1,Math.min(5,stars(id)+n));save()}
 function population(){let p=ECO.HOME;Object.keys(ECO.STAFF).forEach(id=>{if(slots()[id]!=null)p+=ECO.STAFF[id]});return p}
 const transCap=()=>ECO.TRANS[eco().tr||0].cap;
 const rateH=(id,mult)=>ECO.BASE[id]*(stars(id)/3)*mult;
@@ -387,10 +389,12 @@ const foodMult=()=>.5+.5*(eco().food.cov==null?1:eco().food.cov);
 function ecoTick(){const c=C(),e=eco(),now=Date.now(),dt=Math.max(0,(now-e.t)/36e5);
  // úpadek: −1 ⭐ za každý celý den bez hraní, nikdy pod 1
  const away=(now-(e.active||now))/ECO.DAY;
- if(away>=1){const d=Math.floor(away);ecoBuilt().forEach(id=>{e.stars[id]=Math.max(1,stars(id)-d)});e.welcome=1;e.wbShown=0}
+ if(away>=1){const d=Math.floor(away);starBuilt().forEach(id=>{e.stars[id]=Math.max(1,stars(id)-d)});e.welcome=1;e.wbShown=0}
  e.active=now;
- if(dt>0){const P=population(),need=P/24*dt,cap=transCap()/24*dt,del=Math.min(e.food.stock,need,cap);
-  e.food.stock-=del;const cov=need?del/need:1;e.food.cov=cov;e.food.need=P;e.food.del=need?del/dt*24:0;
+ if(e.food.unit!=="p"){e.food.stock=(e.food.stock||0)*ECO.PORTION_DAY;e.food.unit="p"}
+ if(dt>0){const P=population(),hasFarm=slots().farm!=null,need=P*ECO.PORTION_DAY/24*dt,cap=transCap()/24*dt,del=hasFarm?Math.min(e.food.stock,need,cap):need;
+  if(hasFarm)e.food.stock-=del;const cov=need?del/need:1;e.food.cov=cov;e.food.need=P*ECO.PORTION_DAY;e.food.del=need?del/dt*24:0;
+  const day=new Date().toDateString();if(hasFarm&&cov>=.999&&e.fullDay!==day&&dt<6){e.fullDay=day;ecoBuilt().forEach(id=>addStar(id,1))}
   const mult=.5+.5*cov;let maint=0;
   ecoBuilt().forEach(id=>{const r=rateH(id,mult),capB=ECO.BASE[id]*(stars(id)/3)*ECO.BANK_H;e.bank[id]=Math.min(capB,(e.bank[id]||0)+r*dt);maint+=ECO.BASE[id]*24*ECO.MAINT/24*dt});
   e.maintAcc=(e.maintAcc||0)+maint;const pay_=Math.floor(e.maintAcc);if(pay_>=1){const m=Math.min(c.coins,pay_);c.coins-=m;e.maintAcc-=pay_}
@@ -404,25 +408,29 @@ function collect(id){const c=C(),e=ecoTick(),ids=id==="all"?Object.keys(e.bank):
 const starTxt=n=>"★".repeat(n)+"☆".repeat(5-n);
 function ecoPanel(){const e=ecoTick(),Lg=L(),P=population(),m=foodMult(),tr=ECO.TRANS[e.tr||0];
  const rows=ecoBuilt().map(id=>{const pl=PLOTS.find(p=>p.id===id);return `<tr><td>${PIC[id]} ${esc(pl[Lg])}</td><td>+${rateH(id,m).toFixed(1)}/h</td><td class="st">${starTxt(stars(id))}</td><td>−${(ECO.BASE[id]*24*ECO.MAINT).toFixed(1)}/den</td><td>${ECO.STAFF[id]||0}</td></tr>`}).join("");
- const fs=farmState(),prodD=fs.built?ECO.FARM_YIELD*24/ECO.FARM_H:0;
+ const fs=farmState(),f2=farm2(),prodD=fs.built?Math.round(f2.fields.slice(0,fieldsOpen()).reduce((a,x)=>{const i=fieldInfo(x);return a+(i.cr?i.y*24/ECO.FARM.TIER[i.cr.tier].h:0)},0)+Object.keys(ECO.FARM.ANIM).reduce((a,k)=>{const A_=ECO.FARM.ANIM[k];return a+(f2.anim[k]&&f2.anim[k].own&&A_.food?A_.y*24/A_.h:0)},0)):0,needD=P*ECO.PORTION_DAY;
  openModal(`<h2>🪙 Příjem města: +${incomeH().toFixed(1)}/h</h2>
  <table class="ecot"><tr><th>Budova</th><th>Příjem</th><th>⭐</th><th>Údržba</th><th>👥</th></tr>${rows||`<tr><td colspan="5">Zatím žádná budova nevydělává. Postav zoo nebo obchod.</td></tr>`}
- <tr><td>🏠 Dům</td><td>–</td><td></td><td></td><td>${ECO.HOME}</td></tr>${fs.built?`<tr><td>🚜 Farma</td><td>jídlo</td><td></td><td>semínka ${ECO.SEED} 🪙</td><td>${ECO.STAFF.farm}</td></tr>`:""}</table>
- <div class="ecof"><b>🥕 Jídlo</b> na skladě ${Math.floor(e.food.stock)} · farma až ${prodD}/den (když sklízíš) · doručeno ${Math.round(e.food.del||0)}/den · potřeba ${P}/den<br>
- <b>🛒 Doprava</b> ${tr.e} ${tr.cs} – uveze ${tr.cap}/den${ECO.TRANS[(e.tr||0)+1]?(()=>{const n=ECO.TRANS[(e.tr||0)+1];return n.need()?` · <button class="btn sm" id="trbuy">${n.e} ${n.cs} (${n.cap}/den) za ${n.price} 🪙</button>`:` · další: ${n.e} ${n.cs} – ${n.why}`})():""}<br>
+ <tr><td>🏠 Dům</td><td>–</td><td></td><td></td><td>${ECO.HOME}</td></tr>${fs.built?`<tr><td>🚜 Farma</td><td>jídlo</td><td class="st">${starTxt(stars("farm"))}</td><td>semínka, krmivo</td><td>${ECO.STAFF.farm}</td></tr>`:""}<tr><td><b>👥 Obyvatel</b></td><td></td><td></td><td></td><td><b>${P}</b></td></tr></table>
+ <div class="ecof"><b>🥕 Jídlo (porce)</b> · potřeba ${P} za 4 h / ${needD} za den · farma teď dá až ${Math.round(prodD/6)} za 4 h / ${prodD} za den · na skladě ${Math.floor(e.food.stock)}${fs.built?` · doručeno ${Math.round(e.food.del||0)}/den`:" · do postavení farmy mají všichni dost"}<br>
+ <b>🛒 Doprava</b> ${tr.e} ${tr.cs} – uveze ${tr.cap} porcí/den${ECO.TRANS[(e.tr||0)+1]?(()=>{const n=ECO.TRANS[(e.tr||0)+1];return n.need()?` · <button class="btn sm" id="trbuy">${n.e} ${n.cs} (${n.cap} porcí/den) za ${n.price} 🪙</button>`:` · další: ${n.e} ${n.cs} – ${n.why}`})():""}<br>
  <b>Násobitel jídla</b> ×${m.toFixed(2)} ${m<1?(fs.built?(e.food.stock<1?"– dojde jídlo, sklízej farmu":"– brzdí doprava"):"– postav farmu (otevře se po kapitole 3)"):"– všichni mají dost"}</div>
  <p class="small">Mince se ve skladu budov hromadí nejvýš 24 hodin. Hodnocení ⭐ zvedneš opakováním slov budovy a dokončenými levely; za den bez hraní klesne nejvýš o 1 ⭐.</p>
  <div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ecoall">🪙 Vybrat vše</button></div>`,b=>{b.querySelector("#ecoall").onclick=()=>{closeModal();collect("all")};const t=b.querySelector("#trbuy");if(t)t.onclick=buyTransport})}
-function ecoBar(id){if(!ECO.BASE[id]||slots()[id]==null)return"";const e=ecoTick(),v=Math.floor(e.bank[id]||0);
+function ecoBar(id){if(id==="farm"&&slots().farm!=null)return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🔁 Opakovat slova</button></div>`;
+ if(!ECO.BASE[id]||slots()[id]==null)return"";const e=ecoTick(),v=Math.floor(e.bank[id]||0);
  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span><span>🪙 +${rateH(id,foodMult()).toFixed(1)}/h</span>${v?`<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>`:""}<button class="btn sm ghost" data-act="review-${id}">🔁 Opakovat slova (+1 ⭐)</button>${orderPool(id).length?`<button class="btn sm ghost" data-act="orders-${id}">❗ Zakázky (${ordersFor(id).length})</button>`:""}</div>`}
 // opakovací lekce budovy: 5 slov z hotových levelů
 function reviewWords(id){const Lg=L();
  if(id==="shop")return SHOPB.filter((_,i)=>shopLv()>i).flatMap(l=>(l.w||[]).filter(x=>x.t!=="s")).map(x=>({cs:x.cs,a:x[Lg]}));
  const k=id;if(!TOPIC[k])return[];
+ if(k==="farm"){const f=farm2();const extra=CROPS.filter(x=>f.seen[x.id]).map(x=>({cs:x.cs,a:[...x[Lg].split("|"),...x[Lg+"1"].split("|")]}));return [...TOPIC.farm.filter((T,i)=>tDone("farm",i)).flatMap(T=>T.targets).map(t=>({cs:t.cs,a:String(t[Lg]).split("|")})),...extra]}
  return TOPIC[k].filter((T,i)=>tDone(k,i)&&T.targets).flatMap(T=>{let t=T.targets;if(typeof t==="function")t=t(C().pet?C().pet.kind:"dog");return t}).map(t=>({cs:t.cs,a:String(t[Lg]).split("|")}))}
 function review(id){let ws=reviewWords(id);if(ws.length<3)return A.toast("Nejdřív dokonči aspoň jeden level této budovy.");
  ws=shuffle(ws).slice(0,5);let i=0,ok=0;
- const next=()=>{if(i>=ws.length){const e=eco();addStar(id,1);let extra="";if(e.welcome){ecoBuilt().forEach(b=>addStar(b,2));e.welcome=0;extra=" Vítej zpět: všechny budovy +2 ⭐!"}C().coins+=3;save();closeModal();render();return A.toast(`🔁 Hotovo ${ok}/${ws.length} · +1 ⭐ · +3 🪙.${extra}`)}
+ const next=()=>{if(i>=ws.length){const e=eco(),day=new Date().toDateString(),rd=e.revDay||(e.revDay={});let extra="";if(e.welcome){starBuilt().forEach(b=>addStar(b,2));e.welcome=0;extra=" Vítej zpět: všechny budovy +2 ⭐!"}
+  if(rd[id]===day){save();closeModal();render();return A.toast(`🔁 Hotovo ${ok}/${ws.length}. Dnes už odměna byla – opakovat ale můžeš dál.${extra}`)}
+  rd[id]=day;addStar(id,1);C().coins+=3;save();closeModal();render();return A.toast(`🔁 Hotovo ${ok}/${ws.length} · +1 ⭐ · +3 🪙.${extra}`)}
   const w=ws[i];askWord({title:`🔁 ${i+1}/${ws.length}`,cs:w.cs,answers:Array.isArray(w.a)?w.a:[w.a],onOk:()=>{ok++;i++;next()}})};
  next()}
 function welcomeBack(){const e=eco();if(!e.welcome||e.wbShown)return;e.wbShown=1;save();
@@ -433,7 +441,7 @@ function welcomeBack(){const e=eco();if(!e.welcome||e.wbShown)return;e.wbShown=1
 function buyTransport(){const c=C(),e=eco(),n=ECO.TRANS[(e.tr||0)+1],Lg=L();if(!n||!n.need())return;
  if(c.coins<n.price)return A.toast(`Potřebuješ ${n.price} 🪙 (máš ${c.coins}).`);
  askWord({title:`${n.e} ${Lg==="es"?"Nuevo transporte":"New transport"}`,top:`<p class="small">Napiš, co kupuješ – ${Lg==="es"?"španělsky":"anglicky"}.</p>`,cs:n.cs,answers:n[Lg].split("|"),onOk:()=>{
-  c.coins-=n.price;e.tr=(e.tr||0)+1;save();closeModal();render();party(bi({en:"NEW TRANSPORT",es:"NUEVO TRANSPORTE",cs:"NOVÁ DOPRAVA"}),n.e,`${n.cs}: ${n.cap} jídla za den`,A.CRIT[2],2600)}})}
+  c.coins-=n.price;e.tr=(e.tr||0)+1;save();closeModal();render();party(bi({en:"NEW TRANSPORT",es:"NUEVO TRANSPORTE",cs:"NOVÁ DOPRAVA"}),n.e,`${n.cs}: ${n.cap} porcí za den`,A.CRIT[2],2600)}})}
 // postavička s dopravou na okružní cestě (v prostoru budov: střed 194,198)
 function transportSVG(){if(!slots().farm&&!ecoBuilt().length)return"";const t=ECO.TRANS[eco().tr||0];
  const path="M194 48 A196 150 0 1 1 193.9 48";
@@ -473,31 +481,78 @@ function renderMarket(){
   onDone:()=>topicDone("market",i,`${ui("level")} ${i+1} ✓`,i===0?bi({en:"The market needs goods – build a farm after chapter 3!",es:"El mercado necesita productos: ¡construye una granja tras el capítulo 3!",cs:"Trh potřebuje zboží – po kapitole 3 postav farmu!"}):bi({en:"Great shopping!",es:"¡Buenas compras!",cs:"Výborně!"}),`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="62" font-size="60" text-anchor="middle">🧺</text></svg>`)});
 }
 // ══ FARMA (Z-07) ══
-const CROPS=[{id:"apple",cs:"jablka",en:"apples",es:"manzanas",e:"🍎",lv:0},{id:"carrot",cs:"mrkve",en:"carrots",es:"zanahorias",e:"🥕",lv:0},{id:"potato",cs:"brambory",en:"potatoes",es:"patatas|papas",e:"🥔",lv:0},{id:"tomato",cs:"rajčata",en:"tomatoes",es:"tomates",e:"🍅",lv:0},
- {id:"egg",cs:"vejce",en:"eggs",es:"huevos",e:"🥚",lv:1},{id:"milk",cs:"mléko",en:"milk",es:"leche",e:"🥛",lv:1},
- {id:"strawberry",cs:"jahody",en:"strawberries",es:"fresas",e:"🍓",lv:2},{id:"pumpkin",cs:"dýně",en:"pumpkins",es:"calabazas",e:"🎃",lv:2}];
-function farmState(){const c=C(),f=c.farm||(c.farm={}),built=slots().farm!=null,done=TOPIC.farm.filter((_,i)=>tDone("farm",i)).length;
- const crops=CROPS.filter(x=>x.lv<done);let ready=0;
- if(f.crop&&f.t)ready=Math.min(ECO.FARM_MAX,Math.floor((Date.now()-f.t)/(ECO.FARM_H*36e5))+(f.left||0));
- return {built,crops,f,ready,next:f.t?Math.max(0,f.t+ECO.FARM_H*36e5*((ready-(f.left||0))+1)-Date.now()):0}}
-function sow(id){const c=C(),fs=farmState(),cr=CROPS.find(x=>x.id===id);if(!cr)return;
- if(c.coins<ECO.SEED)return A.toast(`Semínka stojí ${ECO.SEED} 🪙 – nemáš dost mincí.`);
- c.coins-=ECO.SEED;fs.f.crop=id;fs.f.t=Date.now();fs.f.left=0;save();render();A.toast(`🌱 Zaseto: ${cr.e} ${cr.cs} (−${ECO.SEED} 🪙). Sklizeň za ${ECO.FARM_H} h.`)}
-function harvest(){const fs=farmState();if(!fs.ready)return A.toast("Ještě nic nedozrálo.");const cr=CROPS.find(x=>x.id===fs.f.crop),Lg=L();
- askWord({title:`🧺 ${Lg==="es"?"Cosecha":"Harvest"}: ${cr.e}`,top:`<p class="small">Co sklízíš? Napiš to ${Lg==="es"?"španělsky":"anglicky"}.</p>`,cs:cr.cs,answers:cr[Lg].split("|"),onOk:()=>{
-  const e=eco(),n=fs.ready*ECO.FARM_YIELD;e.food.stock+=n;e.food.prod=(e.food.prod||0)+n;fs.f.crop=null;fs.f.t=0;fs.f.left=0;save();closeModal();render();A.toast(`🧺 +${n} jídla na sklad. Zasej znovu!`)}})}
-function farmPanel(){const fs=farmState(),Lg=L();if(!fs.built)return"";const f=fs.f,cr=CROPS.find(x=>x.id===f.crop);
- const hrs=ms=>{const m=Math.ceil(ms/6e4);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
- const field=cr?`<div class="field"><span class="fe">${cr.e.repeat(Math.max(1,fs.ready*3))}</span><div><b>${esc(cr.cs)}</b><small>${fs.ready?`Připraveno ke sklizni: ${fs.ready}× (pole pojme nejvýš ${ECO.FARM_MAX})`:`Roste… další sklizeň za ${hrs(fs.next)}`}</small></div>${fs.ready?`<button class="btn" data-act="harvest">🧺 Sklidit</button>`:""}</div>`
-  :`<div class="field empty"><span class="fe">🟫</span><div><b>Pole je prázdné</b><small>${fs.crops.length?`Vyber, co zaseješ (semínka ${ECO.SEED} 🪙):`:"Dokonči 1. level farmy – naučíš se první plodiny."}</small></div></div>${fs.crops.length?`<div class="sowrow">${fs.crops.map(x=>`<button class="btn sm ghost" data-act="sow-${x.id}">${x.e} ${esc(x.cs)}</button>`).join("")}</div>`:""}`;
- return `<div class="ccard farmc"><div style="flex:1"><b>🌾 ${bi({en:"Field",es:"Campo",cs:"Pole"})}</b>${field}<span class="small">Sklizeň každé ${ECO.FARM_H} h dá ${ECO.FARM_YIELD} jídla. Jídlo na skladě: ${Math.floor(eco().food.stock)}.</span></div></div>`}
+// ══ FARMA jako scéna (Z-13, Z-14, Z-15) – konstanty v ECO.FARM ══
+// plodiny: [id, tier, emoji, cs jedn., cs množ., en jedn., en množ., es jedn., es množ.]
+const CROP_T=[["potato",1,"🥔","brambora","brambory","potato","potatoes","patata|papa","patatas|papas"],["carrot",1,"🥕","mrkev","mrkve","carrot","carrots","zanahoria","zanahorias"],["corn",1,"🌽","kukuřice","kukuřice","corn","corn","maíz","maíces|maíz"],["apple",1,"🍎","jablko","jablka","apple","apples","manzana","manzanas"],
+ ["tomato",2,"🍅","rajče","rajčata","tomato","tomatoes","tomate","tomates"],["bean",2,"🫘","fazole","fazole","bean","beans","judía|frijol","judías|frijoles"],["cabbage",2,"🥬","zelí","zelí","cabbage","cabbages","col","coles"],["strawberry",2,"🍓","jahoda","jahody","strawberry","strawberries","fresa","fresas"],
+ ["pumpkin",3,"🎃","dýně","dýně","pumpkin","pumpkins","calabaza","calabazas"],["onion",3,"🧅","cibule","cibule","onion","onions","cebolla","cebollas"],["pear",3,"🍐","hruška","hrušky","pear","pears","pera","peras"],["banana",3,"🍌","banán","banány","banana","bananas","plátano|banana","plátanos|bananas"],["pineapple",3,"🍍","ananas","ananasy","pineapple","pineapples","piña","piñas"]];
+const CROPS=CROP_T.map(r=>({id:r[0],tier:r[1],e:r[2],cs:r[4],cs1:r[3],en1:r[5],en:r[6],es1:r[7],es:r[8]}));
+ECO.FARM={TIER:{1:{seed:5,h:4,y:8},2:{seed:10,h:6,y:18},3:{seed:20,h:8,y:36}},ROT:.2,ROT_MIN:.4,SPOIL_H:24,FIELDS0:4,
+ ANIM:{cow:{e:"🐄",cs:"kráva",price:40,feed:8,h:4,y:10,food:true,p:{e:"🥛",cs:"mléko",en:"milk",es:"leche"}},
+  sheep:{e:"🐑",cs:"ovce",price:40,feed:8,h:6,y:6,food:false,coin:3,p:{e:"🧶",cs:"vlna",en:"wool",es:"lana"}},
+  hen:{e:"🐔",cs:"slepice",price:20,feed:5,h:4,y:8,food:true,p:{e:"🥚",cs:"vejce",en:"eggs|egg",es:"huevos|huevo"}}}};
+const FARMDONE=()=>TOPIC.farm.filter((_,i)=>tDone("farm",i)).length;
+function farm2(){const c=C();if(!c.farm2){c.farm2={fields:Array.from({length:8},()=>({})),anim:{},seen:{},wool:0};
+  const o=c.farm;if(o&&o.crop&&CROPS.find(x=>x.id===o.crop))c.farm2.fields[0]={crop:o.crop,t:o.t,rep:0};delete c.farm;save()}return c.farm2}
+const fieldsOpen=()=>{const d=FARMDONE();return ECO.FARM.FIELDS0+(d>=2?2:0)+(d>=3?2:0)};
+function fieldInfo(f){if(!f.crop)return{st:"empty"};const cr=CROPS.find(x=>x.id===f.crop),T=ECO.FARM.TIER[cr.tier],ready=f.t+T.h*36e5,now=Date.now();
+ const mult=Math.max(ECO.FARM.ROT_MIN,1-ECO.FARM.ROT*(f.rep||0)),spoiled=now>ready+ECO.FARM.SPOIL_H*36e5;
+ return{st:now>=ready?"ready":"grow",cr,left:ready-now,y:Math.round(T.y*mult*(spoiled?.5:1)),spoiled,mult}}
+function animInfo(k){const a=farm2().anim[k],A_=ECO.FARM.ANIM[k];if(!a||!a.own)return{st:"none"};if(!a.t)return{st:"hungry"};const ready=a.t+A_.h*36e5;return Date.now()>=ready?{st:"ready"}:{st:"grow",left:ready-Date.now()}}
+function farmState(){const built=slots().farm!=null,d=FARMDONE(),f=farm2();
+ const crops=CROPS.filter(x=>x.tier<=d);let ready=0;if(built){f.fields.slice(0,fieldsOpen()).forEach(x=>{if(fieldInfo(x).st==="ready")ready++});Object.keys(ECO.FARM.ANIM).forEach(k=>{if(animInfo(k).st==="ready")ready++})}
+ return {built,crops,ready,f}}
+const hrsTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return m>=60?`${Math.floor(m/60)} h ${m%60?m%60+" min":""}`:`${m} min`};
+const cropCard=cr=>{const Lg=L();return `<div class="wcard"><span class="we">${cr.e}</span><div><b>${esc((cr[Lg+"1"]||"").split("|")[0])}</b> · <b>${esc(cr[Lg].split("|")[0])}</b><small>${esc(cr.cs1)} · ${esc(cr.cs)} (jedno · víc)</small><i>${Lg==="es"?`Son ${esc(cr.es.split("|")[0])}.`:`They are ${esc(cr.en)}.`} – Jsou to ${esc(cr.cs)}.</i></div></div>`};
+function fieldTap(i){const c=C(),f=farm2(),Lg=L();if(i>=fieldsOpen())return A.toast(`🔒 Toto pole se otevře s ${i<6?2:3}. levelem farmy.`);
+ const fd=f.fields[i],inf=fieldInfo(fd);
+ if(inf.st==="empty"){const cs=farmState().crops;if(!cs.length)return A.toast("Nejdřív dokonči 1. level farmy – naučíš se první plodiny.");
+  return openModal(`<h2>🌱 ${bi({en:"Sow a field",es:"Sembrar",cs:"Zasít pole"})} ${i+1}</h2><div class="sowlist">${cs.map(cr=>{const T=ECO.FARM.TIER[cr.tier],same=fd.last===cr.id,m=same?Math.max(ECO.FARM.ROT_MIN,1-ECO.FARM.ROT*((fd.rep||0)+1)):1;return `<button class="sowb" data-crop="${cr.id}"><span class="we">${cr.e}</span><span><b>${esc(cr[Lg].split("|")[0])}</b><small>${esc(cr.cs)}</small></span><span class="sm">${T.seed} 🪙 · ${T.h} h · ${Math.round(T.y*m)} porcí${same?` <em>−${Math.round((1-m)*100)} % (stejná plodina)</em>`:""}</span></button>`}).join("")}</div><p class="small">Střídej plodiny: stejná plodina na stejném poli znovu dá méně (−20 % za každé opakování).</p><button class="btn ghost wide" data-close>Zavřít</button>`,b=>b.querySelectorAll("[data-crop]").forEach(x=>x.onclick=()=>sowField(i,x.dataset.crop)))}
+ if(inf.st==="grow")return openModal(`<h2>${inf.cr.e} ${esc(inf.cr[Lg].split("|")[0])}</h2>${cropCard(inf.cr)}<p>Roste – sklizeň za <b>${hrsTxt(inf.left)}</b>. Výnos ${inf.y} porcí.</p><button class="btn ghost wide" data-close>OK</button>`);
+ harvestField(i)}
+function sowField(i,id){const c=C(),f=farm2(),cr=CROPS.find(x=>x.id===id),T=ECO.FARM.TIER[cr.tier],fd=f.fields[i];
+ if(c.coins<T.seed)return A.toast(`Semínka stojí ${T.seed} 🪙 – nemáš dost mincí.`);
+ c.coins-=T.seed;const rep=fd.last===id?(fd.rep||0)+1:0;f.fields[i]={crop:id,t:Date.now(),rep,last:id};save();closeModal();render();A.toast(`🌱 ${cr.e} ${cr.en1} / ${cr.cs1} – sklizeň za ${T.h} h.`)}
+function askProduct(title,cr,onOk){const Lg=L(),ans=[...String(cr[Lg]).split("|"),...String(cr[Lg+"1"]||"").split("|")].filter(Boolean);
+ askWord({title,top:`<p class="small">Napiš to ${Lg==="es"?"španělsky":"anglicky"} – jedno i víc se počítá.</p>`,cs:`${cr.cs} (jedno i víc)`,answers:ans,onOk})}
+function harvestField(i){const f=farm2(),inf=fieldInfo(f.fields[i]),cr=inf.cr;
+ const go=()=>askProduct(`🧺 ${cr.e}`,cr,()=>{const e=eco();e.food.stock+=inf.y;e.food.prod=(e.food.prod||0)+inf.y;f.fields[i]={last:cr.id,rep:f.fields[i].rep};f.seen[cr.id]=1;
+  if(!inf.spoiled){const day=new Date().toDateString();if(e.farmStarDay!==day){e.farmStarDay=day;addStar("farm",1)}}
+  save();closeModal();render();A.toast(`🧺 +${inf.y} porcí${inf.spoiled?" (polovina se zkazila – sklízej do 24 h)":""}`)});
+ if(!f.seen[cr.id])return openModal(`<h2>✨ ${bi({en:"New word!",es:"¡Palabra nueva!",cs:"Nové slovo!"})}</h2>${cropCard(cr)}<button class="btn wide" id="cc">Dál – napiš ho</button>`,b=>b.querySelector("#cc").onclick=go);
+ go()}
+function animTap(k){const c=C(),f=farm2(),A_=ECO.FARM.ANIM[k],a=f.anim[k],inf=animInfo(k),Lg=L();
+ if(FARMDONE()<2)return A.toast("🔒 Zvířata přijdou s 2. levelem farmy (Zvířata).");
+ if(inf.st==="none")return openModal(`<h2>${A_.e} ${esc(A_.cs)}</h2><p>Koupit za <b>${A_.price} 🪙</b>? Pak ji krmíš (krmivo ${A_.feed} 🪙) a každých ${A_.h} h dá ${A_.y}× ${A_.p.e} ${A_.p.cs}${A_.food?" (jídlo)":" – prodáš do obchodu za mince"}.</p><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ab">Koupit</button></div>`,b=>b.querySelector("#ab").onclick=()=>{if(c.coins<A_.price)return A.toast(`Potřebuješ ${A_.price} 🪙.`);c.coins-=A_.price;f.anim[k]={own:1};save();closeModal();render()});
+ if(inf.st==="hungry")return openModal(`<h2>${A_.e} Krmení</h2><p>Nakrmit za <b>${A_.feed} 🪙</b>? Za ${A_.h} h bude ${A_.p.e} ${A_.p.cs}.</p><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="fb">🌾 Nakrmit</button></div>`,b=>b.querySelector("#fb").onclick=()=>{if(c.coins<A_.feed)return A.toast("Nemáš dost mincí.");c.coins-=A_.feed;a.t=Date.now();save();closeModal();render()});
+ if(inf.st==="grow")return A.toast(`${A_.e} ${A_.p.e} za ${hrsTxt(inf.left)}`);
+ const P_={e:A_.p.e,cs:A_.p.cs,en:A_.p.en,es:A_.p.es,en1:"",es1:""};
+ askProduct(`${A_.e} → ${A_.p.e}`,P_,()=>{const e=eco();if(A_.food){e.food.stock+=A_.y;e.food.prod=(e.food.prod||0)+A_.y}else{const v=slots().shop!=null&&c.b.shop?A_.y*A_.coin:0;if(v)c.coins+=v;else f.wool=(f.wool||0)+A_.y}
+  a.t=0;save();closeModal();render();A.toast(A_.food?`+${A_.y} porcí`:slots().shop!=null&&c.b.shop?`🧶 prodáno do obchodu: +${A_.y*A_.coin} 🪙`:`🧶 +${A_.y} vlny na skladě (prodáš, až bude obchod)`)})}
+const FPOS={land:{img:"img/farma.webp",w:1344,h:760,fw:190,fh:100,f:[[297,410],[550,410],[805,410],[1055,410],[290,565],[550,565],[812,565],[1070,565]],a:{cow:[245,215],sheep:[390,215],hen:[585,165]}},
+ port:{img:"img/farma-vyska.webp",w:760,h:1344,fw:270,fh:112,f:[[210,514],[550,514],[210,680],[550,680],[210,844],[550,844],[210,1006],[550,1006]],a:{cow:[176,350],sheep:[584,350],hen:[262,160]}}};
+const farmOri=()=>innerHeight>innerWidth&&innerWidth<760?"port":"land";
+function farmScene(){const P_=FPOS[farmOri()],f=farm2(),Lg=L(),open=fieldsOpen(),fs=Math.round(P_.fh*.24);
+ const flds=P_.f.map(([x,y],i)=>{const fd=f.fields[i],inf=i<open?fieldInfo(fd):{st:"lock"},w=P_.fw,h=P_.fh;
+  let inner="";
+  if(inf.st==="lock")inner=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="700">🔒 ${i<6?2:3}. level farmy</text>`;
+  else if(inf.st==="empty")inner=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="10 8"/><text y="8" font-size="${fs*1.1}" text-anchor="middle" fill="#fff" font-weight="800" stroke="rgba(60,30,10,.5)" stroke-width="3" paint-order="stroke">＋ ${Lg==="es"?"Sembrar":"Sow"}</text>`;
+  else{const ready=inf.st==="ready",n=ready?5:2;inner=[...Array(n)].map((_,k)=>`<text x="${(k-(n-1)/2)*w/(n+0.5)}" y="${ready?-2:4}" font-size="${ready?fs*1.6:fs*1.1}" text-anchor="middle">${inf.cr.e}</text>`).join("")+
+   `<g transform="translate(0,${h/2-12})"><rect x="${-w*.42}" y="-${fs*1.05}" width="${w*.84}" height="${fs*1.4}" rx="${fs*.6}" fill="${ready?(inf.spoiled?"#e0614f":"#ffd23f"):"rgba(255,255,255,.92)"}"/><text y="-${fs*.08}" font-size="${fs*.82}" text-anchor="middle" font-weight="800" fill="#2a1d14">${esc(inf.cr[Lg].split("|")[0])} · ${ready?(inf.spoiled?"½ zkažené!":"Sklidit!"):hrsTxt(inf.left)}</text></g>`}
+  return `<g class="tap fld" data-fld="${i}" transform="translate(${x},${y})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>${inner}</g>`}).join("");
+ const anim=Object.keys(ECO.FARM.ANIM).map(k=>{const[x,y]=P_.a[k],A_=ECO.FARM.ANIM[k],inf=animInfo(k);
+  const lab=FARMDONE()<2?"🔒":inf.st==="none"?`＋ ${A_.cs}`:inf.st==="hungry"?`🌾 nakrmit`:inf.st==="ready"?`${A_.p.e} ${Lg==="es"?A_.p.es.split("|")[0]:A_.p.en.split("|")[0]}!`:hrsTxt(inf.left);
+  return `<g class="tap" data-anim="${k}" transform="translate(${x},${y})"><rect x="-70" y="-50" width="140" height="100" fill="transparent"/>${inf.st!=="none"&&FARMDONE()>=2?`<text y="0" font-size="${fs*1.8}" text-anchor="middle">${A_.e}${k!=="hen"?A_.e:""}</text>`:""}<g transform="translate(0,34)"><rect x="-62" y="-${fs}" width="124" height="${fs*1.35}" rx="${fs*.6}" fill="${inf.st==="ready"?"#ffd23f":"rgba(255,255,255,.92)"}"/><text y="-${fs*.1}" font-size="${fs*.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">${lab}</text></g></g>`}).join("");
+ return `<div class="farmscene"><svg viewBox="0 0 ${P_.w} ${P_.h}" class="fsvg"><image href="${P_.img}?v=11300200" width="${P_.w}" height="${P_.h}"/>${flds}${anim}</svg></div>`}
 function farmArt(){return `<g><ellipse cx="0" cy="16" rx="40" ry="10" fill="rgba(40,60,20,.25)"/>${[-30,-18,-6].map((x,k)=>`<path d="M${x} 14 l22 -14" stroke="#7a5530" stroke-width="5" stroke-linecap="round"/><path d="M${x} 14 l22 -14" stroke="#9b6b3c" stroke-width="2.5"/>${[0,1,2].map(j=>`<circle cx="${x+4+j*7}" cy="${11-j*4.6}" r="2.6" fill="${["#4caf50","#e0614f","#ff9f0a"][k]}"/>`).join("")}`).join("")}<g transform="translate(14,-18)"><path d="M0 22 V2 L14 -10 L28 2 V22Z" fill="#c0392b" stroke="#7a1f14" stroke-width="1.5"/><path d="M-3 4 L14 -12 L31 4" stroke="#f4efe6" stroke-width="3" fill="none"/><rect x="8" y="8" width="12" height="14" fill="#f4efe6"/><path d="M8 8 l12 14 M20 8 l-12 14" stroke="#c0392b" stroke-width="1.5"/></g></g>`}
 function renderFarm(){
  const c=C(),Lg=L(),i=tCur("farm"),T=TOPIC.farm[i];
- body().innerHTML=`${topHead(Lg==="es"?"La granja":"The farm","Farma")}${farmPanel()}${lvNav("farm")}<div id="game"></div>`;
+ body().innerHTML=`${topHead(Lg==="es"?"La granja":"The farm","Farma")}${ecoBar("farm")}${farmScene()}<p class="small" style="text-align:center">Pole: ${fieldsOpen()}/8 · na skladě ${Math.floor(eco().food.stock)} porcí${farm2().wool?` · 🧶 ${farm2().wool}`:""}</p>${lvNav("farm")}<div id="game"></div>`;
+ body().querySelectorAll("[data-fld]").forEach(g=>g.onclick=()=>fieldTap(+g.dataset.fld));
+ body().querySelectorAll("[data-anim]").forEach(g=>g.onclick=()=>animTap(g.dataset.anim));
  if(lockCard("farm"))return;
  topicGame($("#game"),{key:tKey("farm",i),sents:T.sents,qa:T.qa,vb:[0,0,400,300],targets:withLabel(T.targets),svg:()=>zooSVG(i,"farm"),
-  onDone:()=>{topicDone("farm",i,`${ui("level")} ${i+1} ✓`,bi({en:"New crops for your field!",es:"¡Nuevos cultivos para tu campo!",cs:"Nové plodiny na pole!"}),`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="62" font-size="60" text-anchor="middle">🚜</text></svg>`)}});
+  onDone:()=>{topicDone("farm",i,`${ui("level")} ${i+1} ✓`,bi(i===0?{en:"New crops for your field!",es:"¡Nuevos cultivos para tu campo!",cs:"Nové plodiny na pole!"}:{en:"2 more fields and new crops!",es:"¡2 campos más y nuevos cultivos!",cs:"2 nová pole a nové plodiny!"}),`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="62" font-size="60" text-anchor="middle">🚜</text></svg>`)}});
 }
 // ── průvodce hrou (📖) ──
 function guideHTML(first){const en=L()!=="es",lng=en?"anglicky":"španělsky";
@@ -506,7 +561,8 @@ function guideHTML(first){const en=L()!=="es",lng=en?"anglicky":"španělsky";
  <h3>🏠 🦁 🏪 Ostatní budovy = slovíčka</h3><p>Dům, zoo, trh, farma, obchod, postava a mazlíček mají vlastní levely. Každý level přinese nová slova (hlavně podstatná jména, později i slovesa) a věty jen z gramatiky, kterou už znáš. Další level budovy se otevře až po další kapitole v hlavní budově – proto vždycky nejdřív posuň hlavní budovu, pak dorovnej ostatní.</p>
  <h3>🧠 Jak probíhá level</h3><div class="flow"><span>1 Uč se</span><span>2 Spoj</span><span>3 Slož</span><span>4 Napiš</span></div><p>Nové slovo uvidíš a uslyšíš, spojíš ho s překladem, u vět skládáš slova a nakonec píšeš. Každá položka musí být <b>2× správně</b>. Podruhé už se kontroluje přesněji (otazník u otázky${en?"":", diakritika"}).</p>
  <h3>👆 Ovládání</h3><ul><li><b>Podrž</b> český text = nápověda se správnými variantami (bez odměny).</li><li>Správná odpověď blikne zeleně a samo se pokračuje.</li><li><b>‹ ›</b> nahoře přepínají levely budovy, <b>?</b> vysvětlí aktuální obrazovku.</li><li>Tlačítka jsou ${lng} s malým českým překladem, který po kapitole 6 zmizí.</li></ul>
- <h3>🪙 Mince a stavění</h3><p>Za levely dostáváš mince (opakování dává méně). Po kapitolách se odemykají nové budovy: v panelu budov se rozzáří a ty je <b>přetáhneš na volné místo na mapě</b>. V obchodě nakoupíš nábytek a barvy.</p>
+ <h3>🪙 Město vydělává</h3><ul><li>Každá budova (zoo, trh, obchod) vydělává <b>mince za hodinu</b>. Ukazatel „🪙 +X/h“ nahoře otevře přehled; mince se hromadí u budov nejvýš 24 h – vyber je klepnutím na 🪙 u budovy nebo tlačítkem <b>Vybrat vše</b>.</li><li><b>⭐ Hodnocení</b> budovy roste za dokončené levely, opakování slov (🔁, odměna jednou denně), splněné zakázky (❗) a plné zásoby jídla. Za den bez hraní klesne nejvýš o 1 ⭐.</li><li><b>👥 Obyvatelé</b> jedí: 1 porce za 4 hodiny. Málo jídla = nižší příjem (nejvýš o polovinu).</li><li><b>🚜 Farma</b>: klepni na pole a zasej (semínka za mince), za pár hodin skliď – napíšeš, co sklízíš. Střídej plodiny, stejná plodina na stejném poli dává méně. Zvířata se nesejí, ale <b>krmí</b> (mléko, vejce, vlna).</li><li><b>🛒 Doprava</b> rozváží jídlo – košík, později trakař a povoz (kupuješ v přehledu).</li></ul>
+ <h3>🏗️ Stavění</h3><p>Za levely dostáváš mince (opakování dává méně). Po kapitolách se odemykají nové budovy: v panelu budov se rozzáří a ty je <b>přetáhneš na volné místo na mapě</b>. V obchodě nakoupíš nábytek a barvy.</p>
  <button class="btn wide" id="hok" style="margin-top:16px">${first?ui("start"):"OK"}</button>${first?"":`<button class="btn ghost wide" id="greset" style="margin-top:8px">🔄 Začít hru úplně od začátku</button>`}</div>`}
 function showGuide(then){openModal(guideHTML(!A.S.guideSeen),b=>{b.querySelector("#hok").onclick=()=>{A.S.guideSeen=1;save();closeModal();then&&then()};b.querySelectorAll("#greset,#greset2").forEach(r=>r.onclick=askReset)})}
 function askReset(){openModal(`<h2>🔄 Začít od začátku?</h2><p>Smaže se celý postup ve hře (${L()==="es"?"španělština":"angličtina"}): kapitoly, budovy, mince, mazlíček, jméno i postava. Začneš úplně od nuly – úvodem, průvodcem a zadáním jména. Frázový trenér a slovník zůstanou beze změny.</p><div class="row2"><button class="btn ghost" data-close>Zrušit</button><button class="btn danger" id="rgo">Smazat a začít znovu</button></div>`,b=>b.querySelector("#rgo").onclick=resetGame)}
@@ -514,14 +570,15 @@ function resetGame(){const S=A.S;if(S.city2)delete S.city2[L()];delete S.cityP;d
 // ── panel budov: odemčené se rozzáří a přetáhnou se na mapu ──
 function bstate(pl){if(slots()[pl.id]!=null)return"done";if(avail(pl))return"ready";return"lock"}
 function bpanelHTML(){const Lg=L();
- const order=[...PLOTS].sort((a,b)=>needLv(a)-needLv(b));
+ const rk={ready:0,done:1,lock:2},order=PLOTS.filter(pl=>needLv(pl)<99).sort((a,b)=>rk[bstate(a)]-rk[bstate(b)]||needLv(a)-needLv(b));
  return `<div class="bpanel"><h4>${bi({en:"Buildings",es:"Edificios",cs:"Budovy"})}</h4><div class="blist">${order.map(pl=>{const s=bstate(pl),n=needLv(pl);
   const sub=s==="done"?"✓ "+(Lg==="es"?"construido":"built"):s==="ready"?(Lg==="es"?"¡Arrástralo al mapa!":"Drag to the map!"):n<99?`🔒 ${unlockTxt(n)}`:"🔒 brzy";
-  return `<div class="btile ${s}" ${s==="ready"?`data-bdrag="${pl.id}"`:""}><span class="e">${PIC[pl.id]}</span><span><b>${esc(pl[Lg])}</b><small>${sub}</small></span>${s==="ready"?[[8,6],[84,4],[110,30],[40,36]].map(([x,y],k)=>`<i class="spark" style="left:${x}%;top:${y}px;animation-delay:${k*.4}s">✦</i>`).join(""):""}</div>`}).join("")}</div></div>`}
+  return `<div class="btile ${s}" ${s==="ready"?`data-bdrag="${pl.id}"`:""}><span class="e">${PIC[pl.id]}</span><span><b>${esc(pl[Lg])}</b><small>${sub}</small></span>${s==="ready"?[[8,6],[84,4],[110,30],[40,36]].map(([x,y],k)=>`<i class="spark" style="left:${x}%;top:${y}px;animation-delay:${k*.4}s">✦</i>`).join(""):""}</div>`}).join("")}<div class="btile more"><span class="e">🏗️</span><span><small>Další budovy přibudou s rozšířením města</small></span></div></div></div>`}
 function placeBuilding(id,k){const pl=PLOTS.find(p=>p.id===id);if(!pl||slots()[id]!=null||!freeSlots().includes(k))return;
  slots()[id]=k;if(id==="shop")C().b.shop=true;save();render();
  party(bi({en:"NEW BUILDING",es:"NUEVO EDIFICIO",cs:"NOVÁ BUDOVA"}),PIC[id],bi(({zoo:{en:"The zoo is open!",es:"¡El zoo está abierto!",cs:"Zoo je otevřená!"},market:{en:"The market is open!",es:"¡El mercado está abierto!",cs:"Trh je otevřený!"},farm:{en:"The farm is ready – sow your first field!",es:"La granja está lista: ¡siembra tu primer campo!",cs:"Farma je hotová – zasej první pole!"},shop:{en:"The shop is open!",es:"¡La tienda está abierta!",cs:"Obchod je otevřený!"}})[id]||{en:"New building!",es:"¡Nuevo edificio!",cs:"Nová budova!"}),A.CRIT[1],2600)}
-let BD=null,MAPX=null;
+let BD=null,MAPX=null,ORI=innerWidth>innerHeight;
+addEventListener("resize",()=>{const o=innerWidth>innerHeight;if(o!==ORI){ORI=o;MAPX=null;if(document.body.dataset.screen==="city"&&(view==="map"||view==="farm"))render()}});
 document.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-bdrag]");if(!t)return;e.preventDefault();
  const g=document.createElement("div");g.className="dragghost";g.textContent=PIC[t.dataset.bdrag];document.body.appendChild(g);
  BD={id:t.dataset.bdrag,g,x0:e.clientX,y0:e.clientY,moved:false};mvBD(e);document.body.classList.add("bdragging")});
@@ -537,7 +594,7 @@ const DEV=()=>!!A.S.dev;
 function devStates(){const st=[];CHS.forEach((ch,k)=>{LV.forEach((l,i)=>{if(l.ch===k+1)st.push({lv:i+1,ch:k,lab:`Ch ${k+1} · L ${l.li}/${chSize(k+1)} · ${l.t.cs}`})});st.push({lv:CHEND[k]+1,ch:k,lab:`Ch ${k+1} · test`})});st.push({lv:LV.length+1,ch:NCH,lab:"A1 hotovo"});return st}
 function devTopic(){return {house:"living",me:"body",petv:"pet",zoo:"zoo",farm:"farm",market:"market"}[view]||null}
 function devLabel(){const c=C(),k=devTopic();
- if(k){const i=tCur(k);return `${{living:"Dům",body:"Postava",pet:"Mazlíček",zoo:"Zoo"}[k]} · L ${i+1}/${TOPIC[k].length}${tDone(k,i)?" ✓":""}`}
+ if(k){const i=tCur(k);return `${{living:"Dům",body:"Postava",pet:"Mazlíček",zoo:"Zoo",farm:"Farma",market:"Trh"}[k]||k} · L ${i+1}/${TOPIC[k].length}${tDone(k,i)?" ✓":""}`}
  if(view==="shopb")return `Obchod · L ${Math.min(shopLv()+1,SHOPB.length)}/${SHOPB.length}${shopLv()>=SHOPB.length?" ✓":""}`;
  const s=devStates(),i=devIdx();return s[i]?s[i].lab:"?"}
 function devIdx(){const c=C(),s=devStates();let i=s.findIndex(x=>x.lv===c.lv&&x.ch===(c.ch||0));if(i<0)i=s.findIndex(x=>x.lv===c.lv);return Math.max(0,i)}
@@ -634,8 +691,8 @@ function renderStore(){
  let cat=c.storeCat&&catOpen(c.storeCat)?c.storeCat:CATS.find(k=>catOpen(k.id)).id;
  const CAT=CATS.find(k=>k.id===cat);
  let slides=[];
- if(CAT.items)slides=CAT.items.map(id=>{const f=FURN[id],has=own[id];return `<div class="slide"><div class="pv">${furnPreview(f,c.paint)}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${has?`<span class="owned">✓ ${bi({en:"At home",es:"En casa",cs:"Doma"})}</span>`:`<span class="price">${f.price} 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="fbuy-${id}">${bi({en:"Buy",es:"Comprar",cs:"Koupit"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 ${bi({en:"Level 4",es:"Nivel 4",cs:"Level 4"})}</button>`}`}</div></div>`});
- else if(cat==="paint")slides=PAINT.map(p=>{const on=(c.paint||"#f6efe3")===p[0];return `<div class="slide"><div class="pv"><svg viewBox="0 0 400 300">${roomSVG(own,false,p[0],0)}</svg></div><div class="pinfo"><div><b>${Lg==="es"?{white:"blanco",blue:"azul",green:"verde",red:"rojo"}[p[1]]:p[1]}</b><small>${esc({white:"bílá",blue:"modrá",green:"zelená",red:"červená"}[p[1]]||"")}</small></div>${on?`<span class="owned">✓ ${bi({en:"On the walls",es:"En las paredes",cs:"Na zdech"})}</span>`:`<span class="price">0 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="paint-${p[0]}">${bi({en:"Paint",es:"Pintar",cs:"Vymalovat"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 ${bi({en:"Level 4",es:"Nivel 4",cs:"Level 4"})}</button>`}`}</div></div>`});
+ if(CAT.items)slides=CAT.items.map(id=>{const f=FURN[id],has=own[id];return `<div class="slide"><div class="pv">${furnPreview(f,c.paint)}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${has?`<span class="owned">✓ ${bi({en:"At home",es:"En casa",cs:"Doma"})}</span>`:`<span class="price">${f.price} 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="fbuy-${id}">${bi({en:"Buy",es:"Comprar",cs:"Koupit"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`});
+ else if(cat==="paint")slides=PAINT.map(p=>{const on=(c.paint||"#f6efe3")===p[0];return `<div class="slide"><div class="pv"><svg viewBox="0 0 400 300">${roomSVG(own,false,p[0],0)}</svg></div><div class="pinfo"><div><b>${Lg==="es"?{white:"blanco",blue:"azul",green:"verde",red:"rojo"}[p[1]]:p[1]}</b><small>${esc({white:"bílá",blue:"modrá",green:"zelená",red:"červená"}[p[1]]||"")}</small></div>${on?`<span class="owned">✓ ${bi({en:"On the walls",es:"En las paredes",cs:"Na zdech"})}</span>`:`<span class="price">0 🪙</span>${shopLv()>=SHOPB.length?`<button class="btn" data-act="paint-${p[0]}">${bi({en:"Paint",es:"Pintar",cs:"Vymalovat"})}</button>`:`<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`});
  else slides=Object.entries(GOODS).map(([k,g])=>`<div class="slide"><div class="pv emo">${g.pic}</div><div class="pinfo"><div><b>${esc(BYID[k][Lg][0])}</b><small>${esc(BYID[k].cs)}</small></div><span class="price">${g.price} 🪙</span><button class="btn" data-act="shop">${bi({en:"Buy",es:"Comprar",cs:"Koupit"})}</button></div></div>`);
  const N=slides.length,idx=Math.min((c.storeIdx||{})[cat]||0,N-1);
  body().innerHTML=`${topHead(Lg==="es"?"La tienda":"The shop","Obchod",coinPill())}
@@ -724,8 +781,6 @@ document.addEventListener("click",e=>{
  if(a==="eco")return ecoPanel();
  if(a.startsWith("collect-"))return collect(a.slice(8));
  if(a.startsWith("orders-"))return ordersModal(a.slice(7));
- if(a.startsWith("sow-"))return sow(a.slice(4));
- if(a==="harvest")return harvest();
  if(a.startsWith("review-"))return review(a.slice(7));
  if(a==="help")return showHelp();
  if(a==="feed")return petModal();
@@ -1093,7 +1148,7 @@ function topicGame(el,{key,svg,vb,targets,sents,onDone,qa}){
   const paint=()=>{
    const cur=order[k],t=targets[cur];
    el.innerHTML=bar()+scene(false,(t,i)=>filled[i]?["ok",lab(t)]:i===cur?["cur","?"]:["","&nbsp;"]);
-   askBox(`<p>${bi({en:"What is it? Write it.",es:"¿Qué es? Escríbelo.",cs:"Co to je? Napiš to."})} <span class="small">(${k+1}/${targets.length})</span></p><p class="hold peekb" data-alt="${esc(t.cs)} → ${esc(t.label)}">💡 Podrž pro nápovědu</p>`,[t.label],()=>{filled[cur]=1;A.say(t.label);k++;if(k===targets.length)setTimeout(()=>go(4),600);else paint()},t.cs);
+   askBox(`<p>${bi({en:"What is it? Write it.",es:"¿Qué es? Escríbelo.",cs:"Co to je? Napiš to."})} <span class="small">(${k+1}/${targets.length})</span></p><p class="hold peekb" data-alt="${esc(t.cs)} → ${esc(t.label)}">💡 Podrž pro nápovědu</p>`,t.alts||[t.label],()=>{filled[cur]=1;A.say(t.label);k++;if(k===targets.length)setTimeout(()=>go(4),600);else paint()},t.cs);
   };
   paint();
  }
@@ -1185,7 +1240,7 @@ const WD={white:["bílá","white","blanco"],blue:["modrá","blue","azul"],green:
  big:["velký","big","grande"],small:["malý","small","pequeño"],long:["dlouhý","long","largo"],short:["krátký","short","corto"],
  one:["jeden","one","uno"],two:["dva","two","dos"],three:["tři","three","tres"],four:["čtyři","four","cuatro"],five:["pět","five","cinco"]};
 const TW=(k,ax,ay,lx,ly)=>T3(k,WD[k][0],WD[k][1],WD[k][2],ax,ay,lx,ly);
-const withLabel=arr=>arr.map(t=>({...t,label:t[L()]}));
+const withLabel=arr=>arr.map(t=>{const v=String(t[L()]).split("|");return {...t,label:v[0],alts:v}});
 const AG={es:"Přídavné jméno se ve španělštině shoduje s rodem: rojo → roja, negro → negra, pequeño → pequeña."};
 const COLS={white:WD.white,blue:WD.blue,green:WD.green,brown:WD.brown,black:WD.black,red:WD.red};
 
@@ -1445,17 +1500,18 @@ function bathroomSVG(){return wallBase("#e3f1f6")+`${Array.from({length:10},(_,i
 // ── zoo ──
 const ZP=[[80,100],[200,92],[320,100],[80,200],[200,200],[320,200]];
 const ZP2=[[64,46],[200,46],[336,46],[64,166],[200,166],[336,166]];
+const ZQ=(x,y,k,cs,en,es,emo,n=1)=>({...T3(k,cs,en,es,x,y+22,x,y+56),emo,n});
 const ZN=(i,k,cs,en,es,emo,n)=>({...T3(k,cs,en,es,ZP2[i][0],ZP2[i][1]+22,ZP2[i][0],ZP2[i][1]+56),emo,n});
 const ZT=(i,k,cs,en,es,emo,n=1)=>({...T3(k,cs,en,es,ZP[i][0],ZP[i][1]+22,ZP[i][0],ZP[i][1]+54),emo,n});
-const ZBG={stall:["#fff3d6","#e9c98f"],field:["#cfeaf7","#b5d67a"],barn:["#d6ecf7","#a9d17a"],garden:["#d9f0ff","#9ccf6c"],farm:["#c9e9a8","#9fd17d"],safari:["#f6e3a1","#e2c46a"],water:["#bfe3f7","#6fb6e6"],insects:["#d9f2c4","#a6d690"],reptiles:["#efe2c6","#cdb68a"],birds:["#dcefff","#bfe3a5"]};
+const ZBG={forest:["#d6efc8","#7fb35a"],stall:["#fff3d6","#e9c98f"],field:["#cfeaf7","#b5d67a"],barn:["#d6ecf7","#a9d17a"],garden:["#d9f0ff","#9ccf6c"],farm:["#c9e9a8","#9fd17d"],safari:["#f6e3a1","#e2c46a"],water:["#bfe3f7","#6fb6e6"],insects:["#d9f2c4","#a6d690"],reptiles:["#efe2c6","#cdb68a"],birds:["#dcefff","#bfe3a5"]};
 TOPIC.zoo=[
- {t:{en:"Farm",es:"Granja",cs:"Farma"},bg:"farm",targets:[ZT(0,"cow","kráva","cow","la vaca","🐄"),ZT(1,"horse","kůň","horse","el caballo","🐎"),ZT(2,"pig","prase","pig","el cerdo","🐖"),ZT(3,"sheep","ovce","sheep","la oveja","🐑"),ZT(4,"chicken","slepice","chicken","la gallina","🐔"),ZT(5,"rabbit","králík","rabbit","el conejo","🐇")],
-  sents:[SX("z1_0",0,"Toto je kráva.",E("This is a cow."),["Esta es una vaca.","Es una vaca."],["This is a _.",["cow"]],["Esta es una _.",["vaca"]]),
-   SX("z1_1",1,"Je to kůň?",E("Is it a horse?","Is this a horse?"),["¿Es un caballo?"],["Is it a _?",["horse"]],["¿Es un _?",["caballo"]]),
-   SX("z1_2",2,"Ano, to je prase.",E("Yes, it is a pig.","Yes, it is the pig."),["Sí, es un cerdo.","Sí, es el cerdo."],["Yes, it is a _.",["pig"]],["Sí, es un _.",["cerdo"]]),
-   SX("z1_3",3,"To je ovce.",E("That is a sheep."),["Esa es una oveja.","Es una oveja."],["That is a _.",["sheep"]],["Esa es una _.",["oveja"]],{en:"Sheep má stejný tvar i v množném čísle: one sheep, two sheep."}),
-   SX("z1_4",4,"Ne, to není kráva, je to slepice.",E("No, it is not a cow, it is a chicken.","No, it is not a cow, it is a hen."),["No, no es una vaca, es una gallina."],["No, it is not a cow, it is a _.",["chicken","hen"]],["No, no es una vaca, es una _.",["gallina"]]),
-   SX("z1_5",5,"To je králík.",E("It is a rabbit.","This is a rabbit."),["Es un conejo.","Esto es un conejo."],["It is a _.",["rabbit"]],["Es un _.",["conejo"]])]},
+ {t:{en:"Forest",es:"Bosque",cs:"Les"},bg:"forest",targets:[ZT(0,"fox","liška","fox","el zorro","🦊"),ZT(1,"bear","medvěd","bear","el oso","🐻"),ZT(2,"deer","jelen","deer","el ciervo","🦌"),ZT(3,"wolf","vlk","wolf","el lobo","🐺"),ZT(4,"squirrel","veverka","squirrel","la ardilla","🐿️"),ZT(5,"hedgehog","ježek","hedgehog","el erizo","🦔")],
+  sents:[SX("z1_0",0,"Toto je liška.",E("This is a fox."),["Este es un zorro.","Es un zorro."],["This is a _.",["fox"]],["Este es un _.",["zorro"]]),
+   SX("z1_1",1,"Je to medvěd?",E("Is it a bear?","Is this a bear?"),["¿Es un oso?"],["Is it a _?",["bear"]],["¿Es un _?",["oso"]]),
+   SX("z1_2",2,"Ano, to je jelen.",E("Yes, it is a deer.","Yes, it is the deer."),["Sí, es un ciervo.","Sí, es el ciervo."],["Yes, it is a _.",["deer"]],["Sí, es un _.",["ciervo"]],{en:"Deer má stejný tvar i v množném čísle: one deer, two deer."}),
+   SX("z1_3",3,"To je vlk.",E("That is a wolf."),["Ese es un lobo.","Es un lobo."],["That is a _.",["wolf"]],["Ese es un _.",["lobo"]]),
+   SX("z1_4",4,"Ne, to není liška, je to veverka.",E("No, it is not a fox, it is a squirrel."),["No, no es un zorro, es una ardilla."],["No, it is not a fox, it is a _.",["squirrel"]],["No, no es un zorro, es una _.",["ardilla"]]),
+   SX("z1_5",5,"To je ježek.",E("It is a hedgehog.","This is a hedgehog."),["Es un erizo.","Esto es un erizo."],["It is a _.",["hedgehog"]],["Es un _.",["erizo"]])]},
  {t:{en:"Safari",es:"Safari",cs:"Safari"},bg:"safari",targets:[ZT(0,"lion","lev","lion","el león","🦁"),ZT(1,"elephant","slon","elephant","el elefante","🐘"),ZT(2,"giraffe","žirafa","giraffe","la jirafa","🦒"),ZT(3,"zebra","zebra","zebra","la cebra","🦓"),ZT(4,"monkey","opice","monkey","el mono","🐒"),ZT(5,"hippo","hroch","hippo","el hipopótamo","🦛")],
   sents:[SX("z2_0",0,"Kde je lev?",E("Where is the lion?","Where's the lion?"),["¿Dónde está el león?"],["Where is the _?",["lion"]],["¿Dónde está el _?",["león"]],{en:"Kde je…? = Where is…?",es:"Kde je…? = ¿Dónde está…?"}),
    SX("z2_1",1,"Slon je tady.",E("The elephant is here."),["El elefante está aquí."],["The _ is here.",["elephant"]],["El _ está aquí.",["elefante"]],{en:"Před samohláskou: an elephant."}),
@@ -1521,7 +1577,7 @@ TOPIC.pet.push({t:QZ,vb:[-70,-5,230,100],collar:true,ex:true,qa:[
   Q("p5_3",null,c=>({en:`Is your ${c.pet||"dog"} big?`,es:"¿Es grande tu mascota?",cs:"Je tvůj mazlíček velký?"}),{en:["No, it isn't.","No.","No, it is not.","No, it is small.","No, it's small.","Yes, it is.","Yes.","Yes, it is big."],es:["No.","No, es pequeño.","No, es pequeña.","Sí.","Sí, es grande."]}),
   Q("p5_4",0,{en:"Is the tail long?",es:"¿Es larga la cola?",cs:"Je ocas dlouhý?"},{en:["Yes, it is.","Yes.","Yes, it's long.","Yes, it is long.","Yes, the tail is long."],es:["Sí.","Sí, es larga.","Sí, la cola es larga."]})],
  targets:k=>[T3("tail","ocas","tail","la cola",k==="cat"?77:74,k==="cat"?46:32,135,14),T3("ball","míč","ball","la pelota",-5,84,-45,70)]});
-TOPIC.zoo.push({t:QZ,bg:"farm",targets:[ZT(0,"lion","lev","lion","el león","🦁"),ZT(1,"giraffe","žirafa","giraffe","la jirafa","🦒"),ZT(2,"penguin","tučňák","penguin","el pingüino","🐧"),ZT(3,"bee","včela","bee","la abeja","🐝",2),ZT(4,"crab","krab","crab","el cangrejo","🦀"),ZT(5,"snake","had","snake","la serpiente","🐍")],qa:[
+TOPIC.zoo.push({t:QZ,bg:"forest",targets:[ZT(0,"lion","lev","lion","el león","🦁"),ZT(1,"giraffe","žirafa","giraffe","la jirafa","🦒"),ZT(2,"penguin","tučňák","penguin","el pingüino","🐧"),ZT(3,"bee","včela","bee","la abeja","🐝",2),ZT(4,"crab","krab","crab","el cangrejo","🦀"),ZT(5,"snake","had","snake","la serpiente","🐍")],qa:[
   Q("z7_0",0,WHAT,{en:itIs("lion"),es:esIt("un","león")}),
   Q("z7_1",1,{en:"Is the giraffe tall?",es:"¿Es alta la jirafa?",cs:"Je žirafa vysoká?"},{en:["Yes, it is.","Yes.","Yes, it's tall.","Yes, it is tall.","Yes, the giraffe is tall."],es:["Sí.","Sí, es alta.","Sí, la jirafa es alta."]}),
   Q("z7_2",2,{en:"Is it a penguin?",es:"¿Es un pingüino?",cs:"Je to tučňák?"},{en:["Yes, it is.","Yes.","Yes, it is a penguin.","Yes, it's a penguin."],es:["Sí.","Sí, es un pingüino."]}),
@@ -1539,7 +1595,7 @@ TOPIC.market=[
    SX("m1_3",2,"Pomeranč je tady.",E("The orange is here."),["La naranja está aquí."],["The _ is here.",["orange"]],["La _ está aquí.",["naranja"]]),
    SX("m1_4",5,"Meloun je tam.",E("The melon is there."),["El melón está allí.","El melón está ahí."],["The _ is there.",["melon"]],["El _ está allí.",["melón"]]),
    SX("m1_5",4,"Je to hruška?",E("Is it a pear?","Is this a pear?"),["¿Es una pera?"],["Is it a _?",["pear"]],["¿Es una _?",["pera"]])]},
- {t:{en:"Colors",es:"Colores",cs:"Barvy"},bg:"stall",targets:[ZT(0,"red","červená","red","rojo|roja","🍎"),ZT(1,"yellow","žlutá","yellow","amarillo|amarilla","🍌"),ZT(2,"green","zelená","green","verde","🍏"),ZT(3,"blue","modrá","blue","azul","🫐",3),ZT(4,"black","černá","black","negro|negra","🫒",3),ZT(5,"white","bílá","white","blanco|blanca","🥥")],
+ {t:{en:"Colors",es:"Colores",cs:"Barvy"},bg:"stall",targets:[ZQ(52,46,"red","červená","red","rojo|roja","🍎"),ZQ(148,46,"yellow","žlutá","yellow","amarillo|amarilla","🍌"),ZQ(252,46,"green","zelená","green","verde","🍏"),ZQ(348,46,"blue","modrá","blue","azul","🫐",3),ZQ(96,166,"black","černá","black","negro|negra","🫒",3),ZQ(200,166,"white","bílá","white","blanco|blanca","🥥"),ZQ(304,166,"brown","hnědá","brown","marrón|café","🌰",3)],
   sents:[SX("m2_0",0,"Jablko je červené.",E("The apple is red."),["La manzana es roja."],["The apple is _.",["red"]],["La manzana es _.",["roja"]],{es:"Barva se mění podle rodu: el … rojo, la … roja."}),
    SX("m2_1",1,"Banány jsou žluté.",E("The bananas are yellow."),["Los plátanos son amarillos.","Las bananas son amarillas."],["The bananas are _.",["yellow"]],["Los plátanos son _.",["amarillos"]],{en:"Barva se v množném čísle nemění: yellow bananas.",es:"V množném čísle i barva: amarillos."}),
    SX("m2_2",2,"Nejsou červená, jsou zelená.",E("They are not red, they are green."),["No son rojas, son verdes."],["They are not red, they are _.",["green"]],["No son rojas, son _.",["verdes"]]),
@@ -1563,8 +1619,8 @@ TOPIC.farm=[
    SX("f1_3",3,"Rajčata jsou tam.",E("The tomatoes are there."),["Los tomates están allí.","Los tomates están ahí."],["The _ are there.",["tomatoes"]],["Los _ están allí.",["tomates"]]),
    SX("f1_4",4,"Je to cibule? Ano.",E("Is it an onion? Yes, it is.","Is it an onion? Yes."),["¿Es una cebolla? Sí."],["Is it an _? Yes, it is.",["onion"]],["¿Es una _? Sí.",["cebolla"]],{en:"Před samohláskou: an onion."}),
    SX("f1_5",5,"Kukuřice není tady.",E("The corn is not here."),["El maíz no está aquí."],["The _ is not here.",["corn"]],["El _ no está aquí.",["maíz"]])]},
- {t:{en:"Animals",es:"Animales",cs:"Zvířata"},bg:"barn",targets:[ZT(0,"hen","slepice","hen","la gallina","🐔"),ZT(1,"egg","vejce","eggs","los huevos","🥚",3),ZT(2,"cow","kráva","cow","la vaca","🐄"),ZT(3,"milk","mléko","milk","la leche","🥛"),ZT(4,"pig","prase","pig","el cerdo","🐖"),ZT(5,"sheep","ovce","sheep","la oveja","🐑")],
-  sents:[SX("f2_0",0,"Mám slepici.",E("I have a hen."),["Tengo una gallina."],["I have a _.",["hen"]],["Tengo una _.",["gallina"]]),
+ {t:{en:"Animals",es:"Animales",cs:"Zvířata"},bg:"barn",targets:[ZT(0,"hen","slepice","hen|chicken","la gallina","🐔"),ZT(1,"egg","vejce","eggs","los huevos","🥚",3),ZT(2,"cow","kráva","cow","la vaca","🐄"),ZT(3,"milk","mléko","milk","la leche","🥛"),ZT(4,"pig","prase","pig","el cerdo","🐖"),ZT(5,"sheep","ovce","sheep","la oveja","🐑")],
+  sents:[SX("f2_0",0,"Mám slepici.",E("I have a hen.","I have a chicken."),["Tengo una gallina."],["I have a _.",["hen","chicken"]],["Tengo una _.",["gallina"]]),
    SX("f2_1",1,"Slepice má tři vejce.",E("The hen has three eggs."),["La gallina tiene tres huevos."],["The hen has three _.",["eggs"]],["La gallina tiene tres _.",["huevos"]],{en:"He / she / it → has."}),
    SX("f2_2",2,"Máš krávu?",E("Do you have a cow?","Have you got a cow?"),["¿Tienes una vaca?"],["Do you have a _?",["cow"]],["¿Tienes una _?",["vaca"]]),
    SX("f2_3",3,"To je moje mléko.",E("It is my milk.","This is my milk."),["Es mi leche.","Esta es mi leche."],["It is my _.",["milk"]],["Es mi _.",["leche"]]),
@@ -1580,7 +1636,7 @@ TOPIC.farm=[
 TGATE.farm=[3,4,5];
 function zooSVG(i,k="zoo"){
  const T=TOPIC[k][i],b=ZBG[T.bg];
- const deco={stall:`<rect x="0" y="0" width="400" height="34" fill="#e0614f"/>${[0,1,2,3,4,5,6,7,8,9].map(k=>`<path d="M${k*40} 34 q20 22 40 0" fill="${k%2?"#fff":"#e0614f"}"/>`).join("")}<rect x="0" y="230" width="400" height="70" fill="#b8864a" opacity=".45"/>`,
+ const deco={forest:[30,110,290,370].map(x=>`<g transform="translate(${x},140)"><rect x="-4" y="0" width="8" height="22" fill="#7a5530"/><circle cy="-10" r="20" fill="#3f8f3a"/></g>`).join(""),stall:`<rect x="0" y="0" width="400" height="34" fill="#e0614f"/>${[0,1,2,3,4,5,6,7,8,9].map(k=>`<path d="M${k*40} 34 q20 22 40 0" fill="${k%2?"#fff":"#e0614f"}"/>`).join("")}<rect x="0" y="230" width="400" height="70" fill="#b8864a" opacity=".45"/>`,
  field:[60,120,180,240,300,360].map(x=>`<path d="M${x-40} 300 L${x} 160" stroke="#a0703f" stroke-width="10" opacity=".35"/>`).join("")+`<circle cx="360" cy="40" r="20" fill="#ffd23f"/>`,
   barn:`<g transform="translate(330,120)"><path d="M-40 40 V0 L0 -30 L40 0 V40Z" fill="#c0392b"/><rect x="-14" y="10" width="28" height="30" fill="#f4efe6"/></g><path d="M0 170 h400" stroke="#c49a70" stroke-width="4"/>`,
   garden:[50,130,210,290,370].map(x=>`<ellipse cx="${x}" cy="285" rx="26" ry="8" fill="#7a5530" opacity=".35"/>`).join(""),

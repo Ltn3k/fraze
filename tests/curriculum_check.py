@@ -142,8 +142,10 @@ async def main():
         g = x["gate"]
         allowed = known_main.get(min(g, D["nch"]), set()) | known_b.get(g - 1, set())
         own = set()
-        for w in x["words"]:
-            add(own, w)
+        for y in D["bld"]:  # štítky téže budovy z levelů otevřených nejpozději po stejné kapitole
+            if y["b"] == x["b"] and y["gate"] <= g:
+                for w in y["words"]:
+                    add(own, w)
         al = allowed | own
         where = f"{x['b']} L{x['i']} {x['t']} (po kap. {g})"
         for s in x["sents"]:
