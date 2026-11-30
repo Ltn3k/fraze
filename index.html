@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eaf1ff">
 <title>Frázový trenér</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm study notebook, quick to use one-handed
    IDEA: flash cards sorted into five coloured boxes A–E
@@ -760,6 +760,109 @@ body.kbd .qq{font-size:20px;margin:4px 0}
 @media(max-height:420px){body.kbd .ktask .kpic{width:52px!important;height:52px!important}body.kbd .ktask span.kpic{font-size:40px}body.kbd .ktask b{font-size:19px}body.kbd .qq{font-size:17px}body.kbd .ktask{margin-bottom:4px}}
 .mico.todo2 span{width:24px;height:24px;background:#ff9f0a;color:#fff;font-size:12px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35)}
 .mico{overflow:visible}.micoin{position:absolute;top:38px;left:50%;translate:-50% 0;background:#ffd23f;color:#2a1d14;border-radius:999px;padding:4px 9px;font:800 13px system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);min-height:28px;display:flex;align-items:center}
+.gend{position:relative}.gconf{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.gst{display:inline-block;opacity:0;transform:translateY(-60px) scale(.3);animation:gstin .5s cubic-bezier(.2,1.4,.4,1) forwards}.gst:not(.on){filter:grayscale(1);opacity:.4}
+@keyframes gstin{to{opacity:1;transform:none}}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:400;translate:-50% -50%;animation:spk .7s ease-out forwards}
+@keyframes spk{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.pxc.pop{animation:pxpop .6s ease-out}.pxc.pop .fr{box-shadow:0 0 0 3px #F2D675,0 0 18px 6px rgba(242,214,117,.8)}
+@keyframes pxpop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.wig{animation:wig .6s ease-in-out}@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateY(-6px)}50%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.gst{animation:none;opacity:1;transform:none}.spark,.gconf{display:none}.pxc.pop,.wig{animation:none}}
+.uic{width:22px;height:22px;object-fit:contain;vertical-align:middle;flex:none}.hb.ico{padding:4px}.hb.ico .uic{width:30px;height:30px}
+/* ── Z-74 jednotný design: tokeny, písmo, tipy ── */
+:root{--g1:#1F4D3A;--g2:#2E6B4F;--gold1:#C9A227;--gold2:#F2D675;--cream:#FFF8EC;--orange:#F59E0B;--qink:#1F2937;
+ --mute:light-dark(#4b5563,#c9ccd2);--fh:"Baloo 2","Fredoka","Nunito",sans-serif}
+body{font-family:"Nunito","Noto Sans JP",system-ui,sans-serif}
+h1,h2,h3,.tiph b,.zcard2 .zname b,.gq b,.whereq b{font-family:var(--fh)}
+.tipbig,.tipc,.plbox{background:var(--cream);color:var(--qink);border:0;border-left:6px solid var(--gold1);border-image:linear-gradient(var(--gold1),var(--gold2)) 0 0 0 1;border-radius:16px;box-shadow:0 4px 14px -6px rgba(31,77,58,.35)}
+.tipbig,.tipc,.plbox{border-image:none;border-left-color:var(--gold1)}
+.tiph b,.tipc b,.plbox>b{color:var(--g1);font-size:19px}
+.tiph small,.tipc summary small{color:#374151;opacity:1}
+.tipbig li,.tipc p,.plbox p{font-size:16px;color:var(--qink)}
+.tipbig li{background:#fff}
+.tipbig li b,.tipc p b,.plbox b b{color:var(--g1);background:none;padding:0;font-weight:800}
+.plbox .plp{color:var(--qink);font-size:16px}.plbox .plp small{color:#4b5563}
+/* ── Z-71 čitelné zadání ── */
+.gq,.whereq{background:#fff;border:2px solid var(--gold2);color:var(--qink);box-shadow:0 4px 12px -4px rgba(0,0,0,.25)}
+.gq b,.whereq b{font-size:22px;font-weight:800;color:var(--qink)}
+.gq b .hl,.whereq b .hl{color:var(--g1);background:#FDF1C7;border-radius:6px;padding:0 4px}
+.gq small,.whereq small,.gq .wk,.whereq .wk{color:#374151;font-size:15px}
+.gq .bi small,.whereq .bi small{color:#374151}
+.walkh,.zq,.zq b{color:inherit}
+/* ── Z-68 karta zvířete ── */
+.zcard2{background:linear-gradient(160deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:16px;box-shadow:inset 0 0 0 3px var(--gold1),0 10px 24px -10px rgba(0,0,0,.5);font-family:var(--fh)}
+.zcard2 .zbig{border-radius:50%;max-width:260px;box-shadow:0 0 0 5px var(--gold1),0 0 0 9px var(--gold2),0 10px 20px rgba(0,0,0,.4);background:var(--cream);object-fit:cover}
+.zcard2 span.zbig{background:var(--cream)}
+.zcard2 .zname b{font-size:30px;color:#fff}.zcard2 .zname small,.zcard2 .ztag{color:#F2E9C9;font-size:16px}
+.zcard2 .zdesc{color:#fff;font-size:19px;font-family:"Nunito","Noto Sans JP",sans-serif;font-weight:700}
+.zcard2 .zdesc.cs{color:#E8F1EC;font-size:16px;font-weight:500}
+.zcard2 .small{color:#E8F1EC;font-size:16px}
+.zcard2 .gbtn,.gbtn{background:linear-gradient(180deg,var(--gold2),var(--gold1));color:#1F2937;border:0;box-shadow:0 3px 0 #9c7b14}
+.zcard2 .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}
+@media(min-width:760px){.zcard2 .zbig{max-width:240px}}
+/* ── Z-69 oranžová tečka místo ❗ ── */
+.mico.todo span,.mico.todo2 span{width:16px;height:16px;font-size:0;background:var(--orange);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);position:relative}
+.mico.todo span{animation:dotp 2s ease-in-out infinite}
+.mico.todo span::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--orange);animation:dotw 2s ease-out infinite}
+@keyframes dotp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes dotw{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.mico.idle span{width:22px;height:22px;font-size:11px}
+.odot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);vertical-align:-2px;position:relative}
+.odot.w{animation:dotp 2s ease-in-out infinite}.odot.w::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--orange);animation:dotw 2s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.mico.todo span,.mico.todo span::after,.odot.w,.odot.w::after{animation:none}}
+/* ── Z-70 oblasti ── */
+.amk .aok{fill:rgba(47,158,106,.28);stroke:#2f9e6a;stroke-width:2.5;animation:aok 1.2s ease-in-out infinite}
+@keyframes aok{50%{fill:rgba(47,158,106,.12)}}
+.adev .adv{fill:rgba(0,160,255,.22);stroke:#0077cc;stroke-width:1}
+@media(prefers-reduced-motion:reduce){.amk .aok{animation:none}}
+/* ── Z-75 mince čekají na mapě ── */
+.micoin{top:auto!important;bottom:36px;gap:3px;border:2px solid #fff;font-family:var(--fh)}
+.micoin .uic{width:18px;height:18px}
+.micoin.new{animation:cin .6s cubic-bezier(.3,1.6,.5,1) both,cbob 2.4s ease-in-out .6s infinite}
+@keyframes cin{from{transform:translateY(30px) scale(.3);opacity:0}}
+@keyframes cbob{50%{transform:translateY(-3px)}}
+.cfly{position:fixed;width:24px;height:24px;z-index:9999;pointer-events:none}
+#hudcoin.bump{animation:bump .25s}@keyframes bump{50%{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.micoin.new{animation:none}}
+/* ── Z-73 obrazovka budovy ── */
+.thead.bh{margin:0 0 6px;gap:6px;min-height:40px}
+.thead.bh .tt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.thead.bh .tt b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--fh)}
+.bst{display:inline-flex;gap:0;flex:none}.bst .sti{width:15px;height:15px}
+.bchip{display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 9px;border-radius:999px;border:1.5px solid var(--gold1);background:var(--cream);color:var(--qink);font:800 14px var(--fh);white-space:nowrap;flex:none}
+.bchip .uic{width:20px;height:20px}.bchip small{font-size:11px;font-weight:800;color:var(--g1)}
+.bchip.rv{background:linear-gradient(180deg,var(--gold2),var(--gold1))}.bchip.dim{opacity:.6;background:var(--cream)}
+.bchip.cn{background:#fff3c4}
+.thead.bh .tt b{flex:0 1 auto;min-width:3.2em}
+@media(max-width:520px){.thead.bh .tt{flex-direction:column;align-items:flex-start;gap:0;line-height:1.1}.thead.bh .tt b{font-size:16px}.bst .sti{width:12px;height:12px}.bchip{height:30px;padding:0 7px;font-size:13px}.bchip .uic{width:17px;height:17px}.thead.bh .gbtn span{display:none}}
+.bscene{position:relative}
+.farmscene.bscene{aspect-ratio:var(--ar);width:min(100% + 32px,calc((100dvh - 64px)*var(--ar)));margin:0 auto 0 -16px}
+.farmscene.bscene .fsvg{width:100%;height:100%;max-height:none;max-width:none}
+@media(min-width:760px){.farmscene.bscene{width:min(100%,calc((100dvh - 70px)*var(--ar)));margin:0 auto}}
+.slab{position:absolute;left:calc(var(--x)*100%);top:calc(var(--y)*100%);translate:-50% -50%;z-index:3;display:grid;gap:4px;min-width:150px;max-width:min(260px,70%);padding:7px 12px 8px;border-radius:16px;background:var(--cream);color:var(--qink);border:2px solid var(--gold1);box-shadow:0 6px 16px -4px rgba(0,0,0,.45);text-align:left;font-family:var(--fh)}
+.slab .sl1{display:flex;align-items:center;gap:6px;font-size:13.5px;line-height:1.15}.slab .sl1 b{color:var(--g1);white-space:nowrap}.slab .sl1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.slab .sli{width:20px;height:20px}.slab .odot{flex:none}
+.slab .sbar{display:block;height:6px;border-radius:9px;background:#e9dfc8;overflow:hidden}.slab .sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));border-radius:9px}
+.slab small{font-size:12px;color:#374151;font-family:"Nunito",sans-serif;font-weight:700}
+.slab.todo{border-color:var(--orange)}
+.bscene.mk .slab{top:auto;bottom:12px;translate:-50% 0}
+@media(max-height:520px) and (orientation:landscape){
+ .farmscene.bscene{width:auto;aspect-ratio:auto;margin:0 -16px 0}.farmscene.bscene .fsvg{width:1100px;height:auto}
+ .farmscene.bscene .slab{left:calc(var(--x)*1100px);top:calc(var(--y)*1100px/var(--ar))}
+}
+.learnfs{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:0 16px 24px}
+.learnfs[hidden]{display:none}
+.learnfs .lfh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 0 8px;background:var(--bg)}
+.learnfs .lfh b{flex:1;font:800 20px var(--fh)}.learnfs .lfh .ib{width:44px;height:44px;padding:0;background:none;border:0}.learnfs .lfh .lfx{width:40px;height:40px}
+.learnfs>*:not(.lfh){max-width:720px;margin-left:auto;margin-right:auto}
+body.lfs{overflow:hidden}
+.mico.idle span{background:rgba(255,255,255,.9);filter:none;opacity:1}.mico .mlk{width:16px;height:16px;filter:grayscale(1);opacity:.8}
+.thead .ib.ico{background:none;border:0;padding:0}.thead .hbk{width:36px;height:36px}
+.gbtn .uic{width:22px;height:22px}
+body.devon .learnfs{top:42px}
+.buildhint img.e{width:48px;height:48px;border-radius:12px;flex:none}.hico{width:22px;height:22px;vertical-align:middle;border-radius:6px}
+svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -848,9 +951,9 @@ body.kbd .qq{font-size:20px;margin:4px 0}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11301731</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11302030</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
- <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
+ <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><button class="btn ghost" id="mSnd">🔊 Zvuk: zapnutý</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
  <p id="progressAll"></p>
  <div id="stats"></div>
@@ -866,8 +969,8 @@ body.kbd .qq{font-size:20px;margin:4px 0}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11301731"></script>
-<script src="words.js?v=11301731"></script>
+<script src="data.js?v=11302030"></script>
+<script src="words.js?v=11302030"></script>
 <script>
 {
 // ── data ──
@@ -938,7 +1041,7 @@ function check(raw,p,lang,sq=true){
 const strictAcc=c=>S.lang==="es"&&stat(c.i).c>=1;
 const strictQ=c=>stat(c.i).c>=1;
 const revHTML=arr=>arr.slice(0,3).map(v=>`<span>${esc(v)}</span>`).join("");
-function okFlash(){const f=document.createElement("div");f.className="okflash";f.textContent="✓";document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
+function okFlash(){window.SND&&SND.play("correct");const f=document.createElement("div");f.className="okflash";f.textContent="✓";document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
 const markAcc=s=>[...s].map(ch=>noAcc(ch)!==ch?`<u>${esc(ch)}</u>`:esc(ch)).join("");
 function record(c,ok){if(c.logged||showAllOn())return;c.logged=true;const h=stat(c.i).h;h.push(ok?1:0);while(h.length>HIST)h.shift();save()}
 
@@ -1204,11 +1307,13 @@ $("#menuBtn").addEventListener("click",()=>{
  $("#progressAll").innerHTML=[["f","Fráze",""],["w","Slovník","w_"]].map(([m,n,pre])=>`<b>${n}:</b> `+Object.keys(LANG).map(k=>{const lv=(S.langs[pre+k]||{level:1}).level;return `${LANG[k].name} ${TIERS[tierOf(lv)].k} · ${subOf(lv)}`}).join(" · ")).join("<br>");
  const bad=range(0,unlocked()).filter(i=>errs(i)>0).sort((a,b)=>errs(b)-errs(a)||stat(b).w-stat(a).w).slice(0,6);
  $("#stats").innerHTML=`<p style="margin-bottom:6px"><b>Nejčastější chyby (${isW()?"slovník":"fráze"}, ${LANG[S.lang].name}, posledních ${HIST} odpovědí)</b></p>`+(bad.length?`<ul>${bad.map(i=>`<li>${esc(P[i].cs)} · ${errs(i)}/${stat(i).h.length} chyb</li>`).join("")}</ul>`:`<p>Zatím žádné, jen tak dál.</p>`);
- $("#menu").hidden=false;
+ $("#menu").hidden=false;{const sb=$("#mSnd");if(sb&&window.SND)sb.textContent=SND.on?"🔊 Zvuk: zapnutý":"🔇 Zvuk: vypnutý"}
 });
 $("#closeMenu").addEventListener("click",()=>$("#menu").hidden=true);
 $("#menu").addEventListener("click",e=>{if(e.target.id==="menu")$("#menu").hidden=true});
 $("#mDict").addEventListener("click",()=>{$("#menu").hidden=true;show("dict")});
+// Z-76 přepínač zvuku i v menu (nastavení)
+{const sb=$("#mSnd"),lab=()=>{sb.textContent=window.SND&&SND.on?"🔊 Zvuk: zapnutý":"🔇 Zvuk: vypnutý"};lab();sb.addEventListener("click",()=>{if(window.SND){SND.set(!SND.on);lab()}});}
 $("#mTiers").addEventListener("click",()=>{$("#menu").hidden=true;show("tiers")});
 $("#mIntro").addEventListener("click",()=>{$("#menu").hidden=true;show("intro")});
 $("#mCity").addEventListener("click",()=>{$("#menu").hidden=true;show("city")});
@@ -1249,8 +1354,9 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11301731"></script>
-<script src="city.js?v=11301731"></script>
-<script src="dict.js?v=11301731"></script>
+<script src="sound.js?v=11302030"></script>
+<script src="curriculum.js?v=11302030"></script>
+<script src="city.js?v=11302030"></script>
+<script src="dict.js?v=11302030"></script>
 </body>
 </html>

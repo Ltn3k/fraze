@@ -1,0 +1,83 @@
+// Z-76 zvuky celé aplikace: Web Audio API, krátké soubory v sounds/, syntetická náhrada, dokud soubor není.
+// Nic nehraje, dokud hráč poprvé neklepne. Přepínač 🔊/🔇 se ukládá v localStorage („snd“).
+window.SND = (() => {
+  const VOL = 0.45;
+  const FILES = {
+    correct: "ui-correct", wrong: "ui-wrong", match: "ui-match", flip: "ui-flip", win: "ui-win",
+    fanfare: "ui-fanfare", level: "ui-level", coin: "ui-coin", chest: "ui-chest", build: "ui-build",
+    harvest: "ui-harvest", sow: "ui-sow"
+  };
+  const ANIMALS = new Set("bear bee bird camel cat cow crocodile deer dog dolphin duck eagle elephant flamingo fly fox frog giraffe gorilla hedgehog hen hippo horse kangaroo lion monkey owl parrot penguin pig rabbit rhino seal sheep snake squirrel tiger whale wolf zebra".split(" "));
+  const ALIAS = { polarbear: "bear", "polar bear": "bear", tortoise: null, turtle: null, chicken: "hen", puppy: "dog", kitten: "cat", ant: "bee", butterfly: null, ladybird: null, spider: null, lizard: null };
+  let ctx = null, unlocked = false, on = true;
+  try { on = localStorage.getItem("snd") !== "0"; } catch (e) {}
+  const buf = {}, loading = {};
+  const ac = () => {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  };
+  const load = name => {
+    if (buf[name] || loading[name] || !ac()) return loading[name];
+    if (location.protocol === "file:") { buf[name] = null; return null; } // file:// fetch neumí – syntetická náhrada
+    loading[name] = fetch(`sounds/${name}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+      .then(d => { buf[name] = d; return d; }).catch(() => { buf[name] = null; });
+    return loading[name];
+  };
+  const playBuf = (d, vol) => {
+    const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = vol;
+    s.buffer = d; s.connect(g).connect(ctx.destination); s.start();
+  };
+  // syntetické zvuky (jemné, krátké)
+  const tone = (freqs, dur = .12, type = "sine", vol = .25, gap = .07) => {
+    if (!ac()) return; const t0 = ctx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + i * gap;
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol * VOL, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + .02);
+    });
+  };
+  const SYN = {
+    tap: () => tone([660], .05, "sine", .08),
+    correct: () => tone([880, 1320], .16, "sine", .3, .08),
+    match: () => tone([988, 1319, 1760], .18, "triangle", .28, .07),
+    wrong: () => tone([180], .14, "sine", .18),
+    flip: () => tone([520], .05, "triangle", .1),
+    coin: () => tone([1568, 2093], .09, "square", .08, .05),
+    win: () => tone([523, 659, 784, 1047], .22, "triangle", .3, .11),
+    fanfare: () => tone([523, 659, 784, 1047, 1319], .25, "triangle", .3, .12),
+    level: () => tone([659, 784, 1047], .22, "triangle", .3, .1),
+    chest: () => tone([392, 523, 784, 1047], .22, "triangle", .3, .1),
+    build: () => tone([220, 220, 220, 784, 1047], .1, "square", .12, .12),
+    harvest: () => tone([700, 900], .1, "sine", .2, .06),
+    sow: () => tone([500, 420], .08, "sine", .15, .05),
+    animal: () => tone([300, 380, 300], .12, "sawtooth", .08, .09)
+  };
+  function play(name, vol = VOL) {
+    if (!on || !unlocked || !ac()) return;
+    const f = FILES[name];
+    if (f && buf[f]) return playBuf(buf[f], vol);
+    if (f && buf[f] === undefined) load(f);
+    (SYN[name] || SYN.tap)();
+  }
+  function animal(id) {
+    if (!on || !unlocked || !ac()) return;
+    let k = String(id || "").toLowerCase();
+    if (k in ALIAS) k = ALIAS[k];
+    if (!k || !ANIMALS.has(k)) return SYN.animal();
+    if (buf[k]) return playBuf(buf[k], VOL);
+    (load(k) || Promise.resolve()).then(d => { if (d) playBuf(d, VOL); else SYN.animal(); });
+  }
+  const has = id => { let k = String(id || "").toLowerCase(); if (k in ALIAS) k = ALIAS[k]; return !!k && ANIMALS.has(k); };
+  function set(v) { on = !!v; try { localStorage.setItem("snd", on ? "1" : "0"); } catch (e) {} if (on) play("tap"); }
+  const unlock = () => {
+    if (unlocked) return; unlocked = true; ac();
+    ["ui-correct", "ui-match", "ui-coin", "ui-win", "ui-flip"].forEach(load);
+  };
+  document.addEventListener("pointerdown", unlock, { capture: true, once: false });
+  // jemné klepnutí u tlačítek
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("button,.btn")) play("tap", .12); }, true);
+  return { play, animal, has, set, get on() { return on; } };
+})();

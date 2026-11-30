@@ -10,3 +10,18 @@ for ch in range(3, 11):
     cov = min(1, prod / (people + animals))
     print(f"kap. {ch}: produkce {prod}/den, lidé {people}, zvířata {animals}, doprava {cap} -> "
           f"pokrytí lidé {min(cov, cap / people):.2f}, zvířata {cov:.2f}")
+
+# Z-72 hodnocení: start 2 ⭐, +1 ⭐ za práci (level/opakování/zakázka/sklizeň/karta), −1 ⭐ za den bez péče, rozsah 1–5.
+# Příjem budovy = základ × (⭐ / 3). Scénáře 14 dní: pilný hráč (každý den 2 akce), průměrný (každý 2. den 1 akce), nehraje.
+import re, pathlib
+STAR0 = int(re.search(r"STAR0:(\d)", (pathlib.Path(__file__).parent.parent / "city.js").read_text()).group(1))
+base = 10
+for name, plan in (("pilný", lambda d: 2), ("průměrný", lambda d: 1 if d % 2 == 0 else 0), ("nehraje", lambda d: 0)):
+    st, inc, hist = STAR0, 0.0, []
+    for d in range(14):
+        n = plan(d)
+        st = max(1, min(5, st + n)) if n else max(1, st - 1)
+        inc += base * 24 * st / 3
+        hist.append(st)
+    print(f"⭐ {name}: {' '.join(map(str, hist))} -> příjem za 14 dní {inc:.0f} 🪙")
+assert STAR0 == 2, f"Z-72: budovy mají začínat na 2 ⭐, v ECO je {STAR0}"

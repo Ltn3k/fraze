@@ -34,7 +34,8 @@ async def snap(pg, tag, force=False):
       return document.body.dataset.screen+'|'+v+'|'+t.replace(/\\d+\\/\\d+/g,'')}""")
     ov = await pg.evaluate("()=>document.documentElement.scrollWidth-window.innerWidth")
     if ov > 2:
-        problems.append(f"Vodorovné přetečení o {ov}px na obrazovce: {tag} ({key})")
+        who = await pg.evaluate("""()=>{const W=innerWidth;return [...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>W+2&&r.width<3000&&getComputedStyle(e).position!=='fixed'}).slice(0,3).map(e=>e.tagName.toLowerCase()+'.'+String(e.className.baseVal??e.className).split(' ').join('.')).join(', ')}""")
+        problems.append(f"Vodorovné přetečení o {ov}px na obrazovce: {tag} ({key}) – {who}")
     if key in seen and not force:
         return
     seen.add(key)
