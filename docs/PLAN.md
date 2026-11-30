@@ -13,14 +13,16 @@
 - Vygenerována mapa městečka `img/map-mesto.webp` (2688×1520, 16:9): stejný střed, **vnější okruh s prašnou cestou a 12 parcelami** ve stejných rozestupech jako vnitřní, molo pro přístav u řeky vpravo nahoře. Vnější parcely se odkrývají postupně a doprava se vylepšuje (viz Ekonomika).
 - Ekonomika je postavená na **hodnocení budov** a na **zásobovacím řetězci farma → doprava → obchody**. Úpadek je mírný a nikdy nic nezničí.
 - Zakázky v budovách ano. Přístav u řeky ano.
+- **Pořadí ve vesnici (30. 11.):** Zoo (po kap. 1) → Market (kap. 2, jídlo, barvy na ovoci, ceny) → Farma (kap. 3, zásobuje Market) → Shop (kap. 5, oblečení a nábytek) → Café (kap. 7).
 
 ## Návrh obsazení budov (k potvrzení)
 | Etapa | Budova | Témata | Otevírá se |
 |---|---|---|---|
 | Vesnice | Dům | rodina, místnosti, nábytek | kap. 1–4 |
 | Vesnice | Zoo | zvířata, čísla | po kap. 1 |
-| Vesnice | Shop | oblečení, barvy, nakupování | po kap. 2 |
-| Vesnice | Market | jídlo, ovoce, zelenina, ceny | kap. 7 (chci) |
+| Vesnice | Market | jídlo, ovoce, zelenina, barvy, ceny | po kap. 2 |
+| Vesnice | Farma | plodiny, zvířata na farmě | po kap. 3 |
+| Vesnice | Shop | oblečení, nábytek, nakupování | po kap. 5 |
 | Vesnice | Café | jídlo a pití, objednávání | kap. 7–8 |
 | Vesnice | Park / hřiště | volný čas, sport, počasí | kap. 10 (umím) |
 | Venku | Lékař | tělo, zdraví (must/should) | konec A1 / začátek A2 |
