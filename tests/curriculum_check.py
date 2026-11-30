@@ -35,7 +35,7 @@ JS = r"""() => {
  D.SHOPB.forEach((l, i) => bld.push({b: "shop", i: i+1, gate: D.SGATE[i] || 1, t: l.t.cs,
    words: (l.w || []).filter(x => x.t !== "s").map(x => x.en[0]),
    sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0], tip: (l.tip && l.tip.en) || ""})), qa: []}));
- if (D.ZA) D.ZA.forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: [1,4,5,6,8,10][i], t: a.en1,
+ if (D.ZA) D.ZA.forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: D.ROW_CH ? D.ROW_CH[i] : [1,3,4,5,6,8,10][i], t: a.en1,
    words: [a.en1, a.en, ...(r.kw || [])], sents: [{cs: r.cs, en: r.en, tip: ""}], qa: []})));
  return {main, bld, nch: D.CHS.length};
 }"""

@@ -616,6 +616,41 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 .zrow u{text-decoration:none;color:#c0392b;letter-spacing:2px}
 .ecot tr.sub td{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding-top:0}
 .sowb.bad{box-shadow:inset 0 0 0 2px #e0614f}
+
+/* ── Z-28–Z-31: mapa bez posouvání, HUD v rozích, malé ikony ── */
+#cityBody .mapwrap{width:100%}
+#city[data-v=map] .chead{display:none}
+.hud{position:absolute;top:8px;z-index:4;display:flex;gap:6px;flex-wrap:wrap}
+.hud.l{left:8px}.hud.r{right:8px;justify-content:flex-end}
+.hb{min-width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.72);backdrop-filter:blur(3px);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:18px;font-weight:800;color:#15181d;padding:0 10px}
+.hb.wide{font-size:14px}.hb small{font-size:11px;color:#1d8a4c;font-weight:800}.hb.on{background:#ffd23f}
+@media(max-width:759px){.mapbox{padding-top:52px;background:transparent}.hud{top:2px}}
+.mmini{position:absolute;translate:-50% -50%;pointer-events:auto;border:0;width:30px;height:30px;min-width:30px;border-radius:50%;background:rgba(255,255,255,.75);font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0;display:grid;place-items:center}
+.mmini::after{content:"";position:absolute;inset:-9px}
+.mchip.pulse{animation:bob 3.4s ease-in-out infinite,pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,196,0,.45),0 8px 18px -6px rgba(0,0,0,.45)}}
+.pulseb{animation:pulseS 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulseS{50%{opacity:.55}}
+.tw{border-bottom:1px dotted currentColor}
+.twb{position:absolute;z-index:70;background:#15181d;color:#fff;font-size:13px;font-weight:700;padding:6px 10px;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:twIn .25s}
+@keyframes twIn{from{opacity:0;transform:translateY(-4px)}}
+#cmodal.bottom{place-items:end center;padding:0}
+#cmodal.bottom .sheet{width:100%;max-width:640px;max-height:72vh;overflow:auto;border-radius:20px 20px 0 0}
+.zq u{color:#c0392b;text-decoration:none;letter-spacing:2px}
+mark{background:#fff1a8;border-radius:4px;padding:0 2px}
+/* ── Z-18 monitor: panel ve správném pořadí ── */
+@media(min-width:860px){.bpanel .blist{flex-direction:column}}
+/* ── Z-13: farma / zoo naležato na telefonu – plná šířka, posun do strany ── */
+@media(max-height:520px) and (orientation:landscape){
+ .farmscene{overflow-x:auto;margin:0 -16px 8px}
+ .farmscene .fsvg{width:1100px;max-width:none;max-height:none}
+}
+/* ── Z-27: kompaktní rozložení při otevřené klávesnici ── */
+body.kbd #cmodal{place-items:start center;padding-top:6px;height:var(--vvh,100vh)}
+body.kbd #cmodal .sheet{max-height:calc(var(--vvh,100vh) - 12px);overflow:auto}
+body.kbd .wcard .we,body.kbd .zcard .zch .we{font-size:26px}
+body.kbd .ask .pic,body.kbd #game .tsvg,body.kbd #game svg.tg{max-height:110px}
+body.kbd .lpic,body.kbd .bigpic{max-height:90px;font-size:48px}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -704,7 +739,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300743</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300943</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -722,8 +757,8 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11300743"></script>
-<script src="words.js?v=11300743"></script>
+<script src="data.js?v=11300943"></script>
+<script src="words.js?v=11300943"></script>
 <script>
 {
 // ── data ──
@@ -1102,8 +1137,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11300743"></script>
-<script src="city.js?v=11300743"></script>
-<script src="dict.js?v=11300743"></script>
+<script src="curriculum.js?v=11300943"></script>
+<script src="city.js?v=11300943"></script>
+<script src="dict.js?v=11300943"></script>
 </body>
 </html>
