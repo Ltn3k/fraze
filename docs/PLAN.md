@@ -188,6 +188,7 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 **Grafika kartiček:** zvířata (24 ze zoo + kráva, ovce, slepice) a plodiny ve stylu farmy a zoo, generované jako mřížka 3×3 a rozřezané na jednotlivé obrázky v `img/cards/`.
 
 ## Poznámky k osnově
+- **Obrázky jednoznačně:** barva se ukazuje jen barevným puntíkem, nikdy předmětem (zelené jablko svádí k „apple“). Abstraktní slova do obrázkových her nepatří.
 - **have / have got:** v A1 se učí jen *have* a *have got* se uznává jako správná varianta. V A2 přidat krátkou zmínku: „Britové často říkají *I've got* = *I have*“ (otázka *Have you got…?*, zápor *I haven't got…*), ať ho hráč pozná.
 
 ## Katalog budov (návrh)
