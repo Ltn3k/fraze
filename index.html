@@ -579,6 +579,9 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 .farmc .field b{display:block}.farmc .field small{color:var(--mute)}
 .farmc .field .btn{margin-left:auto}
 .sowrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+
+.mexcl{position:absolute;translate:-50% -50%;pointer-events:auto;border:0;border-radius:99px;padding:4px 8px;font-weight:900;font-size:12px;background:#e0614f;color:#fff;box-shadow:0 0 0 2px #fff,0 6px 14px -4px rgba(0,0,0,.45);animation:bob 1.8s ease-in-out infinite}
+.ordc{align-items:center}.ordc b{display:block}.ordc span{display:block;font-size:14px}.ordc small{display:block;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -667,7 +670,7 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300049</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11300118</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -685,8 +688,8 @@ details.tipc summary{cursor:pointer;list-style:none}details.tipc summary small{o
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11300049"></script>
-<script src="words.js?v=11300049"></script>
+<script src="data.js?v=11300118"></script>
+<script src="words.js?v=11300118"></script>
 <script>
 {
 // ── data ──
@@ -1065,8 +1068,8 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="curriculum.js?v=11300049"></script>
-<script src="city.js?v=11300049"></script>
-<script src="dict.js?v=11300049"></script>
+<script src="curriculum.js?v=11300118"></script>
+<script src="city.js?v=11300118"></script>
+<script src="dict.js?v=11300118"></script>
 </body>
 </html>

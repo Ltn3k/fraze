@@ -28,13 +28,13 @@ JS = r"""() => {
    const tg = T.targets; let targets = typeof tg === "function" ? tg(k) : tg; if (typeof targets === "function") targets = targets(c); targets = targets || [];
    bld.push({b: key, i: i+1, gate: D.TGATE[key][i] || 1, t: (T.t && (T.t.cs || T.t.en)) || "kvíz",
      words: targets.map(x => x.en),
-     sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en)})),
+     sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en), tip: (s.n && s.n.en) || ""})),
      qa: (T.qa || []).map(q => { const Q = v(q.q) || {}; const a = v(q.a) || {}; const ae = v(a.en);
        return {cs: Q.cs, en: Q.en, ans: Array.isArray(ae) ? ae[0] : ae} })});
  });
  D.SHOPB.forEach((l, i) => bld.push({b: "shop", i: i+1, gate: D.SGATE[i] || 1, t: l.t.cs,
    words: (l.w || []).filter(x => x.t !== "s").map(x => x.en[0]),
-   sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0]})), qa: []}));
+   sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0], tip: (l.tip && l.tip.en) || ""})), qa: []}));
  return {main, bld, nch: D.CHS.length};
 }"""
 
@@ -147,6 +147,7 @@ async def main():
         al = allowed | own
         where = f"{x['b']} L{x['i']} {x['t']} (po kap. {g})"
         for s in x["sents"]:
+            add(al, s.get("tip", ""))  # slova vysvětlená v tipu (pevné fráze)
             bad = unknown(al, s["en"])
             if bad:
                 issues.append(("budova", where, s["en"], s["cs"], bad))
