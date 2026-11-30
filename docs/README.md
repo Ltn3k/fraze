@@ -6,13 +6,13 @@ Chaty spolu přímo mluvit neumí. Spojuje je tahle složka `docs/` v repozitá�
 |---|---|---|---|
 | 🧠 **Brainstorm** (produkt, plán) | chat v projektu Fraze | vše + kód | `ZADANI.md` (nové úkoly, priority), `STAV.md` (přehled) |
 | 🛠 **Vývoj** | chat „Učení frází v jazycích“ | `ZADANI.md`, `BETA.md` | kód + stav úkolu v `ZADANI.md` + řádek do `STAV.md` |
-| 🔍 **Beta tester** | naplánovaná úloha „Beta tester – Moje město“ (spouští se ručně nebo z vývoje) | kód, `ZADANI.md` | jen `BETA.md` |
+| 🔍 **Beta tester** | naplánovaná úloha „Beta tester – Moje město“ (spouští ji **jen Jakub ručně**) | kód, `ZADANI.md` | jen `BETA.md` |
 
 ## Koloběh
 
 1. **Brainstorm** – s Jakubem probereme nápady. Co schválí, zapíšu do `ZADANI.md` jako úkol `Z-xx` se stavem **NOVÉ**.
-2. **Vývoj** – Jakub ve vývojovém chatu napíše jen „vezmi zadání“. Vývoj si přečte `docs/ZADANI.md`, udělá úkoly **NOVÉ** (od nejvyšší priority), přepne je na **HOTOVO**, doplní `STAV.md`, pushne a **sám spustí beta testera** se seznamem úkolů k ověření.
-3. **Beta tester** – projde hru, ověří hotové úkoly a zapíše výsledek do `BETA.md` (úkoly OK / vrátit + nové nálezy).
+2. **Vývoj** – Jakub ve vývojovém chatu napíše jen „vezmi zadání“. Vývoj si přečte `docs/ZADANI.md`, udělá úkoly **NOVÉ** (od nejvyšší priority), přepne je na **HOTOVO**, doplní `STAV.md`, pushne. Beta testera **nespouští** – to dělá Jakub ručně, když chce.
+3. **Beta tester** (spustí Jakub) – projde hru, ověří hotové úkoly a zapíše výsledek do `BETA.md` (úkoly OK / vrátit + nové nálezy).
 4. **Brainstorm** – přečte `BETA.md`, s Jakubem rozhodne, co dál: úkol → **OVĚŘENO**, nebo vrátit (**VRÁCENO** s popisem), nebo nové nálezy převést na úkoly.
 
 ## Stavy úkolů
