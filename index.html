@@ -1094,263 +1094,582 @@ body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not
 <script src="words.js?v=12012116"></script>
 <script>
 {
-// ── data ──
-const DATA={f:window.FRAZE_A.concat(window.FRAZE_B.map(a=>({cs:a[0],en:a[1],es:a[2],n:a[3]}))),
- w:window.SLOVA_T.flat().map(a=>({cs:a[0],en:a[1],es:a[2],n:a[3]}))};
-let P=DATA.f;
-const LANG={en:{name:"ENG",tts:"en-US"},es:{name:"ESP",tts:"es-ES"}};
-const WDESC=["Jídlo, rodina, čas, barvy, základní slovesa.","Cestování, obchod, počasí, oblečení, běžná slovesa.","Práce, pocity, abstraktní pojmy.","Postoje, nuance, spojovací výrazy.","Vzácnější a hovorová slova, gesta, příslovce."];
-const TIERS=[
- {k:"A",name:"Začátečník",desc:"Pozdravy, restaurace, cesta, základní otázky.",bg:"#eaf1ff",acc:"#3566d6"},
- {k:"B",name:"Mírně pokročilý",desc:"Běžné situace, minulý a budoucí čas, hotel, nákupy.",bg:"#e6f6eb",acc:"#22844a"},
- {k:"C",name:"Středně pokročilý",desc:"Názory, práce, podmínky, delší souvětí.",bg:"#fcebf3",acc:"#c13b79"},
- {k:"D",name:"Pokročilý",desc:"Nereálné podmínky, nuance, složitější vazby.",bg:"#fff1df",acc:"#b8651a"},
- {k:"E",name:"Rodilý mluvčí",desc:"Idiomy, přísloví a přirozená hovorová řeč.",bg:"#f1edff",acc:"#6a4ecb"}];
-const BATCH=3,PER=20,ROUND=8,NEED=2,HOLD=450,HIST=5,KEY="frazovy-trener-v1";
-const MAXLV=Math.ceil(P.length/BATCH);
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const range=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,k)=>a+k);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ── data ──
+  const DATA = {
+    f: window.FRAZE_A.concat(
+      window.FRAZE_B.map((a) => ({ cs: a[0], en: a[1], es: a[2], n: a[3] })),
+    ),
+    w: window.SLOVA_T.flat().map((a) => ({ cs: a[0], en: a[1], es: a[2], n: a[3] })),
+  };
+  let P = DATA.f;
+  const LANG = { en: { name: "ENG", tts: "en-US" }, es: { name: "ESP", tts: "es-ES" } };
+  const WDESC = [
+    "Jídlo, rodina, čas, barvy, základní slovesa.",
+    "Cestování, obchod, počasí, oblečení, běžná slovesa.",
+    "Práce, pocity, abstraktní pojmy.",
+    "Postoje, nuance, spojovací výrazy.",
+    "Vzácnější a hovorová slova, gesta, příslovce.",
+  ];
+  const TIERS = [
+    {
+      k: "A",
+      name: "Začátečník",
+      desc: "Pozdravy, restaurace, cesta, základní otázky.",
+      bg: "#eaf1ff",
+      acc: "#3566d6",
+    },
+    {
+      k: "B",
+      name: "Mírně pokročilý",
+      desc: "Běžné situace, minulý a budoucí čas, hotel, nákupy.",
+      bg: "#e6f6eb",
+      acc: "#22844a",
+    },
+    {
+      k: "C",
+      name: "Středně pokročilý",
+      desc: "Názory, práce, podmínky, delší souvětí.",
+      bg: "#fcebf3",
+      acc: "#c13b79",
+    },
+    {
+      k: "D",
+      name: "Pokročilý",
+      desc: "Nereálné podmínky, nuance, složitější vazby.",
+      bg: "#fff1df",
+      acc: "#b8651a",
+    },
+    {
+      k: "E",
+      name: "Rodilý mluvčí",
+      desc: "Idiomy, přísloví a přirozená hovorová řeč.",
+      bg: "#f1edff",
+      acc: "#6a4ecb",
+    },
+  ];
+  const BATCH = 3,
+    PER = 20,
+    ROUND = 8,
+    NEED = 2,
+    HOLD = 450,
+    HIST = 5,
+    KEY = "frazovy-trener-v1";
+  const MAXLV = Math.ceil(P.length / BATCH);
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) =>
+    String(s).replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, k) => a + k);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-// ── stav ──
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.langs)S={lang:"en",langs:{}};
-if(!LANG[S.lang])S.lang="en";
-S.mode="f";P=DATA[S.mode];
-const isW=()=>S.mode==="w";
-const UNIT=()=>isW()?{one:"slovo",few:"slova",many:"slov"}:{one:"věta",few:"věty",many:"vět"};
-const K=()=>(isW()?"w_":"")+S.lang;
-const tdesc=t=>isW()?WDESC[t]:TIERS[t].desc;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const L=()=>{const l=S.langs[K()]||(S.langs[K()]={level:1,st:{}});if(l.view===undefined)l.view=null;if(l.level>MAXLV)l.level=MAXLV;return l};
-const stat=i=>{const s=L().st[i]||(L().st[i]={c:0,w:0,h:[]});if(!s.h)s.h=[];return s};
-const errs=i=>stat(i).h.filter(x=>!x).length;
-const tierOf=lv=>Math.min(TIERS.length-1,Math.floor((lv-1)/PER));
-const subOf=lv=>(lv-1)%PER+1;
-const curT=()=>tierOf(L().level);
-const activeT=()=>L().view!=null?L().view:curT();
-const isReview=()=>L().view!=null&&L().view<curT();
-const unlocked=()=>Math.min(L().level*BATCH,P.length);
-const newest=()=>isReview()?[]:range((L().level-1)*BATCH,unlocked());
-const tierRange=t=>range(t*PER*BATCH,Math.min((t+1)*PER*BATCH,P.length));
+  // ── stav ──
+  let S;
+  try {
+    S = JSON.parse(localStorage.getItem(KEY));
+  } catch (e) {}
+  if (!S || !S.langs) S = { lang: "en", langs: {} };
+  if (!LANG[S.lang]) S.lang = "en";
+  S.mode = "f";
+  P = DATA[S.mode];
+  const isW = () => S.mode === "w";
+  const UNIT = () =>
+    isW()
+      ? { one: "slovo", few: "slova", many: "slov" }
+      : { one: "věta", few: "věty", many: "vět" };
+  const K = () => (isW() ? "w_" : "") + S.lang;
+  const tdesc = (t) => (isW() ? WDESC[t] : TIERS[t].desc);
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (e) {}
+  };
+  const L = () => {
+    const l = S.langs[K()] || (S.langs[K()] = { level: 1, st: {} });
+    if (l.view === undefined) l.view = null;
+    if (l.level > MAXLV) l.level = MAXLV;
+    return l;
+  };
+  const stat = (i) => {
+    const s = L().st[i] || (L().st[i] = { c: 0, w: 0, h: [] });
+    if (!s.h) s.h = [];
+    return s;
+  };
+  const errs = (i) => stat(i).h.filter((x) => !x).length;
+  const tierOf = (lv) => Math.min(TIERS.length - 1, Math.floor((lv - 1) / PER));
+  const subOf = (lv) => ((lv - 1) % PER) + 1;
+  const curT = () => tierOf(L().level);
+  const activeT = () => (L().view != null ? L().view : curT());
+  const isReview = () => L().view != null && L().view < curT();
+  const unlocked = () => Math.min(L().level * BATCH, P.length);
+  const newest = () => (isReview() ? [] : range((L().level - 1) * BATCH, unlocked()));
+  const tierRange = (t) => range(t * PER * BATCH, Math.min((t + 1) * PER * BATCH, P.length));
 
-// ── porovnávání ──
-const noAcc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
-// Z-63 stažené tvary = plné tvary (they're = they are, aren't = are not, he's not = he isn't = he is not)
-const UNCONTRACT=[[/\b(\w+)'s got\b/g,"$1 has got"],[/\bwon't\b/g,"will not"],[/\bcan't\b/g,"cannot"],[/\bcan not\b/g,"cannot"],[/\b(\w+)n't\b/g,"$1 not"],[/\bi'm\b/g,"i am"],[/\b(you|we|they)'re\b/g,"$1 are"],[/\b(he|she|it|that|there|what|where|who|here|how)'s\b/g,"$1 is"],[/\b(i|you|we|they)'ve\b/g,"$1 have"],[/\b(i|you|he|she|we|they)'d like\b/g,"$1 would like"],[/\b(i|you|he|she|it|we|they)'ll\b/g,"$1 will"]];
-function norm(s){
- s=(s||"").normalize("NFC").trim();
- {let l=s.toLowerCase().replace(/[’‘`´]/g,"'");if(/'/.test(l)){UNCONTRACT.forEach(([r,b])=>{l=l.replace(r,b)});s=l}}
- const q=/[?？]/.test(s);
- const t=s.toLowerCase().replace(/['’‘`´"“”„«»\-‐–—]/g,"").replace(/[?？¿¡.,!;:…]/g," ").replace(/\s+/g," ").trim();
- return {t,q};
-}
-const ART={en:/^(the|a|an|to) /,es:/^(el|la|los|las|un|una|unos|unas|lo) /};
-const normW=(s,lang)=>{const n=norm(s);if(isW())n.t=n.t.replace(ART[lang],"");return n};
-function check(raw,p,lang,sq=true){
- const inp=normW(raw,lang); if(!inp.t)return{s:"empty"};
- let best=null;
- for(const a of p[lang]){
-  const t=normW(a,lang),needQ=sq&&t.q&&!inp.q;
-  if(inp.t===t.t){if(needQ){best=best||{s:"noq"};continue}return{s:"ok",a}}
-  if(lang==="es"&&noAcc(inp.t)===noAcc(t.t)){if(needQ){best=best||{s:"noq"};continue}best={s:"accent",a}}
- }
- return best||{s:"bad"};
-}
-const strictAcc=c=>S.lang==="es"&&stat(c.i).c>=1;
-const strictQ=c=>stat(c.i).c>=1;
-const revHTML=arr=>arr.slice(0,3).map(v=>`<span>${esc(v)}</span>`).join("");
-function okFlash(){window.SND&&SND.play("correct");const f=document.createElement("div");f.className="okflash";f.textContent="✓";document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
-const markAcc=s=>[...s].map(ch=>noAcc(ch)!==ch?`<u>${esc(ch)}</u>`:esc(ch)).join("");
-function record(c,ok){if(c.logged||showAllOn())return;c.logged=true;const h=stat(c.i).h;h.push(ok?1:0);while(h.length>HIST)h.shift();save()}
+  // ── porovnávání ──
+  const noAcc = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  // Z-63 stažené tvary = plné tvary (they're = they are, aren't = are not, he's not = he isn't = he is not)
+  const UNCONTRACT = [
+    [/\b(\w+)'s got\b/g, "$1 has got"],
+    [/\bwon't\b/g, "will not"],
+    [/\bcan't\b/g, "cannot"],
+    [/\bcan not\b/g, "cannot"],
+    [/\b(\w+)n't\b/g, "$1 not"],
+    [/\bi'm\b/g, "i am"],
+    [/\b(you|we|they)'re\b/g, "$1 are"],
+    [/\b(he|she|it|that|there|what|where|who|here|how)'s\b/g, "$1 is"],
+    [/\b(i|you|we|they)'ve\b/g, "$1 have"],
+    [/\b(i|you|he|she|we|they)'d like\b/g, "$1 would like"],
+    [/\b(i|you|he|she|it|we|they)'ll\b/g, "$1 will"],
+  ];
+  function norm(s) {
+    s = (s || "").normalize("NFC").trim();
+    {
+      let l = s.toLowerCase().replace(/[’‘`´]/g, "'");
+      if (/'/.test(l)) {
+        UNCONTRACT.forEach(([r, b]) => {
+          l = l.replace(r, b);
+        });
+        s = l;
+      }
+    }
+    const q = /[?？]/.test(s);
+    const t = s
+      .toLowerCase()
+      .replace(/['’‘`´"“”„«»\-‐–—]/g, "")
+      .replace(/[?？¿¡.,!;:…]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return { t, q };
+  }
+  const ART = { en: /^(the|a|an|to) /, es: /^(el|la|los|las|un|una|unos|unas|lo) / };
+  const normW = (s, lang) => {
+    const n = norm(s);
+    if (isW()) n.t = n.t.replace(ART[lang], "");
+    return n;
+  };
+  function check(raw, p, lang, sq = true) {
+    const inp = normW(raw, lang);
+    if (!inp.t) return { s: "empty" };
+    let best = null;
+    for (const a of p[lang]) {
+      const t = normW(a, lang),
+        needQ = sq && t.q && !inp.q;
+      if (inp.t === t.t) {
+        if (needQ) {
+          best = best || { s: "noq" };
+          continue;
+        }
+        return { s: "ok", a };
+      }
+      if (lang === "es" && noAcc(inp.t) === noAcc(t.t)) {
+        if (needQ) {
+          best = best || { s: "noq" };
+          continue;
+        }
+        best = { s: "accent", a };
+      }
+    }
+    return best || { s: "bad" };
+  }
+  const strictAcc = (c) => S.lang === "es" && stat(c.i).c >= 1;
+  const strictQ = (c) => stat(c.i).c >= 1;
+  const revHTML = (arr) =>
+    arr
+      .slice(0, 3)
+      .map((v) => `<span>${esc(v)}</span>`)
+      .join("");
+  function okFlash() {
+    window.SND && SND.play("correct");
+    const f = document.createElement("div");
+    f.className = "okflash";
+    f.textContent = "✓";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 650);
+  }
+  const markAcc = (s) =>
+    [...s].map((ch) => (noAcc(ch) !== ch ? `<u>${esc(ch)}</u>` : esc(ch))).join("");
+  function record(c, ok) {
+    if (c.logged || showAllOn()) return;
+    c.logged = true;
+    const h = stat(c.i).h;
+    h.push(ok ? 1 : 0);
+    while (h.length > HIST) h.shift();
+    save();
+  }
 
-// ── karty ──
-const SPK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
-let round=[],nextT=null;
-const plural=n=>n>=5?"variant":"varianty";
-function infoHTML(p,lang,warn){
- let h=warn?`<div class="warn">Pozor na diakritiku: ${esc(warn)}</div>`:"";
- if(p[lang].length>1)h+=`<div class="vars">Dá se říct i: ${p[lang].map(v=>`<b>${esc(v)}</b>`).join(" / ")}</div>`;
- const n=p.n&&p.n[lang]; if(n)h+=`<div>💡 ${esc(n)}</div>`;
- return h;
-}
-const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
-function makeCard(i){
- const p=P[i],lang=S.lang,c={i,done:false,peeked:false,wrong:false,logged:false,el:document.createElement("div")};
- c.el.className="card";
- c.el.innerHTML=`<div class="cs">${esc(p.cs)}</div><div class="meta"></div>
+  // ── karty ──
+  const SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+  let round = [],
+    nextT = null;
+  const plural = (n) => (n >= 5 ? "variant" : "varianty");
+  function infoHTML(p, lang, warn) {
+    let h = warn ? `<div class="warn">Pozor na diakritiku: ${esc(warn)}</div>` : "";
+    if (p[lang].length > 1)
+      h += `<div class="vars">Dá se říct i: ${p[lang].map((v) => `<b>${esc(v)}</b>`).join(" / ")}</div>`;
+    const n = p.n && p.n[lang];
+    if (n) h += `<div>💡 ${esc(n)}</div>`;
+    return h;
+  }
+  const fit = (t) => {
+    t.style.height = "auto";
+    t.style.height = t.scrollHeight + "px";
+  };
+  function makeCard(i) {
+    const p = P[i],
+      lang = S.lang,
+      c = {
+        i,
+        done: false,
+        peeked: false,
+        wrong: false,
+        logged: false,
+        el: document.createElement("div"),
+      };
+    c.el.className = "card";
+    c.el.innerHTML = `<div class="cs">${esc(p.cs)}</div><div class="meta"></div>
  <div class="field"><textarea rows="1" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="Překlad"></textarea><div class="reveal">${revHTML(p[lang])}</div><button class="say" aria-label="Přehrát výslovnost">${SPK}</button></div>
  <div class="msg"></div><div class="mini"></div><div class="info"></div>`;
- const cs=c.el.querySelector(".cs"),inp=c.el.querySelector("textarea");
- c.inp=inp;
- let t;
- // Z-87 popisek vpravo, nápověda v bublině nad řádkem (ne pod prstem)
- cs.classList.add("hrow");cs.insertAdjacentHTML("beforeend",`<span class="holdl" aria-hidden="true">💡 Podrž pro nápovědu</span>`);
- const end=()=>{clearTimeout(t);cs.classList.remove("holding");window.hintHide&&hintHide()};
- cs.addEventListener("pointerdown",()=>{if(c.done)return;cs.classList.add("holding");t=setTimeout(()=>{const rv=c.el.querySelector(".reveal");if(window.hintShow)hintShow(cs,rv?rv.innerHTML:"");else c.el.classList.add("peek");if(!c.peeked&&!showAllOn()){c.peeked=true;record(c,false);markTags(c)}},HOLD)});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>cs.addEventListener(ev,end));
- cs.addEventListener("contextmenu",e=>e.preventDefault());
- inp.addEventListener("input",()=>{if(/\n/.test(inp.value))inp.value=inp.value.replace(/\s*\n\s*/g," ");fit(inp);live(c)});
- inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();judge(c)}});
- inp.addEventListener("blur",()=>judge(c));
- c.el.querySelector(".say").addEventListener("click",()=>say(c.said||p[lang][0]));
- c.el.querySelector(".mini").addEventListener("click",e=>{if(e.target.closest(".say"))say(c.said);else c.el.classList.toggle("open")});
- markTags(c);
- return c;
-}
-function markTags(c){
- const s=stat(c.i),p=P[c.i],vc=p[S.lang].length,tags=[];
- if(newest().includes(c.i))tags.push(`<span class="tag new">nová</span>`);
- if(!c.done&&strictQ(c)){const hq=P[c.i][S.lang].some(a=>/[?？]/.test(a));if(S.lang==="es")tags.push(`<span class="tag st">přesně${hq?" s ?":""} a s diakritikou</span>`);else if(hq)tags.push(`<span class="tag st">s otazníkem</span>`)}
- if(!c.done&&errs(c.i)>=2)tags.push(`<span class="tag st">častá chyba</span>`);
- if(c.peeked)tags.push(`<span class="tag">nápověda</span>`);
- if(vc>1)tags.push(`<span class="tag">${vc} ${plural(vc)}</span>`);
- c.el.querySelector(".meta").innerHTML=`<span class="dots" title="Správně ${Math.min(s.c,NEED)} z ${NEED}">${range(0,NEED).map(k=>`<i class="${k<s.c?"on":""}"></i>`).join("")}</span>`+tags.join("");
-}
-function live(c){
- if(c.done)return;
- c.el.classList.remove("bad");const m=c.el.querySelector(".msg");m.textContent="";m.classList.remove("strict");
- const r=check(c.inp.value,P[c.i],S.lang,strictQ(c));
- if(r.s==="ok"||(r.s==="accent"&&!strictAcc(c)))correct(c,r);
-}
-function judge(c){
- if(c.done||showAllOn())return;
- const r=check(c.inp.value,P[c.i],S.lang,strictQ(c));
- if(r.s==="empty")return;
- const strict=r.s==="accent"&&strictAcc(c);
- if(r.s==="ok"||(r.s==="accent"&&!strict))return correct(c,r);
- c.el.classList.remove("bad");void c.el.offsetWidth;c.el.classList.add("bad");
- const m=c.el.querySelector(".msg");m.classList.toggle("strict",strict);
- if(strict)m.innerHTML=`Oprav diakritiku: ${markAcc(r.a)}`;
- else m.textContent=r.s==="noq"?"Chybí otazník.":"";
- if(!c.wrong){c.wrong=true;stat(c.i).w++;record(c,false)}
-}
-function correct(c,r){
- okFlash();c.done=true;c.said=r.a;c.inp.readOnly=true;
- c.el.classList.remove("bad","peek");c.el.classList.add("ok");
- c.el.querySelector(".msg").textContent="";
- c.el.querySelector(".info").innerHTML=infoHTML(P[c.i],S.lang,r.s==="accent"?r.a:"");
- if(!c.peeked&&!showAllOn()){stat(c.i).c++;record(c,true);save()}
- markTags(c);
- c.el.querySelector(".mini").innerHTML=`<span class="mcs">${esc(P[c.i].cs)}</span><span class="man">${esc(r.a)}${r.s==="accent"?`<span class="mw" title="Chyběla diakritika">⚠</span>`:""}</span><button class="say" aria-label="Přehrát výslovnost">${SPK}</button>`;
- const next=round.find(x=>!x.done&&x!==c),hadFocus=document.activeElement===c.inp;
- if(next&&hadFocus)next.inp.focus({preventScroll:true});
- setTimeout(()=>{c.el.classList.add("compact");if(next&&hadFocus)next.inp.scrollIntoView({block:"center",behavior:"smooth"})},r.s==="accent"?1400:600);
- checkLevel();update();
-}
+    const cs = c.el.querySelector(".cs"),
+      inp = c.el.querySelector("textarea");
+    c.inp = inp;
+    let t;
+    // Z-87 popisek vpravo, nápověda v bublině nad řádkem (ne pod prstem)
+    cs.classList.add("hrow");
+    cs.insertAdjacentHTML(
+      "beforeend",
+      `<span class="holdl" aria-hidden="true">💡 Podrž pro nápovědu</span>`,
+    );
+    const end = () => {
+      clearTimeout(t);
+      cs.classList.remove("holding");
+      window.hintHide && hintHide();
+    };
+    cs.addEventListener("pointerdown", () => {
+      if (c.done) return;
+      cs.classList.add("holding");
+      t = setTimeout(() => {
+        const rv = c.el.querySelector(".reveal");
+        if (window.hintShow) hintShow(cs, rv ? rv.innerHTML : "");
+        else c.el.classList.add("peek");
+        if (!c.peeked && !showAllOn()) {
+          c.peeked = true;
+          record(c, false);
+          markTags(c);
+        }
+      }, HOLD);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => cs.addEventListener(ev, end));
+    cs.addEventListener("contextmenu", (e) => e.preventDefault());
+    inp.addEventListener("input", () => {
+      if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\s*\n\s*/g, " ");
+      fit(inp);
+      live(c);
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        judge(c);
+      }
+    });
+    inp.addEventListener("blur", () => judge(c));
+    c.el.querySelector(".say").addEventListener("click", () => say(c.said || p[lang][0]));
+    c.el.querySelector(".mini").addEventListener("click", (e) => {
+      if (e.target.closest(".say")) say(c.said);
+      else c.el.classList.toggle("open");
+    });
+    markTags(c);
+    return c;
+  }
+  function markTags(c) {
+    const s = stat(c.i),
+      p = P[c.i],
+      vc = p[S.lang].length,
+      tags = [];
+    if (newest().includes(c.i)) tags.push(`<span class="tag new">nová</span>`);
+    if (!c.done && strictQ(c)) {
+      const hq = P[c.i][S.lang].some((a) => /[?？]/.test(a));
+      if (S.lang === "es")
+        tags.push(`<span class="tag st">přesně${hq ? " s ?" : ""} a s diakritikou</span>`);
+      else if (hq) tags.push(`<span class="tag st">s otazníkem</span>`);
+    }
+    if (!c.done && errs(c.i) >= 2) tags.push(`<span class="tag st">častá chyba</span>`);
+    if (c.peeked) tags.push(`<span class="tag">nápověda</span>`);
+    if (vc > 1) tags.push(`<span class="tag">${vc} ${plural(vc)}</span>`);
+    c.el.querySelector(".meta").innerHTML =
+      `<span class="dots" title="Správně ${Math.min(s.c, NEED)} z ${NEED}">${range(0, NEED)
+        .map((k) => `<i class="${k < s.c ? "on" : ""}"></i>`)
+        .join("")}</span>` + tags.join("");
+  }
+  function live(c) {
+    if (c.done) return;
+    c.el.classList.remove("bad");
+    const m = c.el.querySelector(".msg");
+    m.textContent = "";
+    m.classList.remove("strict");
+    const r = check(c.inp.value, P[c.i], S.lang, strictQ(c));
+    if (r.s === "ok" || (r.s === "accent" && !strictAcc(c))) correct(c, r);
+  }
+  function judge(c) {
+    if (c.done || showAllOn()) return;
+    const r = check(c.inp.value, P[c.i], S.lang, strictQ(c));
+    if (r.s === "empty") return;
+    const strict = r.s === "accent" && strictAcc(c);
+    if (r.s === "ok" || (r.s === "accent" && !strict)) return correct(c, r);
+    c.el.classList.remove("bad");
+    void c.el.offsetWidth;
+    c.el.classList.add("bad");
+    const m = c.el.querySelector(".msg");
+    m.classList.toggle("strict", strict);
+    if (strict) m.innerHTML = `Oprav diakritiku: ${markAcc(r.a)}`;
+    else m.textContent = r.s === "noq" ? "Chybí otazník." : "";
+    if (!c.wrong) {
+      c.wrong = true;
+      stat(c.i).w++;
+      record(c, false);
+    }
+  }
+  function correct(c, r) {
+    okFlash();
+    c.done = true;
+    c.said = r.a;
+    c.inp.readOnly = true;
+    c.el.classList.remove("bad", "peek");
+    c.el.classList.add("ok");
+    c.el.querySelector(".msg").textContent = "";
+    c.el.querySelector(".info").innerHTML = infoHTML(P[c.i], S.lang, r.s === "accent" ? r.a : "");
+    if (!c.peeked && !showAllOn()) {
+      stat(c.i).c++;
+      record(c, true);
+      save();
+    }
+    markTags(c);
+    c.el.querySelector(".mini").innerHTML =
+      `<span class="mcs">${esc(P[c.i].cs)}</span><span class="man">${esc(r.a)}${r.s === "accent" ? `<span class="mw" title="Chyběla diakritika">⚠</span>` : ""}</span><button class="say" aria-label="Přehrát výslovnost">${SPK}</button>`;
+    const next = round.find((x) => !x.done && x !== c),
+      hadFocus = document.activeElement === c.inp;
+    if (next && hadFocus) next.inp.focus({ preventScroll: true });
+    setTimeout(
+      () => {
+        c.el.classList.add("compact");
+        if (next && hadFocus) next.inp.scrollIntoView({ block: "center", behavior: "smooth" });
+      },
+      r.s === "accent" ? 1400 : 600,
+    );
+    checkLevel();
+    update();
+  }
 
-// ── levely a kola ──
-function checkLevel(){
- if(isReview())return;
- const nb=newest();
- if(!nb.length||!nb.every(i=>stat(i).c>=NEED))return;
- if(unlocked()>=P.length){if(!L().allDone){L().allDone=true;save();celebrate("final")}return}
- levelUp(true);
-}
-function levelUp(auto){
- if(isReview())return toast("V režimu opakování se nic nového nepřidává");
- if(unlocked()>=P.length)return toast("Všechno už je odemčené");
- const before=curT();
- L().level++;save();
- const fresh=newest().map(makeCard);
- round.forEach(markTags);
- round=fresh.concat(round);
- applyTier();render();
- if(auto)celebrate(curT()!==before?"tier":"level");else toast(`Přidána 3 nová ${UNIT().few}`);
-}
-function weightedPick(pool,n){
- const t=activeT(),out=[],items=pool.map((i,k)=>{const s=stat(i);
-  return{i,w:.6+2.4*(k+1)/pool.length+(tierOf(Math.floor(i/BATCH)+1)===t?1.5:0)+(s.c<NEED?1:0)+errs(i)*.8}});
- while(out.length<n&&items.length){
-  let sum=items.reduce((a,b)=>a+b.w,0),r=Math.random()*sum,k=0;
-  while((r-=items[k].w)>0&&k<items.length-1)k++;
-  out.push(items.splice(k,1)[0].i);
- }
- return out;
-}
-const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-function buildRound(){
- clearTimeout(nextT);nextT=null;
- let pick;
- if(isReview())pick=weightedPick(tierRange(activeT()),ROUND);
- else{
-  const u=unlocked(),nb=newest(),all=range(0,u);
-  pick=u<=ROUND?all:nb.concat(weightedPick(all.filter(i=>!nb.includes(i)),ROUND-nb.length));
- }
- round=shuffle(pick).map(makeCard);
- render();window.scrollTo({top:0});
-}
-function render(){
- const list=$("#list");list.textContent="";
- round.forEach(c=>list.appendChild(c.el));
- round.forEach(c=>fit(c.inp));
- update();
-}
-function update(){
- const lv=L().level,done=round.filter(c=>c.done).length,nb=newest(),T=TIERS[activeT()];
- $("#bL").textContent=T.k;$("#bName").textContent=T.name;
- $("#bSub").textContent=isReview()?"Opak.":L().allDone?"Hotovo":`${subOf(lv)}/${PER}`;
- $("#status").innerHTML=isReview()?`<b>${T.k} · opakování</b> · kolo ${done}/${round.length}`:`<b>${T.k} · level ${subOf(lv)}</b>/${PER} · kolo ${done}/${round.length}`;
- $("#barFill").style.width=(nb.length?nb.reduce((a,i)=>a+Math.min(stat(i).c,NEED),0)/(NEED*nb.length):round.length?done/round.length:0)*100+"%";
- $("#addMore").hidden=isReview()||unlocked()>=P.length;
- $("#addMore").textContent=`+3 ${UNIT().few}`;
- $("#help").textContent=`Podrž ${isW()?"české slovo":"českou větu"} pro nápovědu · Enter = zkontrolovat`;
- $("#reset").textContent=`Resetovat postup (${isW()?"slovník":"fráze"}, ${LANG[S.lang].name})`;
- if(round.length&&done===round.length&&!nextT){
-  nextT=setTimeout(function go(){
-   if($("#lvl")){nextT=setTimeout(go,300);return}
-   nextT=null;buildRound();toast("Nové kolo");
-   const f=round[0];if(f)f.inp.focus({preventScroll:true});
-  },1500);
- }
-}
-function applyTier(){
- const T=TIERS[activeT()];document.body.dataset.tier=T.k;
- const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg;
-}
+  // ── levely a kola ──
+  function checkLevel() {
+    if (isReview()) return;
+    const nb = newest();
+    if (!nb.length || !nb.every((i) => stat(i).c >= NEED)) return;
+    if (unlocked() >= P.length) {
+      if (!L().allDone) {
+        L().allDone = true;
+        save();
+        celebrate("final");
+      }
+      return;
+    }
+    levelUp(true);
+  }
+  function levelUp(auto) {
+    if (isReview()) return toast("V režimu opakování se nic nového nepřidává");
+    if (unlocked() >= P.length) return toast("Všechno už je odemčené");
+    const before = curT();
+    L().level++;
+    save();
+    const fresh = newest().map(makeCard);
+    round.forEach(markTags);
+    round = fresh.concat(round);
+    applyTier();
+    render();
+    if (auto) celebrate(curT() !== before ? "tier" : "level");
+    else toast(`Přidána 3 nová ${UNIT().few}`);
+  }
+  function weightedPick(pool, n) {
+    const t = activeT(),
+      out = [],
+      items = pool.map((i, k) => {
+        const s = stat(i);
+        return {
+          i,
+          w:
+            0.6 +
+            (2.4 * (k + 1)) / pool.length +
+            (tierOf(Math.floor(i / BATCH) + 1) === t ? 1.5 : 0) +
+            (s.c < NEED ? 1 : 0) +
+            errs(i) * 0.8,
+        };
+      });
+    while (out.length < n && items.length) {
+      let sum = items.reduce((a, b) => a + b.w, 0),
+        r = Math.random() * sum,
+        k = 0;
+      while ((r -= items[k].w) > 0 && k < items.length - 1) k++;
+      out.push(items.splice(k, 1)[0].i);
+    }
+    return out;
+  }
+  const shuffle = (a) => {
+    for (let k = a.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [a[k], a[j]] = [a[j], a[k]];
+    }
+    return a;
+  };
+  function buildRound() {
+    clearTimeout(nextT);
+    nextT = null;
+    let pick;
+    if (isReview()) pick = weightedPick(tierRange(activeT()), ROUND);
+    else {
+      const u = unlocked(),
+        nb = newest(),
+        all = range(0, u);
+      pick =
+        u <= ROUND
+          ? all
+          : nb.concat(
+              weightedPick(
+                all.filter((i) => !nb.includes(i)),
+                ROUND - nb.length,
+              ),
+            );
+    }
+    round = shuffle(pick).map(makeCard);
+    render();
+    window.scrollTo({ top: 0 });
+  }
+  function render() {
+    const list = $("#list");
+    list.textContent = "";
+    round.forEach((c) => list.appendChild(c.el));
+    round.forEach((c) => fit(c.inp));
+    update();
+  }
+  function update() {
+    const lv = L().level,
+      done = round.filter((c) => c.done).length,
+      nb = newest(),
+      T = TIERS[activeT()];
+    $("#bL").textContent = T.k;
+    $("#bName").textContent = T.name;
+    $("#bSub").textContent = isReview() ? "Opak." : L().allDone ? "Hotovo" : `${subOf(lv)}/${PER}`;
+    $("#status").innerHTML = isReview()
+      ? `<b>${T.k} · opakování</b> · kolo ${done}/${round.length}`
+      : `<b>${T.k} · level ${subOf(lv)}</b>/${PER} · kolo ${done}/${round.length}`;
+    $("#barFill").style.width =
+      (nb.length
+        ? nb.reduce((a, i) => a + Math.min(stat(i).c, NEED), 0) / (NEED * nb.length)
+        : round.length
+          ? done / round.length
+          : 0) *
+        100 +
+      "%";
+    $("#addMore").hidden = isReview() || unlocked() >= P.length;
+    $("#addMore").textContent = `+3 ${UNIT().few}`;
+    $("#help").textContent =
+      `Podrž ${isW() ? "české slovo" : "českou větu"} pro nápovědu · Enter = zkontrolovat`;
+    $("#reset").textContent =
+      `Resetovat postup (${isW() ? "slovník" : "fráze"}, ${LANG[S.lang].name})`;
+    if (round.length && done === round.length && !nextT) {
+      nextT = setTimeout(function go() {
+        if ($("#lvl")) {
+          nextT = setTimeout(go, 300);
+          return;
+        }
+        nextT = null;
+        buildRound();
+        toast("Nové kolo");
+        const f = round[0];
+        if (f) f.inp.focus({ preventScroll: true });
+      }, 1500);
+    }
+  }
+  function applyTier() {
+    const T = TIERS[activeT()];
+    document.body.dataset.tier = T.k;
+    const m = document.querySelector("meta[name=theme-color]");
+    if (m) m.content = T.bg;
+  }
 
-// ── zobrazit vše ──
-const showAllOn=()=>false;
-function setMode(m){
- S.mode=m;P=DATA[m];save();
- document.body.classList.toggle("dict",m==="w");
- document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
- applyTier();
- if(document.body.dataset.screen==="app")buildRound();else renderTiers();
-}
+  // ── zobrazit vše ──
+  const showAllOn = () => false;
+  function setMode(m) {
+    S.mode = m;
+    P = DATA[m];
+    save();
+    document.body.classList.toggle("dict", m === "w");
+    document
+      .querySelectorAll(".modes button")
+      .forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+    applyTier();
+    if (document.body.dataset.screen === "app") buildRound();
+    else renderTiers();
+  }
 
-document.addEventListener("click",e=>{const b=e.target.closest(".modes button");if(b&&b.dataset.m!==S.mode)setMode(b.dataset.m)});
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".modes button");
+    if (b && b.dataset.m !== S.mode) setMode(b.dataset.m);
+  });
 
-// ── výběr úrovně ──
-function renderTiers(){
- const cur=curT(),lv=L().level,act=activeT();
- $("#tlist").innerHTML=TIERS.map((T,t)=>{
-  let st,prog;
-  if(t<cur){st="Hotovo ✓ · opakovat";prog=1}
-  else if(t===cur){st=L().allDone?"Hotovo ✓":`Level ${subOf(lv)}/${PER} · pokračovat`;prog=L().allDone?1:(subOf(lv)-1)/PER}
-  else{st="Začít zde";prog=0}
-  return `<button class="tcard${t===act?" cur":""}" data-t="${t}" style="--tbg:${T.bg};--tacc:${T.acc}"><span class="L">${T.k}</span><span><b>${T.name}</b><span>${tdesc(t)}</span><div class="tbar"><div style="width:${prog*100}%"></div></div></span><em>${st}</em></button>`;
- }).join("");
- $("#backApp").hidden=!S.started;
- $("#tLead").textContent=`${isW()?"Slovník":"Fráze"}: každá kategorie má 20 levelů a 60 ${UNIT().many}. Můžeš začít kdekoli; nižší kategorie se dají kdykoli zopakovat.`;
- document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
-}
-$("#tlist").addEventListener("click",e=>{
- const b=e.target.closest(".tcard");if(!b)return;
- const t=+b.dataset.t,cur=curT(),l=L();
- if(t===cur)l.view=null;
- else if(t<cur){l.view=t;toast(`Opakování kategorie ${TIERS[t].k}`)}
- else{l.level=t*PER+1;l.view=null;toast(`Začínáš ${TIERS[t].k} · level 1`)}
- S.started=true;save();applyTier();show("app");buildRound();
-});
+  // ── výběr úrovně ──
+  function renderTiers() {
+    const cur = curT(),
+      lv = L().level,
+      act = activeT();
+    $("#tlist").innerHTML = TIERS.map((T, t) => {
+      let st, prog;
+      if (t < cur) {
+        st = "Hotovo ✓ · opakovat";
+        prog = 1;
+      } else if (t === cur) {
+        st = L().allDone ? "Hotovo ✓" : `Level ${subOf(lv)}/${PER} · pokračovat`;
+        prog = L().allDone ? 1 : (subOf(lv) - 1) / PER;
+      } else {
+        st = "Začít zde";
+        prog = 0;
+      }
+      return `<button class="tcard${t === act ? " cur" : ""}" data-t="${t}" style="--tbg:${T.bg};--tacc:${T.acc}"><span class="L">${T.k}</span><span><b>${T.name}</b><span>${tdesc(t)}</span><div class="tbar"><div style="width:${prog * 100}%"></div></div></span><em>${st}</em></button>`;
+    }).join("");
+    $("#backApp").hidden = !S.started;
+    $("#tLead").textContent =
+      `${isW() ? "Slovník" : "Fráze"}: každá kategorie má 20 levelů a 60 ${UNIT().many}. Můžeš začít kdekoli; nižší kategorie se dají kdykoli zopakovat.`;
+    document
+      .querySelectorAll(".modes button")
+      .forEach((b) => b.classList.toggle("on", b.dataset.m === S.mode));
+  }
+  $("#tlist").addEventListener("click", (e) => {
+    const b = e.target.closest(".tcard");
+    if (!b) return;
+    const t = +b.dataset.t,
+      cur = curT(),
+      l = L();
+    if (t === cur) l.view = null;
+    else if (t < cur) {
+      l.view = t;
+      toast(`Opakování kategorie ${TIERS[t].k}`);
+    } else {
+      l.level = t * PER + 1;
+      l.view = null;
+      toast(`Začínáš ${TIERS[t].k} · level 1`);
+    }
+    S.started = true;
+    save();
+    applyTier();
+    show("app");
+    buildRound();
+  });
 
-// ── level up animace ──
-const ARM=(c,l,r)=>`<path class="arm l" d="${l}" stroke="${c}" stroke-width="15" stroke-linecap="round" fill="none"/><path class="arm r" d="${r}" stroke="${c}" stroke-width="15" stroke-linecap="round" fill="none"/>`;
-const CRIT=[
- // kočka
- `<svg viewBox="0 0 200 200">${ARM("#e98a3a","M64 122 Q42 96 46 66","M136 122 Q158 96 154 66")}
+  // ── level up animace ──
+  const ARM = (c, l, r) =>
+    `<path class="arm l" d="${l}" stroke="${c}" stroke-width="15" stroke-linecap="round" fill="none"/><path class="arm r" d="${r}" stroke="${c}" stroke-width="15" stroke-linecap="round" fill="none"/>`;
+  const CRIT = [
+    // kočka
+    `<svg viewBox="0 0 200 200">${ARM("#e98a3a", "M64 122 Q42 96 46 66", "M136 122 Q158 96 154 66")}
  <path d="M140 160 Q186 150 172 104" stroke="#e98a3a" stroke-width="12" fill="none" stroke-linecap="round"/>
  <ellipse cx="100" cy="148" rx="44" ry="38" fill="#f0a050"/><ellipse cx="100" cy="156" rx="25" ry="22" fill="#fde2c4"/>
  <path d="M62 72 L66 30 L94 56Z M138 72 L134 30 L106 56Z" fill="#f0a050"/><path d="M70 62 L71 42 L86 56Z M130 62 L129 42 L114 56Z" fill="#f7b8b0"/>
@@ -1359,8 +1678,8 @@ const CRIT=[
  <circle cx="74" cy="96" r="6" fill="#f77" opacity=".45"/><circle cx="126" cy="96" r="6" fill="#f77" opacity=".45"/>
  <path d="M96 91 h8 l-4 5z" fill="#e0607a"/><path d="M90 99 q10 13 20 0z" fill="#8a2a3a"/>
  <path d="M58 90 H38 M58 97 L40 103 M142 90 H162 M142 97 L160 103" stroke="#2a1d14" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>`,
- // žabka
- `<svg viewBox="0 0 200 200">${ARM("#3fae5a","M60 128 Q36 104 40 74","M140 128 Q164 104 160 74")}
+    // žabka
+    `<svg viewBox="0 0 200 200">${ARM("#3fae5a", "M60 128 Q36 104 40 74", "M140 128 Q164 104 160 74")}
  <ellipse cx="100" cy="150" rx="48" ry="36" fill="#4cc26a"/><ellipse cx="100" cy="158" rx="30" ry="22" fill="#d4f3c6"/>
  <ellipse cx="100" cy="98" rx="52" ry="34" fill="#4cc26a"/>
  <circle cx="72" cy="66" r="20" fill="#4cc26a"/><circle cx="128" cy="66" r="20" fill="#4cc26a"/>
@@ -1368,125 +1687,403 @@ const CRIT=[
  <circle cx="75" cy="65" r="7" fill="#1c2a1c"/><circle cx="125" cy="65" r="7" fill="#1c2a1c"/><circle cx="77" cy="62" r="2.5" fill="#fff"/><circle cx="127" cy="62" r="2.5" fill="#fff"/>
  <path d="M66 102 Q100 132 134 102 Q100 118 66 102z" fill="#8a2a3a"/>
  <circle cx="62" cy="100" r="7" fill="#f77" opacity=".4"/><circle cx="138" cy="100" r="7" fill="#f77" opacity=".4"/></svg>`,
- // kuřátko
- `<svg viewBox="0 0 200 200"><ellipse class="arm l" cx="44" cy="104" rx="13" ry="26" fill="#f5b800"/><ellipse class="arm r" cx="156" cy="104" rx="13" ry="26" fill="#f5b800"/>
+    // kuřátko
+    `<svg viewBox="0 0 200 200"><ellipse class="arm l" cx="44" cy="104" rx="13" ry="26" fill="#f5b800"/><ellipse class="arm r" cx="156" cy="104" rx="13" ry="26" fill="#f5b800"/>
  <path d="M84 178 v14 M76 192 h16 M116 178 v14 M108 192 h16" stroke="#f08a1c" stroke-width="5" stroke-linecap="round"/>
  <circle cx="100" cy="122" r="60" fill="#ffd23f"/><path d="M96 64 Q90 44 100 40 Q102 54 104 64 Q112 48 118 54" stroke="#f5b800" stroke-width="6" fill="none" stroke-linecap="round"/>
  <circle cx="82" cy="108" r="6" fill="#2a1d14"/><circle cx="118" cy="108" r="6" fill="#2a1d14"/><circle cx="84" cy="106" r="2" fill="#fff"/><circle cx="120" cy="106" r="2" fill="#fff"/>
  <path d="M89 120 L111 120 L100 112z" fill="#f08a1c"/><path d="M91 122 L109 122 L100 134z" fill="#d86a10"/>
- <circle cx="70" cy="124" r="8" fill="#f77" opacity=".4"/><circle cx="130" cy="124" r="8" fill="#f77" opacity=".4"/></svg>`
-];
-const EXCL={en:["Nice!","Boom!","Level up!","Awesome!"],es:["¡Olé!","¡Bravo!","¡Vamos!","¡Genial!"]};
-const QUIP=["Jazykový stroj!","Mozek jede na plný výkon.","Ani ses nezapotil.","Takhle se to dělá.","Další tři do sbírky.","Zvířátka jásají.","Učitelka by byla pyšná."];
-function celebrate(kind){
- const old=$("#lvl");if(old)old.remove();
- const lv=L().level,T=TIERS[curT()];
- const col=["#ff5c8a","#ffd23f","#4cc26a","#2b5bd7","#ff8a3d","#9b5cff"];
- const n=kind==="level"?40:70;
- const conf=range(0,n).map(()=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*(kind==="level"?140:220);
-  return `<i class="cf" style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d-50).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;background:${pick(col)};animation-delay:${(Math.random()*.2).toFixed(2)}s"></i>`}).join("");
- let label,num,sub;
- if(kind==="final"){label="VŠECHNO ZVLÁDNUTO";num="★";sub=`Všech ${P.length} ${UNIT().many} je tvých. Jsi rodilý mluvčí!`}
- else if(kind==="tier"){label="NOVÁ KATEGORIE";num=`<span class="L">${T.k}</span>`;sub=`${T.name} · začínáš level 1. ${tdesc(curT())}`}
- else{label="LEVEL";num=`<span class="L">${T.k}</span>${subOf(lv)}`;sub=`${pick(QUIP)} Přibyla 3 nová ${UNIT().few}.`}
- const o=document.createElement("div");o.id="lvl";
- o.innerHTML=`<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[S.lang]))}</div><div class="lv-crit">${CRIT[lv%CRIT.length]}</div><div class="lv-shadow"></div>
+ <circle cx="70" cy="124" r="8" fill="#f77" opacity=".4"/><circle cx="130" cy="124" r="8" fill="#f77" opacity=".4"/></svg>`,
+  ];
+  const EXCL = {
+    en: ["Nice!", "Boom!", "Level up!", "Awesome!"],
+    es: ["¡Olé!", "¡Bravo!", "¡Vamos!", "¡Genial!"],
+  };
+  const QUIP = [
+    "Jazykový stroj!",
+    "Mozek jede na plný výkon.",
+    "Ani ses nezapotil.",
+    "Takhle se to dělá.",
+    "Další tři do sbírky.",
+    "Zvířátka jásají.",
+    "Učitelka by byla pyšná.",
+  ];
+  function celebrate(kind) {
+    const old = $("#lvl");
+    if (old) old.remove();
+    const lv = L().level,
+      T = TIERS[curT()];
+    const col = ["#ff5c8a", "#ffd23f", "#4cc26a", "#2b5bd7", "#ff8a3d", "#9b5cff"];
+    const n = kind === "level" ? 40 : 70;
+    const conf = range(0, n)
+      .map(() => {
+        const a = Math.random() * Math.PI * 2,
+          d = 120 + Math.random() * (kind === "level" ? 140 : 220);
+        return `<i class="cf" style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d - 50).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;background:${pick(col)};animation-delay:${(Math.random() * 0.2).toFixed(2)}s"></i>`;
+      })
+      .join("");
+    let label, num, sub;
+    if (kind === "final") {
+      label = "VŠECHNO ZVLÁDNUTO";
+      num = "★";
+      sub = `Všech ${P.length} ${UNIT().many} je tvých. Jsi rodilý mluvčí!`;
+    } else if (kind === "tier") {
+      label = "NOVÁ KATEGORIE";
+      num = `<span class="L">${T.k}</span>`;
+      sub = `${T.name} · začínáš level 1. ${tdesc(curT())}`;
+    } else {
+      label = "LEVEL";
+      num = `<span class="L">${T.k}</span>${subOf(lv)}`;
+      sub = `${pick(QUIP)} Přibyla 3 nová ${UNIT().few}.`;
+    }
+    const o = document.createElement("div");
+    o.id = "lvl";
+    o.innerHTML = `<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[S.lang]))}</div><div class="lv-crit">${CRIT[lv % CRIT.length]}</div><div class="lv-shadow"></div>
   <div class="lv-label">${label}</div><div class="lv-num">${num}</div><div class="lv-sub">${esc(sub)}</div></div>`;
- document.body.appendChild(o);
- const close=()=>{if(!o.isConnected||o.classList.contains("out"))return;o.classList.add("out");setTimeout(()=>o.remove(),350)};
- o.addEventListener("pointerdown",close);setTimeout(close,kind==="level"?3400:4500);
-}
+    document.body.appendChild(o);
+    const close = () => {
+      if (!o.isConnected || o.classList.contains("out")) return;
+      o.classList.add("out");
+      setTimeout(() => o.remove(), 350);
+    };
+    o.addEventListener("pointerdown", close);
+    setTimeout(close, kind === "level" ? 3400 : 4500);
+  }
 
-// ── ostatní ──
-function say(text){
- try{if(!("speechSynthesis" in window))return toast("Prohlížeč neumí přehrávat řeč");
-  const u=new SpeechSynthesisUtterance(text);u.lang=LANG[S.lang].tts;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
-}
-let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
-function show(name){document.body.dataset.screen=name;window.scrollTo({top:0});if(name==="tiers")renderTiers();if(name==="dict")window.Dict&&Dict.render();if(name==="city"){document.body.dataset.tier="B";window.City&&City.render()}else applyTier()}
-function setLang(l){
- S.lang=l;save();window.langUI&&langUI();
- document.querySelectorAll(".langs button[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
- applyTier();
- const scr=document.body.dataset.screen;
- if(scr==="app")buildRound();else if(scr==="city"){document.body.dataset.tier="B";window.City&&City.render()}else renderTiers();
-}
-document.addEventListener("click",e=>{const b=e.target.closest(".langs button[data-l]");if(b&&b.dataset.l!==S.lang)setLang(b.dataset.l)});
-// Z-79 výběr jazyka: úvodní stránka, první vstup do hry, menu a ⚙️ ve hře; postup je zvlášť pro každý jazyk (S.langs, S.city2), přepnutí nic nemaže
-const LNAME={en:{f:"🇬🇧",n:"Angličtina",adv:"anglicky",acc:"angličtinu"},es:{f:"🇪🇸",n:"Španělština",adv:"španělsky",acc:"španělštinu"}};
-function langUI(){const l=LNAME[S.lang]||LNAME.en,o=S.lang==="es"?"en":"es";
- document.querySelectorAll("[data-pick-lang]").forEach(b=>{const on=b.dataset.pickLang===S.lang&&!!S.langPicked;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
- const w=$("#hLw"),hs=$("#hSub");if(w)w.textContent=l.adv;if(hs)hs.textContent=hs.textContent.replace(/(angličtinu|španělštinu)/,l.acc);
- const m=$("#mLang");if(m)m.textContent=`Učím se: ${l.f} ${l.n} → přepnout na ${LNAME[o].f} ${LNAME[o].n}`}
-function pickLang(l){S.langPicked=1;if(l!==S.lang)setLang(l);else save();langUI()}
-window.pickLang=pickLang;window.langUI=langUI;
-if(!S.langPicked&&(Object.keys(S.langs||{}).length||Object.keys(S.city2||{}).length))S.langPicked=1;
-document.addEventListener("click",e=>{const b=e.target.closest("[data-pick-lang]");if(b&&!b.closest("#cityBody"))pickLang(b.dataset.pickLang)});
-$("#mLang").addEventListener("click",()=>{const o=S.lang==="es"?"en":"es";if(window.City&&City.switchLang&&document.body.dataset.screen==="city"){$("#menu").hidden=true;City.switchLang(o)}else pickLang(o)});
-langUI();
-$("#toTiers").addEventListener("click",()=>{S.seen=true;save();show("tiers")});
-$("#backApp").addEventListener("click",()=>{show("app");if(!round.length)buildRound()});
-$("#badge").addEventListener("click",()=>show("tiers"));
-$("#shuffle").addEventListener("click",()=>{buildRound();toast("Zamícháno, nové kolo")});
-$("#addMore").addEventListener("click",()=>levelUp(false));
-$("#dev").addEventListener("keydown",e=>{
- if(e.key!=="Enter")return;
- const n=Math.round(+e.target.value);
- if(!(n>=1&&n<=MAXLV))return toast(`Zadej číslo 1–${MAXLV}`);
- const l=L();l.level=n;l.view=null;l.allDone=false;save();e.target.value="";e.target.blur();
- applyTier();buildRound();toast(`Skok na ${TIERS[curT()].k} · level ${subOf(n)}`);
-});
-let armed=false;
-$("#menuBtn").addEventListener("click",()=>{
- armed=false;update();
- $("#progressAll").innerHTML=[["f","Fráze",""],["w","Slovník","w_"]].map(([m,n,pre])=>`<b>${n}:</b> `+Object.keys(LANG).map(k=>{const lv=(S.langs[pre+k]||{level:1}).level;return `${LANG[k].name} ${TIERS[tierOf(lv)].k} · ${subOf(lv)}`}).join(" · ")).join("<br>");
- const bad=range(0,unlocked()).filter(i=>errs(i)>0).sort((a,b)=>errs(b)-errs(a)||stat(b).w-stat(a).w).slice(0,6);
- $("#stats").innerHTML=`<p style="margin-bottom:6px"><b>Nejčastější chyby (${isW()?"slovník":"fráze"}, ${LANG[S.lang].name}, posledních ${HIST} odpovědí)</b></p>`+(bad.length?`<ul>${bad.map(i=>`<li>${esc(P[i].cs)} · ${errs(i)}/${stat(i).h.length} chyb</li>`).join("")}</ul>`:`<p>Zatím žádné, jen tak dál.</p>`);
- $("#menu").hidden=false;{const sb=$("#mSnd");if(sb&&window.SND)sb.textContent=SND.on?"🔊 Zvuk: zapnutý":"🔇 Zvuk: vypnutý"}
-});
-$("#closeMenu").addEventListener("click",()=>$("#menu").hidden=true);
-$("#menu").addEventListener("click",e=>{if(e.target.id==="menu")$("#menu").hidden=true});
-$("#mDict").addEventListener("click",()=>{$("#menu").hidden=true;show("dict")});
-// Z-76 přepínač zvuku i v menu (nastavení)
-{const sb=$("#mSnd"),lab=()=>{sb.textContent=window.SND&&SND.on?"🔊 Zvuk: zapnutý":"🔇 Zvuk: vypnutý"};lab();sb.addEventListener("click",()=>{if(window.SND){SND.set(!SND.on);lab()}});}
-$("#mTiers").addEventListener("click",()=>{$("#menu").hidden=true;show("tiers")});
-$("#mIntro").addEventListener("click",()=>{$("#menu").hidden=true;show("intro")});
-$("#mCity").addEventListener("click",()=>{$("#menu").hidden=true;show("city")});
-$("#toCity").addEventListener("click",()=>show("city"));
-$("#hPlay").addEventListener("click",()=>show("city"));
-$("#hTrainer").addEventListener("click",()=>{if(S.started){show("app");if(!round.length)buildRound()}else show(S.seen?"tiers":"intro")});
-$("#hDict").addEventListener("click",()=>{window.dictFrom="home";show("dict")});
-$("#hHow").addEventListener("click",()=>$("#hHowSec").scrollIntoView({behavior:"smooth"}));
-$("#mHome").addEventListener("click",()=>{$("#menu").hidden=true;show("home")});
-$("#cBack").addEventListener("click",()=>show("home"));
-window.showScreen=()=>{if(window.dictFrom==="home"){window.dictFrom="";return show("home")}if(S.started){show("app");if(!round.length)buildRound()}else show("tiers")};
-window.APP={get S(){return S},save,toast,esc,norm,noAcc,say:t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=LANG[S.lang].tts;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},CRIT,SPK};
-$("#reset").addEventListener("click",e=>{
- if(!armed){armed=true;e.target.textContent="Opravdu? Klepni znovu";return}
- delete S.langs[K()];save();$("#menu").hidden=true;applyTier();buildRound();toast("Postup resetován");
-});
+  // ── ostatní ──
+  function say(text) {
+    try {
+      if (!("speechSynthesis" in window)) return toast("Prohlížeč neumí přehrávat řeč");
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = LANG[S.lang].tts;
+      u.rate = 0.9;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  let tt;
+  function toast(m) {
+    const t = $("#toast");
+    t.textContent = m;
+    t.classList.add("on");
+    clearTimeout(tt);
+    tt = setTimeout(() => t.classList.remove("on"), 2200);
+  }
+  function show(name) {
+    document.body.dataset.screen = name;
+    window.scrollTo({ top: 0 });
+    if (name === "tiers") renderTiers();
+    if (name === "dict") window.Dict && Dict.render();
+    if (name === "city") {
+      document.body.dataset.tier = "B";
+      window.City && City.render();
+    } else applyTier();
+  }
+  function setLang(l) {
+    S.lang = l;
+    save();
+    window.langUI && langUI();
+    document
+      .querySelectorAll(".langs button[data-l]")
+      .forEach((b) => b.classList.toggle("on", b.dataset.l === l));
+    applyTier();
+    const scr = document.body.dataset.screen;
+    if (scr === "app") buildRound();
+    else if (scr === "city") {
+      document.body.dataset.tier = "B";
+      window.City && City.render();
+    } else renderTiers();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".langs button[data-l]");
+    if (b && b.dataset.l !== S.lang) setLang(b.dataset.l);
+  });
+  // Z-79 výběr jazyka: úvodní stránka, první vstup do hry, menu a ⚙️ ve hře; postup je zvlášť pro každý jazyk (S.langs, S.city2), přepnutí nic nemaže
+  const LNAME = {
+    en: { f: "🇬🇧", n: "Angličtina", adv: "anglicky", acc: "angličtinu" },
+    es: { f: "🇪🇸", n: "Španělština", adv: "španělsky", acc: "španělštinu" },
+  };
+  function langUI() {
+    const l = LNAME[S.lang] || LNAME.en,
+      o = S.lang === "es" ? "en" : "es";
+    document.querySelectorAll("[data-pick-lang]").forEach((b) => {
+      const on = b.dataset.pickLang === S.lang && !!S.langPicked;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    });
+    const w = $("#hLw"),
+      hs = $("#hSub");
+    if (w) w.textContent = l.adv;
+    if (hs) hs.textContent = hs.textContent.replace(/(angličtinu|španělštinu)/, l.acc);
+    const m = $("#mLang");
+    if (m) m.textContent = `Učím se: ${l.f} ${l.n} → přepnout na ${LNAME[o].f} ${LNAME[o].n}`;
+  }
+  function pickLang(l) {
+    S.langPicked = 1;
+    if (l !== S.lang) setLang(l);
+    else save();
+    langUI();
+  }
+  window.pickLang = pickLang;
+  window.langUI = langUI;
+  if (!S.langPicked && (Object.keys(S.langs || {}).length || Object.keys(S.city2 || {}).length))
+    S.langPicked = 1;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick-lang]");
+    if (b && !b.closest("#cityBody")) pickLang(b.dataset.pickLang);
+  });
+  $("#mLang").addEventListener("click", () => {
+    const o = S.lang === "es" ? "en" : "es";
+    if (window.City && City.switchLang && document.body.dataset.screen === "city") {
+      $("#menu").hidden = true;
+      City.switchLang(o);
+    } else pickLang(o);
+  });
+  langUI();
+  $("#toTiers").addEventListener("click", () => {
+    S.seen = true;
+    save();
+    show("tiers");
+  });
+  $("#backApp").addEventListener("click", () => {
+    show("app");
+    if (!round.length) buildRound();
+  });
+  $("#badge").addEventListener("click", () => show("tiers"));
+  $("#shuffle").addEventListener("click", () => {
+    buildRound();
+    toast("Zamícháno, nové kolo");
+  });
+  $("#addMore").addEventListener("click", () => levelUp(false));
+  $("#dev").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const n = Math.round(+e.target.value);
+    if (!(n >= 1 && n <= MAXLV)) return toast(`Zadej číslo 1–${MAXLV}`);
+    const l = L();
+    l.level = n;
+    l.view = null;
+    l.allDone = false;
+    save();
+    e.target.value = "";
+    e.target.blur();
+    applyTier();
+    buildRound();
+    toast(`Skok na ${TIERS[curT()].k} · level ${subOf(n)}`);
+  });
+  let armed = false;
+  $("#menuBtn").addEventListener("click", () => {
+    armed = false;
+    update();
+    $("#progressAll").innerHTML = [
+      ["f", "Fráze", ""],
+      ["w", "Slovník", "w_"],
+    ]
+      .map(
+        ([m, n, pre]) =>
+          `<b>${n}:</b> ` +
+          Object.keys(LANG)
+            .map((k) => {
+              const lv = (S.langs[pre + k] || { level: 1 }).level;
+              return `${LANG[k].name} ${TIERS[tierOf(lv)].k} · ${subOf(lv)}`;
+            })
+            .join(" · "),
+      )
+      .join("<br>");
+    const bad = range(0, unlocked())
+      .filter((i) => errs(i) > 0)
+      .sort((a, b) => errs(b) - errs(a) || stat(b).w - stat(a).w)
+      .slice(0, 6);
+    $("#stats").innerHTML =
+      `<p style="margin-bottom:6px"><b>Nejčastější chyby (${isW() ? "slovník" : "fráze"}, ${LANG[S.lang].name}, posledních ${HIST} odpovědí)</b></p>` +
+      (bad.length
+        ? `<ul>${bad.map((i) => `<li>${esc(P[i].cs)} · ${errs(i)}/${stat(i).h.length} chyb</li>`).join("")}</ul>`
+        : `<p>Zatím žádné, jen tak dál.</p>`);
+    $("#menu").hidden = false;
+    {
+      const sb = $("#mSnd");
+      if (sb && window.SND) sb.textContent = SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý";
+    }
+  });
+  $("#closeMenu").addEventListener("click", () => ($("#menu").hidden = true));
+  $("#menu").addEventListener("click", (e) => {
+    if (e.target.id === "menu") $("#menu").hidden = true;
+  });
+  $("#mDict").addEventListener("click", () => {
+    $("#menu").hidden = true;
+    show("dict");
+  });
+  // Z-76 přepínač zvuku i v menu (nastavení)
+  {
+    const sb = $("#mSnd"),
+      lab = () => {
+        sb.textContent = window.SND && SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý";
+      };
+    lab();
+    sb.addEventListener("click", () => {
+      if (window.SND) {
+        SND.set(!SND.on);
+        lab();
+      }
+    });
+  }
+  $("#mTiers").addEventListener("click", () => {
+    $("#menu").hidden = true;
+    show("tiers");
+  });
+  $("#mIntro").addEventListener("click", () => {
+    $("#menu").hidden = true;
+    show("intro");
+  });
+  $("#mCity").addEventListener("click", () => {
+    $("#menu").hidden = true;
+    show("city");
+  });
+  $("#toCity").addEventListener("click", () => show("city"));
+  $("#hPlay").addEventListener("click", () => show("city"));
+  $("#hTrainer").addEventListener("click", () => {
+    if (S.started) {
+      show("app");
+      if (!round.length) buildRound();
+    } else show(S.seen ? "tiers" : "intro");
+  });
+  $("#hDict").addEventListener("click", () => {
+    window.dictFrom = "home";
+    show("dict");
+  });
+  $("#hHow").addEventListener("click", () => $("#hHowSec").scrollIntoView({ behavior: "smooth" }));
+  $("#mHome").addEventListener("click", () => {
+    $("#menu").hidden = true;
+    show("home");
+  });
+  $("#cBack").addEventListener("click", () => show("home"));
+  window.showScreen = () => {
+    if (window.dictFrom === "home") {
+      window.dictFrom = "";
+      return show("home");
+    }
+    if (S.started) {
+      show("app");
+      if (!round.length) buildRound();
+    } else show("tiers");
+  };
+  window.APP = {
+    get S() {
+      return S;
+    },
+    save,
+    toast,
+    esc,
+    norm,
+    noAcc,
+    say: (t) => {
+      try {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = LANG[S.lang].tts;
+        u.rate = 0.9;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    },
+    CRIT,
+    SPK,
+  };
+  $("#reset").addEventListener("click", (e) => {
+    if (!armed) {
+      armed = true;
+      e.target.textContent = "Opravdu? Klepni znovu";
+      return;
+    }
+    delete S.langs[K()];
+    save();
+    $("#menu").hidden = true;
+    applyTier();
+    buildRound();
+    toast("Postup resetován");
+  });
 
-// ── start ──
-document.querySelectorAll(".langs button[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===S.lang));
-document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
-document.body.classList.toggle("dict",isW());
-applyTier();
-show("home");
+  // ── start ──
+  document
+    .querySelectorAll(".langs button[data-l]")
+    .forEach((b) => b.classList.toggle("on", b.dataset.l === S.lang));
+  document
+    .querySelectorAll(".modes button")
+    .forEach((b) => b.classList.toggle("on", b.dataset.m === S.mode));
+  document.body.classList.toggle("dict", isW());
+  applyTier();
+  show("home");
 
-// ── zpět: swipe doprava a systémové tlačítko zpět ──
-function goBack(){
- if(!$("#menu").hidden){$("#menu").hidden=true;return true}
- const m=$("#cmodal");if(m&&!m.hidden){const c=m.querySelector("[data-close]");if(c){c.click();return true}return false}
- const scr=document.body.dataset.screen;
- if(scr==="city"){const b=document.querySelector('#cityBody .thead .ib:first-child');if(b){b.click();return true}show("home");return true}
- if(scr==="dict"){const d=$("#dClose");if(d){d.click();return true}}
- if(scr!=="home"){show("home");return true}
- return false}
-history.replaceState({app:1},"");history.pushState({app:2},"");
-addEventListener("popstate",()=>{if(goBack())history.pushState({app:2},"")});
-let SW=null;
-addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||t.target.closest("input,textarea,.car,.dtray,.tray,[data-bdrag],.chipl,.dchip,svg.map,.blist,.mapscroll"))return SW=null;SW={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
-addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
+  // ── zpět: swipe doprava a systémové tlačítko zpět ──
+  function goBack() {
+    if (!$("#menu").hidden) {
+      $("#menu").hidden = true;
+      return true;
+    }
+    const m = $("#cmodal");
+    if (m && !m.hidden) {
+      const c = m.querySelector("[data-close]");
+      if (c) {
+        c.click();
+        return true;
+      }
+      return false;
+    }
+    const scr = document.body.dataset.screen;
+    if (scr === "city") {
+      const b = document.querySelector("#cityBody .thead .ib:first-child");
+      if (b) {
+        b.click();
+        return true;
+      }
+      show("home");
+      return true;
+    }
+    if (scr === "dict") {
+      const d = $("#dClose");
+      if (d) {
+        d.click();
+        return true;
+      }
+    }
+    if (scr !== "home") {
+      show("home");
+      return true;
+    }
+    return false;
+  }
+  history.replaceState({ app: 1 }, "");
+  history.pushState({ app: 2 }, "");
+  addEventListener("popstate", () => {
+    if (goBack()) history.pushState({ app: 2 }, "");
+  });
+  let SW = null;
+  addEventListener(
+    "touchstart",
+    (e) => {
+      const t = e.touches[0];
+      if (
+        e.touches.length !== 1 ||
+        t.target.closest(
+          "input,textarea,.car,.dtray,.tray,[data-bdrag],.chipl,.dchip,svg.map,.blist,.mapscroll",
+        )
+      )
+        return (SW = null);
+      SW = { x: t.clientX, y: t.clientY, t: Date.now() };
+    },
+    { passive: true },
+  );
+  addEventListener(
+    "touchend",
+    (e) => {
+      if (!SW) return;
+      const t = e.changedTouches[0],
+        dx = t.clientX - SW.x,
+        dy = Math.abs(t.clientY - SW.y),
+        dt = Date.now() - SW.t;
+      SW = null;
+      if (dx > 90 && dy < 50 && dt < 600) goBack();
+    },
+    { passive: true },
+  );
 }
 </script>
 <script src="sound.js?v=12012116"></script>
