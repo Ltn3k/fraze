@@ -2,39 +2,9 @@
 // Nic nehraje, dokud hráč poprvé neklepne. Přepínač 🔊/🔇 se ukládá v localStorage („snd“).
 window.SND = (() => {
   const VOL = 0.45;
-  const FILES = {
-    correct: "ui-correct",
-    wrong: "ui-wrong",
-    match: "ui-match",
-    flip: "ui-flip",
-    win: "ui-win",
-    fanfare: "ui-fanfare",
-    level: "ui-level",
-    coin: "ui-coin",
-    chest: "ui-chest",
-    build: "ui-build",
-    harvest: "ui-harvest",
-    sow: "ui-sow",
-  };
-  const ANIMALS = new Set(
-    "bear bee bird camel cat cow crocodile deer dog dolphin duck eagle elephant flamingo fly fox frog giraffe gorilla hedgehog hen hippo horse kangaroo lion monkey owl parrot penguin pig rabbit rhino seal sheep snake squirrel tiger whale wolf zebra".split(
-      " ",
-    ),
-  );
-  const ALIAS = {
-    polarbear: "bear",
-    "polar bear": "bear",
-    tortoise: null,
-    turtle: null,
-    chicken: "hen",
-    puppy: "dog",
-    kitten: "cat",
-    ant: "bee",
-    butterfly: null,
-    ladybird: null,
-    spider: null,
-    lizard: null,
-  };
+  const FILES = SOUND_FILES,
+    ANIMALS = SOUND_ANIMALS,
+    ALIAS = SOUND_ALIAS;
   let ctx = null,
     unlocked = false,
     on = true;
