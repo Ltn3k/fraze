@@ -1,6 +1,6 @@
-Beta test 01. 12. 2026 20:31, verze 12011945, commit f478dce
+Beta test 01. 12. 2026 20:38, verze 12011945, commit f478dce
 
-Hra prošla všech 10 kapitol (en) bez JS chyb a kontrola osnovy hlásí 0 nálezů. Z 50 úkolů k ověření je 48 OK a 2 vracím (Z-91, Z-95). K tomu mám 14 nových nálezů, nejvážnější je useknutý text na textových kartičkách ve startovních slovech.
+Hra prošla všech 10 kapitol (en) bez JS chyb a kontrola osnovy hlásí 0 nálezů. Z 50 úkolů k ověření je 48 OK a 2 vracím (Z-91, Z-95). K tomu mám 16 nových nálezů, nejvážnější je useknutý text na textových kartičkách ve startovních slovech.
 
 ## Ověření úkolů
 - Z-26 – OK (fmt() jen celá čísla / „<1“, vylepšení s ×1.5 jsou vypnutá)
@@ -35,8 +35,8 @@ Hra prošla všech 10 kapitol (en) bez JS chyb a kontrola osnovy hlásí 0 nále
 - Z-75 – OK
 - Z-76 – OK
 - Z-77 – OK (emoji.md: nic)
-- Z-78 – OK (typing.md: jméno, zoo, karta, nákup, sklizeň ✅)
-- Z-79 – OK
+- Z-78 – OK (jméno, psaní v zoo, karta zvířete, nákup a sklizeň: na 390×844 → 390×360 i 360×740 → 360×330 pole zůstane, má fokus, napsaný text je v něm a pole je vidět; slabina testu viz nález 15)
+- Z-79 – OK (volba EN/ES na úvodu i při prvním vstupu („Co se chceš učit?“). V ⚙️ Nastavení přepnutí en kap. 3 → es začne od kap. 1 „Capítulo 1: Yo y tú“ a zpět na en je pořád kap. 3)
 - Z-80 – OK (Kartičky → Poznej → Spoj → Doplň → Napiš; délka viz nález 5)
 - Z-81 – OK (karta „Jak se to tvoří“ se vzorem, shot 019)
 - Z-82 – OK
@@ -69,3 +69,5 @@ Hra prošla všech 10 kapitol (en) bez JS chyb a kontrola osnovy hlásí 0 nále
 12. Gramatická karta kap. 2 L3 (shot 019) – legenda „kdo · tvar · česky“ nesedí, modře je „Where“ a „The school“, ne „kdo“. – Legendu u otázek měnit na „otázka / co“.
 13. Testy (tests/playthrough.py:153) – stránka se otevírá bez isMobile, a tak hra kreslí mapu naležato (shoty mají pod mapou 500 px prázdna) a screenshoty neodpovídají telefonu. – Použít p.devices["Pixel 5"] nebo is_mobile=True. Průchod navíc testuje jen en, es by měl běžet taky.
 14. Konzole v testu – „ERR_TUNNEL_CONNECTION_FAILED“ je načítání Google Fonts v sandboxu, ve hře to chybou není. – Písmo dát lokálně (img/fonts), ať hra funguje i offline.
+15. tests/typing_check.py:71 – otevřené okno se hledá přes `offsetParent`, ale #cmodal je position:fixed, takže offsetParent je vždy null. Test proto okno průvodce nezavře a „jméno“ píše pod průvodcem (screenshot ukazuje „Vítej ve hře“ přes pole), a přesto hlásí ✅. – Viditelnost zjišťovat přes `!m.hidden && getComputedStyle(m).display!=='none'` a test spouštět i na 360×740.
+16. Načtení uloženého stavu (city.js, migrace) – stav bez `slots` / `b` (např. ručně upravený nebo hodně starý) skončí chybou „Cannot read properties of undefined (reading 'shop')“ a hra je jen prázdná zelená obrazovka. – Při načtení doplnit chybějící objekty výchozími hodnotami, aby hra nikdy nespadla na prázdnou obrazovku.
