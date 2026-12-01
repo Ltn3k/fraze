@@ -38,7 +38,8 @@ JS = r"""() => {
    sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0], tip: (l.tip && l.tip.en) || ""})), qa: []}));
  if (D.ZA) [...D.ZA, ...(D.FA || [])].forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: D.ROW_CH ? D.ROW_CH[i] : [1,3,4,5,6,8,10][i], t: a.en1,
    words: [a.en1, a.en, ...(r.kw || [])], sents: [{cs: r.cs, en: r.en, tip: ""}], qa: []})));
- return {main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}};
+ const chwords = {}; if (D.chWords) for (let ch = 1; ch <= D.CHS.length; ch++) chwords[ch] = D.chWords(ch).map(x => x.w[0]);
+ return {main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}, chwords};
 }"""
 
 IRR = {"men": "man", "women": "woman", "children": "child", "feet": "foot", "teeth": "tooth",
@@ -281,6 +282,28 @@ async def main():
     k = set()
     for w in D.get("starter", []):
         add(k, w)
+    k0 = set(k)
+    # Z-93 členy (a / an / the) a věty až po probrání: kap. 1 před levelem „art“ jen holá slova
+    ART = {"a", "an", "the"}
+    has_art = lambda t: any(x.lower() in ART for x in toks(t))
+    is_sent = lambda t: len(toks(t)) >= 3 or bool(re.search(r"[.?!]\s*$", t.strip()))
+    ch1 = main_by_ch.get(1, [])
+    art_i = next((i for i, l in enumerate(ch1) if l["type"] == "p"), 0)
+    be_i = next((i for i, l in enumerate(ch1) if l["type"] == "s"), len(ch1))
+    for i, l in enumerate(ch1[:art_i]):
+        for it in l["items"]:
+            if has_art(it["en"]):
+                issues.append(("pořadí", f"kap. 1 · L{l['li']} {l['t']} (před členy)", it["en"], it["cs"], ["člen"]))
+    for w in D.get("starter", []):
+        if has_art(w) or is_sent(w):
+            issues.append(("pořadí", "startovní slova", w, "", ["člen nebo věta"]))
+    for w in D.get("chwords", {}).get("1", []):
+        if has_art(w):
+            issues.append(("pořadí", "Slova kapitoly 1 (před členy)", w, "", ["člen"]))
+    for chs, ws in D.get("chwords", {}).items():
+        for w in ws:
+            if is_sent(w):
+                issues.append(("pořadí", f"Slova kapitoly {chs}", w, "", ["věta místo slova"]))
     for ch in range(1, D["nch"] + 1):
         for r in D.get("chw", {}).get(str(ch), []):
             add(k, r[0])
@@ -289,14 +312,22 @@ async def main():
                 for it in l["items"]:
                     add(k, it["en"])
                     add(k, it.get("all", ""))
-        allowed = k | known_b.get(ch - 2, set())
+        # Z-93 pořadí uvnitř kapitoly: věta smí použít slova slovních levelů jen PŘED sebou (level po levelu)
+        kk = set(k0)
+        for r in D.get("chw", {}).get(str(ch), []):
+            add(kk, r[0])
         for l in main_by_ch.get(ch, []):
             if l["type"] != "s":
+                for it in l["items"]:
+                    add(kk, it["en"])
+                    add(kk, it.get("all", ""))
                 continue
+            allowed = kk | known_b.get(ch - 2, set())
             for it in l["items"]:
                 bad = [t for t in unknown(allowed, it["en"])]
                 if bad:
                     issues.append(("hlavní", f"kap. {ch} · L{l['li']} {l['t']}", it["en"], it["cs"], bad))
+        k0 = set(k)
     # budovy
     for x in sorted(D["bld"], key=lambda x: (x["gate"], x["b"], x["i"])):
         g = x["gate"]

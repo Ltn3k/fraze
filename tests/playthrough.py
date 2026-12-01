@@ -203,7 +203,7 @@ async def run(args):
                 await snap(pg, f"stavění {st['pick']}", force=True)
                 await drag_building(pg)
                 await close_modals(pg)
-                if await pg.evaluate("()=>window.CityDebug.pick()"):
+                if await pg.evaluate("()=>window.CityDebug.pick()") == st["pick"]:  # po kap. 2 se otevírají dvě budovy (Z-90)
                     problems.append("Stavění přetažením se nepovedlo, použito klepnutí na parcelu")
                     await pg.evaluate("()=>document.querySelector('#cityBody .drop')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
                     await pg.wait_for_timeout(400)

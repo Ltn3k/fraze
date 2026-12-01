@@ -194,6 +194,8 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 **Grafika kartiček:** zvířata (24 ze zoo + kráva, ovce, slepice) a plodiny ve stylu farmy a zoo, generované jako mřížka 3×3 a rozřezané na jednotlivé obrázky v `img/cards/`.
 
 ## Poznámky k osnově
+- **Pravidlo posloupnosti (Z-93, závazné, hlídá `tests/curriculum_check.py`):** kapitola 1 před levelem členů (L2 „A and the“) ukazuje jen holá slova bez a / an / the (startovní slova, Slova kapitoly, kartičky). Věty až od lekce s „be“ (kap. 1 L4). Příběh kapitoly 1 je jen česky. Věty hlavní budovy se kontrolují level po levelu: smí použít jen startovní slova, Slova kapitoly (včetně pomocných slov CHW), slova slovních levelů **před** sebou, dřívější kapitoly a budovy podle bran. Kontrola hlídá i startovní slova a Slova kapitoly (žádný člen v kap. 1, žádné celé věty).
+- **Brány budov (Z-90, 1. 12.):** mazlíček (odměna za kap. 1, pes / kočka) a jeho L1 po kap. 1, L2 po kap. 2; zoo a trh po kap. 2; farma po kap. 3; obchod po kap. 5. Kapitola 1 = úkoly hlavní budovy + 1. level postavy (seznámení Z-91).
 - **A2:** minulý čas was/were (vyřazen z kap. 10 A1).
 - **Obrázky jednoznačně:** barva se ukazuje jen barevným puntíkem, nikdy předmětem (zelené jablko svádí k „apple“). Abstraktní slova do obrázkových her nepatří.
 - **have / have got:** v A1 se učí jen *have* a *have got* se uznává jako správná varianta. V A2 přidat krátkou zmínku: „Britové často říkají *I've got* = *I have*“ (otázka *Have you got…?*, zápor *I haven't got…*), ať ho hráč pozná.
