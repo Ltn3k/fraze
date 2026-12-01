@@ -6,7 +6,8 @@ pomocí vývojářského režimu postupuje hrou: hlavní budova, budovy, stavěn
 (přetažení na mapu), mazlíček, testy kapitol. Ukládá screenshoty každé nové
 obrazovky a hlídá chyby.
 
-Výstup: tests/out/playthrough.md + tests/out/shots/*.png
+Výstup: tests/out/playthrough.md + tests/out/shots/*.png (en, Pixel 5); jiný jazyk / zařízení: playthrough-<lang>-<device>.md
+Spuštění: python3 tests/playthrough.py [--lang en|es] [--device pixel5|small] [--chapters N]
 Spuštění: python3 tests/playthrough.py [--chapters 10] [--lang en|es]
 """
 import argparse, asyncio, json, os, re, time
@@ -142,7 +143,11 @@ async def do_building(pg, k):
 
 
 async def run(args):
+    global SHOTS
     LANG[0] = args.lang
+    # Z-101 výstup zvlášť pro jazyk a zařízení (default: en + Pixel 5 = tests/out/playthrough.md)
+    suf = "" if (args.lang == "en" and args.device == "pixel5") else f"-{args.lang}-{args.device}"
+    SHOTS = os.path.join(OUT, "shots" + suf)
     os.makedirs(SHOTS, exist_ok=True)
     for f in os.listdir(SHOTS):
         os.remove(os.path.join(SHOTS, f))
@@ -150,7 +155,11 @@ async def run(args):
     t0 = time.time()
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True)
+        # Z-101 skutečný telefon: Pixel 5 (393×851, isMobile, dotyk) nebo malý telefon 360×740
+        dev = dict(p.devices["Pixel 5"]) if args.device == "pixel5" else {**p.devices["Pixel 5"], "viewport": {"width": 360, "height": 740}, "screen": {"width": 360, "height": 740}}
+        dev.pop("default_browser_type", None)
+        ctx = await b.new_context(**dev)
+        pg = await ctx.new_page()
         pg.on("pageerror", lambda e: problems.append(f"JS chyba: {e}"))
         pg.on("console", lambda m: m.type == "error" and problems.append(f"Konzole: {m.text[:200]}"))
         await pg.goto(url)
@@ -286,14 +295,16 @@ async def run(args):
             await pd.wait_for_timeout(300)
         await b.close()
 
-    rep = ["# Průchod hrou", "", f"Jazyk: {args.lang} · kapitol: {args.chapters} · čas: {int(time.time()-t0)} s · screenshotů: {shot_n}", "",
+    rep = ["# Průchod hrou", "", f"Jazyk: {args.lang} · zařízení: {args.device} · kapitol: {args.chapters} · čas: {int(time.time()-t0)} s · screenshotů: {shot_n}", "",
            "## Problémy", ""] + ([f"- {p}" for p in dict.fromkeys(problems)] or ["- žádné automaticky zjištěné"]) + ["", "## Průběh", ""] + log
-    open(os.path.join(OUT, "playthrough.md"), "w").write("\n".join(rep) + "\n")
-    print(f"\nProblémy: {len(set(problems))} → {os.path.join(OUT, 'playthrough.md')}")
+    fn = os.path.join(OUT, f"playthrough{suf}.md")
+    open(fn, "w").write("\n".join(rep) + "\n")
+    print(f"\nProblémy: {len(set(problems))} → {fn}")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--chapters", type=int, default=10)
-    ap.add_argument("--lang", default="en")
+    ap.add_argument("--lang", default="en", choices=["en", "es"])
+    ap.add_argument("--device", default="pixel5", choices=["pixel5", "small"], help="pixel5 = Pixel 5, small = 360×740")
     asyncio.run(run(ap.parse_args()))
