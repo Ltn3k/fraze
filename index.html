@@ -861,8 +861,16 @@ body.lfs{overflow:hidden}
 .thead .ib.ico{background:none;border:0;padding:0}.thead .hbk{width:36px;height:36px}
 .gbtn .uic{width:22px;height:22px}
 body.devon .learnfs{top:42px}
-.buildhint img.e{width:48px;height:48px;border-radius:12px;flex:none}.hico{width:22px;height:22px;vertical-align:middle;border-radius:6px}
+.buildhint img.e{width:48px;height:48px;border-radius:12px;flex:none}h2 .hico,.hico{display:inline-block!important;width:28px!important;height:28px!important;margin:0!important;vertical-align:-5px;border-radius:7px}
 svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
+/* ── Z-79 výběr jazyka ── */
+.lpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.lpick button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:700 18px var(--fh);cursor:pointer}
+.lpick button b{font-weight:800}
+.lpick button.on{border:3px solid var(--gold1);background:linear-gradient(180deg,rgba(242,214,117,.28),rgba(201,162,39,.18));box-shadow:0 0 0 3px rgba(242,214,117,.35)}
+.lpick.big{max-width:520px;margin:18px auto}.lpick.big button{min-height:96px;flex-direction:column;font-size:20px;background:var(--cream);color:var(--qink);border-color:#e6d9b8}.lpick.big button span{font-size:44px;line-height:1}
+.lpick.big button.on{border-color:var(--gold1)}
+.scene{overflow-x:clip}
 </style>
 </head>
 <body data-screen="home" data-tier="A">
@@ -871,8 +879,8 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 <section id="home" class="screen"><div class="hdark">
  <div class="hero">
   <span class="logo">🏡 Moje město</span>
-  <h1>Uč se anglicky <em>hrou</em></h1>
-  <p class="sub">Interaktivní hra, ve které se angličtinu učíš tak, že stavíš vlastní městečko. Každý dokončený level ti otevře další budovu, místnost nebo nová zvířata.</p>
+  <h1>Uč se <span id="hLw">anglicky</span> <em>hrou</em></h1>
+  <p class="sub" id="hSub">Interaktivní hra, ve které se angličtinu učíš tak, že stavíš vlastní městečko. Každý dokončený level ti otevře další budovu, místnost nebo nová zvířata.</p>
   <div class="shot">
    <div class="chip c1">🦁 <span>lion<small>lev</small></span></div>
    <div class="chip c2">✓ <span>Where is the dog?<small>Kde je pes?</small></span></div>
@@ -880,6 +888,7 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
   </div>
  </div>
  <div class="hcta wrap">
+  <div class="lpick" id="hLang" role="radiogroup" aria-label="Co se chceš učit"><button data-pick-lang="en" role="radio">🇬🇧 <b>Angličtina</b></button><button data-pick-lang="es" role="radio">🇪🇸 <b>Španělština</b></button></div>
   <button class="btn" id="hPlay">▶ Vstoupit do hry</button>
   <div class="alt"><button id="hTrainer">Frázový trenér</button><button id="hDict">Slovník</button><button id="hHow">Jak to funguje</button></div>
  </div></div>
@@ -951,9 +960,9 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 11302030</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 12010841</small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
- <div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><button class="btn ghost" id="mSnd">🔊 Zvuk: zapnutý</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
+ <button class="btn ghost wide" id="mLang" style="width:100%;margin-bottom:8px">Učím se: 🇬🇧</button><div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><button class="btn ghost" id="mSnd">🔊 Zvuk: zapnutý</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
  <p id="progressAll"></p>
  <div id="stats"></div>
@@ -969,8 +978,8 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=11302030"></script>
-<script src="words.js?v=11302030"></script>
+<script src="data.js?v=12010841"></script>
+<script src="words.js?v=12010841"></script>
 <script>
 {
 // ── data ──
@@ -1282,13 +1291,25 @@ function say(text){
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
 function show(name){document.body.dataset.screen=name;window.scrollTo({top:0});if(name==="tiers")renderTiers();if(name==="dict")window.Dict&&Dict.render();if(name==="city"){document.body.dataset.tier="B";window.City&&City.render()}else applyTier()}
 function setLang(l){
- S.lang=l;save();
+ S.lang=l;save();window.langUI&&langUI();
  document.querySelectorAll(".langs button[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
  applyTier();
  const scr=document.body.dataset.screen;
  if(scr==="app")buildRound();else if(scr==="city"){document.body.dataset.tier="B";window.City&&City.render()}else renderTiers();
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".langs button[data-l]");if(b&&b.dataset.l!==S.lang)setLang(b.dataset.l)});
+// Z-79 výběr jazyka: úvodní stránka, první vstup do hry, menu a ⚙️ ve hře; postup je zvlášť pro každý jazyk (S.langs, S.city2), přepnutí nic nemaže
+const LNAME={en:{f:"🇬🇧",n:"Angličtina",adv:"anglicky",acc:"angličtinu"},es:{f:"🇪🇸",n:"Španělština",adv:"španělsky",acc:"španělštinu"}};
+function langUI(){const l=LNAME[S.lang]||LNAME.en,o=S.lang==="es"?"en":"es";
+ document.querySelectorAll("[data-pick-lang]").forEach(b=>{const on=b.dataset.pickLang===S.lang&&!!S.langPicked;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+ const w=$("#hLw"),hs=$("#hSub");if(w)w.textContent=l.adv;if(hs)hs.textContent=hs.textContent.replace(/(angličtinu|španělštinu)/,l.acc);
+ const m=$("#mLang");if(m)m.textContent=`Učím se: ${l.f} ${l.n} → přepnout na ${LNAME[o].f} ${LNAME[o].n}`}
+function pickLang(l){S.langPicked=1;if(l!==S.lang)setLang(l);else save();langUI()}
+window.pickLang=pickLang;window.langUI=langUI;
+if(!S.langPicked&&(Object.keys(S.langs||{}).length||Object.keys(S.city2||{}).length))S.langPicked=1;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pick-lang]");if(b&&!b.closest("#cityBody"))pickLang(b.dataset.pickLang)});
+$("#mLang").addEventListener("click",()=>{const o=S.lang==="es"?"en":"es";if(window.City&&City.switchLang&&document.body.dataset.screen==="city"){$("#menu").hidden=true;City.switchLang(o)}else pickLang(o)});
+langUI();
 $("#toTiers").addEventListener("click",()=>{S.seen=true;save();show("tiers")});
 $("#backApp").addEventListener("click",()=>{show("app");if(!round.length)buildRound()});
 $("#badge").addEventListener("click",()=>show("tiers"));
@@ -1354,9 +1375,9 @@ addEventListener("touchstart",e=>{const t=e.touches[0];if(e.touches.length!==1||
 addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=Math.abs(t.clientY-SW.y),dt=Date.now()-SW.t;SW=null;if(dx>90&&dy<50&&dt<600)goBack()},{passive:true});
 }
 </script>
-<script src="sound.js?v=11302030"></script>
-<script src="curriculum.js?v=11302030"></script>
-<script src="city.js?v=11302030"></script>
-<script src="dict.js?v=11302030"></script>
+<script src="sound.js?v=12010841"></script>
+<script src="curriculum.js?v=12010841"></script>
+<script src="city.js?v=12010841"></script>
+<script src="dict.js?v=12010841"></script>
 </body>
 </html>

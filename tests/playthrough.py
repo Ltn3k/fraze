@@ -162,6 +162,12 @@ async def run(args):
         await pg.click("#hPlay")
         await pg.wait_for_timeout(600)
         await close_modals(pg, "průvodce")
+        if await pg.locator("[data-cpick]").count():  # Z-79 první vstup: výběr jazyka
+            await snap(pg, "výběr jazyka")
+            await pg.click(f'[data-cpick="{args.lang}"]')
+            await pg.wait_for_timeout(400)
+        else:
+            problems.append("Z-79: při prvním vstupu do hry chybí výběr jazyka")
         await snap(pg, "zadání jména")
         if await pg.locator("#avName").count():
             await pg.fill("#avName", "Tester")
