@@ -38,7 +38,7 @@ JS = r"""() => {
    sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0], tip: (l.tip && l.tip.en) || ""})), qa: []}));
  if (D.ZA) [...D.ZA, ...(D.FA || [])].forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: D.ROW_CH ? D.ROW_CH[i] : [1,3,4,5,6,8,10][i], t: a.en1,
    words: [a.en1, a.en, ...(r.kw || [])], sents: [{cs: r.cs, en: r.en, tip: ""}], qa: []})));
- return {main, bld, nch: D.CHS.length};
+ return {main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}};
 }"""
 
 IRR = {"men": "man", "women": "woman", "children": "child", "feet": "foot", "teeth": "tooth",
@@ -275,24 +275,28 @@ async def main():
         known_b[g] = set(kb)
 
     issues = []
-    # hlavní budova
+    # hlavní budova (Z-86): věty kapitoly smí používat jen slova ze startovního balíčku (Z-85),
+    # ze „Slov kapitoly“ (slovní levely kapitoly + pomocná slova CHW) a z dřívějších kapitol a budov.
+    # Slova jen z tipu nebo z jiné věty už nestačí.
     k = set()
+    for w in D.get("starter", []):
+        add(k, w)
     for ch in range(1, D["nch"] + 1):
+        for r in D.get("chw", {}).get(str(ch), []):
+            add(k, r[0])
         for l in main_by_ch.get(ch, []):
-            allowed = k | known_b.get(ch - 2, set())
-            add(allowed, l.get("tip", ""))  # gramatika vysvětlená v tipu levelu
             if l["type"] != "s":
                 for it in l["items"]:
                     add(k, it["en"])
                     add(k, it.get("all", ""))
+        allowed = k | known_b.get(ch - 2, set())
+        for l in main_by_ch.get(ch, []):
+            if l["type"] != "s":
                 continue
-            lv_words = set()
             for it in l["items"]:
                 bad = [t for t in unknown(allowed, it["en"])]
                 if bad:
                     issues.append(("hlavní", f"kap. {ch} · L{l['li']} {l['t']}", it["en"], it["cs"], bad))
-                add(lv_words, it["en"])
-            k |= lv_words
     # budovy
     for x in sorted(D["bld"], key=lambda x: (x["gate"], x["b"], x["i"])):
         g = x["gate"]

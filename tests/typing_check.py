@@ -82,7 +82,7 @@ async def main():
         await pg.click("#hPlay")
         await pg.wait_for_timeout(800)
         # 2) psaní v levelu budovy (zoo L3, krok psaní)
-        await pg.evaluate("()=>{const c=window.CityDebug.state();c.tsel={zoo:2};c.qs={zoo3:{step:3}}}")
+        await pg.evaluate("()=>{const c=window.CityDebug.state();c.tsel={zoo:2};c.qs={zoo3:{step:3,ts:1}}}")
         await pg.evaluate("window.CityDebug.go('zoo')")
         await pg.wait_for_timeout(400)
         await pg.evaluate(CLICK, ".slab")
