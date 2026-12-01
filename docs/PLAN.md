@@ -3,6 +3,8 @@
 Živý dokument brainstormu. Schválené věci se převádějí na úkoly v `ZADANI.md`. Stav k 29. 11. 2026.
 
 ## Rozhodnuto
+- **Posloupnost je závazná (1. 12.):** nic se neukáže dřív, než se to probere. Slova holá bez členu do kap. 1 L2, věty až od lekce s „be“. Platí pro všechny texty, kroky, bubliny i seznámení.
+- **Začátek hry krok za krokem:** nejdřív jen hlavní budova, pak postava, kapitola 1 hotová až po obou, odměna = mazlíček (pes nebo kočka) před zoo.
 - **Nejdřív slova, pak věty (1. 12.):** startovní balíček ~30 slov před kapitolou 1 jen pro povědomí (bez psaní a bez zkoušení), každá kapitola začíná levelem „Slova kapitoly“, věty jen ze známých slov. Každé nové slovo hráč potká aspoň 8× v různých podobách, než se ověřuje.
 - **Vzhled aplikace (30. 11.):** tmavá zelená #1F4D3A + zlatá #C9A227/#F2D675 + krémová #FFF8EC, oranžová jen pro upozornění, font Baloo 2 / Nunito. Výrazné, čitelné, žádný šedý text na bílém. Budovy začínají na 2 ⭐, hvězdy se získávají prací.
 - **Hráč je pravděpodobně dítě (8–12 let):** vše co nejjednodušší, žádné složité herní mechaniky (zrušeno: střídání plodin, úrovně budov, výzdoba). Pole se po sklizni automaticky znovu oseje.
