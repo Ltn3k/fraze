@@ -3,6 +3,7 @@
 Živý dokument brainstormu. Schválené věci se převádějí na úkoly v `ZADANI.md`. Stav k 29. 11. 2026.
 
 ## Rozhodnuto
+- **Nejdřív slova, pak věty (1. 12.):** startovní balíček ~30 slov před kapitolou 1 jen pro povědomí (bez psaní a bez zkoušení), každá kapitola začíná levelem „Slova kapitoly“, věty jen ze známých slov. Každé nové slovo hráč potká aspoň 8× v různých podobách, než se ověřuje.
 - **Vzhled aplikace (30. 11.):** tmavá zelená #1F4D3A + zlatá #C9A227/#F2D675 + krémová #FFF8EC, oranžová jen pro upozornění, font Baloo 2 / Nunito. Výrazné, čitelné, žádný šedý text na bílém. Budovy začínají na 2 ⭐, hvězdy se získávají prací.
 - **Hráč je pravděpodobně dítě (8–12 let):** vše co nejjednodušší, žádné složité herní mechaniky (zrušeno: střídání plodin, úrovně budov, výzdoba). Pole se po sklizni automaticky znovu oseje.
 - **Jednotný vizuál:** všechny obrázky (lidé, mazlíčci, zvířata, hmyz, plodiny, nábytek, oblečení, části těla, ikony) ve stejném ručně malovaném stylu jako mapa, farma a zoo, v `img/cards/` na krémovém pozadí.
