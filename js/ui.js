@@ -1,0 +1,296 @@
+// Rozhraní: okno (modal), zadání slova (askWord), oslava, létající mince, bublina anglického slova, klávesnice na telefonu, nápověda podržením.
+
+// ── modální okno ──
+const modal = $("#cmodal"),
+  mbody = $("#cmodalBody");
+function openModal(html, bind, cls) {
+  mbody.innerHTML = html;
+  modal.className = cls || "";
+  modal.hidden = false;
+  if (bind) bind(mbody);
+}
+function closeModal() {
+  modal.hidden = true;
+  modal.className = "";
+  mbody.innerHTML = "";
+}
+modal.addEventListener("click", (e) => {
+  if (modal.classList.contains("lock") && !e.target.closest("[data-close]")) return;
+  if (e.target === modal || e.target.closest("[data-close]")) closeModal();
+});
+// Z-96 zamčené okno (výběr mazlíčka) nejde zavřít; askWord v něm schová tlačítko Zavřít
+new MutationObserver(() => {
+  if (modal.classList.contains("lock"))
+    mbody.querySelectorAll("[data-close]").forEach((b) => b.remove());
+}).observe(mbody, { childList: true, subtree: true });
+function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff }) {
+  let tries = 0;
+  openModal(
+    `${top}<h2>${title}</h2><p>${bi(writeIn())} <b class="ask">${esc(cs)}</b></p>
+<textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
+<p class="amsg"></p><div class="row2"><button class="btn ghost" data-close>${ui("close")}</button><button class="btn" id="aok">${okHtml || ui("ok")}</button></div>`,
+    (b) => {
+      const inp = b.querySelector(".ain"),
+        msg = b.querySelector(".amsg");
+      const go = () => {
+        const r = check(inp.value, answers, strip);
+        if (r.s === "ok" || r.s === "accent") {
+          r.bad = tries > 0;
+          if (!srsOff) SR.res(cs, answers, !r.bad);
+          onOk(r);
+        } else if (r.s !== "empty") {
+          tries++;
+          inp.classList.remove("shake");
+          void inp.offsetWidth;
+          (inp.classList.add("shake"), SND.play("wrong"));
+          msg.innerHTML = tries >= 2 ? `Správně: <b>${esc(answers[0])}</b>` : "Zkus to znovu.";
+        }
+      };
+      b.querySelector("#aok").onclick = go;
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          go();
+        }
+      });
+      setTimeout(() => inp.focus(), 50);
+    },
+  );
+}
+function info(title, text, btn = "close", then) {
+  openModal(
+    `<h2>${title}</h2><p>${text}</p><button class="btn wide" id="iok">${ui(btn)}</button>`,
+    (b) =>
+      (b.querySelector("#iok").onclick = () => {
+        closeModal();
+        then && then();
+      }),
+  );
+}
+// ── oslava ──
+const EXCL = { en: ["Nice!", "Awesome!", "Well done!"], es: ["¡Olé!", "¡Genial!", "¡Bravo!"] };
+function party(label, big, sub, art, ms = 4200) {
+  const old = $("#lvl");
+  if (old) old.remove();
+  const col = ["#ff5c8a", "#ffd23f", "#4cc26a", "#2b5bd7", "#ff8a3d", "#9b5cff"];
+  const conf = Array.from({ length: 50 }, () => {
+    const a = Math.random() * Math.PI * 2,
+      d = 120 + Math.random() * 180;
+    return `<i class="cf" style="--x:${(Math.cos(a) * d) | 0}px;--y:${(Math.sin(a) * d - 50) | 0}px;--r:${(Math.random() * 720 - 360) | 0}deg;background:${pick(col)};animation-delay:${(Math.random() * 0.2).toFixed(2)}s"></i>`;
+  }).join("");
+  const o = document.createElement("div");
+  o.id = "lvl";
+  o.innerHTML = `<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[L()]))}</div><div class="lv-crit">${art}</div><div class="lv-shadow"></div><div class="lv-label">${label}</div><div class="lv-num" style="font-size:clamp(34px,10vw,56px)">${big}</div><div class="lv-sub">${sub}</div></div>`;
+  document.body.appendChild(o);
+  return new Promise((res) => {
+    const close = () => {
+      if (!o.isConnected || o.classList.contains("out")) return;
+      o.classList.add("out");
+      setTimeout(() => {
+        o.remove();
+        res();
+      }, 350);
+    };
+    o.addEventListener("pointerdown", close);
+    setTimeout(close, ms);
+  });
+}
+function fly(el, text) {
+  const r = el.getBoundingClientRect(),
+    f = document.createElement("div");
+  f.className = "fly";
+  f.textContent = text;
+  f.style.left = r.left + r.width / 2 + "px";
+  f.style.top = r.top + "px";
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1100);
+  const pill = $("#cRes");
+  if (pill) {
+    pill.classList.remove("bump");
+    void pill.offsetWidth;
+    pill.classList.add("bump");
+  }
+}
+// ── Z-33: anglická slova v UI – poprvé bublina „🆕 sow = zasít“, pak podržením / klepnutím na slovo ──
+function twBubble() {
+  const S = A.S,
+    seen = S.twSeen || (S.twSeen = {});
+  const el = [...document.querySelectorAll("#cityBody .tw")].find(
+    (x) => !seen[x.dataset.tw] && x.getBoundingClientRect().width,
+  );
+  if (!el) return;
+  seen[el.dataset.tw] = 1;
+  save();
+  const r = el.getBoundingClientRect(),
+    b = document.createElement("div");
+  b.className = "twb";
+  b.textContent = `🆕 ${el.dataset.tw} = ${el.dataset.cs}`;
+  b.style.left = Math.max(8, Math.min(innerWidth - 200, r.left)) + "px";
+  b.style.top = r.bottom + 6 + scrollY + "px";
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 3500);
+}
+let TWT = null;
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    const t = e.target.closest(".tw");
+    if (!t) return;
+    TWT = setTimeout(() => {
+      A.toast(`${t.dataset.tw} = ${t.dataset.cs}`);
+      TWT = "done";
+    }, 450);
+  },
+  true,
+);
+document.addEventListener(
+  "pointerup",
+  (e) => {
+    if (TWT && TWT !== "done") clearTimeout(TWT);
+    if (TWT === "done") {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    TWT = null;
+  },
+  true,
+);
+document.addEventListener(
+  "click",
+  (e) => {
+    if (e.target.closest(".tw") && e.target.closest(".tw").dataset.hold) e.stopPropagation();
+  },
+  true,
+);
+// ── Z-27: klávesnice na telefonu nezakryje úkol ──
+// Z-27 klávesnice: zjistí ji podle zmenšení viditelné výšky (i s interactive-widget=resizes-content), přepne body.kbd a posune zadání nad klávesnici
+if (window.visualViewport) {
+  const vv = visualViewport;
+  let baseH = 0,
+    baseW = 0;
+  const typing = () => {
+    const f = document.activeElement;
+    return (
+      f &&
+      /INPUT|TEXTAREA/.test(f.tagName) &&
+      !f.readOnly &&
+      !/checkbox|radio|range|button/.test(f.type || "")
+    );
+  };
+  const fit = () => {
+    if (Math.abs(innerWidth - baseW) > 40) {
+      baseW = innerWidth;
+      baseH = 0;
+    }
+    if (!typing() || vv.height > baseH) baseH = Math.max(baseH, vv.height);
+    const kb = typing() && baseH - vv.height > 120;
+    const was = document.body.classList.contains("kbd");
+    document.body.classList.toggle("kbd", kb);
+    document.documentElement.style.setProperty("--vvh", vv.height + "px");
+    if (kb && !was) setTimeout(kbScroll, 80);
+  };
+  vv.addEventListener("resize", fit);
+  vv.addEventListener("scroll", () =>
+    document.documentElement.style.setProperty("--vvh", vv.height + "px"),
+  );
+  document.addEventListener("focusin", () => setTimeout(fit, 350));
+  document.addEventListener("focusout", () => setTimeout(fit, 120));
+  baseH = vv.height;
+  baseW = innerWidth;
+}
+function kbScroll() {
+  const f = document.activeElement;
+  if (!f || !/INPUT|TEXTAREA/.test(f.tagName)) return;
+  const m = $("#cmodal");
+  if (m && !m.hidden && m.contains(f)) {
+    const sh = f.closest(".sheet");
+    if (sh) sh.scrollTop = 0;
+    m.scrollTop = 0;
+    return;
+  }
+  // začátek bloku se zadáním (obrázek + české slovo), ne střed pole
+  const box = f.closest(".wbox") || f.closest(".card") || f.closest(".ask") || f;
+  box.scrollIntoView({ block: "start", behavior: "auto" });
+  const r = f.getBoundingClientRect(),
+    vh = window.visualViewport ? visualViewport.height : innerHeight;
+  if (r.bottom > vh - 8) scrollBy(0, r.bottom - vh + 60);
+}
+function okFlash() {
+  SND.play("correct");
+  const f = document.createElement("div");
+  f.className = "okflash";
+  f.textContent = "✓";
+  document.body.appendChild(f);
+  sparkle(f);
+  setTimeout(() => f.remove(), 650);
+}
+// Z-87 nápověda podržením: bublina NAD řádkem (prst ji nezakrývá), velké písmo, dokud prst drží + 1,5 s po puštění
+const HOLDL = `<span class="holdl" aria-hidden="true">💡 Podrž pro nápovědu</span>`;
+let HB = null,
+  HBt = 0;
+function hintShow(row, html) {
+  clearTimeout(HBt);
+  if (!HB) {
+    HB = document.createElement("div");
+    HB.className = "hbub";
+    HB.setAttribute("role", "status");
+    document.body.appendChild(HB);
+  }
+  HB.innerHTML = html;
+  HB.hidden = false;
+  const r = row.getBoundingClientRect(),
+    W = innerWidth;
+  HB.style.maxWidth = Math.min(W - 16, 520) + "px";
+  HB.style.left = "8px";
+  HB.style.top = "0px";
+  const bw = HB.offsetWidth,
+    bh = HB.offsetHeight;
+  let x = Math.max(8, Math.min(W - bw - 8, r.left));
+  let y = r.top - bh - 10;
+  if (y < 8) y = Math.min(innerHeight - bh - 8, r.bottom + 10 + 60);
+  HB.style.left = x + "px";
+  HB.style.top = y + "px";
+  HB.classList.toggle("below", y > r.top);
+}
+function hintHide(d = 1500) {
+  clearTimeout(HBt);
+  HBt = setTimeout(() => {
+    if (HB) HB.hidden = true;
+  }, d);
+}
+window.hintShow = hintShow;
+window.hintHide = hintHide;
+// obecné „podrž“: el = kde se drží, row = nad čím se ukáže bublina, html() = obsah; onPeek = poprvé ukázáno
+function holdHint(el, row, html, onPeek, ok = () => true) {
+  let tm;
+  const end = () => {
+    clearTimeout(tm);
+    hintHide();
+  };
+  el.addEventListener("pointerdown", () => {
+    if (!ok()) return;
+    tm = setTimeout(() => {
+      hintShow(row, html());
+      onPeek && onPeek();
+    }, 450);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => el.addEventListener(ev, end));
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+function holdPeek(root, def) {
+  if (!root) return;
+  root.querySelectorAll(".hold").forEach((h) => {
+    if (h.dataset.hh) return;
+    h.dataset.hh = 1;
+    const alt = h.dataset.alt || def;
+    holdHint(
+      h,
+      h.closest("p,.cs,.crow,div") || h,
+      () => `<b>${esc(alt)}</b>`,
+      () => {
+        h.classList.add("peek");
+        h.dispatchEvent(new CustomEvent("peek", { bubbles: true }));
+      },
+    );
+  });
+}

@@ -6,9 +6,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#eaf1ff">
 <title>Frázový trenér</title>
-<link rel="stylesheet" href="css/theme.css?v=12012116">
-<link rel="stylesheet" href="css/components.css?v=12012116">
-<link rel="stylesheet" href="css/screens.css?v=12012116">
+<script>
+// Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
+window.VER = "12012116";
+// načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
+window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
+LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
+</script>
 </head>
 <body data-screen="home" data-tier="A">
 
@@ -97,7 +101,7 @@
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>
 
 <div id="menu" hidden><div class="sheet">
- <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze 12012116</small></h2>
+ <h2>Menu <small style="font-size:11px;opacity:.5;font-weight:500">verze <script>document.write(VER)</script></small></h2>
  <div class="row2"><button class="btn ghost" id="mTiers">Změnit úroveň</button><button class="btn ghost" id="mIntro">Jak to funguje</button></div>
  <button class="btn ghost wide" id="mLang" style="width:100%;margin-bottom:8px">Učím se: 🇬🇧</button><div class="tools mtools"><button class="btn ghost" id="mDict">📖 Slovník</button><button class="btn ghost" id="mSnd">🔊 Zvuk: zapnutý</button><input id="dev" type="number" min="1" max="100" inputmode="numeric" placeholder="lvl" title="Vývojář: skok na level 1–100 (Enter)" aria-label="Skok na level"></div>
  <div class="row2"><button class="btn ghost" id="mHome">🏠 Úvodní stránka</button><button class="btn" id="mCity">🏡 Moje město</button></div>
@@ -115,8 +119,7 @@
 </div></div>
 <div id="toast"></div>
 
-<script src="data.js?v=12012116"></script>
-<script src="words.js?v=12012116"></script>
+<script>LOAD(["data.js", "words.js"]);</script>
 <script>
 {
   // ── data ──
@@ -1111,18 +1114,72 @@
   );
 }
 </script>
-<script src="content/hotspots.js?v=12012116"></script>
-<script src="content/images.js?v=12012116"></script>
-<script src="content/sounds.js?v=12012116"></script>
-<script src="content/starter.js?v=12012116"></script>
-<script src="content/main.js?v=12012116"></script>
-<script src="content/buildings.js?v=12012116"></script>
-<script src="content/zoo.js?v=12012116"></script>
-<script src="content/farm.js?v=12012116"></script>
-<script src="sound.js?v=12012116"></script>
-<script src="grammar.js?v=12012116"></script>
-<script src="curriculum.js?v=12012116"></script>
-<script src="city.js?v=12012116"></script>
-<script src="dict.js?v=12012116"></script>
+<script>
+// pořadí: obsah (content/) → zvuky, gramatika, osnova → hra (js/, globální rozsah skriptů, pořadí je důležité) → slovník
+LOAD([
+  "content/hotspots.js",
+  "content/images.js",
+  "content/sounds.js",
+  "content/starter.js",
+  "content/main.js",
+  "content/buildings.js",
+  "content/zoo.js",
+  "content/farm.js",
+  "sound.js",
+  "grammar.js",
+  "curriculum.js",
+  "js/core.js",
+  "js/state.js",
+  "js/pics.js",
+  "js/levels.js",
+  "js/check.js",
+  "js/rewards.js",
+  "js/eco.js",
+  "js/sr.js",
+  "js/plural.js",
+  "js/art.js",
+  "js/ui.js",
+  "js/hud.js",
+  "js/map.js",
+  "js/mapchips.js",
+  "js/ambient.js",
+  "js/ecoui.js",
+  "js/orders.js",
+  "js/spend.js",
+  "js/daily.js",
+  "js/panel.js",
+  "js/onboarding.js",
+  "js/learn/lesson.js",
+  "js/learn/drills.js",
+  "js/learn/grammar.js",
+  "js/learn/chwords.js",
+  "js/learn/learn.js",
+  "js/learn/test.js",
+  "js/scenes/building.js",
+  "js/scenes/houseart.js",
+  "js/scenes/topic.js",
+  "js/scenes/house.js",
+  "js/areas.js",
+  "js/scenes/me.js",
+  "js/scenes/pet.js",
+  "js/scenes/zoo.js",
+  "js/scenes/zooplay.js",
+  "js/scenes/farm.js",
+  "js/scenes/farmplay.js",
+  "js/scenes/market.js",
+  "js/scenes/converse.js",
+  "js/scenes/shop.js",
+  "js/minigames/games.js",
+  "js/minigames/pexeso.js",
+  "js/minigames/clock.js",
+  "js/minigames/play.js",
+  "js/minigames/catch.js",
+  "js/dev.js",
+  "js/render.js",
+  "js/actions.js",
+  "js/main.js",
+  "dict.js",
+]);
+</script>
 </body>
 </html>

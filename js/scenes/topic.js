@@ -1,0 +1,759 @@
+// Level budovy (dům, postava, mazlíček, zoo, trh, farma): štítky na obrázku, věty, kvíz.
+
+function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas }) {
+  const IMG = () => (typeof areas === "function" ? areas() : areas),
+    hotK = () =>
+      parts && parts.length
+        ? parts.map((q) => ({ k: q.en, word: Lg === "es" ? q.es : q.en, cs: q.cs }))
+        : targets.map((t) => ({ k: akey(t.k), word: t.label, cs: t.cs }));
+  firstHelp();
+  const c = C(),
+    qs = c.qs || (c.qs = {}),
+    stt = qs[key] || (qs[key] = { step: 1 }),
+    q = c.quiz || (c.quiz = {}),
+    Lg = L();
+  const done = !!q[key],
+    [x0, y0, w, h] = vb,
+    sw = w / 400;
+  let step = done ? 0 : stt.step,
+    practice = false;
+  const lab = (t) => `<b>${esc(t.label)}</b><small>${esc(t.cs)}</small>`;
+  const SN = [
+    { en: "Learn", es: "Aprende", cs: "Uč se" },
+    tap ? { en: "Tap", es: "Toca", cs: "Ukaž" } : { en: "Drag", es: "Arrastra", cs: "Přetáhni" },
+    { en: "Write", es: "Escribe", cs: "Napiš" },
+    { en: "Fill in", es: "Completa", cs: "Doplň" },
+    { en: "Sentences", es: "Frases", cs: "Věty" },
+  ];
+  const bar = () => {
+    if (done) return "";
+    const k = Math.max(1, step) - 1,
+      s0 = SN[k];
+    return `<div class="stepbar"><div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>`;
+  };
+  const lines = targets
+    .map(
+      (t) =>
+        `<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".5"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.4 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>`,
+    )
+    .join("");
+  const scene = (ghost, frame, noLines) =>
+    `<div class="scene" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100vh - 150px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
+      .map((t, i) => {
+        const f = frame(t, i);
+        return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
+      })
+      .join("")}</div>`;
+  const go = (n) => {
+    step = n;
+    if (!done) {
+      stt.step = n;
+      save();
+    }
+    practice = false;
+    draw();
+  };
+  const btn = (id, cls, html) => `<button class="btn ${cls}" id="${id}">${html}</button>`;
+  // kompaktní zadání pro otevřenou klávesnici: malý obrázek vedle českého slova
+  const ktask = (t, cs) => {
+    const pc = picFor({ cs: t.cs, en: (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo });
+    return `<div class="ktask">${picHTML(pc, "kpic")}<b>${esc(cs || t.cs)}</b></div>`;
+  };
+  const draw = () =>
+    [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
+  // Z-80 položky pro kartičky / poznej / doplň druhou stranu
+  const dIt = (t) => ({
+    id: key + ":" + t.k,
+    w: t.alts || [t.label],
+    cs: t.cs,
+    say: t.label,
+    pic: picOK(
+      picHTML(
+        picFor({ cs: t.cs, en: (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo }),
+        "kpic",
+      ),
+    ),
+  });
+  const dItems = () => targets.map(dIt);
+  const dOlder = () => {
+    const m = String(key).match(/^([a-z]+?)(\d*)$/),
+      k0 = m && m[1],
+      i0 = m && m[2] ? +m[2] - 1 : 0;
+    if (!k0 || !TOPIC[k0] || !i0) return [];
+    return shuffle(
+      TOPIC[k0].slice(0, i0).flatMap((T) =>
+        (T.targets || []).map((t) => ({
+          id: k0 + ":" + t.k,
+          w: [Lg === "es" ? String(t.es || "").split("|")[0] : t.en || t.k].filter(Boolean),
+          cs: t.cs,
+          say: Lg === "es" ? String(t.es || "").split("|")[0] : t.en,
+          pic: picOK(picHTML(picFor({ cs: t.cs, en: t.en || t.k, es: t.es, emo: t.emo }), "kpic")),
+        })),
+      ),
+    )
+      .filter((x) => x.w[0])
+      .slice(0, 2);
+  };
+  // bod v obrázku → souřadnice SVG
+  const svgPt = (sv, e) => {
+    const pt = sv.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const m = sv.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+  };
+  // štítek s čárkou ukazující na místo (EN + CZ)
+  const popLabel = (sv, x, y, word, cs, ok = true) => {
+    sv.querySelectorAll(".pop").forEach((n) => n.remove());
+    const fs = (13 * w) / 300,
+      tw = Math.max(word.length, cs.length) * fs * 0.58 + (16 * w) / 300,
+      th = fs * 2.6;
+    let lx = x < x0 + w / 2 ? x + tw * 0.45 + (18 * w) / 300 : x - tw * 0.45 - (18 * w) / 300;
+    lx = Math.max(x0 + tw / 2 + 4, Math.min(x0 + w - tw / 2 - 4, lx));
+    let ly = y < y0 + th * 1.6 ? y + th * 1.2 : y - th * 1.1;
+    sv.insertAdjacentHTML(
+      "beforeend",
+      `<g class="pop"><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${ok ? "#2f9e6a" : "#e0614f"}" stroke-width="${(2.2 * w) / 300}"/><circle cx="${x}" cy="${y}" r="${(4 * w) / 300}" fill="${ok ? "#2f9e6a" : "#e0614f"}"/><rect x="${lx - tw / 2}" y="${ly - th / 2}" width="${tw}" height="${th}" rx="${(8 * w) / 300}" fill="#fff" stroke="${ok ? "#2f9e6a" : "#e0614f"}" stroke-width="${(2 * w) / 300}"/><text x="${lx}" y="${ly - fs * 0.15}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#2a1d14">${esc(word)}</text><text x="${lx}" y="${ly + fs * 0.95}" font-size="${fs * 0.8}" text-anchor="middle" fill="#6b6259">${esc(cs)}</text></g>`,
+    );
+  };
+  const hotList = () =>
+    parts && parts.length
+      ? parts.map((q) => ({ x: q.x, y: q.y, r: q.r, word: Lg === "es" ? q.es : q.en, cs: q.cs }))
+      : targets.map((t) => ({ x: t.ax, y: t.ay, r: 26 * sw, word: t.label, cs: t.cs }));
+  const nearest = (list, p) => {
+    let best = null,
+      bd = 1e9;
+    list.forEach((q, i) => {
+      const d = Math.hypot(q.x - p.x, q.y - p.y) - q.r;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    return bd <= (14 * w) / 300 ? best : null;
+  };
+  function tapWhere() {
+    const order = shuffle(targets.map((_, i) => i));
+    let k = 0,
+      miss = 0;
+    const ask = (t) => {
+      const pl = /s$/.test(t.label) && !/(glasses|shorts)$/.test(t.label) && t.k !== "hair",
+        pl2 = /^(los|las) /i.test(String(t.es || ""));
+      return Lg === "es"
+        ? `¿Dónde está${pl2 ? "n" : ""} <span class="hl">${esc(String(t.es).split("|")[0])}</span>?`
+        : `Where ${pl ? "are" : "is"} the <span class="hl">${esc(t.label)}</span>?`;
+    };
+    const paint = () => {
+      const t = targets[order[k]];
+      el.innerHTML =
+        bar() +
+        `<div class="whereq"><button class="ib" id="wsay" aria-label="Přehrát">🔊</button><div><b>${ask(t)}</b><small>Kde ${/^(oči|uši|ruce|nohy|prsty|tlapky|boty|kraťasy|brýle|vlasy)$/.test(t.cs) ? "jsou" : "je"} ${esc(t.cs)}? Klepni na obrázek.</small></div><span class="wk">${k + 1}/${targets.length}</span>${IMG() ? devAreaBtn() : ""}</div>` +
+        scene(false, () => ["hide", ""], true) +
+        `<p class="small" style="text-align:center">Klepni přímo na místo v obrázku.</p>`;
+      A.say &&
+        A.say(
+          Lg === "es"
+            ? String(t.es).split("|")[0]
+            : `Where ${/s$/.test(t.label) && t.k !== "hair" && !/(glasses|shorts)$/.test(t.label) ? "are" : "is"} the ${t.label}?`,
+        );
+      el.querySelector("#wsay").onclick = () => A.say(t.label);
+      const sv = el.querySelector(".scene svg");
+      sv.style.cursor = "pointer";
+      const img = IMG();
+      if (img) devAreaWire(el, sv, img);
+      sv.onclick = (e) => {
+        const p = svgPt(sv, e),
+          tt = targets[order[k]],
+          tl = svTol(sv);
+        let hit = img ? areaHit(img, tt.k, p.x, p.y, tl) : null;
+        if (hit == null) hit = Math.hypot(tt.ax - p.x, tt.ay - p.y) <= (34 * w) / 300;
+        if (hit) {
+          expSee(dIt(tt));
+          sv.querySelectorAll(".amk").forEach((n) => n.remove());
+          popLabel(
+            sv,
+            img && AREAS[img][akey(tt.k)] ? p.x : tt.ax,
+            img && AREAS[img][akey(tt.k)] ? p.y : tt.ay,
+            tt.label,
+            tt.cs,
+            true,
+          );
+          A.say(tt.label);
+          SR.res(tt.cs, tt.alts || [tt.label], !miss, tt.emo);
+          sv.onclick = null;
+          setTimeout(() => {
+            k++;
+            miss = 0;
+            if (k < targets.length) return paint();
+            if (practice) {
+              const v = pay(8, key);
+              A.toast(`+${fmt(v)} 🪙${WAIT}`);
+              step = 4;
+              draw();
+            } else go(3);
+          }, 900);
+        } else {
+          miss++;
+          SND.play("wrong");
+          const hk = hotK(),
+            h = img
+              ? areaAt(
+                  img,
+                  p.x,
+                  p.y,
+                  0,
+                  hk.map((x) => x.k),
+                )
+              : null,
+            hq = h && hk.find((x) => x.k === h.k);
+          if (hq) popLabel(sv, p.x, p.y, hq.word, hq.cs, false);
+          else if (!img) {
+            const hl = hotList(),
+              j = nearest(hl, p);
+            if (j != null) popLabel(sv, hl[j].x, hl[j].y, hl[j].word, hl[j].cs, false);
+            else sv.querySelectorAll(".pop").forEach((n) => n.remove());
+          } else sv.querySelectorAll(".pop").forEach((n) => n.remove());
+          const shown = img && areaMark(sv, img, tt.k);
+          A.toast(
+            shown
+              ? "Tady to není – správná místa svítí zeleně."
+              : miss >= 2
+                ? "Ukážu ti to – podívej se na zelenou čárku."
+                : "Tady to není, zkus to znovu",
+          );
+          if (!shown && miss >= 2)
+            setTimeout(() => popLabel(sv, tt.ax, tt.ay, tt.label, tt.cs, true), 700);
+        }
+      };
+    };
+    paint();
+  }
+  function study() {
+    const pls = levelPlurals({ targets, sents }, Lg);
+    el.innerHTML =
+      bar() +
+      scene(done, (t) => ["ok", `${lab(t)} <span class="spk">🔊</span>`]) +
+      (pls.length
+        ? `<div class="plbox"><b>👥 ${bi({ en: "One → many", es: "Uno → muchos", cs: "Jeden → víc" })}</b>${pls.map((e) => `<button class="plp" data-pl="${esc(e.pl)}"><b>${esc(e.sg)} → ${esc(e.pl)}</b><small>${esc(e.cs)}${e.csP ? ` → ${esc(e.csP)}` : ""}</small></button>`).join("")}<p class="small">${Lg === "es" ? "Víc věcí: -s, po souhlásce -es, z → ces (pez → peces)." : "Víc věcí: -s; po s, x, ch, sh -es (fox → foxes); souhláska + y → -ies (fly → flies); fish, sheep, deer se nemění."}</p></div>`
+        : "") +
+      `<p class="small" style="text-align:center">${done ? `Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).` : "Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done ? btn("gP", "ghost", `🙈 ${ui("practice")}`) : btn("gN", "", `${ui("next")} →`)}</div>`;
+    el.querySelectorAll(".frame").forEach(
+      (f) => (f.onclick = () => A.say(targets[+f.dataset.i].label)),
+    );
+    el.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = () => A.say(b.dataset.pl)));
+    {
+      const sv = el.querySelector(".scene svg"),
+        img = IMG();
+      if (sv && img) {
+        const hk = hotK();
+        sv.addEventListener("click", (e) => {
+          if (e.target.closest(".frame")) return;
+          const p = svgPt(sv, e),
+            h = areaAt(
+              img,
+              p.x,
+              p.y,
+              svTol(sv),
+              hk.map((x) => x.k),
+            ),
+            hq = h && hk.find((x) => x.k === h.k);
+          if (!hq) return;
+          popLabel(sv, p.x, p.y, hq.word, hq.cs, true);
+          A.say(hq.word);
+        });
+      } else if (sv) {
+        const hl = hotList();
+        sv.addEventListener("click", (e) => {
+          if (e.target.closest(".frame")) return;
+          const j = nearest(hl, svgPt(sv, e));
+          if (j == null) return;
+          popLabel(sv, hl[j].x, hl[j].y, hl[j].word, hl[j].cs, true);
+          A.say(hl[j].word);
+        });
+      }
+    }
+    const n = el.querySelector("#gN");
+    if (n)
+      n.onclick = () => {
+        const it = dItems();
+        drillCards(el, bar(), it, () => drillRecog(el, bar(), it, dOlder(), () => go(2)));
+      };
+    const p = el.querySelector("#gP");
+    if (p)
+      p.onclick = () => {
+        practice = true;
+        step = 2;
+        draw();
+      };
+  }
+  function drag() {
+    let placed = 0,
+      sel = null;
+    el.innerHTML =
+      bar() +
+      scene(false, () => ["", "&nbsp;"]) +
+      `<div class="tray">${shuffle(targets.map((_, i) => i))
+        .map((i) => `<button class="chipl" data-i="${i}">${esc(targets[i].label)}</button>`)
+        .join(
+          "",
+        )}</div><p class="small" style="text-align:center">Přetáhni štítek na správné místo (nebo klepni na štítek a pak na rámeček).</p>`;
+    const attempt = (i, fr, ch) => {
+      sel = null;
+      el.querySelectorAll(".chipl").forEach((x) => x.classList.remove("sel"));
+      if (+fr.dataset.i === i) {
+        expSee(dIt(targets[i]));
+        fr.classList.add("ok");
+        fr.innerHTML = lab(targets[i]);
+        ch.remove();
+        A.say(targets[i].label);
+        SR.res(targets[i].cs, targets[i].alts || [targets[i].label], true, targets[i].emo);
+        if (++placed === targets.length)
+          setTimeout(() => {
+            if (practice) {
+              const v = pay(8, key);
+              A.toast(`+${fmt(v)} 🪙${WAIT}`);
+              step = 4;
+              draw();
+            } else go(3);
+          }, 700);
+      } else {
+        fr.classList.remove("no");
+        void fr.offsetWidth;
+        fr.classList.add("no");
+        A.toast("Tam to nepatří");
+      }
+    };
+    el.querySelectorAll(".frame").forEach(
+      (f) =>
+        (f.onclick = () => {
+          if (sel && !f.classList.contains("ok")) attempt(+sel.dataset.i, f, sel);
+        }),
+    );
+    el.querySelectorAll(".chipl").forEach((ch) =>
+      ch.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        const i = +ch.dataset.i,
+          g = ch.cloneNode(true);
+        g.classList.add("drag");
+        document.body.appendChild(g);
+        const sx = e.clientX,
+          sy = e.clientY;
+        let moved = false;
+        const mv = (ev) => {
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) moved = true;
+          g.style.left = ev.clientX + "px";
+          g.style.top = ev.clientY + "px";
+        };
+        mv(e);
+        const up = (ev) => {
+          document.removeEventListener("pointermove", mv);
+          document.removeEventListener("pointerup", up);
+          document.removeEventListener("pointercancel", up);
+          g.remove();
+          if (!moved) {
+            const was = ch.classList.contains("sel");
+            el.querySelectorAll(".chipl").forEach((x) => x.classList.remove("sel"));
+            if (!was) {
+              ch.classList.add("sel");
+              sel = ch;
+            } else sel = null;
+            return;
+          }
+          const fr = [...el.querySelectorAll(".frame:not(.ok)")].find((f) => {
+            const r = f.getBoundingClientRect();
+            return (
+              ev.clientX >= r.left - 10 &&
+              ev.clientX <= r.right + 10 &&
+              ev.clientY >= r.top - 10 &&
+              ev.clientY <= r.bottom + 10
+            );
+          });
+          if (fr) attempt(i, fr, ch);
+        };
+        document.addEventListener("pointermove", mv);
+        document.addEventListener("pointerup", up);
+        document.addEventListener("pointercancel", up);
+      }),
+    );
+  }
+  // jedno pole s textem + kontrola; použito pro krok 3 a 4
+  // Z-89 💡 Nápověda: první písmena, pak celé slovo; kolo s nápovědou se nepočítá (položka se vrátí na konec fronty, SR ji nehodnotí)
+  function askBox(html, answers, onOk, hint, peek, scs, spic) {
+    let tries = 0,
+      hinted = false,
+      hl = 0;
+    const sr = (r) => {
+      if (scs && !hinted) SR.res(scs, answers, !tries, spic);
+    };
+    el.insertAdjacentHTML(
+      "beforeend",
+      `<div class="wbox">${html}<textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p><div class="hrow2">${btn("wOk", "", ui("ok"))}<button class="btn ghost hintb" id="wHint" type="button">💡 Nápověda</button></div><p class="hintv" hidden></p></div>`,
+    );
+    const wb = el.querySelector(".wbox");
+    wb.addEventListener("peek", () => {
+      hinted = true;
+      wb.classList.add("hinted");
+    });
+    wb.querySelector("#wHint").onclick = () => {
+      hinted = true;
+      wb.classList.add("hinted");
+      hl++;
+      const a = String(answers[0]),
+        n = Math.max(1, Math.ceil(a.length / 3)),
+        hv = wb.querySelector(".hintv");
+      hv.hidden = false;
+      hv.innerHTML = `${spic && cardSrc(spic) ? `<img class="hpic" src="${cardSrc(spic)}" alt="">` : ""}<b>${esc(hl >= 2 ? a : a.slice(0, n) + "…")}</b><small>${hl >= 2 ? "" : "Klepni znovu pro celé slovo · "}tohle kolo se zopakuje bez nápovědy</small>`;
+      const i2 = wb.querySelector(".ain");
+      setTimeout(() => i2.focus({ preventScroll: true }), 30);
+    };
+    const inp = el.querySelector(".wbox .ain"),
+      msg = el.querySelector(".wbox .amsg");
+    const ok = () => {
+      const r = check(inp.value, answers, true);
+      if (r.s === "empty") return;
+      if (r.s === "ok" || r.s === "accent") {
+        if (r.s === "accent") A.toast(`Pozor na diakritiku: ${r.a}`);
+        sr(r);
+        onOk(r, hinted);
+      } else {
+        tries++;
+        inp.classList.remove("shake");
+        void inp.offsetWidth;
+        (inp.classList.add("shake"), SND.play("wrong"));
+        msg.innerHTML =
+          tries >= 2
+            ? `Správně: <b>${esc(answers[0])}</b>${hint ? ` (${esc(hint)})` : ""}`
+            : "Zkus to znovu.";
+      }
+    };
+    el.querySelector("#wOk").onclick = ok;
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        ok();
+      }
+    });
+    let fired = false;
+    inp.addEventListener("input", () => {
+      if (fired) return;
+      const r = check(inp.value, answers, true);
+      if (r.s === "ok") {
+        fired = true;
+        inp.readOnly = true;
+        inp.classList.add("good");
+        okFlash();
+        sr(r);
+        setTimeout(() => onOk(r, hinted), 380);
+      }
+    });
+    holdPeek(el.querySelector(".wbox"), peek || answers[0]);
+    setTimeout(() => inp.focus({ preventScroll: true }), 50);
+  }
+  function write() {
+    if (!practice && !done && !stt.ts)
+      return drillTwoSide(el, bar(), dItems(), () => {
+        stt.ts = 1;
+        save();
+        write();
+      });
+    const order = shuffle(targets.map((_, i) => i)),
+      filled = {};
+    let k = 0;
+    const paint = () => {
+      const cur = order[k],
+        t = targets[cur];
+      el.innerHTML =
+        bar() +
+        scene(false, (t, i) =>
+          filled[i] ? ["ok", lab(t)] : i === cur ? ["cur", "?"] : ["", "&nbsp;"],
+        );
+      askBox(
+        `${ktask(t)}<p>${bi({ en: "What is it? Write it.", es: "¿Qué es? Escríbelo.", cs: "Co to je? Napiš to." })} <span class="small">(${k + 1}/${order.length})</span></p><p class="hold peekb" data-alt="${esc(t.cs)} → ${esc(t.label)}">💡 Podrž pro nápovědu</p>`,
+        t.alts || [t.label],
+        (r, hn) => {
+          A.say(t.label);
+          if (hn) {
+            order.push(cur);
+            A.toast("💡 S nápovědou se nepočítá – slovo přijde ještě jednou na konci.");
+          } else filled[cur] = 1;
+          k++;
+          if (k === order.length) setTimeout(() => go(4), 600);
+          else paint();
+        },
+        t.cs,
+        null,
+        t.cs,
+        t.emo,
+      );
+    };
+    paint();
+  }
+  function fill() {
+    const order = shuffle(sents.slice()),
+      dn = new Set();
+    let k = 0;
+    const paint = () => {
+      const s = order[k],
+        g = typeof s.g[Lg] === "function" ? s.g[Lg](ctx()) : s.g[Lg],
+        [pre, post] = g[0].split("_");
+      el.innerHTML =
+        bar() +
+        scene(false, (t, i) =>
+          i === s.ti ? ["cur", "?"] : dn.has(i) ? ["ok", lab(t)] : ["", "&nbsp;"],
+        );
+      askBox(
+        `${ktask(targets[s.ti] || {}, tx(s, "cs"))}<p>${bi({ en: "Fill in the missing word.", es: "Completa la palabra.", cs: "Doplň chybějící slovo." })} <span class="small">(${k + 1}/${order.length})</span></p><p class="gcs hold crow" data-alt="${esc(tx(s, Lg).slice(0, 3).join("  ·  "))}"><span>${esc(tx(s, "cs"))}</span>${HOLDL}</p><p class="gap">${esc(pre)}<span>?</span>${esc(post)}</p>`,
+        g[1],
+        (r, hn) => {
+          A.say(tx(s, Lg)[0]);
+          if (hn) {
+            order.push(s);
+            A.toast("💡 S nápovědou se nepočítá – věta přijde ještě jednou na konci.");
+          } else dn.add(s.ti);
+          k++;
+          if (k === order.length) setTimeout(() => go(5), 600);
+          else paint();
+        },
+        null,
+        null,
+        (targets[s.ti] || {}).cs,
+        (targets[s.ti] || {}).emo,
+      );
+    };
+    paint();
+  }
+  function sentences() {
+    el.innerHTML =
+      bar() +
+      scene(false, (t) => ["ok", lab(t)]) +
+      `<p class="small" style="text-align:center;margin-top:10px">${bi({ en: "Now write the whole sentence. Each one 2× correct.", es: "Ahora escribe la frase entera. Cada una 2× bien.", cs: "Teď napiš celou větu. Každou 2× správně." })}</p><div id="sl"></div>`;
+    const list = el.querySelector("#sl"),
+      cards = [];
+    shuffle(sents.slice()).forEach((it) => {
+      const ans = tx(it, Lg),
+        s0 = st(it.id),
+        cel = document.createElement("div");
+      cel.className = "card cc";
+      cel.innerHTML = `<div class="cs crow">${esc(tx(it, "cs"))}${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < s0.c ? "on" : ""}"></i>`).join("")}</span>${s0.c >= 1 && (Lg === "es" || ans.some((a) => /[?？]/.test(a))) ? `<span class="tag st">${Lg === "es" ? "přesně s diakritikou" : "s otazníkem"}</span>` : ""}</div>
+  <div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info"></div>`;
+      list.appendChild(cel);
+      const inp = cel.querySelector("textarea"),
+        cs = cel.querySelector(".cs"),
+        msg = cel.querySelector(".msg"),
+        S2 = { done: false, peek: false, wrong: false };
+      cards.push({ inp, S2 });
+      holdHint(
+        cs,
+        cs,
+        () => revHTML(ans),
+        () => {
+          S2.peek = true;
+          cel.classList.add("peeked");
+        },
+        () => !S2.done,
+      );
+      cel
+        .querySelector(".meta")
+        .insertAdjacentHTML(
+          "beforeend",
+          `<button class="hintb2" type="button" aria-label="Nápověda">💡 Nápověda</button>`,
+        );
+      cel.querySelector(".hintb2").onclick = () => {
+        if (S2.done) return;
+        S2.peek = true;
+        cel.classList.add("peeked");
+        hintShow(
+          cs,
+          revHTML(ans) + `<small class="hs">s nápovědou se kolo nepočítá – zopakuješ ho</small>`,
+        );
+        hintHide(3000);
+      };
+      const strict = () => Lg === "es" && st(it.id).c >= 1,
+        sq = () => st(it.id).c >= 1;
+      const win = (r) => {
+        okFlash();
+        S2.done = true;
+        inp.readOnly = true;
+        cel.classList.remove("bad");
+        cel.classList.add("ok");
+        const s = st(it.id);
+        if (!S2.peek) {
+          s.c++;
+          fly(cel, `+${fmt(pay(RW.s, key))} 🪙`);
+          $("#cRes").innerHTML = resHTML();
+        }
+        save();
+        cel.querySelector(".dots").innerHTML = [...Array(NEED).keys()]
+          .map((j) => `<i class="${j < s.c ? "on" : ""}"></i>`)
+          .join("");
+        const nn = it.n && it.n[Lg];
+        cel.querySelector(".info").innerHTML =
+          (r.s === "accent" ? `<div class="warn">Pozor na diakritiku: ${esc(r.a)}</div>` : "") +
+          (ans.length > 1
+            ? `<div class="vars">Dá se říct i: ${ans.map((v) => `<b>${esc(v)}</b>`).join(" / ")}</div>`
+            : "") +
+          (nn ? `<div>💡 ${esc(nn)}</div>` : "");
+        cel.querySelector(".mini").innerHTML =
+          `<span class="mcs">${esc(tx(it, "cs"))}</span><span class="man">${esc(r.a)}</span><button class="say" aria-label="Play">${A.SPK}</button>`;
+        cel.querySelector(".mini").onclick = (e) => {
+          if (e.target.closest(".say")) A.say(r.a);
+          else cel.classList.toggle("open");
+        };
+        const next = cards.find((x) => !x.S2.done);
+        if (next && document.activeElement === inp) next.inp.focus({ preventScroll: true });
+        setTimeout(() => {
+          cel.classList.add("compact");
+          if (next) next.inp.scrollIntoView({ block: "center", behavior: "smooth" });
+        }, 600);
+        if (cards.every((x) => x.S2.done))
+          setTimeout(() => {
+            if (done) {
+              finishRun(key);
+              A.toast("Hotovo ✓");
+              step = 0;
+              return render();
+            }
+            if (sents.every((x) => st(x.id).c >= NEED)) {
+              delete qs[key];
+              save();
+              onDone(true);
+            } else {
+              A.toast(Lg === "es" ? "Otra ronda" : "Next round");
+              sentences();
+              window.scrollTo({ top: el.offsetTop });
+            }
+          }, 900);
+      };
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\s*\n\s*/g, " ");
+        inp.style.height = "auto";
+        inp.style.height = inp.scrollHeight + "px";
+        if (S2.done) return;
+        cel.classList.remove("bad");
+        msg.textContent = "";
+        msg.classList.remove("strict");
+        const r = check(inp.value, ans, false, sq());
+        if (r.s === "ok" || (r.s === "accent" && !strict())) win(r);
+      });
+      const judge = () => {
+        if (S2.done) return;
+        const r = check(inp.value, ans, false, sq());
+        if (r.s === "empty") return;
+        if (r.s === "noq") msg.textContent = "Chybí otazník.";
+        const sa = r.s === "accent" && strict();
+        if (r.s === "ok" || (r.s === "accent" && !sa)) return win(r);
+        cel.classList.remove("bad");
+        void cel.offsetWidth;
+        cel.classList.add("bad");
+        SND.play("wrong");
+        msg.classList.toggle("strict", sa);
+        if (sa)
+          msg.innerHTML = `Oprav diakritiku: ${[...r.a].map((ch) => (noAcc(ch) !== ch ? `<u>${esc(ch)}</u>` : esc(ch))).join("")}`;
+        if (!S2.wrong) {
+          S2.wrong = true;
+          st(it.id).w++;
+          save();
+        }
+      };
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          judge();
+        }
+      });
+      inp.addEventListener("blur", judge);
+      cel.querySelector(".say").onclick = () => A.say(ans[0]);
+    });
+  }
+  // ── kvíz: otázky a odpovědi v cizím jazyce ──
+  function qaRun() {
+    let order = shuffle(qa.slice()),
+      k = 0,
+      tries = 0,
+      shown = false;
+    const paint = () => {
+      const it = order[k],
+        q = typeof it.q === "function" ? it.q(ctx()) : it.q,
+        ans = typeof it.a[Lg] === "function" ? it.a[Lg](ctx()) : it.a[Lg];
+      const t = it.ti != null ? targets[it.ti] : null;
+      el.innerHTML = `<div class="scene" style="aspect-ratio:${w}/${h}"><svg viewBox="${vb.join(" ")}">${svg(false)}${t ? `<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".6"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.6 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>` : ""}</svg>${t ? `<div class="frame cur" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">?</div>` : ""}</div>
+  <div class="wbox">${t ? ktask(t) : ""}<p class="small">${bi({ en: "Answer the question.", es: "Responde a la pregunta.", cs: "Odpověz na otázku." })} · ${k + 1}/${order.length} · <span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < st(it.id).c ? "on" : ""}"></i>`).join("")}</span></p>
+   <p class="qq">${esc(q[Lg])} <button class="say" id="qSay" aria-label="Play">${A.SPK}</button></p><p class="small" id="qcs"><a href="#" id="qShow">💡 Co to znamená?</a></p>
+   <textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p>${btn("qOk", "wide", ui("ok"))}</div>`;
+      const inp = el.querySelector(".ain"),
+        msg = el.querySelector(".amsg");
+      el.querySelector("#qSay").onclick = () => A.say(q[Lg]);
+      el.querySelector("#qShow").onclick = (e) => {
+        e.preventDefault();
+        el.querySelector("#qcs").textContent = "💡 " + q.cs;
+      };
+      const ok = () => {
+        const r = check(inp.value, ans, false);
+        if (r.s === "empty") return;
+        if (r.s === "ok" || r.s === "accent") {
+          if (!shown) {
+            const s = st(it.id);
+            s.c++;
+            fly(inp, `+${fmt(pay(RW.s, key))} 🪙`);
+            $("#cRes").innerHTML = resHTML();
+            save();
+          }
+          A.say(r.a);
+          if (r.s === "accent") A.toast(`Pozor na diakritiku: ${r.a}`);
+          k++;
+          tries = 0;
+          shown = false;
+          if (k < order.length) return setTimeout(paint, 500);
+          if (qa.every((x) => st(x.id).c >= NEED)) {
+            delete qs[key];
+            save();
+            if (done) {
+              finishRun(key);
+              A.toast("Hotovo ✓");
+              return setTimeout(render, 500);
+            }
+            return setTimeout(() => onDone(true), 500);
+          }
+          A.toast(Lg === "es" ? "Otra ronda" : "Next round");
+          order = shuffle(qa.slice());
+          k = 0;
+          return setTimeout(paint, 700);
+        }
+        tries++;
+        inp.classList.remove("shake");
+        void inp.offsetWidth;
+        (inp.classList.add("shake"), SND.play("wrong"));
+        if (tries >= 2) {
+          shown = true;
+          msg.innerHTML = `Například: <b>${esc(ans[0])}</b> (napiš to a pokračuj, bez odměny)`;
+        } else msg.textContent = "Zkus to znovu.";
+        st(it.id).w++;
+        save();
+      };
+      el.querySelector("#qOk").onclick = ok;
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          ok();
+        }
+      });
+      setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    };
+    paint();
+  }
+  if (qa) {
+    if (done) {
+      el.innerHTML = `<p class="small" style="text-align:center">Hotovo ✓ · opakování: ${fmt(RW.s * mult(key))} 🪙 za odpověď (každé další opakování méně).</p><div class="gbtns">${btn("qAgain", "", `🔁 ${ui("practice")}`)}</div>`;
+      el.querySelector("#qAgain").onclick = qaRun;
+      return;
+    }
+    return qaRun();
+  }
+
+  draw();
+}
+const withLabel = (arr) =>
+  arr.map((t) => {
+    const v = String(t[L()]).split("|");
+    return { ...t, label: v[0], alts: v };
+  });

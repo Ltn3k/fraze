@@ -1,0 +1,348 @@
+// Vývojářský režim: lišta pro přechod mezi levely, stavy pro testy, ukázky zvuků, ladění oblastí.
+
+// ── vývojářský režim: lišta se šipkami pro rychlý přechod mezi levely ──
+const DEV = () => !!A.S.dev;
+function devStates() {
+  const st = [];
+  CHS.forEach((ch, k) => {
+    LV.forEach((l, i) => {
+      if (l.ch === k + 1)
+        st.push({
+          lv: i + 1,
+          ch: k,
+          lab: `Ch ${k + 1} · L ${l.li}/${chSize(k + 1)} · ${l.t.cs}`,
+        });
+    });
+    st.push({ lv: CHEND[k] + 1, ch: k, lab: `Ch ${k + 1} · test` });
+  });
+  st.push({ lv: LV.length + 1, ch: NCH, lab: "A1 hotovo" });
+  return st;
+}
+function devTopic() {
+  return (
+    { house: "living", me: "body", petv: "pet", zoo: "zoo", farm: "farm", market: "market" }[
+      view
+    ] || null
+  );
+}
+function devLabel() {
+  const c = C(),
+    k = devTopic();
+  if (k) {
+    const i = tCur(k);
+    return `${{ living: "Dům", body: "Postava", pet: "Mazlíček", zoo: "Zoo", farm: "Farma", market: "Trh" }[k] || k} · L ${i + 1}/${TOPIC[k].length}${tDone(k, i) ? " ✓" : ""}`;
+  }
+  if (view === "shopb")
+    return `Obchod · L ${Math.min(shopLv() + 1, SHOPB.length)}/${SHOPB.length}${shopLv() >= SHOPB.length ? " ✓" : ""}`;
+  const s = devStates(),
+    i = devIdx();
+  return s[i] ? s[i].lab : "?";
+}
+function devIdx() {
+  const c = C(),
+    s = devStates();
+  let i = s.findIndex((x) => x.lv === c.lv && x.ch === (c.ch || 0));
+  if (i < 0) i = s.findIndex((x) => x.lv === c.lv);
+  return Math.max(0, i);
+}
+function devMove(d) {
+  const c = C(),
+    k = devTopic();
+  if (d > 0 && view === "test" && TS) {
+    const q = TS.qs[TS.i];
+    TS.ok += TS.ans && TS.ans.ok ? 0 : 1;
+    TS.ans = null;
+    TS.i++;
+    if (TS.i >= TS.qs.length) return testFinish();
+    return render();
+  }
+  if (d > 0 && view === "lesson" && LS) return devStep();
+  if (d > 0 && k && !tDone(k, tCur(k)) && tOpen(k, tCur(k))) {
+    const key = tKey(k, tCur(k)),
+      qs = c.qs || (c.qs = {}),
+      stt = qs[key] || (qs[key] = { step: 1 }),
+      T = TOPIC[k][tCur(k)];
+    if (!T.qa && (stt.step || 1) < 5) {
+      stt.step = Math.max(2, (stt.step || 1) + 1);
+      save();
+      return render();
+    }
+  }
+  if (k) {
+    const i = tCur(k),
+      q = c.quiz || (c.quiz = {});
+    if (d > 0) {
+      if (tDone(k, i) && i >= tLim(k)) return A.toast("Další level ještě není otevřený");
+      if (!tDone(k, i)) {
+        (TOPIC[k][i].sents || []).forEach((x) => {
+          st(x.id).c = Math.max(st(x.id).c, NEED);
+        });
+        if (c.qs) delete c.qs[tKey(k, i)];
+        save();
+        return topicDone(
+          k,
+          i,
+          `${ui("level")} ${i + 1} ✓`,
+          bi({
+            en: "Next level is open.",
+            es: "El siguiente nivel está abierto.",
+            cs: "Další level je otevřený.",
+          }),
+          A.CRIT[2],
+        );
+      }
+      c.tsel = c.tsel || {};
+      c.tsel[k] = i + 1;
+    } else {
+      const j = TOPIC[k]
+        .map((_, x) => x)
+        .filter((x) => tDone(k, x))
+        .pop();
+      if (j == null) return A.toast("Nic k vrácení");
+      delete q[tKey(k, j)];
+      if (c.qs) delete c.qs[tKey(k, j)];
+      c.tsel = c.tsel || {};
+      c.tsel[k] = j;
+    }
+    save();
+    return render();
+  }
+  if (view === "shopb") {
+    c.shopLv = Math.max(0, Math.min(SHOPB.length, (c.shopLv || 0) + d));
+    save();
+    return render();
+  }
+  if (d > 0) {
+    if ((c.lv || 1) > LV.length && (c.ch || 0) >= NCH) return A.toast("A1 je hotové");
+    clearTimeout(nextT);
+    TS = null;
+    const tp = testPending();
+    if (tp) {
+      view = "map";
+      LS = null;
+      return chapterDone(tp, 100);
+    }
+    const lv = LV[c.lv - 1];
+    if (!lv) return A.toast("Tady není co dokončit");
+    ["w", "s"].forEach((p) =>
+      (lv[p] || []).forEach((x) => {
+        st(x.id).c = Math.max(st(x.id).c, NEED);
+      }),
+    );
+    c.learned = c.learned || {};
+    ["w", "s"].forEach((p) => {
+      c.learned[c.lv + p] = 1;
+    });
+    if (view !== "map") view = "map";
+    LS = null;
+    return levelDone();
+  }
+  const s = devStates(),
+    i = Math.max(0, Math.min(s.length - 1, devIdx() + d)),
+    t = s[i];
+  c.lv = t.lv;
+  c.ch = t.ch;
+  c.part = "w";
+  c.unfog = false;
+  if (t.ch >= 1) c.fogGone = true;
+  Object.keys(slots()).forEach((id) => {
+    const pl = PLOTS.find((p) => p.id === id);
+    if (pl && c.ch < needLv(pl)) {
+      delete slots()[id];
+      if (id === "shop") c.b.shop = false;
+    }
+  });
+  if (c.ch < 1 && c.pet) {
+    c.pet = null;
+  }
+  clearTimeout(nextT);
+  LS = null;
+  TS = null;
+  if (view === "lesson" || view === "test") view = "map";
+  save();
+  render();
+}
+function devStep() {
+  const c = C();
+  if (view === "lesson" && LS) {
+    if (LS.learn) {
+      const isS = SRC().lv.w[0].t === "s";
+      if (LS.learn < (isS ? 3 : 4)) {
+        LS.learn++;
+        LS.solved = null;
+        LS.order = null;
+        LS.cq = null;
+      } else {
+        c.learned = c.learned || {};
+        c.learned[SRC().key] = 1;
+        LS.learn = 0;
+      }
+      save();
+      return render();
+    }
+    SRC().lv.w.forEach((i) => {
+      st(i.id).c = Math.max(st(i.id).c, NEED);
+    });
+    save();
+    return roundDone();
+  }
+  if (view === "test" && TS) {
+    TS.ok = TS.qs.length;
+    return testFinish();
+  }
+  const k = devTopic();
+  if (k) {
+    const key = tKey(k, tCur(k)),
+      qs = c.qs || (c.qs = {}),
+      s = qs[key] || (qs[key] = { step: 1 });
+    if (tDone(k, tCur(k))) return A.toast("Level je hotový – použij ›");
+    if (s.step >= 5) {
+      const T = TOPIC[k][tCur(k)];
+      (T.sents || []).forEach((x) => {
+        st(x.id).c = Math.max(st(x.id).c, NEED);
+      });
+      delete qs[key];
+      (c.quiz || (c.quiz = {}))[key] = true;
+      save();
+      return render();
+    }
+    s.step = Math.max(2, s.step + 1);
+    save();
+    return render();
+  }
+  A.toast("Tady není co přeskočit");
+}
+function devBar() {
+  let b = $("#devbar");
+  if (!DEV()) {
+    if (b) b.remove();
+    document.body.classList.remove("devon");
+    return;
+  }
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "devbar";
+    document.body.appendChild(b);
+  }
+  document.body.classList.add("devon");
+  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button>`;
+  b.querySelectorAll("[data-dev]").forEach(
+    (x) =>
+      (x.onclick = () => {
+        const v = x.dataset.dev;
+        if (v === "off") return devToggle();
+        if (v === "reset") return askReset();
+        if (v === "games") return devGamesMenu();
+        if (v === "step") return devStep();
+        devMove(+v);
+      }),
+  );
+}
+function devToggle() {
+  const S = A.S;
+  if (S.dev) {
+    S.dev = false;
+    save();
+    A.toast("Vývojářský režim vypnut");
+    return render();
+  }
+  openModal(
+    `<h2>🛠 Vývojářský režim</h2><p>Opravdu chceš přejít do vývojářské verze? Nahoře se objeví lišta se šipkami pro přechod mezi levely a tlačítko ⏭ pro přeskočení kroku.</p><div style="display:flex;gap:8px"><button class="btn ghost" data-close style="flex:1">Ne</button><button class="btn" id="devYes" style="flex:1">Ano, zapnout</button></div>`,
+    (b) =>
+      (b.querySelector("#devYes").onclick = () => {
+        S.dev = true;
+        save();
+        closeModal();
+        render();
+      }),
+  );
+}
+// Z-94 dev: všechny zvuky ze sounds/ s přehráním a výběrem varianty pro level a truhlu
+function soundSamples() {
+  const P = SND.PICK,
+    var_ = (k, a, b) =>
+      `<div class="ssel"><b>${k === "level" ? "🏁 Dokončení levelu" : "🎁 Truhla"}</b>${[a, b].map((f) => `<label><input type="radio" name="sp_${k}" value="${f}" ${(P[k] || a) === f ? "checked" : ""}> ${f} <button class="ib" data-raw="${f}">▶</button></label>`).join("")}</div>`;
+  openModal(
+    `<h2>🔊 Ukázky zvuků</h2><p class="small">Klepni na ▶. U levelu a truhly vyber, která varianta se má hrát.</p>${var_("level", "ui-level", "ui-level-b")}${var_("chest", "ui-chest", "ui-chest-b")}
+<div class="slist">${SND.ALL.map((f) => `<button class="dchip" data-raw="${f}">▶ ${f}</button>`).join("")}</div><button class="btn wide" data-close style="margin-top:10px">Hotovo</button>`,
+    (b) => {
+      b.querySelectorAll("[data-raw]").forEach(
+        (x) =>
+          (x.onclick = (e) => {
+            e.preventDefault();
+            SND.raw(x.dataset.raw);
+          }),
+      );
+      b.querySelectorAll("input[type=radio]").forEach(
+        (x) =>
+          (x.onchange = () => {
+            const k = x.name.slice(3);
+            SND.pick(k, x.value === (k === "level" ? "ui-level" : "ui-chest") ? null : x.value);
+            SND.raw(x.value);
+          }),
+      );
+    },
+  );
+}
+function areaDev(sv, img) {
+  sv.querySelectorAll(".adev").forEach((n) => n.remove());
+  const A_ = AREAS[img];
+  if (!A_ || !(DEV() && A.S.devAreas)) return;
+  sv.insertAdjacentHTML(
+    "beforeend",
+    `<g class="adev" pointer-events="none">${Object.entries(A_)
+      .map(([k, L_]) =>
+        L_.map((s) => {
+          const [cx, cy] = shCenter(s);
+          return (
+            shSVG(s, "adv") +
+            `<text x="${cx}" y="${cy}" font-size="9" text-anchor="middle" fill="#000">${k}</text>`
+          );
+        }).join(""),
+      )
+      .join("")}</g>`,
+  );
+}
+const devAreaBtn = () =>
+  DEV()
+    ? `<button class="ib" id="adev" title="Zobrazit klikací oblasti (dev)">${A.S.devAreas ? "🟩" : "⬜"}</button>`
+    : "";
+function devAreaWire(root, sv, img) {
+  const b = root.querySelector("#adev");
+  if (b)
+    b.onclick = (e) => {
+      e.stopPropagation();
+      A.S.devAreas = !A.S.devAreas;
+      b.textContent = A.S.devAreas ? "🟩" : "⬜";
+      areaDev(sv, img);
+    };
+  areaDev(sv, img);
+}
+function devGamesMenu() {
+  openModal(
+    `<h2>🎮 Všechny minihry <small>dev</small></h2><p class="small">Slova ze všech témat, i neprobraná. Výsledky se nepočítají do úkolů dne ani do opakování.</p>
+ ${Object.keys(GB)
+   .map(
+     (bid) =>
+       `<h3 style="margin:10px 0 4px">${GB[bid].e} ${esc(GB[bid].cs)}</h3><div class="glist">${gAvail(
+         bid,
+         true,
+       )
+         .map(
+           (g) =>
+             `<button class="gitem" data-g="${g.id}" data-b="${bid}" ${g.ok ? "" : "disabled"}><span class="ge">${g.e}</span><span><b>${esc(g.en)}</b><small>${esc(g.cs)} · ${g.n} slov</small></span></button>`,
+         )
+         .join("")}</div>`,
+   )
+   .join("")}
+ <button class="btn ghost wide" data-close>Zavřít</button>`,
+    (b) =>
+      b.querySelectorAll("[data-g]").forEach(
+        (x) =>
+          (x.onclick = () => {
+            closeModal();
+            gStart(x.dataset.g, x.dataset.b, true);
+          }),
+      ),
+  );
+}

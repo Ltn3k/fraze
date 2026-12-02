@@ -1,0 +1,114 @@
+// Chytré opakování (Z-41): krabičky 0–5, příští opakování za 1/2/4/8/16 dní, slabá slova, výběr slov.
+
+const DAYMS = 864e5,
+  dayStart = (d = new Date()) => {
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x.getTime();
+  };
+const SR = {
+  db() {
+    const s = S();
+    s.srs = s.srs || {};
+    return s.srs[L()] || (s.srs[L()] = {});
+  },
+  key(a) {
+    return noAcc(norm(String(a).split("|")[0]).t.replace(ART[L()], ""));
+  },
+  // jen slova a krátká spojení, ne celé věty
+  ok4(answers) {
+    const a = String(answers[0] || "");
+    return a && a.split(/\s+/).length <= ECO.SRS.MAX_WORDS && !/[.?!¿¡]/.test(a);
+  },
+  res(cs, answers, good, pic) {
+    answers = (Array.isArray(answers) ? answers : [answers])
+      .flatMap((x) => String(x).split("|"))
+      .filter(Boolean);
+    if (!cs || !answers.length || !SR.ok4(answers)) return;
+    const db = SR.db(),
+      k = SR.key(answers[0]);
+    if (!k) return;
+    const now = Date.now(),
+      w = db[k] || (db[k] = { cs, a: answers.slice(0, 4), b: 0, d: now, e: 0, wk: 0, s: 0, n: 0 });
+    if (pic && !w.p) w.p = pic;
+    w.n++;
+    w.seen = now;
+    if (good) {
+      if (w.wk) {
+        w.s++;
+        if (w.s >= ECO.SRS.WEAK_OK) {
+          w.wk = 0;
+          w.s = 0;
+          w.b = 1;
+          w.d = dayStart() + ECO.SRS.INT[0] * DAYMS;
+        }
+      } else if (w.d <= now || w.n === 1) {
+        w.b = Math.min(5, w.b + 1);
+        w.d = dayStart() + ECO.SRS.INT[w.b - 1] * DAYMS;
+      }
+    } else {
+      w.b = 0;
+      w.wk = 1;
+      w.s = 0;
+      w.e++;
+      w.d = now;
+    }
+    save();
+  },
+  isDue: (w) => w.wk || w.d <= Date.now(),
+  dueList() {
+    return Object.entries(SR.db())
+      .filter(([, w]) => SR.isDue(w))
+      .map(([k, w]) => ({ k, ...w }));
+  },
+  // přednost: slabá → splatná (nejstarší) → nová/neznámá → ostatní; pool = [{cs,a:[...]}] nebo nic (všechna naučená slova)
+  pick(n, pool) {
+    const db = SR.db();
+    const items = (pool || Object.values(db)).map((x) => {
+      const a = Array.isArray(x.a) ? x.a : [x.a];
+      const w = db[SR.key(a[0])];
+      const r = !w ? 2 : w.wk ? 0 : w.d <= Date.now() ? 1 : 3;
+      return { x, r, d: w ? w.d : 0, z: Math.random() };
+    });
+    items.sort((p, q) => p.r - q.r || (p.r === 1 ? p.d - q.d : 0) || p.z - q.z);
+    return items.slice(0, n).map((o) => o.x);
+  },
+};
+const pickWords = (n, pool) => SR.pick(n, pool);
+// opakování dnešních slov (ukazatel 🔁 N na mapě)
+function srsReview() {
+  let ws = SR.dueList();
+  ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
+  if (!ws.length) {
+    ws = pickWords(5);
+    if (ws.length < 3)
+      return A.toast("Zatím nemáš co opakovat. Nejdřív se nauč pár slov v lekcích a budovách.");
+  }
+  ws = ws.slice(0, ECO.SRS.REVIEW_N);
+  let i = 0,
+    ok = 0;
+  const next = () => {
+    if (i >= ws.length) {
+      dailyMark("review");
+      save();
+      closeModal();
+      render();
+      const left = SR.dueList().length;
+      return A.toast(
+        `🔁 Hotovo ${ok}/${ws.length}.${left ? ` Zbývá ještě ${left} slov.` : " Na dnešek máš zopakováno."}`,
+      );
+    }
+    const w = ws[i];
+    askWord({
+      title: `🔁 ${i + 1}/${ws.length}${w.wk ? " · slabé slovo" : ""}`,
+      cs: w.cs,
+      answers: w.a,
+      onOk: (r) => {
+        if (!r.bad) ok++;
+        i++;
+        next();
+      },
+    });
+  };
+  next();
+}

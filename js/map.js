@@ -1,0 +1,343 @@
+// Mapa města: rozměry a natočení, parcely, denní doba, kreslení mapy (mapSVG), vykreslení obrazovky mapy (renderMap).
+
+const INNER = [0, 1, 2, 3, 4, 5],
+  OUTER = { 6: { id: "doctor", ch: 10 }, 7: { id: "bus", ch: 10 } };
+let PORT = false;
+// Z-65 na výšku: otevřená klávesnice zmenší výšku okna, ale telefon je pořád na výšku
+// Z-78 orientace se NEurčuje z innerWidth/innerHeight: s interactive-widget=resizes-content je otevřená klávesnice zmenší a telefon na výšku by vypadal naležato
+const typingNow = () => {
+  const f = document.activeElement;
+  return (
+    (!!f &&
+      /INPUT|TEXTAREA|SELECT/.test(f.tagName) &&
+      !f.readOnly &&
+      !/checkbox|radio|range|button/.test(f.type || "")) ||
+    (f && f.isContentEditable)
+  );
+};
+const isMob = () =>
+  Math.min(screen.width, screen.height) < 760 &&
+  (matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0);
+let LAND0 = null;
+function isLand() {
+  if (isMob()) {
+    const t = screen.orientation && screen.orientation.type;
+    if (t) return t.startsWith("landscape");
+    if (typeof window.orientation === "number") return Math.abs(window.orientation) === 90;
+    return screen.width > screen.height;
+  }
+  // počítač / bez dotyku: podle okna, ale během psaní drž poslední stav
+  if (typingNow() && LAND0 !== null) return LAND0;
+  return (LAND0 = innerWidth > innerHeight);
+}
+const isPort = () => innerWidth < 760 && !isLand();
+const sp = (k) => (PORT && SLOTP_P[k]) || SLOTP[k];
+let MW = 1344,
+  MH = 760,
+  MOX = 280,
+  MOY = -26,
+  MS = 2,
+  MIMG = "img/map-vesnice.webp?v=11301257";
+let VB = { x: 0, y: 0, w: MW, h: MH };
+// výška mapy na výšku = obrazovka bez horního okraje a panelu budov
+const PORT_FREE = 86;
+function mapVB() {
+  PORT = isPort();
+  if (!PORT) {
+    MW = 1344;
+    MH = 760;
+    MOX = 280;
+    MOY = -26;
+    MS = 2;
+    MIMG = "img/map-vesnice.webp?v=11301257";
+    return (VB = { x: 0, y: 0, w: MW, h: MH });
+  }
+  MW = 760;
+  MH = 1344;
+  MS = 1.8;
+  MOX = 380 - MS * 200;
+  MOY = 643 - MS * 168;
+  MIMG = "img/map-vesnice-vyska.webp?v=11301257";
+  const W = Math.max(300, innerWidth),
+    H = Math.max(
+      360,
+      (window.visualViewport && !document.body.classList.contains("kbd")
+        ? visualViewport.height
+        : innerHeight) -
+        PORT_FREE -
+        (DEV() ? 42 : 0),
+    ),
+    a = W / H;
+  if (a < MW / MH) {
+    const w = Math.max(560, MH * a);
+    return (VB = { x: (MW - w) / 2, y: 0, w, h: w / a });
+  }
+  const h = MW / a;
+  return (VB = { x: 0, y: Math.min(MH - h, Math.max(0, 643 - h / 2)), w: MW, h });
+}
+const mpos = (x, y) => [MOX + MS * x, MOY + MS * y];
+const unlockTxt = (n) =>
+  n >= 99 ? "brzy" : `Otevře se po kapitole ${n} – ${CHS[n - 1] ? CHS[n - 1].t.cs : ""}`;
+const IMPL = ["zoo", "shop", "farm", "market"];
+const avail = (pl) =>
+  IMPL.includes(pl.id) && (C().ch >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null));
+const needLv = (pl) => ({ zoo: 2, market: 2, farm: 3, shop: 5, cafe: 7 })[pl.id] || 99;
+// Z-90 zoo až po mazlíčkovi (kap. 2)
+function slots() {
+  const c = C();
+  if (!c.slots) {
+    c.slots = {};
+    if (c.b.shop) c.slots.shop = 0;
+    save();
+  }
+  return c.slots;
+}
+const pendingPick = () => PLOTS.find((pl) => avail(pl) && slots()[pl.id] == null);
+const freeSlots = () => {
+  const u = Object.values(slots());
+  return INNER.filter((k) => !u.includes(k));
+};
+// denní doba: night · blue · day · gold
+function tod() {
+  const q = new URLSearchParams(location.search).get("tod");
+  if (q) return q;
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  return h < 5 || h >= 21 ? "night" : h < 7.5 || h >= 19.5 ? "blue" : h >= 16.5 ? "gold" : "day";
+}
+function todLayer(t) {
+  if (t === "day")
+    return `<rect width="${MW}" height="${MH}" fill="#fff8e0" opacity=".06" style="mix-blend-mode:screen"/>`;
+  if (t === "gold")
+    return `<rect width="${MW}" height="${MH}" fill="#ff9a3c" opacity=".28" style="mix-blend-mode:multiply"/><radialGradient id="tg" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><rect width="${MW}" height="${MH}" fill="url(#tg)" style="mix-blend-mode:screen"/>`;
+  const lights = `<radialGradient id="tl"><stop offset="0" stop-color="#ffd76a" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>${[
+    [190, 158, 22],
+    [214, 166, 16],
+    [200, 192, 30],
+  ]
+    .map(
+      ([x, y, r]) =>
+        `<circle cx="${MOX + MS * x}" cy="${MOY + MS * y}" r="${r * 2}" fill="url(#tl)" style="mix-blend-mode:screen"/>`,
+    )
+    .join("")}`;
+  if (t === "blue")
+    return (
+      `<rect width="${MW}" height="${MH}" fill="#4d6fc4" opacity=".42" style="mix-blend-mode:multiply"/><rect width="${MW}" height="${MH}" fill="#9ab8ff" opacity=".12" style="mix-blend-mode:screen"/>` +
+      lights.replace(/\.95/, ".6")
+    );
+  return (
+    `<rect width="${MW}" height="${MH}" fill="#1a2550" opacity=".66" style="mix-blend-mode:multiply"/><rect width="${MW}" height="${MH}" fill="#203a80" opacity=".18" style="mix-blend-mode:screen"/>` +
+    lights +
+    [
+      [60, 30],
+      [140, 14],
+      [330, 24],
+      [372, 60],
+      [250, 10],
+      [30, 380],
+      [390, 340],
+    ]
+      .map(
+        ([x, y], k) =>
+          `<circle cx="${x * 3.36}" cy="${y}" r="${k % 2 ? 1 : 1.4}" fill="#fff" opacity=".8"/>`,
+      )
+      .join("")
+  );
+}
+function walkSVG(p, c) {
+  const path =
+    "M254 214 C268 238 236 250 200 250 C162 250 134 238 136 216 C137 206 144 200 152 200";
+  const av = `<g><animateMotion dur="16s" path="${path}" keyPoints="0;1;1;0" keyTimes="0;.45;.55;1" calcMode="linear" fill="freeze"/><g class="walkbob">${`<image href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-28" y="-54" width="56" height="56"/>`}</g></g>`;
+  const dog = c.pet
+    ? `<g><animateMotion dur="16s" begin=".7s" path="${path}" keyPoints="0;1;1;0" keyTimes="0;.45;.55;1" calcMode="linear" fill="freeze"/><g class="walkbob d"><image href="img/map/${c.pet.kind === "cat" ? "cat" : "dog"}.webp?v=${MAPV}" x="-22" y="-40" width="44" height="44"/></g></g>`
+    : "";
+  return `<g class="tap" data-act="me">${dog}${av}</g>`;
+}
+function plotCover(k, sign) {
+  const [x, y] = sp(k);
+  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="2" rx="56" ry="40" fill="#9ab42f" filter="url(#gblur2)"/><ellipse cx="0" cy="2" rx="47" ry="32" fill="#9cb532"/><ellipse cx="-14" cy="-6" rx="20" ry="9" fill="#a6bd38" opacity=".7"/><circle cx="30" cy="14" r="7" fill="#6f9a2c"/><circle cx="35" cy="11" r="5.5" fill="#82ab34"/><circle cx="-34" cy="12" r="6" fill="#6f9a2c"/><circle cx="-30" cy="9" r="4.5" fill="#82ab34"/>${[
+    [-24, -8],
+    [16, 12],
+    [26, -10],
+    [-12, 16],
+    [2, -14],
+  ]
+    .map(
+      ([a, b]) =>
+        `<path d="M${a} ${b}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`,
+    )
+    .join(
+      "",
+    )}<circle cx="-18" cy="10" r="2" fill="#fff"/><circle cx="20" cy="-4" r="2" fill="#fff"/><circle cx="21" cy="-4" r=".9" fill="#ffd23f"/>${sign ? `<g class="tap" data-act="plotlock-${k}"><rect x="-44" y="-36" width="88" height="76" fill="transparent"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g>` : ""}</g>`;
+}
+function mapSVG(pick, walkTo) {
+  mapVB();
+  const c = C(),
+    p = P(),
+    Lg = L(),
+    out = [DEFS],
+    S_ = slots(),
+    t = tod();
+  const used = Object.values(S_);
+  // zakryté parcely: vše, co není postavené (při stavění se odkryjí volné vnitřní)
+  INNER.forEach((k) => {
+    if (!used.includes(k) && !pick) out.push(plotCover(k, true));
+  });
+  if (!PORT) Object.keys(OUTER).forEach((k) => out.push(plotCover(+k, true)));
+  PLOTS.forEach((pl) => {
+    const k = S_[pl.id];
+    if (k == null) return;
+    const [x, y] = sp(k),
+      T = `transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
+    if (pl.id === "zoo") {
+      const n = TOPIC.zoo.filter((_, i) => tDone("zoo", i)).length;
+      out.push(
+        `<g class="tap" data-act="zoo" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${mimg("zoo", 92, 22)}${mimg("zookeeper", 30, 26).replace('x="-15"', 'x="22"')}</g>`,
+      );
+    } else if (pl.id === "market")
+      out.push(
+        `<g class="tap" data-act="market" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${mimg("market", 88, 22)}</g>`,
+      );
+    else if (pl.id === "farm")
+      out.push(
+        `<g class="tap" data-act="farm" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${mimg("farm", 90, 22)}${mimg("farmer", 30, 26).replace('x="-15"', 'x="22"')}</g>`,
+      );
+    else if (pl.id === "shop" && c.b.shop)
+      out.push(
+        `<g class="tap" data-act="shop" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${mimg("shop", 88, 22)}</g>`,
+      );
+    else
+      out.push(
+        `<g class="tap" data-act="build-${pl.id}" ${T}><g transform="translate(0,6)">${siteArt()}</g><g class="pulse" transform="translate(0,-14)">${badge("+", "g", 13)}</g>${banner(pl[Lg], 26)}</g>`,
+      );
+  });
+  const walking = !pick && !walkTo && c.walkNow && p.g;
+  out.push(
+    `<g class="tap" data-act="main" transform="translate(200,168)"><rect x="-46" y="-54" width="92" height="88" fill="transparent"/></g>`,
+  );
+  if (c.own && c.own.home)
+    out.push(
+      `<g transform="translate(128,210)">${c.pet && c.pet.kind === "cat" ? `<ellipse cy="10" rx="18" ry="7" fill="#e86f9a"/><ellipse cy="7" rx="12" ry="4.5" fill="#f7d3e4"/>` : `<g transform="scale(.45)">${bld({ w: 30, h: 20, dx: 10, dy: 7, rh: 10, wall: "#c98b4f", side: "#a86f3a", front: `<path d="M-6 0v-9a6 6 0 0 1 12 0v9z" fill="#3a2a1a"/>` })}</g>`}</g>`,
+    );
+  if (c.pet)
+    out.push(
+      `<g transform="translate(150,214)"><ellipse rx="10" ry="4" fill="#5b8fd6"/><ellipse cy="-2" rx="7.5" ry="2.3" fill="${hunger() > 40 ? "#b8864a" : "#cfe0f5"}"/></g>`,
+    );
+  out.push(decoSVG());
+  out.push(transportSVG());
+  if (walkTo) out.push(walkersSVG(walkTo));
+  else if (walking) out.push(walkSVG(p, c));
+  else {
+    if (p.g)
+      out.push(
+        `<g class="tap" data-act="me" transform="translate(258,218)"><rect x="-40" y="-60" width="80" height="86" fill="transparent"/><image href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-28" y="-54" width="56" height="56"/></g>`,
+      );
+    if (c.pet) {
+      const h = hunger();
+      out.push(
+        `<g class="tap" data-act="pet" transform="translate(126,166) scale(.5)"><image href="img/map/${c.pet.kind === "cat" ? "cat" : "dog"}.webp?v=${MAPV}" x="-4" y="-8" width="96" height="96"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
+      );
+    }
+  }
+  if (pick)
+    freeSlots().forEach((k) => {
+      const [x, y] = sp(k);
+      out.push(
+        `<g class="drop tap" data-slot="${k}" data-act="slot-${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-40" y="-32" width="80" height="64" rx="10" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><g class="pulse">${badge("+", "g", 14)}</g></g>`,
+      );
+    });
+  const L_ = todLayer(t);
+  return `<svg class="map tod-${t}${PORT ? " port" : ""}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Map"><image href="${MIMG}" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
+}
+function nextUnlocks() {
+  const c = C();
+  return PLOTS.filter((pl) => IMPL.includes(pl.id) && !avail(pl))
+    .map(
+      (pl) =>
+        `<span class="unl">🔒 ${PIC[pl.id]} ${esc(pl[L()])} <i>${unlockTxt(needLv(pl))}</i></span>`,
+    )
+    .join("");
+}
+function renderPick(pl) {
+  body().innerHTML = `<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({ en: `Where shall we build the ${pl.en.toLowerCase()}?`, es: `¿Dónde construimos ${pl.id === "zoo" ? "el zoo" : "la tienda"}?`, cs: `Kde postavíme ${pl.id === "zoo" ? "zoo" : "obchod"}?` })}</b><span class="small">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
+}
+function renderMap() {
+  const c = C(),
+    cards = [],
+    pend = pending(),
+    pk = pendingPick();
+  const picking = !!(pk && P().g);
+  if (picking && c.unfog) {
+    c.unfog = false;
+    save();
+  }
+  if (c.walkPend) {
+    delete c.walkPend;
+    c.walkNow = Math.random() < 0.6;
+    save();
+  } else if (c.walkNow) {
+    c.walkNow = false;
+    save();
+  }
+  if (pend === "avatar")
+    cards.push(
+      `<div class="ccard act"><div><b>${bi(OLD[0].done)}</b></div><button class="btn" data-go="avatar">${ui("next")}</button></div>`,
+    );
+  if (pend === "pet")
+    cards.push(
+      `<div class="ccard act"><div><b>${bi({ en: "Your reward: a pet! A dog or a cat?", es: "Tu premio: ¡una mascota! ¿Perro o gato?", cs: "Odměna za kapitolu 1: mazlíček! Pes, nebo kočka?" })}</b><span>🎁 zdarma</span></div><button class="btn" data-go="pet-adopt">${ui("adopt")}</button></div>`,
+    );
+  if (pend === "shop")
+    cards.push(
+      `<div class="ccard act"><div><b>${bi(OLD[5].done)}</b><span>${COST.shop} 🪙</span></div><button class="btn" data-go="build-shop">${ui("build")}</button></div>`,
+    );
+  if (c.pet && hunger() < 40)
+    cards.push(
+      `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn" data-go="pet">🦴</button></div>`,
+    );
+  const hint = picking
+    ? `<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z panelu budov na volné místo na mapě, nebo na volné místo klepni.</div></div>`
+    : "";
+  body().innerHTML = `${hint}<div class="citylay"><div><div class="mapbox${isPort() ? " port" : ""}">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
+  const ms = $("#cityBody .mapscroll");
+  if (ms) {
+    const m0 = ms.scrollWidth - ms.clientWidth;
+    if (m0 > 0)
+      ms.scrollLeft =
+        MAPX == null ? ((MOX + MS * 200) / MW) * ms.scrollWidth - ms.clientWidth / 2 : MAPX * m0;
+    const upd = () => {
+      const m = ms.scrollWidth - ms.clientWidth;
+      MAPX = m > 0 ? ms.scrollLeft / m : null;
+      $("#cityBody .mapnav.l").disabled = ms.scrollLeft < 4;
+      $("#cityBody .mapnav.r").disabled = ms.scrollLeft > m - 4;
+    };
+    ms.addEventListener("scroll", upd, { passive: true });
+    upd();
+    document
+      .querySelectorAll("#cityBody [data-mnav]")
+      .forEach(
+        (b) =>
+          (b.onclick = () =>
+            ms.scrollBy({ left: +b.dataset.mnav * ms.clientWidth * 0.6, behavior: "smooth" })),
+      );
+  }
+  requestAnimationFrame(layoutChips);
+  if (isPort()) ambSchedule(true);
+  document.body.dataset.onb = ONB();
+  if (ONB() < 3) {
+    const tg = $(
+      ONB() === 1 ? '#cityBody .mico[data-act="main"]' : '#cityBody .mico[data-act="me"]',
+    );
+    if (tg)
+      tg.insertAdjacentHTML(
+        "beforeend",
+        `<span class="onbhand">👆<b>${ONB() === 1 ? "Klepni sem" : "Tohle jsi ty!"}</b></span>`,
+      );
+  } else setTimeout(onbTips, 900);
+  setTimeout(twBubble, 700);
+  if (eco().welcome && !eco().wbShown && $("#cmodal").hidden) setTimeout(welcomeBack, 400);
+  if (c.unfog)
+    setTimeout(() => {
+      c.unfog = false;
+      save();
+    }, 1700);
+}

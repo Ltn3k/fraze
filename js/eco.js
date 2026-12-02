@@ -1,0 +1,198 @@
+// Ekonomika: konstanty ECO a výpočty (příjem, hodnocení ⭐, jídlo, doprava, úpadek při nehraní).
+
+// ══ EKONOMIKA (Z-05, Z-06, Z-08 základ) – všechny konstanty tady ══
+const ECO = {
+  BASE: { market: 6, cafe: 5, shop: 4, zoo: 3 }, // mince za hodinu při 3 ⭐ a plném jídle
+  STAFF: { zoo: 3, shop: 2, farm: 3, market: 2, cafe: 2 }, // zaměstnanci
+  HOME: 2, // obyvatelé domu
+  BANK_H: 24, // sklad mincí nejvýš na 24 h
+  MAINT: 0.1, // údržba = 10 % denního základu
+  PORTION_DAY: 6, // 1 obyvatel = 1 porce / 4 h
+  TRANS: [
+    { cs: "ruce a košík", en: "basket", es: "cesta", cap: 40, e: "🚶🧺" },
+    {
+      cs: "trakař",
+      en: "wheelbarrow",
+      es: "carretilla",
+      cap: 100,
+      e: "🧑‍🌾🛒",
+      price: 80,
+      need: () => slots().farm != null,
+      why: "po postavení farmy (kapitola 3)",
+    },
+    {
+      cs: "koňský povoz",
+      en: "cart",
+      es: "carro",
+      cap: 250,
+      e: "🐎🛞",
+      price: 200,
+      need: () => (C().ch || 0) >= 7,
+      why: "po kapitole 7 – Chci a mám rád",
+    },
+  ],
+  // farma: viz ECO.FARM níže
+  STAR0: 2,
+  DAY: 864e5,
+};
+// Z-72 každá budova začíná na 2 ⭐ z 5
+function eco() {
+  const c = C();
+  if (!c.eco)
+    c.eco = {
+      t: Date.now(),
+      active: Date.now(),
+      bank: {},
+      stars: {},
+      food: { stock: 0, cov: 1, prod: 0 },
+      tr: 0,
+      s2: 1,
+    };
+  const e = c.eco;
+  // Z-72 jednorázově: existující hry spadnou na 2 ⭐, hvězdy se pak získávají prací
+  if (!e.s2) {
+    Object.keys(e.stars || (e.stars = {})).forEach((id) => {
+      if (e.stars[id] > ECO.STAR0) e.stars[id] = ECO.STAR0;
+    });
+    e.s2 = 1;
+  }
+  return e;
+}
+const ecoBuilt = () =>
+  Object.keys(ECO.BASE).filter((id) => slots()[id] != null && (id !== "shop" || C().b.shop));
+const starBuilt = () => [...ecoBuilt(), ...(slots().farm != null ? ["farm"] : [])];
+const stars = (id) => {
+  const e = eco();
+  return e.stars[id] == null ? (e.stars[id] = ECO.STAR0) : e.stars[id];
+};
+function addStar(id, n) {
+  const e = eco();
+  if (!ECO.BASE[id] && id !== "farm") return;
+  e.stars[id] = Math.max(1, Math.min(5, stars(id) + n));
+  save();
+}
+function population() {
+  let p = ECO.HOME;
+  Object.keys(ECO.STAFF).forEach((id) => {
+    if (slots()[id] != null) p += ECO.STAFF[id];
+  });
+  return p;
+}
+const transCap = () => ECO.TRANS[eco().tr || 0].cap;
+const rateH = (id, mult) =>
+  (id === "zoo"
+    ? zooVisitorsH() * ECO.ZOO.TICKET * (stars("zoo") / 3)
+    : ECO.BASE[id] * (stars(id) / 3) * mult) *
+  ECO.UP.MULT[bLevel(id) - 1] *
+  decoMult();
+const foodMult = () => 0.5 + 0.5 * (eco().food.cov == null ? 1 : eco().food.cov);
+// jeden výpočet za uplynulý čas: jídlo, příjem do skladu u budov, údržba, úpadek hodnocení
+function ecoTick() {
+  const c = C(),
+    e = eco(),
+    now = Date.now(),
+    dt = Math.max(0, (now - e.t) / 36e5);
+  // úpadek: −1 ⭐ za každý celý den bez hraní, nikdy pod 1
+  const away = (now - (e.active || now)) / ECO.DAY;
+  managerTick();
+  if (away >= 1 && !managerOn()) {
+    const d = Math.floor(away);
+    starBuilt().forEach((id) => {
+      e.stars[id] = Math.max(1, stars(id) - d);
+    });
+    e.welcome = 1;
+    e.wbShown = 0;
+  }
+  e.active = now;
+  if (e.food.unit !== "p") {
+    e.food.stock = (e.food.stock || 0) * ECO.PORTION_DAY;
+    e.food.unit = "p";
+  }
+  if (dt > 0) {
+    const P = population(),
+      hasFarm = slots().farm != null,
+      need = ((P * ECO.PORTION_DAY) / 24) * dt,
+      needA = ((zooFood4h() * 6) / 24) * dt,
+      cap = (transCap() / 24) * dt,
+      del = hasFarm ? Math.min(e.food.stock, need, cap) : need;
+    if (hasFarm) e.food.stock -= del;
+    const delA = hasFarm ? Math.min(e.food.stock, needA) : needA;
+    if (hasFarm) e.food.stock -= delA;
+    e.food.covA = needA ? delA / needA : 1;
+    const cov = need ? del / need : 1;
+    e.food.cov = cov;
+    e.food.need = P * ECO.PORTION_DAY + zooFood4h() * 6;
+    if (
+      hasFarm &&
+      e.food.covA < 0.999 &&
+      owned().length &&
+      e.hungryDay !== new Date().toDateString()
+    ) {
+      e.hungryDay = new Date().toDateString();
+      addStar("zoo", -1);
+    }
+    e.food.del = need ? (del / dt) * 24 : 0;
+    const day = new Date().toDateString();
+    if (hasFarm && cov >= 0.999 && e.fullDay !== day && dt < 6) {
+      e.fullDay = day;
+      ecoBuilt().forEach((id) => addStar(id, 1));
+    }
+    const mult = 0.5 + 0.5 * cov;
+    let maint = 0;
+    maint += ((owned().length * ECO.ZOO.CARE) / 24) * dt;
+    ecoBuilt().forEach((id) => {
+      const r = rateH(id, mult),
+        capB = Math.max(1, r) * ECO.UP.BANK_H[bLevel(id) - 1];
+      e.bank[id] = Math.min(capB, (e.bank[id] || 0) + r * dt);
+      maint += id === "zoo" ? 0 : ((ECO.BASE[id] * 24 * ECO.MAINT) / 24) * dt;
+    });
+    e.maintAcc = (e.maintAcc || 0) + maint;
+    const pay_ = Math.floor(e.maintAcc);
+    if (pay_ >= 1) {
+      const m = Math.min(c.coins, pay_);
+      c.coins -= m;
+      e.maintAcc -= pay_;
+    }
+    e.t = now;
+    save();
+  }
+  return e;
+}
+const incomeH = () => ecoBuilt().reduce((a, id) => a + rateH(id, foodMult()), 0);
+function collect(id, from) {
+  const c = C(),
+    e = ecoTick(),
+    pd = c.pend || (c.pend = {}),
+    ids = id === "all" ? [...new Set([...Object.keys(e.bank), ...Object.keys(pd)])] : [id];
+  let sum = 0;
+  ids.forEach((k) => {
+    const v = Math.floor(e.bank[k] || 0);
+    if (v > 0) {
+      e.bank[k] -= v;
+      sum += v;
+    }
+    const w = Math.floor(pd[k] || 0);
+    if (w > 0) {
+      delete pd[k];
+      sum += w;
+    }
+  });
+  if (!sum) return A.toast("Zatím tu nic není – mince přibývají každou hodinu.");
+  const old = Math.floor(c.coins);
+  c.coins += sum;
+  save();
+  coinFly(from, old, sum, () => render());
+}
+// ══ ZA CO UTRÁCET (Z-10): vylepšení budov, výzdoba, správce ══
+ECO.SPEND_UP = false;
+// Z-24: vylepšení budov a výzdoba vypnuté (kód zůstává)
+ECO.UP = { COST: [0, 150, 400], MULT: [1, 1.5, 2], BANK_H: [24, 36, 48], NEED: [0, 2, 99] };
+// NEED: kolik levelů budovy hotovo (99 = všechny)
+ECO.DECO = {
+  tree: { e: "🌳", cs: "strom", en: "tree", es: "árbol", price: 20 },
+  flowers: { e: "🌷", cs: "květiny", en: "flowers", es: "flores", price: 15 },
+  bench: { e: "🪑", cs: "lavička", en: "bench", es: "banco", price: 25 },
+  fountain: { e: "⛲", cs: "fontána", en: "fountain", es: "fuente", price: 120 },
+};
+// ══ Z-41 Chytré opakování: krabičky 0–5, příští opakování za 1/2/4/8/16 dní, slabá slova ══
+ECO.SRS = { INT: [1, 2, 4, 8, 16], WEAK_OK: 2, REVIEW_N: 10, MAX_WORDS: 3 };

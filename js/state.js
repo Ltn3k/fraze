@@ -1,0 +1,213 @@
+// Stav hry: hráč (P), stav města pro jazyk (C), doplnění poškozeného stavu (normalizeState), migrace v2–v9, uložení, nový začátek.
+
+// ── stav ──
+const P = () => {
+  const s = S();
+  return s.cityP || (s.cityP = {});
+};
+// Z-97 uložený stav doplnit výchozími hodnotami (starý, poškozený nebo ručně upravený stav nesmí shodit hru)
+const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+function normalizeState(s, c) {
+  if (!isObj(s.cityP)) s.cityP = {};
+  const O = [
+    "st",
+    "b",
+    "goods",
+    "slots",
+    "quiz",
+    "learned",
+    "tsel",
+    "qs",
+    "pend",
+    "exp",
+    "cw",
+    "starter",
+    "tips",
+    "zoo2",
+    "farm2",
+  ];
+  O.forEach((k) => {
+    if (c[k] != null && !isObj(c[k])) c[k] = {};
+  });
+  ["st", "b", "slots", "quiz", "learned", "tsel", "qs", "pend"].forEach((k) => {
+    if (!isObj(c[k])) c[k] = {};
+  });
+  if (!isObj(c.goods)) c.goods = { bread: 0, milk: 0, petfood: 0 };
+  if (!Array.isArray(c.orders)) c.orders = [];
+  if (!Number.isFinite(+c.lv) || c.lv < 1) c.lv = 1;
+  c.lv = +c.lv;
+  if (!Number.isFinite(+c.ch) || c.ch < 0) c.ch = 0;
+  c.ch = +c.ch;
+  if (!Number.isFinite(+c.coins)) c.coins = 0;
+  if (c.part !== "w" && c.part !== "s") c.part = "w";
+  if (c.pet != null && (!isObj(c.pet) || !/^(dog|cat)$/.test(c.pet.kind))) c.pet = null;
+  if (c.eco != null && !isObj(c.eco)) delete c.eco;
+  if (isObj(c.eco)) {
+    const e = c.eco;
+    ["bank", "stars"].forEach((k) => {
+      if (!isObj(e[k])) e[k] = {};
+    });
+    if (!isObj(e.food)) e.food = { stock: 0, cov: 1, prod: 0 };
+  }
+  return c;
+}
+function C() {
+  const s = S();
+  if (!isObj(s.city2)) s.city2 = {};
+  const c =
+    s.city2[s.lang] ||
+    (s.city2[s.lang] = {
+      v2: 1,
+      v3: 1,
+      v4: 1,
+      ch: 0,
+      lv: 1,
+      part: "w",
+      coins: 0,
+      st: {},
+      pet: null,
+      b: {},
+      goods: { bread: 0, milk: 0, petfood: 0 },
+    });
+  if (!c._n) {
+    normalizeState(s, c);
+    Object.defineProperty(c, "_n", { value: 1, enumerable: false });
+  }
+  if (!c.v2) {
+    c.v2 = 1;
+    c.fogGone = c.lv > 2;
+    c.lv = 1;
+    c.part = "w";
+    c.ch = 0;
+    c.learned = {};
+    A.save();
+  }
+  if (!c.v4) {
+    c.v4 = 1;
+    if (c.lv >= 3) {
+      c.lv++;
+      const L2 = {};
+      Object.entries(c.learned || {}).forEach(([k, v]) => {
+        const m = k.match(/^(\d+)(\w)$/);
+        L2[m && +m[1] >= 3 ? +m[1] + 1 + m[2] : k] = v;
+      });
+      c.learned = L2;
+    }
+    A.save();
+  }
+  if (!c.v7) {
+    c.v7 = 1;
+    if (c.slots && c.slots.shop != null && (c.ch || 0) < 5) {
+      delete c.slots.shop;
+      c.b.shop = false;
+    }
+    if ((c.shopLv || 0) > 1) c.shopLv = 1;
+    if ((c.ch || 0) < 5) c.shopLv = 0;
+    Object.keys(c.st || {}).forEach((k) => {
+      if (/^sh[234]_/.test(k)) delete c.st[k];
+    });
+    ["sh2", "sh3", "sh4"].forEach((k) => {
+      if (c.learned) delete c.learned[k];
+    });
+    A.save();
+  }
+  if (!c.v6) {
+    c.v6 = 1;
+    Object.keys(c.st || {}).forEach((k) => {
+      if (/^a3_|^sh[234]_/.test(k)) delete c.st[k];
+    });
+    const L3 = LV.filter((l) => l.ch === 3).map((l) => LV.indexOf(l) + 1);
+    if (c.learned)
+      Object.keys(c.learned).forEach((k) => {
+        if (L3.includes(parseInt(k))) delete c.learned[k];
+      });
+    ["living3", "zoo3"].forEach((k) => {
+      if (c.quiz) delete c.quiz[k];
+      if (c.qs) delete c.qs[k];
+      if (c.runs) delete c.runs[k];
+    });
+    if ((c.shopLv || 0) > 1) c.shopLv = 1;
+    ["sh2", "sh3", "sh4"].forEach((k) => {
+      if (c.learned) delete c.learned[k];
+    });
+    A.save();
+  }
+  if (!c.v5) {
+    c.v5 = 1;
+    ["living2", "living3", "living4"].forEach((k) => {
+      if (c.quiz) delete c.quiz[k];
+      if (c.qs) delete c.qs[k];
+      if (c.runs) delete c.runs[k];
+    });
+    if (c.qs)
+      Object.keys(c.qs).forEach((k) => {
+        if (/^zoo/.test(k)) delete c.qs[k];
+      });
+    A.save();
+  }
+  if (!c.v9) {
+    c.v9 = 1;
+    c.onb = c.lv > 1 || (c.ch || 0) >= 1 ? 3 : 1;
+    A.save();
+  }
+  if (!c.v8) {
+    c.v8 = 1;
+    c.cw = c.cw || {};
+    LV.forEach((l, i) => {
+      if (l.ch && i + 1 < c.lv) c.cw[l.ch] = 1;
+    });
+    if (c.lv > 1) c.stSkip = 1;
+    A.save();
+  }
+  if (!c.v3) {
+    c.v3 = 1;
+    if ((c.ch || 0) < 4) {
+      c.pet = null;
+      if (c.own) {
+        delete c.own.collar;
+        delete c.own.home;
+      }
+      delete c.fur;
+      if (c.quiz)
+        Object.keys(c.quiz).forEach((k) => {
+          if (/^pet/.test(k)) delete c.quiz[k];
+        });
+      if (c.runs)
+        Object.keys(c.runs).forEach((k) => {
+          if (/^pet/.test(k)) delete c.runs[k];
+        });
+      if (c.tsel) delete c.tsel.pet;
+    }
+    A.save();
+  }
+  return c;
+}
+const save = () => A.save();
+const ctx = () => ({ name: P().name || "Alex", pet: C().pet && C().pet.kind, g: P().g });
+const tx = (it, f) => {
+  const v = it[f];
+  return typeof v === "function" ? v(ctx()) : v;
+};
+const wallet = () => C().lv > 1 || C().ch > 0;
+function askReset() {
+  openModal(
+    `<h2>🔄 Začít od začátku?</h2><p>Smaže se celý postup ve hře (${L() === "es" ? "španělština" : "angličtina"}): kapitoly, budovy, mince, mazlíček, jméno i postava. Začneš úplně od nuly – úvodem, průvodcem a zadáním jména. Frázový trenér a slovník zůstanou beze změny.</p><div class="row2"><button class="btn ghost" data-close>Zrušit</button><button class="btn danger" id="rgo">Smazat a začít znovu</button></div>`,
+    (b) => (b.querySelector("#rgo").onclick = resetGame),
+  );
+}
+function resetGame() {
+  const S = A.S;
+  if (S.city2) delete S.city2[L()];
+  delete S.cityP;
+  delete S.guideSeen;
+  if (S.helpSeen) delete S.helpSeen[L()];
+  save();
+  clearTimeout(nextT);
+  LS = null;
+  TS = null;
+  view = "map";
+  closeModal();
+  render();
+  window.scrollTo({ top: 0 });
+  A.toast("Hra začíná od nuly");
+}

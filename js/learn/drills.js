@@ -1,0 +1,371 @@
+// Cvičení nových slov: kartičky, poznej, doplň druhou stranu, spoj, napiš.
+
+function drillCards(root, top, items, onDone) {
+  let i = 0;
+  const N = items.length;
+  const paint = () => {
+    const it = items[i];
+    expSee(it);
+    root.innerHTML =
+      top +
+      `<p class="small dhint">Prohlédni si slova. Listuj šipkou nebo tahem prstem – nic nepíšeš. <b>${i + 1}/${N}</b></p>
+<div class="dcard" id="dcard">${expBadge(it)}${it.pic ? dPic(it, "dcpic") + `<b class="dcw">${esc(it.w[0])}</b>` : `<span class="dcpic dtxt txcard"><b class="dcw">${esc(it.w[0])}</b></span>`}<span class="dccs">${esc(it.cs)}</span>${it.note ? `<span class="dnote">💡 ${esc(it.note)}</span>` : ""}<button class="say dsay" aria-label="Přehrát">${A.SPK}</button></div>
+<div class="dnav"><button class="btn ghost" id="dprev" ${i ? "" : "disabled"} aria-label="Předchozí">←</button><span class="ddots">${items.map((_, k) => `<i class="${k === i ? "on" : k < i ? "ok" : ""}"></i>`).join("")}</span>${i < N - 1 ? `<button class="btn" id="dnext" aria-label="Další">→</button>` : `<button class="btn" id="dgo">${bi({ en: "Next", es: "Siguiente", cs: "Dál" })} →</button>`}</div>`;
+    A.say(it.say || it.w[0]);
+    root.querySelector(".dsay").onclick = () => A.say(it.say || it.w[0]);
+    const mv = (d) => {
+      const j = i + d;
+      if (j < 0 || j >= N) return;
+      i = j;
+      paint();
+    };
+    const p = root.querySelector("#dprev"),
+      n = root.querySelector("#dnext"),
+      g = root.querySelector("#dgo");
+    if (p) p.onclick = () => mv(-1);
+    if (n) n.onclick = () => mv(1);
+    if (g)
+      g.onclick = () => {
+        save();
+        onDone();
+      };
+    root._bind && root._bind();
+    const cd = root.querySelector("#dcard");
+    let sx = null;
+    cd.addEventListener("pointerdown", (e) => {
+      sx = e.clientX;
+    });
+    cd.addEventListener("pointerup", (e) => {
+      if (sx == null) return;
+      const dx = e.clientX - sx;
+      sx = null;
+      if (Math.abs(dx) > 40) mv(dx < 0 ? 1 : -1);
+    });
+  };
+  paint();
+}
+function drillRecog(root, top, items, older, onDone, opt = {}) {
+  const pool = items.concat(older || []),
+    MD = opt.modes || ["a", "b", "c"],
+    qs = shuffle(items.concat((older || []).slice(0, 2)))
+      .map((it) => ({ it, m: MD[0] }))
+      .concat(...MD.slice(1).map((m) => shuffle(items.slice()).map((it) => ({ it, m }))));
+  let k = 0;
+  const opts = (it) => {
+    const o = [it];
+    shuffle(pool.filter((x) => x !== it && x.w[0] !== it.w[0])).forEach((x) => {
+      if (o.length < 4 && !o.some((y) => (y.pic && y.pic === x.pic) || y.cs === x.cs)) o.push(x);
+    });
+    return shuffle(o);
+  }; // Z-98 v jedné otázce nikdy dva stejné obrázky
+  const paint = () => {
+    const q = qs[k],
+      it = q.it,
+      o = opts(it);
+    expSee(it);
+    root.innerHTML =
+      top +
+      `<p class="small dhint">${q.m === "a" ? "Přečti si slovo a klepni na správný obrázek." : q.m === "c" ? "Jen poslouchej: klepni na obrázek, který slyšíš." : "Podívej se na obrázek a vyber správné slovo."} <b>${k + 1}/${qs.length}</b>${older && older.includes(it) ? ` <span class="tag">opakování</span>` : ""}</p>
+<div class="dq">${q.m !== "b" ? `<button class="btn ghost dqs" id="dqs">${A.SPK}${q.m === "a" ? ` <b>${esc(it.w[0])}</b>` : ` <small>znovu</small>`}</button>` : `${dPic(it, "dqpic")}<b class="dqcs">${esc(it.cs)}</b>`}${expBadge(it)}</div>
+<p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p><div class="dopts ${q.m === "b" ? "b" : "a"}">${o.map((x, j) => `<button class="dopt" data-j="${j}">${q.m !== "b" ? dPic(x, "dopic") : `<b>${esc(x.w[0])}</b>`}</button>`).join("")}</div>`;
+    if (q.m !== "b") {
+      A.say(it.say || it.w[0]);
+      root.querySelector("#dqs").onclick = () => A.say(it.say || it.w[0]);
+    }
+    root._bind && root._bind();
+    let miss = false,
+      hn = false;
+    root.querySelector("#dHint").onclick = () => {
+      hn = true;
+      const r = root.querySelectorAll(".dopt")[o.indexOf(it)];
+      if (r) r.classList.add("hint");
+      if (q.m !== "b") A.say(it.say || it.w[0]);
+    };
+    root.querySelectorAll(".dopt").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const x = o[+b.dataset.j];
+          if (x === it) {
+            b.classList.add("ok");
+            okFlash();
+            if (q.m === "b") A.say(it.say || it.w[0]);
+            if (hn && !opt.soft) qs.push({ it, m: q.m });
+            root.querySelectorAll(".dopt").forEach((z) => (z.disabled = true));
+            setTimeout(() => {
+              k++;
+              if (k >= qs.length) {
+                save();
+                return onDone();
+              }
+              const th = Math.ceil(qs.length / 3);
+              if (qs.length >= 9 && k % th === 0)
+                A.toast(
+                  pick(["Super", "Skvěle", "Výborně", "Jen tak dál"]) +
+                    `, už jen ${qs.length - k}!`,
+                );
+              paint();
+            }, 650);
+          } else {
+            SND.play("wrong");
+            b.classList.add("no");
+            b.disabled = true;
+            if (!miss) {
+              miss = true;
+            }
+            const r = root.querySelectorAll(".dopt")[o.indexOf(it)];
+            if (r) r.classList.add(opt.soft ? "ok" : "hint");
+            if (opt.soft) {
+              root.querySelectorAll(".dopt").forEach((z) => (z.disabled = true));
+              A.say(it.say || it.w[0]);
+              setTimeout(() => {
+                k++;
+                if (k >= qs.length) {
+                  save();
+                  return onDone();
+                }
+                paint();
+              }, 1300);
+            }
+          }
+        }),
+    );
+  };
+  paint();
+}
+function drillTwoSide(root, top, items, onDone) {
+  const Lg = L(),
+    rows = shuffle(
+      items.flatMap((it) => [
+        { it, side: "f", done: false },
+        { it, side: "c", done: false },
+      ]),
+    );
+  const paint = () => {
+    const left = rows.filter((r) => !r.done).length;
+    root.innerHTML =
+      top +
+      `<p class="small dhint">Doplň druhou stranu tabulky: u každého řádku chybí buď ${Lg === "es" ? "španělské" : "anglické"}, nebo české slovo.</p>
+<div class="d2t"><div class="d2h"><b>${Lg === "es" ? "🇪🇸 Español" : "🇬🇧 English"}</b><b>🇨🇿 Česky</b></div>${rows
+        .map((r, i) => {
+          const it = r.it,
+            blank = r.done
+              ? ""
+              : `<div class="d2o">${shuffle(
+                  [it].concat(shuffle(items.filter((x) => x !== it)).slice(0, 2)),
+                )
+                  .map(
+                    (x) =>
+                      `<button class="dchip" data-r="${i}" data-id="${esc(x.id)}">${esc(r.side === "f" ? x.w[0] : x.cs)}</button>`,
+                  )
+                  .join("")}</div>`;
+          const F =
+              r.side === "f" && !r.done
+                ? blank
+                : `<span class="${r.side === "f" ? "d2new" : ""}">${esc(it.w[0])}</span>`,
+            Cc =
+              r.side === "c" && !r.done
+                ? blank
+                : `<span class="${r.side === "c" ? "d2new" : ""}">${esc(it.cs)}</span>`;
+          return `<div class="d2r${r.done ? " ok" : ""}"><div>${F}</div><div>${Cc}</div></div>`;
+        })
+        .join("")}</div>
+${left ? `<p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p>` : `<button class="btn wide" id="d2go" style="margin-top:12px">${bi({ en: "Now write it", es: "Ahora escríbelo", cs: "Teď to napiš" })} →</button>`}`;
+    root.querySelectorAll("[data-r]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const r = rows[+b.dataset.r];
+          if (b.dataset.id === String(r.it.id)) {
+            r.done = true;
+            if (r.hn) rows.push({ it: r.it, side: r.side, done: false });
+            expSee(r.it);
+            okFlash();
+            A.say(r.it.say || r.it.w[0]);
+            paint();
+          } else {
+            SND.play("wrong");
+            b.classList.add("no");
+            b.disabled = true;
+          }
+        }),
+    );
+    root._bind && root._bind();
+    const hb = root.querySelector("#dHint");
+    if (hb)
+      hb.onclick = () => {
+        const i = rows.findIndex((r) => !r.done);
+        if (i < 0) return;
+        rows[i].hn = true;
+        const ch = [...root.querySelectorAll(`[data-r="${i}"]`)].find(
+          (b) => b.dataset.id === String(rows[i].it.id),
+        );
+        if (ch) ch.classList.add("hint");
+        ch && ch.scrollIntoView({ block: "center", behavior: "smooth" });
+      };
+    const g = root.querySelector("#d2go");
+    if (g)
+      g.onclick = () => {
+        save();
+        onDone();
+      };
+  };
+  paint();
+}
+// položky pro drill z hlavní lekce a ze starších levelů
+const dItemLV = (it) => ({
+  id: it.id,
+  note: (it.n && it.n[L()]) || "",
+  w: tx(it, L()),
+  cs: tx(it, "cs"),
+  pic: it.pic ? picOK(pic(it.pic, tx(it, "en")[0], tx(it, "cs"))) : "",
+  say: tx(it, L())[0],
+});
+const dOlderLV = (lvIdx) =>
+  shuffle(
+    LV.slice(0, Math.max(0, lvIdx - 1))
+      .flatMap((l) => l.w)
+      .filter((x) => x.t === "w"),
+  )
+    .slice(0, 2)
+    .map(dItemLV);
+// Z-99 a: 2 kola na slovo
+// spoj (klepni na slovo a pak na překlad) a napiš (každé slovo 2× správně) pro samostatné balíčky
+function drillMatch(root, top, items, onDone) {
+  const solved = new Set();
+  let sel = null;
+  const order = shuffle(items.map((_, i) => i));
+  const paint = () => {
+    root.innerHTML =
+      top +
+      `<p class="small dhint">Klepni na ${L() === "es" ? "španělské" : "anglické"} slovo a pak na jeho český překlad.</p><div class="dlist">${items.map((it, i) => `<div class="drow drop${solved.has(i) ? " ok" : ""}" data-i="${i}">${it.pic ? `<div class="cpic sm">${it.pic}</div>` : ""}<span class="cz">${esc(it.cs)}</span><span class="slot">${solved.has(i) ? esc(it.w[0]) : ""}</span></div>`).join("")}</div>
+${solved.size < items.length ? `<p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p>` : ""}<div class="dtray">${
+        order
+          .filter((i) => !solved.has(i))
+          .map(
+            (i) =>
+              `<button class="dchip${sel === i ? " sel" : ""}" data-c="${i}">${esc(items[i].w[0])}</button>`,
+          )
+          .join("") ||
+        `<button class="btn" id="dmgo">${bi({ en: "Next", es: "Siguiente", cs: "Dál" })} →</button>`
+      }</div>`;
+    root._bind && root._bind();
+    root.querySelectorAll("[data-c]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          sel = sel === +b.dataset.c ? null : +b.dataset.c;
+          paint();
+        }),
+    );
+    {
+      const hb = root.querySelector("#dHint");
+      if (hb)
+        hb.onclick = () => {
+          if (sel == null) sel = order.find((i) => !solved.has(i));
+          paint();
+          const r = root.querySelector(`.drop[data-i="${sel}"]`);
+          if (r) {
+            r.classList.add("hint");
+            r.scrollIntoView({ block: "center", behavior: "smooth" });
+          }
+        };
+    }
+    root.querySelectorAll(".drop").forEach(
+      (r) =>
+        (r.onclick = () => {
+          if (sel == null || r.classList.contains("ok")) return;
+          const j = +r.dataset.i;
+          if (items[j].w[0] === items[sel].w[0]) {
+            solved.add(j);
+            expSee(items[j]);
+            okFlash();
+            A.say(items[j].say || items[j].w[0]);
+            sel = null;
+            paint();
+          } else {
+            SND.play("wrong");
+            r.classList.add("bad");
+            setTimeout(() => r.classList.remove("bad"), 400);
+            sel = null;
+            setTimeout(paint, 420);
+          }
+        }),
+    );
+    const g = root.querySelector("#dmgo");
+    if (g)
+      g.onclick = () => {
+        save();
+        onDone();
+      };
+  };
+  paint();
+}
+function drillWrite(root, top, items, onDone) {
+  const Lg = L(),
+    need = 2,
+    cnt = {};
+  const queue = shuffle(items.concat(items));
+  let k = 0;
+  const paint = () => {
+    const it = queue[k];
+    root.innerHTML =
+      top +
+      `<p class="small dhint">Napiš ${Lg === "es" ? "španělsky" : "anglicky"} – každé slovo 2× správně. <b>${k + 1}/${queue.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><textarea class="tin gin" rows="1" lang="${Lg}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><div class="hrow2"><button class="btn" id="dwok">${ui("ok")}</button><button class="btn ghost hintb" type="button" id="dHint">💡 Nápověda</button></div><p class="hintv" hidden></p><p class="amsg"></p>`;
+    root._bind && root._bind();
+    const inp = root.querySelector(".gin"),
+      msg = root.querySelector(".amsg");
+    let tries = 0,
+      hn = 0;
+    root.querySelector("#dHint").onclick = () => {
+      hn++;
+      const a = String(it.w[0]),
+        n = Math.max(1, Math.ceil(a.length / 3)),
+        hv = root.querySelector(".hintv");
+      hv.hidden = false;
+      hv.innerHTML = `<b>${esc(hn >= 2 ? a : a.slice(0, n) + "…")}</b><small>tohle slovo přijde ještě jednou bez nápovědy</small>`;
+      inp.focus({ preventScroll: true });
+    };
+    const sub = () => {
+      const r = check(inp.value, it.w, true);
+      if (r.s === "empty") return;
+      if (r.s === "ok" || r.s === "accent") {
+        expSee(it);
+        okFlash();
+        A.say(it.say || it.w[0]);
+        inp.readOnly = true;
+        if (hn) queue.push(it);
+        setTimeout(() => {
+          k++;
+          if (k >= queue.length) {
+            save();
+            return onDone();
+          }
+          paint();
+        }, 500);
+      } else {
+        tries++;
+        SND.play("wrong");
+        inp.classList.remove("shake");
+        void inp.offsetWidth;
+        inp.classList.add("shake");
+        msg.innerHTML =
+          tries >= 2 ? `Správně: <b>${esc(it.w[0])}</b> – napiš to a pokračuj.` : "Zkus to znovu.";
+      }
+    };
+    root.querySelector("#dwok").onclick = sub;
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sub();
+      }
+    });
+    setTimeout(() => inp.focus({ preventScroll: true }), 60);
+  };
+  paint();
+}
+function needLearn() {
+  const c = C();
+  if (c.lv > LV.length) return false;
+  const k = c.lv + c.part,
+    nw = LV[c.lv - 1][c.part];
+  c.learned = c.learned || {};
+  return !c.learned[k];
+}

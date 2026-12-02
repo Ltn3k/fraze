@@ -1,0 +1,176 @@
+// Vykreslení obrazovky: render s ochranou proti pádu (Z-97), přepínání obrazovek, výběr jazyka, nastavení, úvod.
+
+// Z-97 chyba při vykreslení nesmí nechat prázdnou plochu
+let CRASH = 0;
+function render() {
+  try {
+    renderInner();
+    CRASH = 0;
+  } catch (e) {
+    console.error(e);
+    CRASH++;
+    try {
+      const s = S(),
+        c = s.city2 && s.city2[s.lang];
+      if (c) normalizeState(s, c);
+    } catch (_) {}
+    if (CRASH === 1) {
+      view = "map";
+      LS = null;
+      LFS = null;
+      GM = null;
+      try {
+        renderInner();
+        CRASH = 0;
+        return;
+      } catch (e2) {
+        console.error(e2);
+      }
+    }
+    const cb = document.getElementById("cityBody");
+    if (cb)
+      cb.innerHTML = `<div class="ccard warn crash"><div><b>😕 Něco se pokazilo</b><span>Hra narazila na chybu (${esc(String((e && e.message) || e).slice(0, 120))}). Tvůj postup je uložený.</span></div></div><div class="row2" style="margin-top:12px"><button class="btn" id="crGo">Pokračovat</button><button class="btn ghost" id="crReset">Začít znovu</button></div>`;
+    const g = document.getElementById("crGo"),
+      r = document.getElementById("crReset");
+    if (g)
+      g.onclick = () => {
+        CRASH = 0;
+        view = "map";
+        render();
+      };
+    if (r) r.onclick = () => askReset();
+  }
+}
+function renderInner() {
+  devBar();
+  $("#cDev").classList.toggle("on", DEV());
+  $("#cDev").onclick = devToggle;
+  $("#cGuide").onclick = () => showGuide();
+  // Z-91 průvodce jen na vyžádání (📖), sám se neotevírá
+  $("#cBack").innerHTML = "✕";
+  $("#cBack").setAttribute("aria-label", "Zavřít hru");
+  $("#cRes").innerHTML = P().name ? resHTML() : "";
+  $("#cRes").onclick = (e) => {
+    if (e.target.closest("[data-act=eco]")) ecoPanel();
+  };
+  document.body.classList.toggle("nocs", (P().name && (C().ch || 0) >= 6) || false);
+  $("#city").dataset.v = P().name ? (view === "lesson" && !LS ? "map" : view) : "start";
+  if (view !== "map") RWB = view === "lesson" || view === "test" ? "main" : view;
+  document.body.classList.remove("lfs");
+  if (!P().name) return renderStart();
+  if (view === "lesson" && LS) return LS.learn ? renderLearn() : renderLesson();
+  if (view === "starter") return starterHub();
+  if (view === "chw") {
+    const ch = needChWords();
+    if (ch) return chWordsRun(ch);
+    view = "map";
+  }
+  if (view === "test" && TS) return renderTest();
+  if (view === "house") return renderHouse();
+  if (view === "me") return renderMe();
+  if (view === "petv") return renderPetV();
+  if (view === "zoo") return renderZoo();
+  if (view === "farm") return renderFarm();
+  if (view === "market") return renderMarket();
+  if (view === "walk" && WALK) return renderWalk();
+  if (view === "store") return renderStore();
+  if (view === "shopb") return renderShopB();
+  if (view === "pexeso") return renderPexeso();
+  if (view === "game") return renderGame();
+  renderMap();
+}
+// Z-79 první vstup do hry: nejdřív jazyk, pak jméno
+function renderLangPick() {
+  body().innerHTML = `<div class="setup"><h1>Co se chceš učit?</h1><p class="lead">Vyber jazyk. Postup se ukládá zvlášť pro každý jazyk, kdykoli ho přepneš v ⚙️ nastavení.</p>
+<div class="lpick big"><button data-cpick="en"><span>🇬🇧</span><b>Angličtina</b></button><button data-cpick="es"><span>🇪🇸</span><b>Španělština</b></button></div></div>`;
+  body()
+    .querySelectorAll("[data-cpick]")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          window.pickLang(b.dataset.cpick);
+          render();
+        }),
+    );
+}
+// Z-79 přepnutí jazyka ve hře: nový jazyk začne úvodem, jméno a postava zůstanou
+function switchLang(l) {
+  if (l === A.S.lang) return;
+  const fresh = !(A.S.city2 && A.S.city2[l]);
+  closeModal && closeModal();
+  view = "map";
+  LS = null;
+  LFS = null;
+  A.S.langPicked = 1;
+  window.setLang(l);
+  if (fresh && P().name) setTimeout(() => storyModal(1), 300);
+  A.toast(l === "es" ? "Učíš se španělsky 🇪🇸" : "Učíš se anglicky 🇬🇧");
+}
+function settingsModal() {
+  const l = A.S.lang,
+    o = l === "es" ? "en" : "es",
+    N = { en: "🇬🇧 Angličtina", es: "🇪🇸 Španělština" };
+  openModal(
+    `<h2>${uic("settings", "hico")} Nastavení</h2><p class="small">Učím se</p><div class="lpick big"><button data-sl="en" class="${l === "en" ? "on" : ""}"><span>🇬🇧</span><b>Angličtina</b></button><button data-sl="es" class="${l === "es" ? "on" : ""}"><span>🇪🇸</span><b>Španělština</b></button></div>
+<p class="small">Postup v každém jazyce zůstává uložený. Teď: <b>${N[l]}</b>, přepnout na ${N[o]}.</p>
+<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn wide" data-close>Hotovo</button>`,
+    (b) => {
+      b.querySelectorAll("[data-sl]").forEach(
+        (x) =>
+          (x.onclick = () => {
+            if (x.dataset.sl !== A.S.lang) switchLang(x.dataset.sl);
+            else closeModal();
+          }),
+      );
+      b.querySelector("#stSnd").onclick = (e) => {
+        SND.set(!SND.on);
+        e.target.textContent = SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý";
+        render();
+      };
+      b.querySelector("#stDev").onclick = () => {
+        closeModal();
+        devToggle();
+      };
+      b.querySelector("#stSt").onclick = () => {
+        closeModal();
+        starterHub();
+      };
+      const ss = b.querySelector("#stSnds");
+      if (ss)
+        ss.onclick = () => {
+          closeModal();
+          soundSamples();
+        };
+    },
+  );
+}
+function renderStart() {
+  if (!A.S.langPicked) return renderLangPick();
+  body().innerHTML = `<div class="setup"><div class="startpic">${pic("house")}</div><h1>${bi({ en: "Your new town", es: "Tu nuevo pueblo", cs: "Tvoje nové město" })}</h1>
+<p class="lead">Hra, ve které se učíš ${L() === "es" ? "španělsky" : "anglicky"} a s každým levelem buduješ vlastní městečko. Texty hry jsou ${L() === "es" ? "španělsky" : "anglicky"}; český překlad pod nimi zmizí, jakmile slovo umíš.</p>
+<p><b>${bi({ en: "What is your name?", es: "¿Cómo te llamas?", cs: "Jak se jmenuješ?" })}</b></p>
+<input class="tin" id="avName" maxlength="20" autocomplete="off" placeholder="Jakub"><button class="btn wide" id="avGo">${ui("start")}</button></div>`;
+  const go = () => {
+    const n = $("#avName").value.trim();
+    if (!n) return A.toast("Napiš svoje jméno");
+    P().name = n;
+    save();
+    render();
+    storyModal(1);
+  };
+  $("#avGo").onclick = go;
+  $("#avName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") go();
+  });
+}
+function storyModal(n) {
+  if (testPending()) return testInfo();
+  if (n > LV.length) return;
+  const lv = LV[n - 1];
+  if (!lv.story) return;
+  info(
+    `${bi({ en: "Chapter", es: "Capítulo", cs: "Kapitola" })} ${lv.ch}: ${bi(CHS[lv.ch - 1].t)}`,
+    lv.ch === 1 ? esc(lv.story.cs) : bi(lv.story),
+    "start",
+  );
+}

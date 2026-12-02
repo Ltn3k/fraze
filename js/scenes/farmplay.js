@@ -1,0 +1,311 @@
+// Farma: změna plodiny, zvířata, sklizeň, scéna a obrazovka farmy.
+
+const REFUND_MS = 10 * 6e4;
+// Z-46 ✕ na osetém poli: odstranit plodinu (do 10 min se semínka vrátí) a vybrat jinou
+function fieldChange(i) {
+  const c = C(),
+    f = farm2(),
+    fd = f.fields[i],
+    inf = fieldInfo(fd);
+  if (!fd || !fd.crop) return fieldTap(i);
+  const cr = inf.cr,
+    T = ECO.FARM.TIER[cr.tier],
+    Lg = L(),
+    back = Date.now() - fd.t < REFUND_MS && !fd.rare;
+  openModal(
+    `<h2>✕ ${bi({ en: "Change crop", es: "Cambiar cultivo", cs: "Změnit plodinu" })}</h2><p>Odstranit <b>${esc(cr[Lg].split("|")[0])}</b> (${esc(cr.cs)}) a zasít něco jiného?</p><p class="small">${back ? `Zaseto před méně než 10 minutami – semínka (${T.seed} 🪙) se vrátí.` : `Zaseto před víc než 10 minutami – semínka se už nevrátí.`}</p><div class="row2"><button class="btn ghost" data-close>Nechat</button><button class="btn" id="fx">Odstranit</button></div>`,
+    (b) =>
+      (b.querySelector("#fx").onclick = () => {
+        if (back) c.coins += T.seed;
+        f.fields[i] = { last: fd.last, rep: Math.max(0, (fd.rep || 0) - 1) };
+        save();
+        closeModal();
+        render();
+        fieldTap(i);
+      }),
+  );
+}
+function animStop(k) {
+  const c = C(),
+    f = farm2(),
+    a = f.anim[k],
+    A_ = ECO.FARM.ANIM[k];
+  if (!a || !a.t) return;
+  const back = Date.now() - a.t < REFUND_MS;
+  openModal(
+    `<h2>✕ ${A_.e} Přestat krmit?</h2><p>Zvíře přestane dávat ${A_.p.e} ${esc(A_.p.cs)} a po sběru se už samo nenakrmí. Nakrmit ho můžeš zase klepnutím.</p><p class="small">${back ? `Krmeno před méně než 10 minutami – krmivo (${A_.feed} 🪙) se vrátí.` : "Krmivo se už nevrátí."}</p><div class="row2"><button class="btn ghost" data-close>Nechat</button><button class="btn" id="ax">Přestat krmit</button></div>`,
+    (b) =>
+      (b.querySelector("#ax").onclick = () => {
+        if (back) c.coins += A_.feed;
+        a.t = 0;
+        a.stop = 1;
+        save();
+        closeModal();
+        render();
+      }),
+  );
+}
+function harvestField(i) {
+  const f = farm2(),
+    inf = fieldInfo(f.fields[i]),
+    cr = inf.cr;
+  const go = () =>
+    askProduct(`🧺 ${cr.e}`, cr, () => {
+      const e = eco(),
+        c = C(),
+        Lg = L();
+      dailyMark("harvest");
+      SND.play("harvest");
+      e.food.stock += inf.y;
+      e.food.prod = (e.food.prod || 0) + inf.y;
+      f.seen[cr.id] = 1;
+      if (!inf.spoiled) {
+        const day = new Date().toDateString();
+        if (e.farmStarDay !== day) {
+          e.farmStarDay = day;
+          addStar("farm", 1);
+        }
+      }
+      // Z-46 automaticky znovu zasít stejnou plodinou
+      const T = ECO.FARM.TIER[cr.tier],
+        rep = (f.fields[i].rep || 0) + 1;
+      let msg;
+      if (c.coins >= T.seed) {
+        c.coins -= T.seed;
+        f.fields[i] = { crop: cr.id, t: Date.now(), rep, last: cr.id, auto: 1 };
+        msg = `🌱 Znovu zaseto: ${cr[Lg].split("|")[0]} (${cr.cs}) −${T.seed} 🪙`;
+      } else {
+        f.fields[i] = { last: cr.id, rep: f.fields[i].rep };
+        msg = "Na semínka nemáš dost mincí – pole zůstalo prázdné.";
+      }
+      save();
+      closeModal();
+      render();
+      A.toast(
+        `🧺 +${inf.y} porcí${inf.spoiled ? " (polovina se zkazila – sklízej do 24 h)" : ""} · ${msg}`,
+      );
+    });
+  if (!f.seen[cr.id])
+    return openModal(
+      `<h2>✨ ${bi({ en: "New word!", es: "¡Palabra nueva!", cs: "Nové slovo!" })}</h2>${cropCard(cr)}<button class="btn wide" id="cc">Dál – napiš ho</button>`,
+      (b) => (b.querySelector("#cc").onclick = go),
+    );
+  go();
+}
+// Z-76 zvíře se při zvuku zavrtí (obrázek ve scéně)
+function wiggle(el) {
+  if (!el) return;
+  el.querySelectorAll("image").forEach((im) => {
+    const g = im.parentNode;
+    if (!g || g === el) return;
+    g.classList.remove("wig");
+    void g.getBoundingClientRect();
+    g.classList.add("wig");
+  });
+}
+function animTap(k) {
+  const c = C(),
+    f = farm2(),
+    A_ = ECO.FARM.ANIM[k],
+    a = f.anim[k],
+    inf = animInfo(k),
+    Lg = L();
+  if (inf.st !== "none") {
+    SND.animal(k);
+    wiggle(document.querySelector(`[data-anim="${k}"]`));
+  }
+  if (FARMDONE() < 2) return A.toast("🔒 Zvířata přijdou s 2. levelem farmy (Zvířata).");
+  if (inf.st === "none")
+    return openModal(
+      `<h2>${cpic(k, A_.e, "hico")} ${Lg === "es" ? { cow: "la vaca", sheep: "la oveja", hen: "la gallina" }[k] : { cow: "cow", sheep: "sheep", hen: "hen" }[k]} <small>${esc(A_.cs)}</small></h2>${cpic(k, A_.e, "mpic")}<p>Koupit za <b>${A_.price} 🪙</b>? Pak ji krmíš (krmivo ${A_.feed} 🪙) a každých ${A_.h} h dá ${A_.y}× ${A_.p.e} ${A_.p.cs}${A_.food ? " (jídlo)" : " – prodáš do obchodu za mince"}.</p><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ab">Koupit</button></div>`,
+      (b) =>
+        (b.querySelector("#ab").onclick = () => {
+          if (c.coins < A_.price) return A.toast(`Potřebuješ ${A_.price} 🪙.`);
+          c.coins -= A_.price;
+          f.anim[k] = { own: 1 };
+          save();
+          closeModal();
+          render();
+        }),
+    );
+  if (inf.st === "hungry")
+    return openModal(
+      `<h2>${cpic(k, A_.e, "hico")} Krmení</h2><p>Nakrmit za <b>${A_.feed} 🪙</b>? Za ${A_.h} h bude ${A_.p.e} ${A_.p.cs}.</p><button class="btn ghost wide" id="fcard">📋 Karta zvířete${rowsToFill(animRec(k)) ? " ✏️" : ""}</button><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="fb">🌾 Nakrmit</button></div>`,
+      (b) =>
+        (((b.querySelector("#fcard").onclick = () => showCard(k)), b.querySelector("#fb")).onclick =
+          () => {
+            if (c.coins < A_.feed) return A.toast("Nemáš dost mincí.");
+            SND.play("sow");
+            SND.animal(k);
+            c.coins -= A_.feed;
+            a.t = Date.now();
+            a.stop = 0;
+            save();
+            closeModal();
+            render();
+          }),
+    );
+  if (inf.st === "grow") {
+    const Lg = L();
+    return openModal(
+      `<h2>${cpic(k, A_.e, "hico")} ${esc(k)} · ${esc(A_.cs)}</h2>${cpic(k, A_.e, "mpic")}<p>${A_.p.e} ${esc(A_.p.cs)} bude za <b>${hrsTxt(inf.left)}</b>.</p>
+<button class="btn ghost wide" id="acard">📋 Karta zvířete${rowsToFill(animRec(k)) ? " ✏️" : ""}</button><div class="row2"><button class="btn ghost" id="astop">✕ Přestat krmit</button><button class="btn" data-close>OK</button></div>`,
+      (b) => {
+        b.querySelector("#acard").onclick = () => showCard(k);
+        b.querySelector("#astop").onclick = () => animStop(k);
+      },
+    );
+  }
+  const P_ = { e: A_.p.e, cs: A_.p.cs, en: A_.p.en, es: A_.p.es, en1: "", es1: "" };
+  askProduct(`${A_.e} → ${A_.p.e}`, P_, () => {
+    const e = eco();
+    if (A_.food) {
+      e.food.stock += A_.y;
+      e.food.prod = (e.food.prod || 0) + A_.y;
+    } else {
+      const v = slots().shop != null && c.b.shop ? A_.y * A_.coin : 0;
+      if (v) c.coins += v;
+      else f.wool = (f.wool || 0) + A_.y;
+    }
+    let fed = "";
+    if (!a.stop && c.coins >= A_.feed) {
+      c.coins -= A_.feed;
+      a.t = Date.now();
+      fed = ` · 🌾 znovu nakrmeno −${A_.feed} 🪙`;
+    } else {
+      a.t = 0;
+      if (!a.stop) fed = " · na krmivo nemáš dost mincí";
+    }
+    save();
+    closeModal();
+    render();
+    A.toast(
+      (A_.food
+        ? `+${A_.y} porcí`
+        : slots().shop != null && c.b.shop
+          ? `🧶 prodáno do obchodu: +${A_.y * A_.coin} 🪙`
+          : `🧶 +${A_.y} vlny na skladě (prodáš, až bude obchod)`) + fed,
+    );
+  });
+}
+const farmOri = () => (isPort() ? "port" : "land");
+function farmScene() {
+  const P_ = FPOS[farmOri()],
+    f = farm2(),
+    Lg = L(),
+    open = fieldsOpen(),
+    fs = Math.round(P_.fh * 0.24);
+  const flds = P_.f
+    .map(([x, y], i) => {
+      const fd = f.fields[i],
+        inf = i < open ? fieldInfo(fd) : { st: "lock" },
+        w = P_.fw,
+        h = P_.fh;
+      let inner = "";
+      if (inf.st === "lock")
+        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="700">🔒 ${i < 6 ? 2 : 3}. level farmy</text>`;
+      else if (inf.st === "empty")
+        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="10 8"/><text y="8" font-size="${fs * 1.1}" text-anchor="middle" fill="#fff" font-weight="800" stroke="rgba(60,30,10,.5)" stroke-width="3" paint-order="stroke">＋ ${Lg === "es" ? "Sembrar" : "Sow"} · zasít</text>`;
+      else {
+        const ready = inf.st === "ready",
+          n = ready ? 5 : 2;
+        inner =
+          (ready && cardSrc(inf.cr.en)
+            ? cpicS(inf.cr.en, inf.cr.e, 0, -fs * 0.6, fs * 2.6)
+            : [...Array(n)]
+                .map(
+                  (_, k) =>
+                    `<text x="${((k - (n - 1) / 2) * w) / (n + 0.5)}" y="${ready ? -2 : 4}" font-size="${ready ? fs * 1.6 : fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`,
+                )
+                .join("")) +
+          `<g transform="translate(0,${h / 2 - 12})"><rect x="${-w * 0.42}" y="-${fs * 1.05}" width="${w * 0.84}" height="${fs * 1.4}" rx="${fs * 0.6}" fill="${ready ? (inf.spoiled ? "#e0614f" : "#ffd23f") : "rgba(255,255,255,.92)"}"/><text y="-${fs * 0.08}" font-size="${fs * 0.82}" text-anchor="middle" font-weight="800" fill="#2a1d14">${esc(inf.cr[Lg].split("|")[0])} · ${ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : hrsTxt(inf.left)}</text></g>`;
+      }
+      const xb = false
+        ? `<g class="fx" data-fx="${i}" transform="translate(${w / 2 - fs * 0.75},${-h / 2 + fs * 0.75})"><circle r="${fs * 1.7}" fill="transparent"/><circle r="${fs * 0.62}" fill="rgba(255,255,255,.95)" stroke="#2a1d14" stroke-width="2"/><text y="${fs * 0.27}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">✕</text></g>`
+        : "";
+      const rot = false
+        ? `<g transform="translate(0,${-h / 2 - fs * 0.55})"><rect x="${-w * 0.5}" y="${-fs * 0.62}" width="${w}" height="${fs * 1.1}" rx="${fs * 0.5}" fill="rgba(224,97,79,.92)"/><text y="${fs * 0.24}" font-size="${fs * 0.72}" text-anchor="middle" font-weight="800" fill="#fff">−${Math.round((1 - inf.mult) * 100)} % stejná plodina · ✕ jiná</text></g>`
+        : "";
+      return `<g class="tap fld" data-fld="${i}" transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="transparent"/>${inner}${rot}${xb}</g>`;
+    })
+    .join("");
+  const anim = Object.keys(ECO.FARM.ANIM)
+    .map((k) => {
+      const [x, y] = P_.a[k],
+        A_ = ECO.FARM.ANIM[k],
+        inf = animInfo(k);
+      const nm = { cow: "cow", sheep: "sheep", hen: "hen" }[k],
+        lab =
+          FARMDONE() < 2
+            ? "🔒"
+            : inf.st === "none"
+              ? `＋ ${Lg === "es" ? { cow: "vaca", sheep: "oveja", hen: "gallina" }[k] : nm} · ${A_.cs}`
+              : inf.st === "hungry"
+                ? `🌾 nakrmit`
+                : inf.st === "ready"
+                  ? `${A_.p.e} ${Lg === "es" ? A_.p.es.split("|")[0] : A_.p.en.split("|")[0]}!`
+                  : hrsTxt(inf.left);
+      return `<g class="tap" data-anim="${k}" transform="translate(${x},${y})"><rect x="-70" y="-50" width="140" height="100" fill="transparent"/>${inf.st !== "none" && FARMDONE() >= 2 ? cpicS(k, A_.e, 0, -fs * 0.7, fs * 2.4) : ""}<g transform="translate(0,34)"><rect x="-62" y="-${fs}" width="124" height="${fs * 1.35}" rx="${fs * 0.6}" fill="${inf.st === "ready" ? "#ffd23f" : "rgba(255,255,255,.92)"}"/><text y="-${fs * 0.1}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">${lab}</text></g>${inf.st !== "none" && FARMDONE() >= 2 && rowsToFill(animRec(k)) ? `<g class="pulseb" transform="translate(-52,-30)"><circle r="${fs * 0.75}" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="${fs * 0.28}" font-size="${fs * 0.8}" text-anchor="middle">✏️</text></g>` : ""}${false ? `<g class="fx" data-ax="${k}" transform="translate(56,-38)"><circle r="${fs * 1.7}" fill="transparent"/><circle r="${fs * 0.62}" fill="rgba(255,255,255,.95)" stroke="#2a1d14" stroke-width="2"/><text y="${fs * 0.27}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">✕</text></g>` : ""}</g>`;
+    })
+    .join("");
+  return `<div class="farmscene"><svg viewBox="0 0 ${P_.w} ${P_.h}" class="fsvg"><image href="${P_.img}?v=11300200" width="${P_.w}" height="${P_.h}"/>${flds}${anim}</svg></div>`;
+}
+function farmArt() {
+  return `<g><ellipse cx="0" cy="16" rx="40" ry="10" fill="rgba(40,60,20,.25)"/>${[-30, -18, -6].map((x, k) => `<path d="M${x} 14 l22 -14" stroke="#7a5530" stroke-width="5" stroke-linecap="round"/><path d="M${x} 14 l22 -14" stroke="#9b6b3c" stroke-width="2.5"/>${[0, 1, 2].map((j) => `<circle cx="${x + 4 + j * 7}" cy="${11 - j * 4.6}" r="2.6" fill="${["#4caf50", "#e0614f", "#ff9f0a"][k]}"/>`).join("")}`).join("")}<g transform="translate(14,-18)"><path d="M0 22 V2 L14 -10 L28 2 V22Z" fill="#c0392b" stroke="#7a1f14" stroke-width="1.5"/><path d="M-3 4 L14 -12 L31 4" stroke="#f4efe6" stroke-width="3" fill="none"/><rect x="8" y="8" width="12" height="14" fill="#f4efe6"/><path d="M8 8 l12 14 M20 8 l-12 14" stroke="#c0392b" stroke-width="1.5"/></g></g>`;
+}
+function renderFarm() {
+  const c = C(),
+    Lg = L(),
+    i = tCur("farm"),
+    T = TOPIC.farm[i];
+  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + slab("farm", "farm", `Pole ${fieldsOpen()}/8${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
+  document.body.classList.toggle("lfs", LFS === "farm");
+  body()
+    .querySelectorAll("[data-fld]")
+    .forEach(
+      (g) =>
+        (g.onclick = (e) => {
+          if (e.target.closest("[data-fx]")) return fieldChange(+g.dataset.fld);
+          fieldTap(+g.dataset.fld);
+        }),
+    );
+  body()
+    .querySelectorAll("[data-anim]")
+    .forEach(
+      (g) =>
+        (g.onclick = (e) => {
+          if (e.target.closest("[data-ax]")) return animStop(g.dataset.anim);
+          animTap(g.dataset.anim);
+        }),
+    );
+  if (lockCard("farm")) return;
+  topicGame($("#game"), {
+    key: tKey("farm", i),
+    sents: T.sents,
+    qa: T.qa,
+    vb: [0, 0, 400, 300],
+    targets: withLabel(T.targets),
+    svg: () => zooSVG(i, "farm"),
+    onDone: () => {
+      topicDone(
+        "farm",
+        i,
+        `${ui("level")} ${i + 1} ✓`,
+        bi(
+          i === 0
+            ? {
+                en: "New crops for your field!",
+                es: "¡Nuevos cultivos para tu campo!",
+                cs: "Nové plodiny na pole!",
+              }
+            : {
+                en: "2 more fields and new crops!",
+                es: "¡2 campos más y nuevos cultivos!",
+                cs: "2 nová pole a nové plodiny!",
+              },
+        ),
+        `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="62" font-size="60" text-anchor="middle">🚜</text></svg>`,
+      );
+    },
+  });
+}

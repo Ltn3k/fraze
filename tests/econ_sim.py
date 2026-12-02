@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Simulace jídla (Z-25): hráč sklízí 2× denně, trakař od kap. 3, povoz od kap. 7, 1 zvíře za kapitolu.
-Čísla odpovídají ECO v city.js (výnosy polí, porce, doprava). Výstup: pokrytí lidí a zvířat po kapitolách."""
+Čísla odpovídají ECO v js/eco.js (výnosy polí, porce, doprava). Výstup: pokrytí lidí a zvířat po kapitolách."""
 T = {1: 10, 2: 18, 3: 36}            # výnos sklizně (porce) podle úrovně plodin
 anim = [1, 2, 4, 1, 2, 4, 2, 1]       # porce za 4 h u kupovaných zvířat
 for ch in range(3, 11):
@@ -14,7 +14,7 @@ for ch in range(3, 11):
 # Z-72 hodnocení: start 2 ⭐, +1 ⭐ za práci (level/opakování/zakázka/sklizeň/karta), −1 ⭐ za den bez péče, rozsah 1–5.
 # Příjem budovy = základ × (⭐ / 3). Scénáře 14 dní: pilný hráč (každý den 2 akce), průměrný (každý 2. den 1 akce), nehraje.
 import re, pathlib
-STAR0 = int(re.search(r"STAR0:(\d)", (pathlib.Path(__file__).parent.parent / "city.js").read_text()).group(1))
+STAR0 = int(re.search(r"STAR0:\s*(\d)", (pathlib.Path(__file__).parent.parent / "js" / "eco.js").read_text()).group(1))
 base = 10
 for name, plan in (("pilný", lambda d: 2), ("průměrný", lambda d: 1 if d % 2 == 0 else 0), ("nehraje", lambda d: 0)):
     st, inc, hist = STAR0, 0.0, []

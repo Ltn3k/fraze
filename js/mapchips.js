@@ -1,0 +1,296 @@
+// Ikonky a štítky na mapě: co čeká v budovách, stav budov, rozložení ikon.
+
+// ── budovy: co je otevřené a nehotové (bez toho nejde test kapitoly) ──
+const shopOpen = (i) => (SGATE[i] || 1) <= (C().ch || 0);
+function bTodo() {
+  const c = C(),
+    out = [],
+    ks = ["living", "body"];
+  if (slots().zoo != null) ks.push("zoo");
+  if (slots().farm != null) ks.push("farm");
+  if (slots().market != null) ks.push("market");
+  if (c.pet) ks.push("pet");
+  ks.forEach((k) => {
+    const i = TOPIC[k].findIndex((_, j) => !tDone(k, j));
+    if (i >= 0 && tOpen(k, i)) out.push({ k, i, n: TOPIC[k].length });
+  });
+  if (c.b.shop && slots().shop != null) {
+    const n = shopLv();
+    if (n < SHOPB.length && shopOpen(n)) out.push({ k: "shop", i: n, n: SHOPB.length });
+  }
+  return out;
+}
+const todoChips = () =>
+  bTodo()
+    .map((t) => {
+      const B = BNAME[t.k];
+      return `<button class="tdchip" data-go="${B.go}">${B.e} ${esc(B[L()])} <small>L ${t.i + 1}/${t.n}</small></button>`;
+    })
+    .join("");
+// stav budovy pro plovoucí štítek na mapě
+function bStatus(k) {
+  const c = C();
+  if (k === "shop") {
+    const n = shopLv();
+    if (n >= SHOPB.length) return { done: 1 };
+    if (shopOpen(n)) return { todo: 1, i: n, n: SHOPB.length };
+    return { lock: SGATE[n], i: n, n: SHOPB.length };
+  }
+  const T = TOPIC[k],
+    i = T.findIndex((_, j) => !tDone(k, j));
+  if (i < 0) return { done: 1, n: T.length };
+  if (tOpen(k, i)) return { todo: 1, i, n: T.length };
+  return { lock: TGATE[k][i], i, n: T.length };
+}
+const pc = (x, y) => {
+  const [nx, ny] = mpos(x, y);
+  return `left:${Math.min(95, Math.max(5, ((nx - VB.x) / VB.w) * 100)).toFixed(2)}%;top:${Math.min(97, Math.max(3, ((ny - VB.y) / VB.h) * 100)).toFixed(2)}%`;
+};
+// Z-31: štítek jen tam, kde něco čeká; jinak malá ikona bez textu
+const tw = (en, cs) =>
+  `<span class="tw" data-tw="${esc(en)}" data-cs="${esc(cs)}">${esc(en)}</span>`;
+function mmini(x, y, act, icon) {
+  return `<button class="mmini" data-act="${act}" style="${pc(x, y)}" aria-label="${icon === "✓" ? "hotovo" : "zamčeno"}">${icon}</button>`;
+}
+function mtodo(x, y, act, icon, lab, sub, cls = "") {
+  return `<button class="mchip todo ${cls}" data-act="${act}" style="${pc(x, y)}"><b>${icon} ${lab}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+}
+function mchip(x, y, act, st, lab, cls = "") {
+  const Lg = L();
+  if (st.todo)
+    return mtodo(
+      x,
+      y,
+      act,
+      st.i === 0 ? "✨" : "▶",
+      esc(lab),
+      `${tw("Level", "úroveň")} ${st.i + 1}/${st.n}`,
+      cls,
+    );
+  return mmini(x, y, act, st.lock ? "🔒" : "✓");
+}
+// nejdůležitější akce budovy (pořadí podle naléhavosti)
+function bAction(id) {
+  const c = C(),
+    O_ = (c.orders || []).filter((o) => o.b === id);
+  if (id === "zoo") {
+    const z = zoo2(),
+      own = owned(),
+      open = [0, 1, 2, 3, 4, 5, 6, 7].filter(enclOpen);
+    if (zooHungry() && own.length) return ["⚠️", tw("Hungry", "hlad"), "zvířata mají hlad"];
+    if (open.length && !own.length) {
+      const a =
+        ZA.find((x) => x.encl === open[0] && x.sz === "S") || ZA.find((x) => x.encl === open[0]);
+      return [
+        "🐾",
+        tw("Buy an animal", "kup zvíře"),
+        `${a.e} ${a.cs} za ${ECO.ZOO.SIZE[a.sz].price} 🪙`,
+      ];
+    }
+    const k = own.filter((a) => rowsToFill(a)).length;
+    if (k)
+      return [
+        "✏️",
+        `${k} ${k === 1 ? "karta" : k < 5 ? "karty" : "karet"}`,
+        tw("Fill in", "doplnit"),
+      ];
+  }
+  if (id === "farm") {
+    const f = farmState();
+    if (f.ready) return ["🧺", tw("Harvest", "sklizeň"), `×${f.ready}`];
+    const emp = f.crops.length
+      ? farm2()
+          .fields.slice(0, fieldsOpen())
+          .filter((x) => !x.crop).length
+      : 0;
+    if (emp)
+      return ["🌱", tw("Sow", "zasít"), `${emp} ${emp === 1 ? "pole" : emp < 5 ? "pole" : "polí"}`];
+  }
+  if (O_.length) return ['<i class="odot"></i>', tw("Order", "zakázka"), `${O_.length}×`];
+  const st = bStatus(id);
+  if (st.todo) return [st.i === 0 ? "✨" : "▶", `${tw("Level", "úroveň")} ${st.i + 1}/${st.n}`, ""];
+  return null;
+}
+function bchip(id, x, y, lab) {
+  const act = bAction(id),
+    st = bStatus(id);
+  return act
+    ? mtodo(x, y, id, act[0], act[1], act[2] ? `${esc(lab)} · ${act[2]}` : esc(lab))
+    : mmini(x, y, id, st.lock ? "🔒" : "✓");
+}
+// Z-50 na mapě jen malé kulaté ikonky v pravém horním rohu: ❗ = něco čeká, šedý 🔒 = teď nic; podrobnosti až po klepnutí
+// Z-50/Z-60 ikonky na mapě: jen jedna nejdůležitější ❗ pulzuje, ostatní ❗ jsou menší bez pulzu; 🔒 jen u budov
+function mico(x, y, act, st, what, go, extra = "") {
+  return `<button class="mico ${st}" ${go ? `data-go="${go}"` : `data-act="${act}"`} style="${pc(x, y)}" aria-label="${esc(what)}" title="${esc(what)}"><span>${st === "idle" ? uic("lock", "mlk") : ""}</span>${extra}</button>`;
+}
+function mapChips(picking) {
+  if (picking) return "";
+  const c = C(),
+    S_ = slots(),
+    tp = testPending(),
+    E_ = ecoTick();
+  ordersTick();
+  const items = [],
+    pd = c.pend || {},
+    coin = (id) => {
+      const v = Math.floor((E_.bank || {})[id] || 0) + Math.floor(pd[id] || 0);
+      return v >= 1
+        ? `<b class="micoin${pd[id] ? " new" : ""}" data-act="collect-${id}">${uic("coin")} ${v}</b>`
+        : "";
+    };
+  // střed: hlavní budova + dům = jedna stavba, jedna ikonka
+  const mainTodo = (c.lv <= LV.length && !tp) || (tp && !bTodo().length),
+    hs = bStatus("living");
+  items.push({
+    x: 236,
+    y: 126,
+    act: mainTodo ? "main" : hs.todo ? "house" : "main",
+    pri: mainTodo ? 0 : hs.todo ? 4 : 9,
+    what: mainTodo ? "Hlavní budova – čeká lekce" : hs.todo ? "Dům – nový level" : "Hlavní budova",
+    coin: coin("main"),
+  });
+  if (P().g) {
+    const bs = bStatus("body");
+    if (bs.todo || ONB() === 2)
+      items.push({
+        x: 284,
+        y: 170,
+        act: "me",
+        pri: ONB() === 2 ? 0 : 4,
+        what: "Já – nový level",
+        noLock: 1,
+      });
+  }
+  if (c.pet) {
+    const ps = bStatus("pet"),
+      hun = hunger() < 40;
+    if (hun || ps.todo)
+      items.push({
+        x: 118,
+        y: 172,
+        act: "pet",
+        pri: hun ? 1 : 4,
+        what: hun ? "Mazlíček má hlad" : "Mazlíček – nový level",
+        noLock: 1,
+      });
+  } else if (pending() === "pet")
+    items.push({
+      x: 130,
+      y: 206,
+      act: "pet",
+      go: "pet-adopt",
+      pri: 1,
+      what: "Dárek: mazlíček! 🎁",
+      noLock: 1,
+      coin: `<b class="mgift">🎁</b>`,
+    });
+  ["zoo", "market", "farm", "shop"].forEach((id) => {
+    if (S_[id] == null || (id === "shop" && !c.b.shop)) return;
+    const [x, y] = sp(S_[id]),
+      a = bAction(id);
+    const pri = !a
+      ? 9
+      : /Harvest|Hungry|Buy an animal/.test(a[1])
+        ? 1
+        : /Order/.test(a[1])
+          ? 2
+          : /karta|karty|karet/.test(a[1])
+            ? 3
+            : 4;
+    items.push({
+      x: x + 34,
+      y: y - 52,
+      act: id,
+      pri,
+      what: a
+        ? `${BNAME[id] ? BNAME[id].cs : id}: ${String(a[2] || "").replace(/<[^>]+>/g, "")}`
+        : BNAME[id]
+          ? BNAME[id].cs
+          : id,
+      coin: coin(id),
+    });
+  });
+  const todo = items.filter((i) => i.pri < 9).sort((a, b) => a.pri - b.pri),
+    top = todo[0];
+  // Z-99 c: šedý zámek jen u stavby, kterou jde ještě odemknout (klepnutí řekne proč)
+  const why = (i) => {
+    if (i.act === "main" || i.act === "house") {
+      if (c.lv > LV.length) return "";
+      if (tp && bTodo().length)
+        return "Hlavní budova: nejdřív dokonči otevřené levely v budovách, pak přijde test kapitoly.";
+      return "";
+    }
+    const k = i.act === "me" ? "body" : i.act === "pet" ? "pet" : i.act;
+    if (!TOPIC[k] && k !== "shop") return "";
+    const st = bStatus(k);
+    return st.lock
+      ? `${BNAME[k] ? BNAME[k].cs : k}: další level se otevře po kapitole ${st.lock}.`
+      : "";
+  };
+  const out = items.map((i) => {
+    if (i.pri < 9 || (i.coin && i.pri < 9))
+      return mico(i.x, i.y, i.act, i === top ? "todo" : "todo2", i.what, i.go, i.coin || "");
+    const w = i.noLock ? "" : why(i);
+    if (!w) return i.coin ? mico(i.x, i.y, i.act, "cn", i.what, i.go, i.coin) : "";
+    return mico(i.x, i.y, "why", `idle`, w, null, i.coin || "").replace(
+      'data-act="why"',
+      `data-act="why" data-why="${esc(w)}"`,
+    );
+  });
+  return `<div class="mchips">${out.join("")}</div>`;
+}
+function layoutIcons() {
+  const ic = [...document.querySelectorAll("#cityBody .mico,#cityBody .mcoin")];
+  ic.forEach((x) => (x.style.marginLeft = "0"));
+  for (let it = 0; it < 4; it++) {
+    let moved = false;
+    for (let i = 0; i < ic.length; i++)
+      for (let j = 0; j < i; j++) {
+        const a = ic[j].getBoundingClientRect(),
+          b = ic[i].getBoundingClientRect();
+        if (
+          a.left < b.right - 4 &&
+          b.left < a.right - 4 &&
+          a.top < b.bottom - 4 &&
+          b.top < a.bottom - 4
+        ) {
+          ic[i].style.marginLeft =
+            (parseFloat(ic[i].style.marginLeft) || 0) +
+            (b.left >= a.left ? 1 : -1) *
+              (Math.min(a.right, b.right) - Math.max(a.left, b.left) + 4) +
+            "px";
+          moved = true;
+        }
+      }
+    if (!moved) break;
+  }
+}
+// rozestrčit štítky, aby se nepřekrývaly
+function layoutChips() {
+  layoutIcons();
+  const ch = [...document.querySelectorAll("#cityBody .mchip")];
+  if (!ch.length) return;
+  ch.forEach((x) => (x.style.marginTop = "0"));
+  for (let it = 0; it < 4; it++) {
+    let moved = false;
+    for (let i = 0; i < ch.length; i++)
+      for (let j = 0; j < i; j++) {
+        const a = ch[j].getBoundingClientRect(),
+          b = ch[i].getBoundingClientRect();
+        if (
+          a.left < b.right - 2 &&
+          b.left < a.right - 2 &&
+          a.top < b.bottom - 2 &&
+          b.top < a.bottom - 2
+        ) {
+          const up = b.top < a.top,
+            el = ch[i].classList.contains("main") ? ch[j] : ch[i],
+            dy = up ? -(b.bottom - a.top + 3) : a.bottom - b.top + 3;
+          el.style.marginTop =
+            (parseFloat(el.style.marginTop) || 0) + (el === ch[i] ? dy : -dy) + "px";
+          moved = true;
+        }
+      }
+    if (!moved) break;
+  }
+}

@@ -1,0 +1,227 @@
+// Denní truhla (Z-42): 3 úkoly, truhla jednou denně, série.
+
+// ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
+ECO.DAILY = { N: 3, COINS: [20, 30, 40, 50], BIG: 7 };
+const DTASK = {
+  review: { e: "🔁", cs: "Zopakuj dnešní slova", en: "Review" },
+  harvest: { e: "🧺", cs: "Skliď úrodu na farmě", en: "Harvest" },
+  card: { e: "✏️", cs: "Doplň řádek karty zvířete", en: "Animal card" },
+  pexeso: { e: "🎮", cs: "Zahraj si minihru", en: "Mini game" },
+  order: { e: '<i class="odot"></i>', cs: "Splň zakázku", en: "Order" },
+  lesson: { e: "📘", cs: "Dokonči lekci nebo level budovy", en: "Lesson" },
+};
+function dailyAvail() {
+  const c = C(),
+    s = slots(),
+    out = [];
+  if (s.farm != null) out.push("harvest");
+  if (
+    (s.zoo != null && owned().some((a) => rowsToFill(a))) ||
+    (s.farm != null && FA.some((a) => animInfo(a.id).st !== "none" && rowsToFill(a)))
+  )
+    out.push("card");
+  if (pexPool().length >= 6) out.push("pexeso");
+  if ((c.orders || []).length || ["market", "zoo"].some((b) => orderPool(b).length))
+    out.push("order");
+  if (c.lv <= LV.length || bTodo().length) out.push("lesson");
+  return out;
+}
+function daily() {
+  const c = C(),
+    d = c.daily || (c.daily = { streak: 0 }),
+    today = dayStart();
+  // Z-61 vždy 3 úkoly; když je činností málo, typ se opakuje (2× lekce) a nová činnost během dne nahradí opakovaný typ
+  const av = dailyAvail(),
+    fill = (arr) => {
+      const pool = av.length ? av : ["review"];
+      let k = 0;
+      while (arr.length < ECO.DAILY.N) {
+        const cand = shuffle(pool.filter((x) => !arr.includes(x)))[0];
+        arr.push(cand || pool[k++ % pool.length]);
+      }
+      return arr;
+    };
+  if (d.day !== today) {
+    d.day = today;
+    d.done = {};
+    d.opened = false;
+    d.tasks = fill(["review", ...shuffle(av).slice(0, ECO.DAILY.N - 1)]);
+    save();
+  } else if (!d.opened) {
+    d.tasks.forEach((k, i) => {
+      if (i && !dTaskDone(d, i) && !av.includes(k) && k !== "review") {
+        const alt = av.find((x) => !d.tasks.includes(x)) || av[0] || "review";
+        d.tasks[i] = alt;
+        save();
+      }
+    });
+    const fresh = av.filter((x) => !d.tasks.includes(x));
+    if (fresh.length) {
+      for (let i = d.tasks.length - 1; i > 0 && fresh.length; i--) {
+        const k = d.tasks[i];
+        if (d.tasks.indexOf(k) !== i && !dTaskDone(d, i)) {
+          d.tasks[i] = fresh.shift();
+          save();
+        }
+      }
+    }
+    if (d.tasks.length < ECO.DAILY.N) {
+      fill(d.tasks);
+      save();
+    }
+  }
+  return d;
+}
+const dailyOn = () => C().lv > 1 && !!P().name;
+const dTaskDone = (d, i) => {
+  const k = d.tasks[i],
+    occ = d.tasks.slice(0, i + 1).filter((x) => x === k).length;
+  return (+d.done[k] || 0) >= occ;
+};
+const dDoneN = (d) => d.tasks.filter((_, i) => dTaskDone(d, i)).length;
+function dailyMark(k) {
+  if (!dailyOn()) return;
+  const d = daily(),
+    need = d.tasks.filter((x) => x === k).length;
+  if (!need || (+d.done[k] || 0) >= need) return;
+  d.done[k] = (+d.done[k] || 0) + 1;
+  save();
+  const n = dDoneN(d);
+  setTimeout(
+    () =>
+      A.toast(
+        n >= d.tasks.length
+          ? "🎁 Všechny úkoly dne hotové – otevři truhlu!"
+          : `🎁 Úkol dne splněn (${n}/${d.tasks.length})`,
+      ),
+    700,
+  );
+}
+function dailyGo(k) {
+  closeModal();
+  if (k === "review") return srsReview();
+  if (k === "pexeso") return pexStart();
+  const act = {
+    harvest: "farm",
+    card: "zoo",
+    order: (C().orders || []).length ? C().orders[0].b : "market",
+    lesson: "main",
+  }[k];
+  view = "map";
+  render();
+  setTimeout(
+    () =>
+      document
+        .querySelector(`#cityBody [data-act="${act}"]`)
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
+    60,
+  );
+}
+function dailyModal() {
+  const d = daily(),
+    n = dDoneN(d),
+    all = n >= d.tasks.length,
+    big = (d.streak + 1) % ECO.DAILY.BIG === 0 && !d.opened;
+  openModal(
+    `<h2>🎁 Úkoly dne <small>${n}/${d.tasks.length}</small></h2>
+ <div class="dlist">${d.tasks
+   .map((k, i) => {
+     const T = DTASK[k],
+       ok = dTaskDone(d, i),
+       due = SR.dueList().length;
+     return `<button class="dtask${ok ? " ok" : ""}" data-dt="${k}" data-di="${i}"><span class="e">${ok ? "✅" : T.e}</span><span><b>${esc(k === "review" && !due ? "Zopakuj 5 slov" : T.cs)}</b>${k === "review" && due ? `<small>${due} slov na dnes</small>` : ""}</span>${ok ? "" : `<span class="go">▶</span>`}</button>`;
+   })
+   .join("")}</div>
+ <div class="dchest">${cpic(d.opened ? "chest-open" : big ? "chest-big" : "chest", "🎁", "chimg")}<p>${d.opened ? "Dnešní truhla je otevřená. Zítra tě čekají nové úkoly." : all ? "Truhla je připravená!" : `Splň všechny úkoly a otevři truhlu.${big ? " Dnes je 7. den série – velká truhla!" : ""}`}</p>${d.streak ? `<p class="small">🔥 Série: ${d.streak} ${d.streak === 1 ? "den" : d.streak < 5 ? "dny" : "dní"} · jeden vynechaný den v týdnu sérii nepřeruší</p>` : ""}</div>
+ ${all && !d.opened ? `<button class="btn wide pulse" id="dopen">🎁 Otevřít truhlu</button>` : ""}
+ <div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn ghost" id="dpex">🃏 Pexeso</button></div>`,
+    (b) => {
+      b.querySelectorAll("[data-dt]").forEach(
+        (x) =>
+          (x.onclick = () => {
+            if (!dTaskDone(d, +x.dataset.di)) dailyGo(x.dataset.dt);
+          }),
+      );
+      const o = b.querySelector("#dopen");
+      if (o) o.onclick = openChest;
+      b.querySelector("#dpex").onclick = () => {
+        closeModal();
+        pexStart();
+      };
+    },
+  );
+}
+function chestReward(big) {
+  const c = C(),
+    Lg = L(),
+    out = [],
+    kinds = ["coins"];
+  if (slots().farm != null) kinds.push("seed");
+  if (slots().zoo != null && ZA.some((a) => a.sz === "S" && !zoo2().own[a.id] && enclOpen(a.encl)))
+    kinds.push("animal");
+  if (P().g) kinds.push("clothes");
+  const pickK = shuffle(kinds.slice()).slice(0, big ? 2 : 1);
+  if (big && !pickK.includes("coins")) pickK.push("coins");
+  pickK.forEach((k) => {
+    if (k === "coins") {
+      const v = earn(pick(ECO.DAILY.COINS) * (big ? 2 : 1), "main");
+      out.push({ img: "coins", e: "🪙", t: `+${v} 🪙${WAIT}` });
+    }
+    if (k === "seed") {
+      const f = farm2();
+      f.rare = (f.rare || 0) + 1;
+      out.push({
+        img: "seeds",
+        e: "🌱",
+        t: "Vzácné semínko: další setí zdarma a s dvojnásobnou sklizní",
+      });
+    }
+    if (k === "animal") {
+      const z = zoo2();
+      z.free = (z.free || 0) + 1;
+      out.push({ img: "fox", e: "🦊", t: "Malé zvíře do zoo zdarma (v nabídce výběhu)" });
+    }
+    if (k === "clothes") {
+      const p = P(),
+        look = p.look || (p.look = {}),
+        opts = CLOTHES.filter((x) => look[x.k] !== x.v),
+        it = pick(opts.length ? opts : CLOTHES);
+      look[it.k] = it.v;
+      out.push({ img: null, e: "👕", t: `Oblečení pro postavu: ${it[Lg] || it.en} – ${it.cs}` });
+    }
+  });
+  return out;
+}
+function openChest() {
+  const d = daily();
+  if (d.opened) return;
+  SND.play("chest");
+  const today = dayStart(),
+    gap = d.last ? Math.round((today - d.last) / DAYMS) : 0,
+    wk = Math.floor((today / DAYMS + 3) / 7);
+  if (gap === 1) d.streak++;
+  else if (gap === 2 && d.skipWk !== wk) {
+    d.streak++;
+    d.skipWk = wk;
+  } else if (gap !== 0) d.streak = 1;
+  if (!d.streak) d.streak = 1;
+  const big = d.streak % ECO.DAILY.BIG === 0;
+  d.opened = true;
+  d.last = today;
+  const rw = chestReward(big);
+  save();
+  openModal(
+    `<div class="chest"><div class="chwrap shake">${cpic(big ? "chest-big" : "chest", "🎁", "chimg")}</div><h2 class="chh" hidden>${big ? "🎉 Velká truhla!" : "🎁 Truhla"}</h2><div class="rw" hidden>${rw.map((r) => `<div class="rwi">${r.img ? cpic(r.img, r.e, "rimg") : `<span class="cemo rimg">${r.e}</span>`}<b>${esc(r.t)}</b></div>`).join("")}</div><button class="btn wide" data-close hidden>Super!</button></div>`,
+    (b) => {
+      setTimeout(() => {
+        const w = b.querySelector(".chwrap");
+        if (!w) return;
+        w.classList.remove("shake");
+        w.innerHTML = cpic("chest-open", "🎁", "chimg");
+        w.classList.add("pop");
+        b.querySelectorAll("[hidden]").forEach((x) => (x.hidden = false));
+      }, 1100);
+    },
+  );
+  render();
+}

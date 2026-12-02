@@ -1,0 +1,220 @@
+// Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act).
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#cityBody")) return;
+  const t = e.target.closest("[data-act],[data-go]");
+  if (!t) return;
+  const a = t.dataset.act || t.dataset.go;
+  if (
+    ONB() < 3 &&
+    view === "map" &&
+    (!ONB_OK.has(a) || (ONB() === 2 && a === "main")) &&
+    !(ONB() === 2 && a === "me")
+  ) {
+    A.toast(
+      ONB() === 1
+        ? "👆 Nejdřív hlavní budova – ostatní se otevře postupně."
+        : "🙋 Teď klepni na sebe – na svou postavu.",
+    );
+    return;
+  }
+  if (a === "why") return A.toast("🔒 " + t.dataset.why);
+  if (a === "stgo") {
+    C().stSkip = 1;
+    save();
+    view = "map";
+    render();
+    return startLesson(false);
+  }
+  if (a === "starter") return starterHub();
+  if (a === "main") {
+    if (testPending()) return testInfo();
+    if (C().lv === 1 && !C().stSkip && !starterFinished()) return starterHub();
+    if (C().lv <= LV.length) return startLesson(false);
+    return startLesson(true);
+  }
+  if (a === "exit") return $("#cBack").click();
+  if (a === "guide") return showGuide();
+  if (a.startsWith("games-")) return gamesMenu(a.slice(6));
+  if (a === "snd") {
+    SND.set(!SND.on);
+    return render();
+  }
+  if (a === "srs") return srsReview();
+  if (a === "daily") return dailyModal();
+  if (a === "devtoggle") return devToggle();
+  if (a === "settings") return settingsModal();
+  if (a === "gram" && LS) return gramOpen(SRC().lv);
+  if (a === "lesson") return startLesson(false);
+  if (a === "test") return testInfo();
+  if (a === "practice") return startLesson(true);
+  if (a === "avatar") return chooseAvatar();
+  if (a === "pet-adopt") return adopt();
+  if (a === "build-shop") return build();
+  if (a === "shop") {
+    if (view === "store") return shop();
+    view = "shopb";
+    return render();
+  }
+  if (a.startsWith("shopl-")) return startShopLevel(+a.slice(6));
+  if (a === "store-open") {
+    view = "store";
+    return render();
+  }
+  if (a === "pet") {
+    if (C().pet) SND.animal(C().pet.kind);
+    view = "petv";
+    return render();
+  }
+  if (a.startsWith("room-")) {
+    const r = ROOMS[+a.slice(5)];
+    return A.toast(`${r[L()]} · ${L() === "es" ? "nivel" : "level"} ${r.lv}`);
+  }
+  if (a === "house") {
+    view = "house";
+    return render();
+  }
+  if (a === "me") {
+    view = "me";
+    return render();
+  }
+  if (a === "zoo") {
+    view = "zoo";
+    return render();
+  }
+  if (a === "farm") {
+    view = "farm";
+    return render();
+  }
+  if (a === "market") {
+    view = "market";
+    return render();
+  }
+  if (a === "eco") return ecoPanel();
+  if (a.startsWith("collect-")) return collect(a.slice(8), t);
+  if (a.startsWith("orders-")) return ordersModal(a.slice(7));
+  if (a.startsWith("review-")) return review(a.slice(7));
+  if (a === "help") return showHelp();
+  if (a === "feed") return petModal();
+  if (a.startsWith("plotlock-")) {
+    const k = +a.slice(9);
+    if (OUTER[k]) {
+      const pl = PLOTS.find((p) => p.id === OUTER[k].id);
+      return A.toast(`🔒 ${PIC[pl.id]} ${pl[L()]}: ${unlockTxt(OUTER[k].ch)}`);
+    }
+    const nx = PLOTS.filter((pl) => slots()[pl.id] == null).sort(
+      (a, b) => needLv(a) - needLv(b),
+    )[0];
+    return A.toast(
+      nx && needLv(nx) < 99
+        ? `🔒 Tady může stát ${PIC[nx.id]} ${nx[L()]}. ${unlockTxt(needLv(nx))}.`
+        : "🔒 Tady vyroste další budova – brzy.",
+    );
+  }
+  if (a.startsWith("tlock-")) {
+    const [, k, i] = a.split("-");
+    return A.toast(`🔒 Level ${+i + 1}: ${unlockTxt(TGATE[k][+i])}`);
+  }
+  if (a === "tomap") {
+    view = "map";
+    LFS = null;
+    return render();
+  }
+  if (a.startsWith("learn-")) {
+    LFS = a.slice(6);
+    const f = document.getElementById("learnfs");
+    if (f) {
+      f.hidden = false;
+      f.scrollTop = 0;
+      document.body.classList.add("lfs");
+    }
+    return;
+  }
+  if (a === "lfclose") {
+    LFS = null;
+    const f = document.getElementById("learnfs");
+    if (f) f.hidden = true;
+    document.body.classList.remove("lfs");
+    return;
+  }
+  if (a === "go-store") return goWalk("store");
+  if (a === "shopb-go2") {
+    view = "shopb";
+    return render();
+  }
+  if (a === "shopb-go") {
+    A.toast("Nakupovat půjde po 4. levelu obchodu.");
+    view = "shopb";
+    return render();
+  }
+  if (a.startsWith("scat-")) {
+    C().storeCat = a.slice(5);
+    save();
+    return render();
+  }
+  if (a === "go-home") return goWalk("house");
+  if (a === "walk-skip") {
+    clearTimeout(goWalk.t);
+    const to = WALK && WALK.to;
+    WALK = null;
+    view = to === "store" ? "store" : "house";
+    return render();
+  }
+  if (a.startsWith("fbuy-")) {
+    const id = a.slice(5);
+    if (view !== "store") return goWalk("store");
+    return converse(FURN[id], () => {
+      const c = C();
+      c.own[id] = true;
+      c.newFurn = (c.newFurn || []).concat(id);
+    });
+  }
+  if (a.startsWith("pbuy-")) {
+    const id = a.slice(5);
+    return converse(petItem(id), () => {
+      C().own[id] = true;
+    });
+  }
+  if (a.startsWith("tsel-")) {
+    const [, k, i] = a.split("-");
+    const c = C();
+    c.tsel = c.tsel || {};
+    c.tsel[k] = +i;
+    save();
+    return render();
+  }
+  if (a.startsWith("wear-")) {
+    const lk = P().look || (P().look = {}),
+      k = a.slice(5);
+    if (lk[k]) delete lk[k];
+    else lk[k] = k === "hat" ? "#e0614f" : true;
+    save();
+    return render();
+  }
+  if (a.startsWith("paint-")) {
+    C().paint = a.slice(6);
+    save();
+    return render();
+  }
+  if (a.startsWith("fur-")) {
+    C().fur = a.slice(4);
+    save();
+    return render();
+  }
+  if (a.startsWith("look-")) {
+    const [, k, v] = a.split("-");
+    const lk = P().look || (P().look = {});
+    lk[k] = v;
+    save();
+    return render();
+  }
+  if (a.startsWith("slot-")) {
+    const pl = pendingPick();
+    if (pl) placeBuilding(pl.id, +a.slice(5));
+    return;
+  }
+  if (a.startsWith("locked-")) {
+    const pl = PLOTS[+a.slice(7)];
+    return A.toast(`${pl[L()]} · ${L() === "es" ? "nivel" : "level"} ${pl.lv}`);
+  }
+});

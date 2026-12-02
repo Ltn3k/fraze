@@ -1,0 +1,303 @@
+// Lekce: výběr položek kola, nápověda k ovládání, začátek a průběh lekce, konec kola.
+
+// ── lekce ──
+function weighted(pool, n) {
+  const items = pool.map((i) => {
+      const s = st(i.id);
+      return { i, w: 1 + Math.max(0, NEED - s.c) * 1.5 + Math.min(s.w, 4) * 0.6 + i.lv * 0.3 };
+    }),
+    out = [];
+  while (out.length < n && items.length) {
+    let r = Math.random() * items.reduce((a, b) => a + b.w, 0),
+      k = 0;
+    while ((r -= items[k].w) > 0 && k < items.length - 1) k++;
+    out.push(items.splice(k, 1)[0].i);
+  }
+  return out;
+}
+function startBLesson(src, learn) {
+  clearTimeout(nextT);
+  LS = {
+    practice: false,
+    lang: L(),
+    src,
+    items: shuffle(src.lv.w.concat(weighted(src.older, REVIEW))),
+    learn: learn ? 1 : 0,
+  };
+  view = "lesson";
+  render();
+  window.scrollTo({ top: 0 });
+  firstHelp();
+}
+function roundItems(practice) {
+  const c = C();
+  if (practice)
+    return shuffle(
+      weighted(
+        ALL.filter((i) => i.lv < c.lv),
+        6,
+      ),
+    );
+  const nw = LV[c.lv - 1][c.part],
+    older = LV.slice(0, c.lv - 1).flatMap((l) => l[c.part]);
+  return shuffle(nw.concat(weighted(older, REVIEW)));
+}
+// ── nápověda k ovládání (poprvé) ──
+function helpHTML() {
+  return `<h2>Jak se tu učí</h2>
+<ol class="howto">
+<li><b>🃏 Kartičky</b><span>Nová slova uvidíš na velkých kartičkách s obrázkem, ${L() === "es" ? "španělsky" : "anglicky"} i česky. Listuješ šipkou nebo prstem, nic nepíšeš.</span></li>
+<li><b>👂 Poznej</b><span>Slyšíš nebo vidíš slovo a klepneš na správný obrázek – a pak obráceně.</span></li>
+<li><b>🔀 Spoj</b><span>Přetáhni překlad na správné české slovo. Jde to i klepnutím: nejdřív na překlad, pak na slovo.</span></li>
+<li><b>↔️ Doplň druhou stranu</b><span>V tabulce chybí u každého řádku jedna strana – vyber, co tam patří.</span></li>
+<li><b>✏️ Napiš</b><span>Napiš překlad z češtiny. Správná odpověď se přijme sama a blikne zelená ✓. Enter = zkontrolovat.</span></li>
+</ol>
+<p class="howtip">💡 <b>Nápověda:</b> podrž prst na českém textu nebo na „💡 Podrž pro nápovědu“. Ukáže se odpověď i se všemi variantami. Za odpověď s nápovědou nejsou mince.</p>
+<p class="howtip">✌️ <b>2× správně</b> a máš to. Napoprvé projde odpověď i bez otazníku${L() === "es" ? " a diakritiky" : ""}, podruhé už musí být přesně${L() === "es" ? " (otazník i diakritika)" : " (u otázky otazník)"}.</p>
+<p class="howtip">🪙 Za nové věci dostaneš plnou odměnu, za opakování méně. Ovládání je stejné v angličtině i španělštině. Návod otevřeš znovu přes <b>?</b> nahoře.</p>
+<button class="btn wide" id="hok">${bi({ en: "Got it, let's go!", es: "¡Entendido, vamos!", cs: "Rozumím, jdeme na to!" })}</button>`;
+}
+function showHelp(then) {
+  openModal(
+    helpHTML(),
+    (b) =>
+      (b.querySelector("#hok").onclick = () => {
+        closeModal();
+        then && then();
+      }),
+  );
+}
+function firstHelp() {
+  const S = A.S;
+  S.helpSeen = S.helpSeen || {};
+  if (S.helpSeen[L()]) return;
+  S.helpSeen[L()] = 1;
+  save();
+  setTimeout(() => showHelp(), 150);
+}
+const helpBtn = `<button class="ib" data-act="help" aria-label="Nápověda">?</button>`;
+// ── nová látka: ukázat → spojit, pak lekce (psaní) ──
+// zdroj lekce: hlavní budova, nebo level jiné budovy (LS.src)
+function SRC() {
+  const c = C();
+  if (LS && LS.src) return LS.src;
+  return {
+    key: c.lv + c.part,
+    lv: LV[Math.min(c.lv, LV.length) - 1],
+    older: LV.slice(0, c.lv - 1).flatMap((l) => l.w),
+    rk: "L" + c.lv,
+  };
+}
+// Z-95b jen jednoznačný obrázek (kartička, barva, číslo, kresba); emoji → textová kartička
+const picOK = (h) => (/<img|<svg|cswatch|numtile/.test(String(h || "")) ? h : "");
+// ── Z-80 víc opakování nového slova: Kartičky → Poznej → (Spoj) → Doplň druhou stranu → Napiš ──
+// položka: {id, w:[cizí tvary], cs, pic:HTML obrázku nebo "", say}
+function expSee(it) {
+  const c = C(),
+    e = c.exp || (c.exp = {});
+  e[it.id] = (e[it.id] || 0) + 1;
+}
+const expBadge = (it) =>
+  DEV()
+    ? `<span class="xbadge" title="Kolikrát hráč slovo viděl (dev)">👁 ${(C().exp || {})[it.id] || 0}</span>`
+    : "";
+const dPic = (it, cls = "dpic") =>
+  it.pic
+    ? `<span class="${cls}">${it.pic}</span>`
+    : `<span class="${cls} dtxt"><b>${esc(it.cs)}</b></span>`;
+function startLesson(practice) {
+  const c = C();
+  if (!practice && (pending() || c.lv > LV.length || testPending())) return;
+  if (!practice) {
+    const ch = needChWords();
+    if (ch) return chWordsRun(ch);
+  }
+  clearTimeout(nextT);
+  LS = {
+    practice,
+    lang: L(),
+    items: roundItems(practice),
+    learn: !practice && needLearn() ? 1 : 0,
+  };
+  view = "lesson";
+  render();
+  window.scrollTo({ top: 0 });
+  firstHelp();
+}
+function renderLesson() {
+  const c = C(),
+    Lg = L(),
+    lv = SRC().lv;
+  const head = LS.practice
+    ? ui("practice")
+    : `${ui("level")} ${c.lv} · ${ui(c.part === "w" ? "words" : "sents")}`;
+  body().innerHTML = `<div class="thead"><button class="ib" id="lBack" aria-label="Mapa">←</button><div class="tt"><b>${LS.practice ? esc(Lg === "es" ? "Práctica" : "Practice") : esc(lv.t[Lg])}</b><small>${LS.practice ? "procvičování" : `${esc(lv.t.cs)} · ${lv.w[0].t === "w" ? "slova" : "věty"}`}</small></div>${!LS.practice && gData(lv) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>${LS.practice ? "" : ((n) => `<div class="stepbar"><div class="segs">${"<i class='ok'></i>".repeat(n - 1)}<i class="on"></i></div><span><b>${n}/${n}</b> ✏️ Napiš</span></div>`)(lv.w[0].t === "w" ? 5 : 4)}<div id="lList"></div><p class="help">Podrž český text pro nápovědu (bez odměny) · Enter = zkontrolovat</p>`;
+  $("#lBack").onclick = () => {
+    clearTimeout(nextT);
+    view = LS && LS.src ? LS.src.back : "map";
+    LS = null;
+    render();
+  };
+  const list = $("#lList"),
+    cards = [];
+  LS.items.forEach((it) => {
+    if (!LS.practice) expSee(it);
+    const isNew = !LS.practice && (LS.src ? lv.w.includes(it) : it.lv === c.lv),
+      ans = tx(it, Lg),
+      rew = RW[it.t],
+      el = document.createElement("div"),
+      s0 = st(it.id);
+    el.className = "card cc";
+    el.innerHTML = `<div class="crow"><div class="cpic">${pic(it.pic, it.t === "w" ? tx(it, "en")[0] : "", it.t === "w" ? tx(it, "cs") : "")}</div><div class="cs">${esc(tx(it, "cs"))}</div>${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((k) => `<i class="${k < s0.c ? "on" : ""}"></i>`).join("")}</span>${isNew ? `<span class="tag new">${ui("new")}</span>` : ""}${L() === "es" && s0.c >= 2 ? `<span class="tag st">přesně s diakritikou</span>` : ""}${ans.length > 1 ? `<span class="tag">${ans.length} ${ans.length >= 5 ? "variant" : "varianty"}</span>` : ""}</div>
+<div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info">${it.n && it.n[Lg] ? `<span class="dnote">💡 ${esc(it.n[Lg])}</span>` : ""}</div>`;
+    list.appendChild(el);
+    const inp = el.querySelector("textarea"),
+      cs = el.querySelector(".crow"),
+      stt = { done: false, peek: false, wrong: false };
+    cards.push({ el, inp, stt });
+    holdHint(
+      cs,
+      cs,
+      () => revHTML(ans),
+      () => {
+        stt.peek = true;
+        el.classList.add("peeked");
+      },
+      () => !stt.done,
+    );
+    el.querySelector(".meta").insertAdjacentHTML(
+      "beforeend",
+      `<button class="hintb2" type="button" aria-label="Nápověda">💡 Nápověda</button>`,
+    );
+    el.querySelector(".hintb2").onclick = () => {
+      if (stt.done) return;
+      stt.peek = true;
+      el.classList.add("peeked");
+      hintShow(
+        cs,
+        revHTML(ans) + `<small class="hs">s nápovědou se kolo nepočítá – zopakuješ ho</small>`,
+      );
+      hintHide(3000);
+    };
+    const fit = () => {
+      inp.style.height = "auto";
+      inp.style.height = inp.scrollHeight + "px";
+    };
+    const win = (r) => {
+      okFlash();
+      stt.done = true;
+      inp.readOnly = true;
+      el.classList.remove("bad");
+      el.classList.add("ok");
+      if (it.t === "w" && !stt.peek)
+        SR.res(tx(it, "cs"), ans, !stt.wrong, /^[\x00-\x7f]*$/.test(it.pic || "") ? "" : it.pic);
+      const s = st(it.id);
+      if (!stt.peek) {
+        s.c++;
+        const v = pay(rew, LS.practice ? "practice" : SRC().rk);
+        if (wallet()) fly(el, `+${fmt(v)} 🪙`);
+        $("#cRes").innerHTML = resHTML();
+      }
+      save();
+      el.querySelector(".dots").innerHTML = [...Array(NEED).keys()]
+        .map((k) => `<i class="${k < s.c ? "on" : ""}"></i>`)
+        .join("");
+      const n = it.n && it.n[Lg];
+      el.querySelector(".info").innerHTML =
+        (r.s === "accent" ? `<div class="warn">Pozor na diakritiku: ${esc(r.a)}</div>` : "") +
+        (ans.length > 1
+          ? `<div class="vars">Dá se říct i: ${ans.map((v) => `<b>${esc(v)}</b>`).join(" / ")}</div>`
+          : "") +
+        (n ? `<div>💡 ${esc(n)}</div>` : "");
+      el.querySelector(".mini").innerHTML =
+        `<span class="mcs">${esc(tx(it, "cs"))}</span><span class="man">${esc(r.a)}</span><button class="say" aria-label="Play">${A.SPK}</button>`;
+      el.querySelector(".mini").onclick = (e) => {
+        if (e.target.closest(".say")) A.say(r.a);
+        else el.classList.toggle("open");
+      };
+      const next = cards.find((x) => !x.stt.done);
+      if (next && document.activeElement === inp) next.inp.focus({ preventScroll: true });
+      setTimeout(() => {
+        el.classList.add("compact");
+        if (next) next.inp.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 600);
+      if (cards.every((x) => x.stt.done)) nextT = setTimeout(roundDone, 900);
+    };
+    const strict = () => L() === "es" && st(it.id).c >= 1,
+      sq = () => st(it.id).c >= 1,
+      msg = el.querySelector(".msg");
+    inp.addEventListener("input", () => {
+      inp.value = inp.value.replace(/\s*\n\s*/g, " ");
+      fit();
+      if (stt.done) return;
+      el.classList.remove("bad");
+      msg.textContent = "";
+      msg.classList.remove("strict");
+      const r = check(inp.value, ans, it.t === "w", sq());
+      if (r.s === "ok" || (r.s === "accent" && !strict())) win(r);
+    });
+    const judge = () => {
+      if (stt.done) return;
+      const r = check(inp.value, ans, it.t === "w", sq());
+      if (r.s === "empty") return;
+      const sa = r.s === "accent" && strict();
+      if (r.s === "ok" || (r.s === "accent" && !sa)) return win(r);
+      el.classList.remove("bad");
+      void el.offsetWidth;
+      el.classList.add("bad");
+      msg.classList.toggle("strict", sa);
+      if (r.s === "noq") msg.textContent = "Chybí otazník.";
+      if (sa)
+        msg.innerHTML = `Oprav diakritiku: ${[...r.a].map((ch) => (noAcc(ch) !== ch ? `<u>${esc(ch)}</u>` : esc(ch))).join("")}`;
+      if (!stt.wrong) {
+        stt.wrong = true;
+        st(it.id).w++;
+        save();
+      }
+    };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        judge();
+      }
+    });
+    inp.addEventListener("blur", judge);
+    el.querySelector(".say").onclick = () => A.say(ans[0]);
+  });
+}
+function roundDone() {
+  if (!LS) return;
+  const c = C();
+  if (LS.practice) {
+    A.toast(L() === "es" ? "Otra ronda" : "Next round");
+    return startLesson(true);
+  }
+  if (LS.src) {
+    const sr = LS.src;
+    if (!sr.lv.w.every((i) => st(i.id).c >= NEED)) {
+      A.toast(L() === "es" ? "Otra ronda" : "Next round");
+      return startBLesson(sr, false);
+    }
+    return sr.done();
+  }
+  const nw = LV[c.lv - 1][c.part];
+  if (!nw.every((i) => st(i.id).c >= NEED)) {
+    A.toast(L() === "es" ? "Otra ronda" : "Next round");
+    return startLesson(false);
+  }
+  if (c.part === "w" && LV[c.lv - 1].s.length) {
+    c.part = "s";
+    save();
+    return info(
+      `${ui("words")}: ${ui("done")}`,
+      bi({
+        en: "Now: sentences with the same words.",
+        es: "Ahora: frases con las mismas palabras.",
+        cs: "Teď věty se stejnými slovy.",
+      }),
+      "next",
+      () => startLesson(false),
+    );
+  }
+  levelDone();
+}
