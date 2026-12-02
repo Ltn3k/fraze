@@ -1,0 +1,212 @@
+// Z-105 rychlé testy čisté logiky v node (bez prohlížeče): kontrola odpovědí, množné číslo,
+// chytré opakování, doplnění stavu, ekonomika. Spuštění: node --test tests/node/
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const load = require("./load.js");
+
+const DAY = 864e5;
+// hráč v kapitole 5 s postavenými budovami (příznaky v2–v9 = migrace už proběhly)
+// hodnoty z vm mají jiné prototypy → porovnávat přes JSON
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const city = (o = {}) => ({
+  v2: 1,
+  v3: 1,
+  v4: 1,
+  v5: 1,
+  v6: 1,
+  v7: 1,
+  v8: 1,
+  v9: 1,
+  onb: 9,
+  ch: 5,
+  lv: 24,
+  part: "w",
+  coins: 100,
+  slots: { zoo: 1, market: 5, farm: 2, shop: 3 },
+  b: { shop: true },
+  ...o,
+});
+const fresh = (lang = "en", c = city()) =>
+  load({ lang, langs: {}, cityP: { name: "Tester", g: "m" }, city2: { [lang]: c }, srs: {} });
+
+test("kontrola odpovědí: přesně, velká písmena, interpunkce, člen", () => {
+  const G = fresh();
+  assert.equal(G.check("dog", ["the dog"], true).s, "ok");
+  assert.equal(G.check("The dog", ["dog"], true).s, "ok");
+  assert.equal(G.check("HELLO!!", ["hello"]).s, "ok");
+  assert.equal(G.check("  hello   there ", ["Hello there."]).s, "ok");
+  assert.equal(G.check("", ["dog"]).s, "empty");
+  assert.equal(G.check("cat", ["dog"]).s, "bad");
+});
+
+test("kontrola odpovědí: stažené tvary = plné tvary (Z-63)", () => {
+  const G = fresh();
+  assert.equal(G.check("They aren't here", ["They are not here."]).s, "ok");
+  assert.equal(G.check("I'm happy", ["I am happy."]).s, "ok");
+  assert.equal(G.check("It's a dog", ["It is a dog."]).s, "ok");
+  assert.equal(G.check("he doesn't like it", ["He does not like it."]).s, "ok");
+  assert.equal(G.check("I can't swim", ["I cannot swim."]).s, "ok");
+  assert.equal(G.check("I’m happy", ["I am happy."]).s, "ok", "typografický apostrof");
+  assert.equal(G.check("I've got a cat", ["I have got a cat."]).s, "ok");
+});
+
+test("kontrola odpovědí: varianty, diakritika, otazník", () => {
+  const G = fresh("es");
+  assert.equal(G.check("la mañana", ["por la mañana", "la mañana"]).s, "ok");
+  const r = G.check("manana", ["mañana"]);
+  assert.equal(r.s, "accent", "bez čárky/vlnovky = skoro správně");
+  assert.equal(G.check("¿Es un perro?", ["¿Es un perro?"], false, true).s, "ok");
+  assert.equal(
+    G.check("Es un perro", ["¿Es un perro?"], false, true).s,
+    "noq",
+    "otázka bez otazníku",
+  );
+});
+
+test("množné číslo: angličtina a španělština", () => {
+  const G = fresh();
+  const en = {
+    dog: "dogs",
+    box: "boxes",
+    baby: "babies",
+    day: "days",
+    man: "men",
+    child: "children",
+    foot: "feet",
+    sheep: "sheep",
+    knife: "knives",
+    potato: "potatoes",
+  };
+  for (const [s, p] of Object.entries(en)) assert.equal(G.enPl(s), p, s);
+  const es = { perro: "perros", ratón: "ratones", lápiz: "lápices", flor: "flores", mesa: "mesas" };
+  for (const [s, p] of Object.entries(es)) assert.equal(G.esPl(s), p, s);
+});
+
+test("chytré opakování: krabičky, slabé slovo, termín (Z-41)", () => {
+  const G = fresh();
+  G.SR.res("pes", ["dog"], true);
+  let w = G.SR.db().dog;
+  assert.equal(w.b, 1, "první správně → krabička 1");
+  assert.equal(w.d, G.dayStart() + G.ECO.SRS.INT[0] * DAY, "příště zítra");
+  assert.equal(G.SR.isDue(w), false);
+  G.SR.res("pes", ["dog"], false);
+  w = G.SR.db().dog;
+  assert.equal(w.b, 0);
+  assert.equal(w.wk, 1, "chyba → slabé slovo");
+  assert.ok(G.SR.isDue(w));
+  for (let i = 0; i < G.ECO.SRS.WEAK_OK; i++) G.SR.res("pes", ["dog"], true);
+  w = G.SR.db().dog;
+  assert.equal(w.wk, 0, `po ${G.ECO.SRS.WEAK_OK} správných už není slabé`);
+  assert.equal(w.b, 1);
+  // věty se do opakování nedávají
+  G.SR.res("Je to pes.", ["It is a dog."], true);
+  assert.equal(G.SR.db()["it is a dog"], undefined);
+});
+
+test("chytré opakování: pořadí výběru – slabá, splatná, nová, ostatní", () => {
+  const G = fresh();
+  const db = G.SR.db(),
+    now = Date.now();
+  db.cat = { cs: "kočka", a: ["cat"], b: 2, d: now + 3 * DAY, wk: 0 }; // ještě ne
+  db.fox = { cs: "liška", a: ["fox"], b: 1, d: now - DAY, wk: 0 }; // splatné
+  db.bear = { cs: "medvěd", a: ["bear"], b: 0, d: now, wk: 1 }; // slabé
+  const pool = [
+    { cs: "kočka", a: ["cat"] },
+    { cs: "nový", a: ["new"] },
+    { cs: "liška", a: ["fox"] },
+    { cs: "medvěd", a: ["bear"] },
+  ];
+  assert.deepEqual(plain(G.pickWords(4, pool).map((x) => x.a[0])), ["bear", "fox", "new", "cat"]);
+  assert.deepEqual(
+    plain(
+      G.SR.dueList()
+        .map((x) => x.k)
+        .sort(),
+    ),
+    ["bear", "fox"],
+  );
+});
+
+test("doplnění poškozeného stavu (Z-97)", () => {
+  const cases = [
+    {},
+    { slots: null, b: null, st: null },
+    { lv: "abc", ch: null, coins: "lots" },
+    { pet: "dog", orders: { a: 1 } },
+    { eco: { bank: "x", stars: null, food: 5 } },
+  ];
+  for (const c0 of cases) {
+    const G = fresh("en", c0);
+    const c = G.C();
+    for (const k of ["st", "b", "slots", "quiz", "learned", "goods"])
+      assert.ok(
+        c[k] && typeof c[k] === "object" && !Array.isArray(c[k]),
+        `${JSON.stringify(c0)} → ${k}`,
+      );
+    assert.ok(Array.isArray(c.orders));
+    assert.ok(Number.isFinite(c.lv) && c.lv >= 1);
+    assert.ok(Number.isFinite(c.ch) && c.ch >= 0);
+    assert.ok(Number.isFinite(c.coins));
+    assert.ok(c.pet === null || c.pet === undefined || /^(dog|cat)$/.test(c.pet.kind));
+    if (c.eco)
+      assert.ok(
+        typeof c.eco.bank === "object" &&
+          typeof c.eco.stars === "object" &&
+          typeof c.eco.food === "object",
+      );
+  }
+  // city2 jako pole, chybí cityP
+  const G = load({ lang: "en", city2: [], cityP: null, srs: {} });
+  assert.equal(typeof G.C().slots, "object");
+  assert.equal(typeof G.P(), "object");
+});
+
+test("ekonomika: ⭐ začíná na 2, drží se v rozsahu 1–5 (Z-72)", () => {
+  const G = fresh();
+  assert.equal(G.ECO.STAR0, 2);
+  assert.equal(G.stars("market"), 2);
+  G.addStar("market", 10);
+  assert.equal(G.stars("market"), 5);
+  G.addStar("market", -10);
+  assert.equal(G.stars("market"), 1);
+});
+
+test("ekonomika: příjem podle ⭐ a jídla, obyvatelé", () => {
+  const G = fresh();
+  G.eco();
+  // trh: základ × (⭐ / 3) × jídlo (bez vylepšení a výzdoby)
+  assert.equal(G.rateH("market", 1), G.ECO.BASE.market * (2 / 3) * G.ECO.UP.MULT[0] * G.decoMult());
+  G.addStar("market", 1);
+  assert.equal(G.rateH("market", 1), G.ECO.BASE.market * (3 / 3) * G.ECO.UP.MULT[0] * G.decoMult());
+  G.eco().food.cov = 0.5;
+  assert.equal(G.foodMult(), 0.75, "polovina jídla → 75 % příjmu");
+  G.eco().food.cov = 1;
+  assert.equal(G.foodMult(), 1);
+  // dům 2 + zaměstnanci postavených budov
+  const S = G.ECO.STAFF;
+  assert.equal(G.population(), G.ECO.HOME + S.zoo + S.market + S.farm + S.shop);
+});
+
+test("ekonomika: −1 ⭐ za každý den bez hraní, nikdy pod 1", () => {
+  const G = fresh();
+  const e = G.eco();
+  e.stars.market = 4;
+  e.stars.zoo = 2;
+  e.active = Date.now() - 2.5 * DAY;
+  e.t = Date.now();
+  G.ecoTick();
+  assert.equal(e.stars.market, 2);
+  assert.equal(e.stars.zoo, 1);
+  assert.equal(e.welcome, 1, "ukáže se „Vítej zpět“");
+});
+
+test("obsah: levely hlavní budovy a budov se načtou", () => {
+  const G = fresh();
+  assert.equal(G.CHS.length, 10);
+  assert.ok(G.LV.length >= 40);
+  for (const k of ["living", "body", "pet", "zoo", "market", "farm"])
+    assert.ok(G.TOPIC[k].length > 0, k);
+  assert.deepEqual(plain(Object.keys(G.TOPIC)), ["living", "body", "pet", "zoo", "market", "farm"]);
+  for (const k of Object.keys(G.TOPIC))
+    assert.equal(G.TGATE[k].length >= G.TOPIC[k].length, true, `TGATE.${k}`);
+});

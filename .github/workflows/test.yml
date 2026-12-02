@@ -1,0 +1,95 @@
+# Z-105 automatické testy hry „Moje město“ při každém nahrání na main.
+# Rychlé testy: unit testy v node, osnova, ekonomika, emoji, poškozené stavy, psaní na telefonu.
+# Průchod hrou: Pixel 5, angličtina, 10 kapitol. Španělština a malý telefon v noci nebo ručně (Run workflow).
+name: Testy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Spustit i průchod ve španělštině a na malém telefonu"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 2 * * *" # každou noc ve 3:17 / 4:17 českého času
+
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rychle:
+    name: Rychlé testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit testy (node, bez prohlížeče)
+        run: node --test tests/node/*.test.js
+      - name: Osnova (curriculum_check)
+        run: python3 tests/curriculum_check.py
+      - name: Ekonomika (econ_sim)
+        run: python3 tests/econ_sim.py
+      - name: Prohlížeč pro testy
+        run: |
+          pip install playwright pillow
+          python3 -m playwright install --with-deps chromium
+      - name: Emoji místo obrázku (emoji_check)
+        run: python3 tests/emoji_check.py
+      - name: Poškozené uložené hry (state_check)
+        run: python3 tests/state_check.py
+      - name: Psaní na telefonu (typing_check)
+        run: python3 tests/typing_check.py
+      - name: Výsledky
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rychle-testy
+          path: tests/out/
+          if-no-files-found: ignore
+
+  pruchod:
+    name: Průchod hrou (${{ matrix.lang }}, ${{ matrix.device }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: en, device: pixel5, always: true }
+          - { lang: es, device: pixel5, always: false }
+          - { lang: en, device: small, always: false }
+    steps:
+      - name: Jen en / Pixel 5 při nahrání; vše v noci nebo ručně
+        id: run
+        run: echo "go=${{ matrix.always || github.event_name == 'schedule' || inputs.all == true }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.run.outputs.go == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.run.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+      - name: Prohlížeč
+        if: steps.run.outputs.go == 'true'
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Průchod 10 kapitol
+        if: steps.run.outputs.go == 'true'
+        run: python3 tests/playthrough.py --chapters 10 --lang ${{ matrix.lang }} --device ${{ matrix.device }}
+      - name: Screenshoty a zápis
+        if: always() && steps.run.outputs.go == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruchod-${{ matrix.lang }}-${{ matrix.device }}
+          path: tests/out/
+          if-no-files-found: ignore
