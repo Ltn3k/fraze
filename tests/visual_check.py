@@ -58,6 +58,9 @@ FIRSTBTN = "()=>{const e=document.querySelector('#cmodal:not([hidden]) .btn:not(
 # scéna: (jméno, stav nebo None, [kroky]); krok = JS funkce (string) nebo ("click", selektor)
 SC = [
     ("start_jazyk", None, []),
+    ("trener", state(), ["()=>document.querySelector('#hTrainer')?.click()"]),
+    ("trener_karty", state(), ["()=>document.querySelector('#hTrainer')?.click()", "()=>document.querySelector('#tlist button, #tlist .tcard')?.click()"]),
+    ("slovnik", state(), ["()=>document.querySelector('#hDict')?.click()"]),
     ("start_jmeno", None, ["()=>{const b=document.querySelector('#hPlay');if(b)b.click()}", ("click", "[data-cpick=en]")]),
     ("mapa_ch1", state(c=city(ch=1, lv=1, pet=None, b={}, slots={}, quiz={}, zoo2={}, onb=1)), []),
     ("mapa_ch5", state(), []),
@@ -85,6 +88,14 @@ SC = [
     ("rozbity_stav", state(c={"ch": 2, "lv": 9, "part": "w", "coins": 100}), []),
     ("city2_pole", {**state(), "city2": []}, []),
 ]
+# vypočtené styly všech prvků hry (i skrytých oken): změna pořadí nebo rozdělení CSS se tu projeví
+STYLES = """(all)=>{const out=[];const root=all?[document.body]:[document.querySelector('#city'),document.querySelector('#cmodal')].filter(Boolean);
+ const path=e=>{let p=[];while(e&&e.nodeType===1&&e!==document.body){let i=0,s=e;while((s=s.previousElementSibling))i++;p.unshift(e.tagName.toLowerCase()+i);e=e.parentElement}return p.join('>')};
+ for(const r of root)for(const e of [r,...r.querySelectorAll('*')]){if(/^(SCRIPT|STYLE|LINK)$/.test(e.tagName))continue;const cs=getComputedStyle(e);const a=[];for(let i=0;i<cs.length;i++){const k=cs[i];if(k==='--vvh')continue;a.push(k+':'+cs.getPropertyValue(k))}
+  for(const ps of ['::before','::after']){const c2=getComputedStyle(e,ps);if(c2.content&&c2.content!=='none'){for(let i=0;i<c2.length;i++){const k=c2[i];a.push(ps+k+':'+c2.getPropertyValue(k))}}}
+  const s=a.sort().join(';');
+  out.push(path(e)+' '+s.replace(/\\?v=\\d+/g,''))}
+ return out.join('\\n')}"""
 DEVICES = {"390": {"width": 390, "height": 844}, "360": {"width": 360, "height": 740}}
 
 
@@ -115,7 +126,7 @@ async def snap_all(root, out, only=None):
                 await pg.evaluate("s=>{localStorage.clear();if(s)localStorage.setItem('frazovy-trener-v1',s)}", json.dumps(st) if st else "")
                 await pg.reload()
                 await pg.clock.run_for(300)
-                if st:
+                if st and not name.startswith(("trener", "slovnik")):
                     await pg.evaluate("()=>{const b=document.querySelector('#hPlay');if(b)b.click()}")
                     await pg.clock.run_for(1200)
                 for s in steps:
@@ -131,6 +142,10 @@ async def snap_all(root, out, only=None):
                 await pg.evaluate("""()=>Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})))""")
                 await pg.screenshot(path=os.path.join(out, tag + ".png"), full_page=True)
                 html = await pg.evaluate("""()=>{const m=document.querySelector('#cmodal');return document.querySelector('#city')?.outerHTML+'\\n<!--modal-->\\n'+(m&&!m.hidden?m.outerHTML:'')+'\\n<!--body-->\\n'+document.body.className+' '+(document.body.dataset.screen||'')}""")
+                sty = await pg.evaluate(STYLES, name.startswith(("start", "trener", "slovnik")))
+                sty = sty.replace("file://" + os.path.abspath(root) + "/", "ROOT/")
+                with open(os.path.join(out, tag + ".css.txt"), "w") as f:
+                    f.write(sty)
                 html = re.sub(r"\?v=\d+", "", html)
                 html = re.sub(r">\s+<", "><", html)
                 with open(os.path.join(out, tag + ".html"), "w") as f:
@@ -165,6 +180,17 @@ def compare(a, b):
                 if px:
                     msg.append(f"{px} px jinak v oblasti {bbox}")
                     d.point(lambda v: 255 if v > 8 else 0).save(os.path.join(b, n + ".diff.png"))
+        ca, cb = os.path.join(a, n + ".css.txt"), os.path.join(b, n + ".css.txt")
+        if os.path.exists(ca) and os.path.exists(cb):
+            la, lb = open(ca).read().split("\n"), open(cb).read().split("\n")
+            dif = [(x, y) for x, y in zip(la, lb) if x != y]
+            if len(la) != len(lb) or dif:
+                ex = ""
+                if dif:
+                    x, y = dif[0]
+                    px, py = dict(kv.split(":", 1) for kv in x.split(" ", 1)[1].split(";") if ":" in kv), dict(kv.split(":", 1) for kv in y.split(" ", 1)[1].split(";") if ":" in kv)
+                    ex = x.split(" ", 1)[0] + " " + ", ".join(f"{k}: {px.get(k)} → {py.get(k)}" for k in sorted(set(px) | set(py)) if px.get(k) != py.get(k))[:300]
+                msg.append(f"styly: {len(dif)} prvků jinak ({len(la)}/{len(lb)}) {ex}")
         ha, hb = open(os.path.join(a, n + ".html")).read(), open(os.path.join(b, n + ".html")).read()
         if ha != hb:
             i = next((k for k in range(min(len(ha), len(hb))) if ha[k] != hb[k]), min(len(ha), len(hb)))

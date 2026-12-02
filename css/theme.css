@@ -1,0 +1,26 @@
+/* Téma: barvy, písma, rozměry (proměnné), základ stránky. Načítá se první. */
+/* VOICE: calm study notebook, quick to use one-handed
+   IDEA: flash cards sorted into five coloured boxes A–E
+   PICTURE: the working card list; each category tints the whole room
+   COLOUR and TYPE: pastel ground per category (blue, green, pink, peach, lavender), deep ink; Instrument Sans
+   LAYOUT: intro → category picker → sticky bar + one column of cards, max 720px */
+:root{color-scheme:light dark;
+ --ink:light-dark(#15181d,#eceae5);--mute:light-dark(#5f646c,#a2a6ae);--line:light-dark(#dcd9e2,#30343d);
+ --card:light-dark(#ffffff,#1d2028);--field:light-dark(#f8f8fa,#16181e);
+ --ok:light-dark(#1d8a4c,#46c27d);--okbg:light-dark(#e3f5ea,#163524);--bad:light-dark(#d23b3b,#ff6b6b);--badbg:light-dark(#fdeaea,#3a1a1c);
+ --warn:light-dark(#9a6a00,#f0c050);
+ --bg:light-dark(#eaf1ff,#121a2a);--acc:light-dark(#3566d6,#86a8ff);--soft:light-dark(#d6e3ff,#1e2a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-tier=A]{--bg:light-dark(#eaf1ff,#121a2a);--acc:light-dark(#3566d6,#86a8ff);--soft:light-dark(#d6e3ff,#1e2a44)}
+body[data-tier=B]{--bg:light-dark(#e6f6eb,#122219);--acc:light-dark(#22844a,#6fd49a);--soft:light-dark(#cdeed8,#1b3526)}
+body[data-tier=C]{--bg:light-dark(#fcebf3,#261520);--acc:light-dark(#c13b79,#ff8fc0);--soft:light-dark(#f7d3e4,#3a1f30)}
+body[data-tier=D]{--bg:light-dark(#fff1df,#261d12);--acc:light-dark(#b8651a,#ffb36b);--soft:light-dark(#ffe0bb,#3a2a18)}
+body[data-tier=E]{--bg:light-dark(#f1edff,#1b1730);--acc:light-dark(#6a4ecb,#b4a0ff);--soft:light-dark(#ddd5ff,#2a2448)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:background .5s}
+
+/* ── 3D dlaždice: stíny a odlesky ── */
+:root{--sh:light-dark(rgba(40,50,80,.10),rgba(0,0,0,.45));--rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07));--edge:light-dark(rgba(30,40,70,.13),rgba(0,0,0,.55))}
+/* ── Z-74 jednotný design: tokeny, písmo, tipy ── */
+:root{--g1:#1F4D3A;--g2:#2E6B4F;--gold1:#C9A227;--gold2:#F2D675;--cream:#FFF8EC;--orange:#F59E0B;--qink:#1F2937;
+ --mute:light-dark(#4b5563,#c9ccd2);--fh:"Baloo 2","Fredoka","Nunito",sans-serif}

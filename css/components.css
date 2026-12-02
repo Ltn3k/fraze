@@ -1,0 +1,77 @@
+/* Komponenty: tlačítka, karty, okna, štítky, animace. Načítá se po theme.css. */
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:700;background:var(--acc);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.langs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.langs button{flex:1;border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:700;letter-spacing:.02em;min-height:40px}
+.langs button.on{background:var(--acc);color:#fff}
+h1{font-size:clamp(34px,8vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.lead{font-size:18px;color:var(--mute);margin:0 0 24px;max-width:34em}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.badge{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:4px 10px 4px 4px;min-height:44px;flex:1;text-align:left}
+.badge span b{display:block;color:var(--ink);font-size:14px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-bottom:12px}
+.tag.new{background:var(--acc);color:#fff}
+.tag.st{background:var(--badbg);color:var(--bad)}
+.field textarea{flex:1;font:inherit;font-size:17px;line-height:1.35;padding:11px 12px;border-radius:10px;border:2px solid var(--line);background:var(--field);color:var(--ink);outline:none;resize:none;overflow:hidden;min-height:48px;display:block;transition:background .2s,border-color .2s}
+.field textarea:focus{border-color:var(--acc)}
+.card.ok textarea{background:var(--okbg);border-color:var(--ok)}
+.card.bad textarea{background:var(--badbg);border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.card.compact{padding:8px 8px 8px 12px;margin-bottom:6px;border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--okbg) 50%,var(--card));animation:fold .25s}
+.card.compact .crow,.card.compact>.cs,.card.compact .meta,.card.compact .field,.card.compact .msg,.card.compact .info{display:none}
+.card.compact .mini{display:grid}.card.compact.open .info{display:grid;padding-top:4px}
+@keyframes fold{from{transform:scaleY(.92);opacity:.6}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0);opacity:1}
+@keyframes pulse{50%{opacity:.6}}
+.ccard>div{flex:1 1 220px;display:grid;gap:2px}.ccard b .bi small{font-size:13px}
+.ccard.act{border:2px solid var(--acc)}.ccard.warn{border:2px solid #e0614f}.ccard.main{background:var(--soft);border-color:transparent}
+.btn.sm{min-height:40px;padding:8px 12px}
+@keyframes flyup{to{transform:translate(-50%,-70px);opacity:0}}
+.card.cc .cs{flex:1}.chip:disabled{opacity:.5}
+#cmodal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:35;padding:16px}
+#cmodal[hidden]{display:none}
+@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}80%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.07,.9)}40%,60%{transform:translateY(-48px) scale(.95,1.06)}}
+@keyframes shad{40%,60%{transform:scale(.55);opacity:.5}}
+@keyframes wave{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+.ccard.act{box-shadow:inset 0 1px 0 var(--rim),0 3px 0 color-mix(in srgb,var(--acc) 50%,#000),0 10px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
+.card.ok,.card.compact{box-shadow:inset 0 1px 0 var(--rim),0 2px 0 color-mix(in srgb,var(--ok) 35%,transparent),0 6px 14px var(--sh)}
+.ib.wide{width:auto;padding:0 12px}
+.ccard.slim{padding:10px 12px}.ccard.slim b .bi{display:inline-flex;gap:6px;align-items:baseline}
+.ccard.slim .pre,.ccard.slim .swatches{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px;margin-top:4px}
+.ccard.slim .pre>*,.ccard.slim .swatches>*{flex:none}
+@keyframes okf{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.08);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes bob{to{transform:translateY(-1.6px)}}
+.ccard.cmp{display:block;padding:14px}
+.ccard.tq{display:block;padding:16px}@keyframes newin{0%{filter:brightness(1.35) saturate(1.3)}100%{filter:none}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes bspin{to{rotate:360deg}}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,196,0,.45),0 8px 18px -6px rgba(0,0,0,.45)}}
+@keyframes pulseS{50%{opacity:.55}}
+@keyframes twIn{from{opacity:0;transform:translateY(-4px)}}
+#cmodal.bottom{place-items:end center;padding:0}
+#cmodal.bottom .sheet{width:100%;max-width:640px;max-height:72vh;overflow:auto;border-radius:20px 20px 0 0}
+@keyframes chshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.04)}75%{transform:rotate(7deg) scale(1.04)}}
+@keyframes micop{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes gstin{to{opacity:1;transform:none}}
+@keyframes spk{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@keyframes pxpop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateY(-6px)}50%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}}
+@keyframes dotp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes dotw{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@keyframes aok{50%{fill:rgba(47,158,106,.12)}}
+@keyframes cin{from{transform:translateY(30px) scale(.3);opacity:0}}
+@keyframes cbob{50%{transform:translateY(-3px)}}@keyframes bump{50%{transform:scale(1.15)}}
+@keyframes onbh{50%{transform:translateY(-6px)}}
+@keyframes ambf{to{background-position:-384px 0}}@keyframes ambfb{to{background-position:-288px 0}}
+@keyframes ambb{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
