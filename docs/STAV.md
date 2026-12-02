@@ -5,14 +5,104 @@ Web: https://ltn3k.github.io/fraze/ · Repozitář: Ltn3k/fraze · Výchozí sta
 ## Co appka obsahuje
 - **Frázový trenér** – 300 frází, kategorie A–E × 20 levelů po 3 větách; čeština → angličtina / španělština (japonština odložena). Kontrola odpovědí, nápověda podržením, 2× správně = postup.
 - **Slovník** – 300 slovíček (`words.js`).
-- **Hra „Moje město“** (`city.js`, `curriculum.js`) – ilustrovaná mapa, postava, mazlíček, mince.
+- **Hra „Moje město“** (`js/`, `content/`, `curriculum.js`) – ilustrovaná mapa, postava, mazlíček, mince.
   - **Hlavní budova = gramatika A1**: 10 kapitol × 4 levely, „Jak se to tvoří“, skládání vět, test na konci kapitoly.
     1 Já a ty · 2 Kdo, co, kde · 3 My a oni · 4 Rodina a mít · 5 Kde to je · 6 Popis · 7 Chci a mám rád · 8 Můj den · 9 Ve městě · 10 Umím a můžu
   - **Budovy se slovíčky**: dům (místnosti po levelech), zoo (po kapitole 1, čísla), obchod (po kapitole 2, barvy, nákup nábytku cestou s mazlíčkem), mazlíček jako odměna za kapitolu 4.
   - Učení nové látky: ukázat → spojit přetažením → napsat 2×.
   - Tlačítka anglicky s malým českým překladem, od kapitoly 6 jen anglicky.
   - Průvodce hrou (📖), reset hry od nuly, dev režim (šipky mezi levely, přeskočení kroku).
-- **Automatické testy** `tests/` – kontrola osnovy (slova, která hráč ještě nezná) + průchod celou hrou v prohlížeči se screenshoty.
+- **Automatické testy** `tests/` – unit testy v node, kontrola osnovy, poškozené stavy, psaní, emoji, průchod celou hrou v prohlížeči se screenshoty; běží samy na GitHubu (Actions).
+
+## Kde co je (mapa souborů, Z-104)
+
+Bez build kroku: `index.html` načte soubory v pořadí přes `LOAD([...])` (jako obyčejné `<script>`), všechny sdílí
+globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **Pořadí v `index.html` je důležité.**
+Číslo verze pro cache je jen na jednom místě: `window.VER` v hlavičce `index.html` (používá se i pro obrázky).
+
+| Soubor | Co v něm je |
+|---|---|
+| `index.html` | stránka, frázový trenér (skript dole), `window.VER`, pořadí načítání |
+| `css/theme.css` · `components.css` · `screens.css` | barvy a písma (proměnné) · tlačítka, karty, okna · obrazovky (pořadí pravidel = dřívější pořadí, pozdější přebíjí) |
+| `fonts/` | písma Baloo 2 a Nunito (místní) |
+| `data.js`, `words.js` | fráze a slovník trenéru |
+| `grammar.js` | karty gramatiky (Jak se to tvoří) |
+| `curriculum.js` | osnova hlavní budovy A1 (10 kapitol × 4 levely) |
+| `sound.js` | přehrávání zvuků |
+| `dict.js` | slovník (obrazovka) |
+| `js/text.js` | úprava textu pro kontrolu odpovědí (společné pro trenér i hru) |
+
+**Obsah hry (`content/`, jen data):**
+
+| Soubor | Co v něm je |
+|---|---|
+| `content/hotspots.js` | souřadnice: parcely na mapě, pokoje, postava, mazlíček, zoo, farma, štítky, trasy zvířátek |
+| `content/images.js` | slovo → obrázek (CARDS, CALIAS), emoji → slovo, budova → emoji (PIC), barvy slov |
+| `content/sounds.js` | zvuky rozhraní, zvířata se zvukem, náhrady |
+| `content/starter.js` | startovní slova (STARTER), čísla (NUMS), pomocná slova kapitol (CHW) |
+| `content/main.js` | starší levely hlavní budovy (OLD) |
+| `content/buildings.js` | levely domu, postavy, mazlíčka a trhu (TOPIC), brány (TGATE), obchod (SHOPB, CATS, FURN), trh, parcely, odměny kapitol (UNLOCK) |
+| `content/zoo.js` | levely zoo, výběhy, zvířata a karty (ZA_T, ZW, FACT, FA) |
+| `content/farm.js` | plodiny (CROP_T), levely farmy |
+
+**Hra (`js/`), v pořadí načítání:**
+
+| Soubor | Řádků | Co v něm je |
+|---|---|---|
+| `js/core.js` | 81 | Jádro hry: zkratky (A = APP, $, esc), jazyk, pomocné funkce, texty rozhraní (UI), stav obrazovky (view, LS). |
+| `js/state.js` | 213 | Stav hry: hráč (P), stav města pro jazyk (C), doplnění poškozeného stavu (normalizeState), migrace v2–v9, uložení, nový začátek. |
+| `js/pics.js` | 124 | Obrázky slov: slovo → img/cards (cardSrc), emoji → slovo, jednoznačný obrázek (picFor), barvy. |
+| `js/levels.js` | 105 | Levely hlavní budovy a obchodu z osnovy (curriculum.js, content/): seznam LV, kapitoly CHS, položky podle id (BYID). |
+| `js/check.js` | 38 | Kontrola odpovědí: velká/malá písmena, diakritika, stažené tvary, varianty. |
+| `js/rewards.js` | 51 | Odměny za levely: mince čekají u budovy na mapě (earn), plná / poloviční / čtvrtinová odměna (pay). |
+| `js/eco.js` | 198 | Ekonomika: konstanty ECO a výpočty (příjem, hodnocení ⭐, jídlo, doprava, úpadek při nehraní). |
+| `js/sr.js` | 114 | Chytré opakování (Z-41): krabičky 0–5, příští opakování za 1/2/4/8/16 dní, slabá slova, výběr slov. |
+| `js/plural.js` | 265 | Množné číslo (Z-45): anglické a španělské tvary, české tvary, dvojice jednotné ↔ množné pro level. |
+| `js/art.js` | 272 | Kresby ve hře (SVG): postava, mazlíček, budovy na mapě, stromy, dekorace; obrázky z img/map. |
+| `js/ui.js` | 296 | Rozhraní: okno (modal), zadání slova (askWord), oslava, létající mince, bublina anglického slova, klávesnice na telefonu, nápověda podržením. |
+| `js/hud.js` | 33 | Lišta v rozích mapy (HUD): ikony aplikace (img/ui), mince, příjem, obyvatelé. |
+| `js/map.js` | 343 | Mapa města: rozměry a natočení, parcely, denní doba, kreslení mapy (mapSVG), vykreslení obrazovky mapy (renderMap). |
+| `js/mapchips.js` | 296 | Ikonky a štítky na mapě: co čeká v budovách, stav budov, rozložení ikon. |
+| `js/ambient.js` | 63 | Zvířátka na louce (Z-88/Z-95): animace po snímcích, bublina se slovem. |
+| `js/ecoui.js` | 268 | Ekonomika na obrazovce: přelet mincí, panel příjmu, opakování slov za ⭐, uvítání po návratu, doprava. |
+| `js/orders.js` | 112 | Zakázky (Z-09): 1–3 na budovu, termín 24 h, potřebují zboží. |
+| `js/spend.js` | 137 | Za co utrácet (Z-10): vylepšení budov, výzdoba, správce. |
+| `js/daily.js` | 227 | Denní truhla (Z-42): 3 úkoly, truhla jednou denně, série. |
+| `js/panel.js` | 215 | Panel budov: odemčené budovy se přetáhnou na mapu, stavba a otočení telefonu. |
+| `js/onboarding.js` | 228 | Seznámení a začátek: průvodce hrou (📖), kroky seznámení (Z-91), bubliny, startovní slova (Z-85). |
+| `js/learn/lesson.js` | 303 | Lekce: výběr položek kola, nápověda k ovládání, začátek a průběh lekce, konec kola. |
+| `js/learn/drills.js` | 371 | Cvičení nových slov: kartičky, poznej, doplň druhou stranu, spoj, napiš. |
+| `js/learn/grammar.js` | 321 | Karta gramatiky (Z-81): vzor, příklady, všimni si, procvičení. |
+| `js/learn/chwords.js` | 101 | Slova kapitoly (Z-86): před prvním levelem kapitoly slova, která kapitola použije. |
+| `js/learn/learn.js` | 354 | Učení nové látky v levelu (renderLearn): kroky kartičky → poznej → spoj → doplň → napiš. |
+| `js/learn/test.js` | 355 | Test kapitoly, opakovaný pokus, konec levelu a kapitoly (oslava, odměna). |
+| `js/scenes/building.js` | 112 | Obrazovka budovy (Z-73): levely budovy, zámky, hlavička, navigace mezi levely. |
+| `js/scenes/houseart.js` | 242 | Kresby domu: čísla, hodiny, kalendář (Z-84), místnosti, nábytek, scény levelů. |
+| `js/scenes/topic.js` | 759 | Level budovy (dům, postava, mazlíček, zoo, trh, farma): štítky na obrázku, věty, kvíz. |
+| `js/scenes/house.js` | 87 | Dům: obrazovka domu a konec levelu domu. |
+| `js/areas.js` | 98 | Klikací oblasti na obrázcích (Z-70): tvary, zásah, zvýraznění. |
+| `js/scenes/me.js` | 122 | Postava (Já): výběr postavy, šatník, obrazovka postavy. |
+| `js/scenes/pet.js` | 252 | Mazlíček: výběr klepnutím (Z-96), krmení, obrazovka mazlíčka. |
+| `js/scenes/zoo.js` | 323 | Zoo: kresba výběhů, zvířata, karty zvířat (řádky karty), stav zoo. |
+| `js/scenes/zooplay.js` | 236 | Zoo jako scéna: výběhy, nákup zvířete, karta zvířete, doplnění řádku, obrazovka zoo. |
+| `js/scenes/farm.js` | 196 | Farma: plodiny, pole, setí, výběr produktu. |
+| `js/scenes/farmplay.js` | 311 | Farma: změna plodiny, zvířata, sklizeň, scéna a obrazovka farmy. |
+| `js/scenes/market.js` | 36 | Trh: obrazovka trhu. |
+| `js/scenes/converse.js` | 258 | Nákup jako rozhovor (obchod a trh). |
+| `js/scenes/shop.js` | 252 | Obchod: cesta do obchodu, obchod s nábytkem a výzdobou, levely obchodu, nákup. |
+| `js/minigames/games.js` | 325 | Minihry (Z-53–Z-59): nabídka her v budově, slova pro hru, začátek a konec hry, hodnocení. |
+| `js/minigames/pexeso.js` | 187 | Pexeso (Z-43): obrázek ↔ slovo, 6/8/12 dvojic. |
+| `js/minigames/clock.js` | 81 | Minihra Nastav hodiny (Z-84). |
+| `js/minigames/play.js` | 231 | Minihry: poslouchej a ukaž, poskládej slovo, najdi, kam to patří (vykreslení hry). |
+| `js/minigames/catch.js` | 101 | Minihra Chytej. |
+| `js/dev.js` | 348 | Vývojářský režim: lišta pro přechod mezi levely, stavy pro testy, ukázky zvuků, ladění oblastí. |
+| `js/render.js` | 176 | Vykreslení obrazovky: render s ochranou proti pádu (Z-97), přepínání obrazovek, výběr jazyka, nastavení, úvod. |
+| `js/actions.js` | 220 | Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act). |
+| `js/main.js` | 94 | Rozhraní pro testy (window.CityDebug) a pro index.html (window.City). |
+
+`js/scenes/topic.js` (level budovy, jedna velká funkce `topicGame`) zatím přesahuje 400 řádků; rozdělí se, až se v ní bude dělat.
+
+**Testy (`tests/`)**: viz `tests/README.md`. Na GitHubu běží `.github/workflows/test.yml` při každém nahrání na main.
 
 ## Známé otevřené věci
 - Kontrola osnovy hlásí 18 vět se slovy, která hráč v daném místě ještě neprobral (většinou záměrné pevné fráze, např. „I want to buy…“ v obchodě).

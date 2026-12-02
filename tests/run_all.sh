@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
-# Beta test hry: kontrola osnovy, psaní, poškozené stavy, emoji, ekonomika a průchod hrou na telefonu. Výsledky v tests/out/.
-# Průchod (Z-101): Pixel 5 v en i es + malý telefon 360×740. CHAPTERS=3 zkrátí průchody.
+# Všechny testy hry: unit testy (node), osnova, ekonomika, emoji, poškozené stavy, psaní a průchod hrou na telefonu.
+# Výsledky v tests/out/. Průchod (Z-101): Pixel 5 v en i es + malý telefon 360×740. CHAPTERS=3 zkrátí průchody.
+# Návratový kód 1, když některý test selže (pokračuje se i po chybě).
 set -u
 cd "$(dirname "$0")/.."
-python3 -c "import playwright" 2>/dev/null || pip install --break-system-packages -q playwright
+python3 -c "import playwright" 2>/dev/null || pip install --break-system-packages -q playwright pillow
 python3 -m playwright install chromium >/dev/null 2>&1 || true
-python3 tests/curriculum_check.py
-python3 tests/typing_check.py
-python3 tests/state_check.py
-python3 tests/emoji_check.py
-python3 tests/econ_sim.py
-python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device pixel5
-python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang es --device pixel5
-python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device small
+FAIL=0
+t() { echo "── $*"; "$@" || { echo "❌ $*"; FAIL=1; }; }
+t node --test tests/node/*.test.js
+t python3 tests/curriculum_check.py
+t python3 tests/econ_sim.py
+t python3 tests/typing_check.py
+t python3 tests/state_check.py
+t python3 tests/emoji_check.py
+t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device pixel5
+t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang es --device pixel5
+t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device small
 echo "Hotovo: tests/out/curriculum.md, typing.md, state.md, emoji.md, playthrough.md (en, Pixel 5), playthrough-es-pixel5.md, playthrough-en-small.md, shots*/"
+[ $FAIL = 0 ] && echo "✅ všechny testy prošly" || echo "❌ některé testy selhaly"
+exit $FAIL

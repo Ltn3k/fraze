@@ -119,7 +119,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
 </div></div>
 <div id="toast"></div>
 
-<script>LOAD(["data.js", "words.js"]);</script>
+<script>LOAD(["data.js", "words.js", "js/text.js"]);</script>
 <script>
 {
   // ── data ──
@@ -184,11 +184,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
     KEY = "frazovy-trener-v1";
   const MAXLV = Math.ceil(P.length / BATCH);
   const $ = (s) => document.querySelector(s);
-  const esc = (s) =>
-    String(s).replace(
-      /[&<>"']/g,
-      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
-    );
+  // esc, noAcc, norm: js/text.js (společné s hrou)
   const range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, k) => a + k);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -235,41 +231,6 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
   const tierRange = (t) => range(t * PER * BATCH, Math.min((t + 1) * PER * BATCH, P.length));
 
   // ── porovnávání ──
-  const noAcc = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-  // Z-63 stažené tvary = plné tvary (they're = they are, aren't = are not, he's not = he isn't = he is not)
-  const UNCONTRACT = [
-    [/\b(\w+)'s got\b/g, "$1 has got"],
-    [/\bwon't\b/g, "will not"],
-    [/\bcan't\b/g, "cannot"],
-    [/\bcan not\b/g, "cannot"],
-    [/\b(\w+)n't\b/g, "$1 not"],
-    [/\bi'm\b/g, "i am"],
-    [/\b(you|we|they)'re\b/g, "$1 are"],
-    [/\b(he|she|it|that|there|what|where|who|here|how)'s\b/g, "$1 is"],
-    [/\b(i|you|we|they)'ve\b/g, "$1 have"],
-    [/\b(i|you|he|she|we|they)'d like\b/g, "$1 would like"],
-    [/\b(i|you|he|she|it|we|they)'ll\b/g, "$1 will"],
-  ];
-  function norm(s) {
-    s = (s || "").normalize("NFC").trim();
-    {
-      let l = s.toLowerCase().replace(/[’‘`´]/g, "'");
-      if (/'/.test(l)) {
-        UNCONTRACT.forEach(([r, b]) => {
-          l = l.replace(r, b);
-        });
-        s = l;
-      }
-    }
-    const q = /[?？]/.test(s);
-    const t = s
-      .toLowerCase()
-      .replace(/['’‘`´"“”„«»\-‐–—]/g, "")
-      .replace(/[?？¿¡.,!;:…]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    return { t, q };
-  }
   const ART = { en: /^(the|a|an|to) /, es: /^(el|la|los|las|un|una|unos|unas|lo) / };
   const normW = (s, lang) => {
     const n = norm(s);

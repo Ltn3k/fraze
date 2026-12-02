@@ -3,10 +3,7 @@
 
 const A = window.APP;
 const $ = (s) => document.querySelector(s);
-const esc = A.esc,
-  noAcc = A.noAcc;
-// norm: index.html ji už má jako globální funkci (window.norm === A.norm), proto var, ne const
-var norm = A.norm;
+// esc, noAcc, norm jsou v js/text.js (stejné funkce jako A.esc, A.noAcc, A.norm)
 const S = () => A.S,
   L = () => S().lang;
 const NEED = 2,

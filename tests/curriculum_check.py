@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kontrola osnovy: používá věta jen slova, která hráč už zná?
 
-Načte hru v prohlížeči, vytáhne data (window.CityDebug) a projde je v pořadí,
+Načte hru v node (tests/node/load.js, bez prohlížeče), vytáhne data (window.CityDebug) a projde je v pořadí,
 v jakém je hráč potkává:
   - hlavní budova: kapitola po kapitole, level po levelu
   - level budovy s bránou N (otevře se po kapitole N): smí používat hlavní budovu
@@ -12,7 +12,6 @@ Vypíše věty s neznámými slovy (anglicky). Výstup: tests/out/curriculum.md
 Spuštění: python3 tests/curriculum_check.py
 """
 import asyncio, json, os, re, sys
-from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out")
@@ -239,16 +238,28 @@ def adj_issues(D):
     return issues
 
 
-async def main():
+def load_data():
+    """Z-103 e / Z-105: obsah se čte v node přímo z content/ a js/ (bez prohlížeče); bez node přes prohlížeč."""
+    import shutil, subprocess
+    if shutil.which("node"):
+        r = subprocess.run(["node", os.path.join(ROOT, "tests", "node", "eval.js")], input=JS, capture_output=True, text=True, check=True)
+        return json.loads(r.stdout)
+    
+    async def browser():
+        async with async_playwright() as p:
+            b = await p.chromium.launch()
+            pg = await b.new_page()
+            await pg.goto("file://" + os.path.join(ROOT, "index.html"))
+            await pg.wait_for_timeout(500)
+            D = await pg.evaluate(JS)
+            await b.close()
+            return D
+    return asyncio.run(browser())
+
+
+def main():
     os.makedirs(OUT, exist_ok=True)
-    url = "file://" + os.path.join(ROOT, "index.html")
-    async with async_playwright() as p:
-        b = await p.chromium.launch()
-        pg = await b.new_page()
-        await pg.goto(url)
-        await pg.wait_for_timeout(500)
-        D = await pg.evaluate(JS)
-        await b.close()
+    D = load_data()
 
     main_by_ch = {}
     for l in D["main"]:
@@ -362,7 +373,8 @@ async def main():
     open(os.path.join(OUT, "curriculum.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:6]))
     print(f"→ {os.path.join(OUT, 'curriculum.md')}")
+    return len(issues)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    sys.exit(1 if main() else 0)

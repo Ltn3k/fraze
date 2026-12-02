@@ -10,7 +10,7 @@ Výstup: tests/out/playthrough.md + tests/out/shots/*.png (en, Pixel 5); jiný j
 Spuštění: python3 tests/playthrough.py [--lang en|es] [--device pixel5|small] [--chapters N]
 Spuštění: python3 tests/playthrough.py [--chapters 10] [--lang en|es]
 """
-import argparse, asyncio, json, os, re, time
+import argparse, asyncio, json, os, re, sys, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -308,3 +308,4 @@ if __name__ == "__main__":
     ap.add_argument("--lang", default="en", choices=["en", "es"])
     ap.add_argument("--device", default="pixel5", choices=["pixel5", "small"], help="pixel5 = Pixel 5, small = 360×740")
     asyncio.run(run(ap.parse_args()))
+    sys.exit(1 if problems else 0)
