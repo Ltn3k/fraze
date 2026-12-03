@@ -1,73 +1,49 @@
-Beta test 01. 12. 2026 20:38, verze 12011945, commit f478dce
+Beta test 03. 12. 2026 14:35, verze 12031343, commit 63d30d3
 
-Hra prošla všech 10 kapitol (en) bez JS chyb a kontrola osnovy hlásí 0 nálezů. Z 50 úkolů k ověření je 48 OK a 2 vracím (Z-91, Z-95). K tomu mám 16 nových nálezů, nejvážnější je useknutý text na textových kartičkách ve startovních slovech.
+Hra prošla všech 10 kapitol v en a es na Pixel 5 i v en na 360×740 bez JS chyb a všechny testy jsou zelené (osnova 0 nálezů, CI zelená). Z 27 úkolů k ověření je 25 OK a 2 vracím (Z-106, Z-118). K tomu mám 15 nových nálezů, nejvážnější je nesmyslný rámeček „tre → tres“ ve španělštině.
 
 ## Ověření úkolů
-- Z-26 – OK (fmt() jen celá čísla / „<1“, vylepšení s ×1.5 jsou vypnutá)
-- Z-27 – OK (kód: kvíz drží .qq + ktask, lekce má scroll-margin-top; typing.md 5× ✅; na skutečném telefonu neověřeno)
-- Z-33 – OK („＋ Buy an animal · kup zvíře“, španělská hláška po výsevu bere cr.es1)
-- Z-36 – OK („in the day / de día / ve dne“, žirafa „leaves“)
-- Z-46 – OK (ECO.FARM.ROT = 0, hláška o −20 % zmizela)
-- Z-51 – OK
-- Z-52 – OK (postava 3:4 se štítky, shot 014)
-- Z-53 – OK
-- Z-54 – OK
-- Z-55 – OK
-- Z-56 – OK
-- Z-57 – OK
-- Z-58 – OK
-- Z-59 – OK
-- Z-60 – OK (na mapě po A1 zůstávají dva zámky, viz nález 9)
-- Z-61 – OK (truhla ukazuje x/3)
-- Z-62 – OK (Nákup bere kapitolu z needLv, dolphins, tortoise, „Small animals“, „Reptiles and frogs“)
-- Z-63 – OK
-- Z-64 – OK (kap. 8 má „every day“)
-- Z-65 – OK
-- Z-66 – OK
-- Z-67 – OK
-- Z-68 – OK
-- Z-69 – OK
-- Z-70 – OK
-- Z-71 – OK
-- Z-72 – OK
-- Z-73 – OK (stavový štítek u brány zoo, shot 903)
-- Z-74 – OK
-- Z-75 – OK
-- Z-76 – OK
-- Z-77 – OK (emoji.md: nic)
-- Z-78 – OK (jméno, psaní v zoo, karta zvířete, nákup a sklizeň: na 390×844 → 390×360 i 360×740 → 360×330 pole zůstane, má fokus, napsaný text je v něm a pole je vidět; slabina testu viz nález 15)
-- Z-79 – OK (volba EN/ES na úvodu i při prvním vstupu („Co se chceš učit?“). V ⚙️ Nastavení přepnutí en kap. 3 → es začne od kap. 1 „Capítulo 1: Yo y tú“ a zpět na en je pořád kap. 3)
-- Z-80 – OK (Kartičky → Poznej → Spoj → Doplň → Napiš; délka viz nález 5)
-- Z-81 – OK (karta „Jak se to tvoří“ se vzorem, shot 019)
-- Z-82 – OK
-- Z-83 – OK
-- Z-84 – OK
-- Z-85 – OK (7 skupin, nic se nepíše)
-- Z-86 – OK („Chapter 1: words“, holá slova)
-- Z-87 – OK (kód: popisek vpravo, bublina .hbub nad řádkem, skrytí po 1,5 s; dlouhý stisk na telefonu jsem nenasimuloval)
-- Z-88 – OK (motýl za 8 s, klepnutí = bublina „butterfly · motýl“; trasa viz nález 8)
-- Z-89 – OK (💡 Nápověda v Poznej zvýrazní správnou kartu)
-- Z-90 – OK (dog/cat v kap. 1, po postavě L1 přijde výběr mazlíčka a jméno)
-- Z-91 – VRÁTIT: (1) při prvním vstupu se hned otevře dlouhý průvodce „📖 Vítej ve hře“ (celá obrazovka textu) přes volbu „Co se chceš učit?“, místo aby šlo jen o hlavní budovu, a průvodce má zůstat jen pro dohledání. (2) Bublina „Tady čekají tvoje mince…“ vyskočí ve stejnou chvíli jako okno výběru mazlíčka a leží přes něj (shot 015). Bubliny seznámení se mají ukazovat až po zavření okna.
-- Z-92 – OK (skupina „Ve hře“ 11 slov, kartičky → poslouchej → pexeso → chytej; obrázky viz Z-95)
-- Z-93 – OK (curriculum_check 0, kap. 1 holá slova)
-- Z-94 – OK (ui-level/-b, ui-chest/-b v sounds/, „🔊 Ukázky zvuků“ v Nastavení)
-- Z-95 – VRÁTIT: (a) animace jsou OK. (b) Textové kartičky (hello, bye, thank you…) jsou useknuté vlevo, vidět je „ello“, „ank you“. Příčina: span má třídu „tcard“ a dědí z index.html:60/66 pravidlo kapitolových karet `grid-template-columns:52px minmax(0,1fr)`, takže text skončí v 52px sloupci s overflow:hidden. Třídu přejmenovat (např. „txcard“). Ve „Ve hře“ mají navíc building i house stejný obrázek map:house a level/task nejasné ikony (play, done), místo nich mají být textové kartičky.
+- Z-91 – OK (pořadí teď určuje Z-118: na mapě jde klepnout jen na hlavní budovu, mazlíček přijde po kap. 1, bubliny čekají na zavření oken)
+- Z-95 – OK („hello“ i „thank you“ jsou celé)
+- Z-96 – OK
+- Z-97 – OK (state_check 8/8)
+- Z-98 – OK
+- Z-99 – OK
+- Z-100 – OK (legenda „otázka / kdo, co · sloveso a zbytek věty · česky“)
+- Z-101 – OK
+- Z-102 – OK
+- Z-103 – OK
+- Z-104 – OK
+- Z-105 – OK (na GitHubu u 63d30d3 prošly všechny joby)
+- Z-106 – VRÁTIT: (c) Po 1. levelu čekají u hlavní budovy mince, a tak bublina „Tohle jsi ty!“ uskočí nad bublinu s mincemi až na horní parcelu (shot 009). Šipka pak míří na zamčenou ceduli asi 200 px nad postavou. Když se bublina vyhýbá mincím, má se posunout do strany nebo pod postavu a šipka má pořád mířit na postavu.
+- Z-107 – OK (screen_check)
+- Z-108 – OK („Nejdřív si projdi první slova (0/5)“)
+- Z-109 – OK
+- Z-110 – OK
+- Z-111 – OK
+- Z-112 – OK (ve startovních slovech ale ne všude, viz nález 6)
+- Z-113 – OK
+- Z-114 – OK (je tu ale nová zaměnitelná dvojice, viz nález 4)
+- Z-115 – OK
+- Z-116 – OK (černý puntík v „Poslouchej a ukaž“, číslice v pexesu 34+ px, test domu L1 → L2)
+- Z-117 – OK (postava se na mapě objeví až v kroku představení; o umístění bubliny viz Z-106)
+- Z-118 – VRÁTIT: (1) Hned po zadání jména vyskočí okno „Chapter 1: Me and you – Start“, i když je kapitola 1 ještě zamčená a čekají startovní slova. Okno kapitoly ukázat až při otevření kapitoly 1. (2) Z 7 bublin prohlídky ukazují na skutečnou věc jen 2 (hlavní budova, 📖). Mince a obyvatelé, 💡, truhla, 🔁 a dům na mapě nového hráče ještě nejsou, takže bublina visí uprostřed bez šipky a vysvětluje něco, co hráč nevidí. Tyto bubliny ukázat až ve chvíli, kdy se daná věc poprvé objeví (tipOnce), nebo ty ikony ukazovat od začátku.
+- Z-119 – OK (zvuk se nezměnil, všechna „správně“ jdou přes SND.correct, ui-cheer se nepoužívá)
+- Z-120 – OK
 
 ## Nové nálezy
-1. Startovní slova a kartičky (index.html:60/66 × .dcpic.tcard) – kolize tříd usekává každou textovou kartičku na telefonu (viz Z-95). – Přejmenovat třídu a ověřit na 360 a 390 px.
-2. Ve hře / Poznej (city.js:1319) – „building“ a „house“ mají stejný obrázek, takže v „klepni na správný obrázek“ jsou dvě stejné odpovědi. – Building dát jako text, nebo mu dát jiný obrázek (např. obchod).
-3. První vstup do hry – průvodce 📖 se otevře sám a je přes výběr jazyka („Co se chceš učit?“ je vidět jen nahoře). – Průvodce automaticky neotevírat, nejdřív jazyk, jméno a „Klepni sem“.
-4. Výběr mazlíčka (city.js:1607) – odměnu musí začátečník napsat anglicky („dog“/„cat“) a dá se zavřít tlačítkem Close, takže si mazlíčka nevybere. – Obrázky psa a kočky udělat klikací (psaní nechat jako volbu) a Close skrýt nebo nechat odměnu čekat na mapě.
-5. Slova kapitoly, krok Poznej – 12 slov = 36 kol („1/36“), k tomu Spoj, Doplň a Napiš. Pro začátečníka je to zdlouhavé. – Snížit na 2 kola na slovo (24), nebo kolo rozdělit na dvě části s průběžnou pochvalou.
-6. Kap. 8 L1 „Time“ (curriculum.js:69) – ve španělštině je „zítra = mañana“ i „ráno = la mañana“ ve stejném levelu, takže ve Spoj a Poznej jsou dvě skoro stejné odpovědi. Tip kap. 8 L4 pořád uvádí „¿Trabajas mañana?“. – Ráno dát jako „por la mañana“ s vysvětlením, příklad v tipu změnit na „¿Trabajas todos los días?“.
-7. Mapa na telefonu, start (Pixel 5) – pulzující kroužek leží přes text „Klepni sem“ a ukazatel zakrývá dveře hlavní budovy. Ruka 👆 z popisu úkolu není vidět. – Bublinu posunout pod budovu a puntík nechat jen u budovy.
-8. Zvířátka na mapě (Z-88) – motýl letí přes cestu a přes parcely uvnitř okruhu a bublina „butterfly · motýl“ je u levého okraje useknutá. – Trasy dát jen na louku mimo okruh a bublinu držet v obrazovce.
-9. Mapa po A1 (shot 901) – u hlavní budovy zůstávají dva šedé zámky, i když jsou všechny budovy postavené, a není jasné, k čemu patří. – Zámek ukazovat jen u stavby, kterou jde odemknout, a při klepnutí říct proč.
-10. Panel budov na mapě (telefon) – ikona 🔒 leží přes text „Otevře se po kapitole 2“ a poslední dlaždice („Fa…“) je useknutá. – Zámek posunout do rohu obrázku, panel odsadit od okraje.
-11. Postava/Slova kapitoly – „man“ je kreslený jako dítě (stejný styl jako boy), takže se plete s boy. – Použít obrázek dospělého muže.
-12. Gramatická karta kap. 2 L3 (shot 019) – legenda „kdo · tvar · česky“ nesedí, modře je „Where“ a „The school“, ne „kdo“. – Legendu u otázek měnit na „otázka / co“.
-13. Testy (tests/playthrough.py:153) – stránka se otevírá bez isMobile, a tak hra kreslí mapu naležato (shoty mají pod mapou 500 px prázdna) a screenshoty neodpovídají telefonu. – Použít p.devices["Pixel 5"] nebo is_mobile=True. Průchod navíc testuje jen en, es by měl běžet taky.
-14. Konzole v testu – „ERR_TUNNEL_CONNECTION_FAILED“ je načítání Google Fonts v sandboxu, ve hře to chybou není. – Písmo dát lokálně (img/fonts), ať hra funguje i offline.
-15. tests/typing_check.py:71 – otevřené okno se hledá přes `offsetParent`, ale #cmodal je position:fixed, takže offsetParent je vždy null. Test proto okno průvodce nezavře a „jméno“ píše pod průvodcem (screenshot ukazuje „Vítej ve hře“ přes pole), a přesto hlásí ✅. – Viditelnost zjišťovat přes `!m.hidden && getComputedStyle(m).display!=='none'` a test spouštět i na 360×740.
-16. Načtení uloženého stavu (city.js, migrace) – stav bez `slots` / `b` (např. ručně upravený nebo hodně starý) skončí chybou „Cannot read properties of undefined (reading 'shop')“ a hra je jen prázdná zelená obrazovka. – Při načtení doplnit chybějící objekty výchozími hodnotami, aby hra nikdy nespadla na prázdnou obrazovku.
+1. Španělština, rámeček „Uno → muchos“ (js/plural.js levelPlurals) – v 7 levelech je nesmysl „tre → tres (→ tři hodiny)“. Je to i v domě L2 Čísla, který se otevírá po kap. 1, ještě před množným číslem. Na postavě L2 je navíc „naranja → naranjas (pomeranč → pomeranče)“, i když je tam naranja barva. – Číslovky a barvy z množného čísla vyřadit a přidat na to test.
+2. Hlavičky obrazovek na telefonu – titulek se useká: zoo ukazuje jen „Z“ (vedle 5 čipů), dál „The farn“, „Chapter 3: w“, „Pozdr…“, „Listen and…“. – Titulek dát na samostatný řádek nebo čipy zmenšit či zalomit.
+3. Dům L2 Čísla 1–10 (en i es) – tečka spojnice leží přes číslici, štítky se slovy se překrývají a 🔊 je pod dalším štítkem. Ve španělštině se v hlavičce slévá „NIVEL 2/10Números 1–10Čísla 1–…“. – Tečku dát vedle číslice, štítky rozestoupit a hlavičku zalomit.
+4. Trh L3 Ceny – obrázky money a euros jsou skoro stejné (bankovky a mince) a jsou ve stejném levelu. – Přidat do CONFUSE, nebo money nakreslit jinak (např. prasátko).
+5. Startovní slova – „6 slov / 4 slov / 3 slov“ místo „4 slova / 3 slova“. V Poznej s textovými kartičkami stojí „klepni na správný obrázek“, i když obrázek není. – Opravit skloňování a text upravit podle typu možností.
+6. Startovní slova, „Poslouchej a ukaž“ (drills.js, režim a) – anglické slovo je v bílém tlačítku, ne v zeleném štítku podle Z-112. – Sjednotit se zeleným štítkem.
+7. Scény zoo a farmy na Pixel 5 – obrázek má šířku 375 z 393 px, vpravo zůstává světlý pruh. – Scénu roztáhnout na celou šířku.
+8. Farma – zámky u ohrad jsou prázdné bílé štítky jen s 🔒. – Doplnit text jako u polí („2. level farmy“).
+9. Trh L3 „Kolik to stojí? Dvě eura.“ – uzná se jen „How much is it? It is two euros.“. – Přidat „How much is it? Two euros.“, „It's two euros.“ a „How much does it cost?“. Podobně v domě L9 doplnit „Is it seven o'clock? Yes.“.
+10. Kap. 6 L3 „Je to dobrý kamarád.“ – uzná se i „It is a good friend.“, což o člověku anglicky nejde. – Nechat jen „He / She is a good friend.“.
+11. Kap. 3 L2 Jeden a víc – učí se „friends“ a „children“, ale jednotné „friend“ přijde až v kap. 4 L1 a „child“ vůbec. – „friend“ přesunout do kap. 1–2, nebo místo něj dát slovo, které hráč už zná.
+12. Zoo L3 Čísla – „Devět delfínů je tam / Nine dolphins are there / Nueve delfines están allí“ zní nepřirozeně. – Level dát až po kap. 5 a věty přepsat na „There are nine dolphins. / Hay nueve delfines.“.
+13. Dům L3 a L4 – skříňka i skříň jsou španělsky „el armario“, takže v opakování a v testu jde o dvě stejné odpovědi. – Skříňku přeložit jako „el mueble de cocina“, nebo jedno ze slov vynechat.
+14. Mapa po 1. levelu (shot 009, 020) – kromě puntíku u hlavní budovy je oranžový puntík i samotný na cestě vlevo od domu (asi u mazlíčka) a není jasné, k čemu patří. – Puntík dávat jen k budově nebo postavě, ke které patří.
+15. Monitor 902_desktop_house – snímek ukazuje mapu, ne dům, takže test dům na monitoru vůbec nekontroluje. – V playthrough.py dům na monitoru opravdu otevřít a ověřit, že je otevřený.
