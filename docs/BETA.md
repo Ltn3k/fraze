@@ -1,6 +1,6 @@
-Beta test 03. 12. 2026 14:35, verze 12031343, commit 63d30d3
+Beta test 03. 12. 2026 14:50, verze 12031343, commit 63d30d3
 
-Hra prošla všech 10 kapitol v en a es na Pixel 5 i v en na 360×740 bez JS chyb a všechny testy jsou zelené (osnova 0 nálezů, CI zelená). Z 27 úkolů k ověření je 25 OK a 2 vracím (Z-106, Z-118). K tomu mám 15 nových nálezů, nejvážnější je nesmyslný rámeček „tre → tres“ ve španělštině.
+Hra prošla všech 10 kapitol v en a es na Pixel 5 i v en na 360×740 bez JS chyb a začátek hry jsem znovu prošel na desktopu 1280×800 v es a všechny testy jsou zelené (osnova 0 nálezů, CI zelená). Z 27 úkolů k ověření je 25 OK a 2 vracím (Z-106, Z-118). K tomu mám 15 nových nálezů, nejvážnější je nesmyslný rámeček „tre → tres“ ve španělštině.
 
 ## Ověření úkolů
 - Z-91 – OK (pořadí teď určuje Z-118: na mapě jde klepnout jen na hlavní budovu, mazlíček přijde po kap. 1, bubliny čekají na zavření oken)
@@ -27,7 +27,7 @@ Hra prošla všech 10 kapitol v en a es na Pixel 5 i v en na 360×740 bez JS chy
 - Z-115 – OK
 - Z-116 – OK (černý puntík v „Poslouchej a ukaž“, číslice v pexesu 34+ px, test domu L1 → L2)
 - Z-117 – OK (postava se na mapě objeví až v kroku představení; o umístění bubliny viz Z-106)
-- Z-118 – VRÁTIT: (1) Hned po zadání jména vyskočí okno „Chapter 1: Me and you – Start“, i když je kapitola 1 ještě zamčená a čekají startovní slova. Okno kapitoly ukázat až při otevření kapitoly 1. (2) Z 7 bublin prohlídky ukazují na skutečnou věc jen 2 (hlavní budova, 📖). Mince a obyvatelé, 💡, truhla, 🔁 a dům na mapě nového hráče ještě nejsou, takže bublina visí uprostřed bez šipky a vysvětluje něco, co hráč nevidí. Tyto bubliny ukázat až ve chvíli, kdy se daná věc poprvé objeví (tipOnce), nebo ty ikony ukazovat od začátku.
+- Z-118 – VRÁTIT: (1) Hned po zadání jména vyskočí okno „Chapter 1: Me and you – Start“, i když je kapitola 1 ještě zamčená a čekají startovní slova. Okno kapitoly ukázat až při otevření kapitoly 1. (2) Z 7 bublin prohlídky ukazují na skutečnou věc jen 2 (hlavní budova, 📖). Mince a obyvatelé, 💡, truhla, 🔁 a dům na mapě nového hráče ještě nejsou, takže bublina visí uprostřed bez šipky a vysvětluje něco, co hráč nevidí. Tyto bubliny ukázat až ve chvíli, kdy se daná věc poprvé objeví (tipOnce), nebo ty ikony ukazovat od začátku. Na desktopu v es je to stejné.
 - Z-119 – OK (zvuk se nezměnil, všechna „správně“ jdou přes SND.correct, ui-cheer se nepoužívá)
 - Z-120 – OK
 
@@ -45,5 +45,5 @@ Hra prošla všech 10 kapitol v en a es na Pixel 5 i v en na 360×740 bez JS chy
 11. Kap. 3 L2 Jeden a víc – učí se „friends“ a „children“, ale jednotné „friend“ přijde až v kap. 4 L1 a „child“ vůbec. – „friend“ přesunout do kap. 1–2, nebo místo něj dát slovo, které hráč už zná.
 12. Zoo L3 Čísla – „Devět delfínů je tam / Nine dolphins are there / Nueve delfines están allí“ zní nepřirozeně. – Level dát až po kap. 5 a věty přepsat na „There are nine dolphins. / Hay nueve delfines.“.
 13. Dům L3 a L4 – skříňka i skříň jsou španělsky „el armario“, takže v opakování a v testu jde o dvě stejné odpovědi. – Skříňku přeložit jako „el mueble de cocina“, nebo jedno ze slov vynechat.
-14. Mapa po 1. levelu (shot 009, 020) – kromě puntíku u hlavní budovy je oranžový puntík i samotný na cestě vlevo od domu (asi u mazlíčka) a není jasné, k čemu patří. – Puntík dávat jen k budově nebo postavě, ke které patří.
+14. Desktop 1280×800 – mapa nevyplní výšku okna (dole zůstane asi 115 px prázdného pruhu) a ikonky zamčených budov vpravo dole přečnívají přes pravý okraj mapy. – Mapu roztáhnout na výšku okna a ikonky držet uvnitř mapy.
 15. Monitor 902_desktop_house – snímek ukazuje mapu, ne dům, takže test dům na monitoru vůbec nekontroluje. – V playthrough.py dům na monitoru opravdu otevřít a ověřit, že je otevřený.
