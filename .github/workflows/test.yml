@@ -1,5 +1,5 @@
 # Z-105 automatické testy hry „Moje město“ při každém nahrání na main.
-# Rychlé testy: unit testy v node, osnova, ekonomika, emoji, poškozené stavy, psaní na telefonu.
+# Rychlé testy: unit testy v node, osnova, ekonomika, emoji, poškozené stavy, psaní na telefonu, obrazovka bez posouvání.
 # Průchod hrou: Pixel 5, angličtina, 10 kapitol. Španělština a malý telefon v noci nebo ručně (Run workflow).
 name: Testy
 
@@ -49,6 +49,8 @@ jobs:
         run: python3 tests/state_check.py
       - name: Psaní na telefonu (typing_check)
         run: python3 tests/typing_check.py
+      - name: Obrazovka bez posouvání a klepání prstem (screen_check)
+        run: python3 tests/screen_check.py
       - name: Výsledky
         if: always()
         uses: actions/upload-artifact@v4

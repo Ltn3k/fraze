@@ -63,7 +63,7 @@ function chWordsRun(ch) {
   view = "chw";
   const bar = (k) =>
     `<div class="stepbar"><div class="segs">${S5.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${S5[k][0]} ${S5[k][1]}</span></div>`;
-  const head = `<div class="thead"><button class="ib" id="chBack" aria-label="Mapa">←</button><div class="tt"><b>${bi({ en: `Chapter ${ch}: words`, es: `Capítulo ${ch}: palabras`, cs: `Kapitola ${ch}: slova` })}</b><small>Slova kapitoly · ${items.length} slov, která uslyšíš ve větách</small></div></div>`;
+  const head = `<div class="thead">${backBtn('id="chBack"', "Mapa")}<div class="tt"><b>${bi({ en: `Chapter ${ch}: words`, es: `Capítulo ${ch}: palabras`, cs: `Kapitola ${ch}: slova` })}</b><small>Slova kapitoly · ${items.length} slov, která uslyšíš ve větách</small></div></div>`;
   const root = body();
   root._bind = () => {
     const b = root.querySelector("#chBack");

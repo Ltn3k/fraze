@@ -208,6 +208,6 @@ function resetGame() {
   view = "map";
   closeModal();
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   A.toast("Hra začíná od nuly");
 }

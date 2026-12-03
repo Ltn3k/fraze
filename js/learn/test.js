@@ -76,7 +76,7 @@ function startRetry() {
   TS = { ch: R.ch, qs, i: 0, ok: 0, wrong: [], ans: null, retry: { N: R.N, okBefore: R.ok } };
   view = "test";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
 }
 function startTest(fresh) {
   const ch = testPending();
@@ -120,7 +120,7 @@ function startTest(fresh) {
   TS = { ch, qs, i: 0, ok: 0, wrong: [], ans: null };
   view = "test";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
 }
 function renderTest() {
   const q = TS.qs[TS.i],
@@ -128,7 +128,7 @@ function renderTest() {
     it = q.it,
     N = TS.qs.length,
     ans = tx(it, Lg);
-  const head = `<div class="thead"><button class="ib" id="tBack" aria-label="Mapa">←</button><div class="tt"><b>${bi({ en: `Test ${TS.ch}`, es: `Examen ${TS.ch}`, cs: `Test ${TS.ch}` })}</b><small>${esc(CHS[TS.ch - 1].t.cs)}</small></div></div>
+  const head = `<div class="thead">${backBtn('id="tBack"', "Mapa")}<div class="tt"><b>${bi({ en: `Test ${TS.ch}`, es: `Examen ${TS.ch}`, cs: `Test ${TS.ch}` })}</b><small>${esc(CHS[TS.ch - 1].t.cs)}</small></div></div>
  <div class="stepbar"><div class="tprog"><i style="width:${(TS.i / N) * 100}%"></i></div><span>${TS.retry ? `Zbývají <b>${N - TS.i}</b> z ${TS.retry.N}` : `<b>${TS.i + 1}/${N}</b> ✓ ${TS.ok}`}</span></div>`;
   // Z-82 po 2. neúspěchu u stejné položky nejdřív kartička (učení), pak otázka
   if (q.learn && !q.seen) {
@@ -245,7 +245,7 @@ function testFinish() {
     save();
   }
   const left = c.tret.left.length;
-  body().innerHTML = `<div class="thead"><button class="ib" id="tBack" aria-label="Mapa">←</button><div class="tt"><b>${pct} %</b><small>na postup je potřeba ${Math.round(g.pass * 100)} %</small></div></div>
+  body().innerHTML = `<div class="thead">${backBtn('id="tBack"', "Mapa")}<div class="tt"><b>${pct} %</b><small>na postup je potřeba ${Math.round(g.pass * 100)} %</small></div></div>
  <div class="ccard"><div><b>Už máš ${okAll} z ${N0} – skoro tam!</b><span>Správné odpovědi ti zůstávají. Příště dostaneš jen ${left === 1 ? "to jedno slovo" : `těch ${left}`}, ${left === 1 ? "ve kterém" : "ve kterých"} se to spletlo. Podívej se na ně:</span></div></div>
  <div class="dlist" style="margin-top:8px">${TS.wrong.map((w) => `<div class="drow"><span class="cz">${esc(tx(w.it, "cs"))}</span><span class="en" style="flex:1;text-align:right"><s style="opacity:.55">${esc(w.val || "")}</s><br>${esc(tx(w.it, L())[0])}</span></div>`).join("")}</div>
  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="tMap" style="flex:1">← ${bi({ en: "Map", es: "Mapa", cs: "Mapa" })}</button><button class="btn" id="tAgain" style="flex:1">${bi({ en: `Try again (${left})`, es: `Intentar otra vez (${left})`, cs: `Zkusit ${left === 1 ? "to jedno" : `těch ${left}`}` })}</button></div>`;
@@ -284,7 +284,7 @@ function chapterDone(ch, pct) {
   TS = null;
   view = "map";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   party(
     bi({ en: `CHAPTER ${ch}`, es: `CAPÍTULO ${ch}`, cs: `KAPITOLA ${ch}` }),
     `✓ ${pct} % · +${fmt(v)} 🪙${WAIT}`,
@@ -332,7 +332,7 @@ function levelDone() {
   view = "map";
   LS = null;
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   const last = n === CHEND[lv.ch - 1];
   const sub = last
     ? bi({

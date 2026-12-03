@@ -49,7 +49,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 
 | Soubor | Řádků | Co v něm je |
 |---|---|---|
-| `js/core.js` | 81 | Jádro hry: zkratky (A = APP, $, esc), jazyk, pomocné funkce, texty rozhraní (UI), stav obrazovky (view, LS). |
+| `js/core.js` | 87 | Jádro hry: zkratky (A = APP, $, esc), jazyk, pomocné funkce, texty rozhraní (UI), stav obrazovky (view, LS). |
 | `js/state.js` | 213 | Stav hry: hráč (P), stav města pro jazyk (C), doplnění poškozeného stavu (normalizeState), migrace v2–v9, uložení, nový začátek. |
 | `js/pics.js` | 124 | Obrázky slov: slovo → img/cards (cardSrc), emoji → slovo, jednoznačný obrázek (picFor), barvy. |
 | `js/levels.js` | 105 | Levely hlavní budovy a obchodu z osnovy (curriculum.js, content/): seznam LV, kapitoly CHS, položky podle id (BYID). |
@@ -59,17 +59,17 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `js/sr.js` | 114 | Chytré opakování (Z-41): krabičky 0–5, příští opakování za 1/2/4/8/16 dní, slabá slova, výběr slov. |
 | `js/plural.js` | 265 | Množné číslo (Z-45): anglické a španělské tvary, české tvary, dvojice jednotné ↔ množné pro level. |
 | `js/art.js` | 272 | Kresby ve hře (SVG): postava, mazlíček, budovy na mapě, stromy, dekorace; obrázky z img/map. |
-| `js/ui.js` | 296 | Rozhraní: okno (modal), zadání slova (askWord), oslava, létající mince, bublina anglického slova, klávesnice na telefonu, nápověda podržením. |
+| `js/ui.js` | 301 | Rozhraní: okno (modal), zadání slova (askWord), oslava, létající mince, bublina anglického slova, klávesnice na telefonu, nápověda podržením. |
 | `js/hud.js` | 33 | Lišta v rozích mapy (HUD): ikony aplikace (img/ui), mince, příjem, obyvatelé. |
-| `js/map.js` | 343 | Mapa města: rozměry a natočení, parcely, denní doba, kreslení mapy (mapSVG), vykreslení obrazovky mapy (renderMap). |
+| `js/map.js` | 339 | Mapa města: rozměry a natočení, parcely, denní doba, kreslení mapy (mapSVG), vykreslení obrazovky mapy (renderMap). |
 | `js/mapchips.js` | 296 | Ikonky a štítky na mapě: co čeká v budovách, stav budov, rozložení ikon. |
 | `js/ambient.js` | 63 | Zvířátka na louce (Z-88/Z-95): animace po snímcích, bublina se slovem. |
 | `js/ecoui.js` | 268 | Ekonomika na obrazovce: přelet mincí, panel příjmu, opakování slov za ⭐, uvítání po návratu, doprava. |
 | `js/orders.js` | 112 | Zakázky (Z-09): 1–3 na budovu, termín 24 h, potřebují zboží. |
 | `js/spend.js` | 137 | Za co utrácet (Z-10): vylepšení budov, výzdoba, správce. |
 | `js/daily.js` | 227 | Denní truhla (Z-42): 3 úkoly, truhla jednou denně, série. |
-| `js/panel.js` | 215 | Panel budov: odemčené budovy se přetáhnou na mapu, stavba a otočení telefonu. |
-| `js/onboarding.js` | 228 | Seznámení a začátek: průvodce hrou (📖), kroky seznámení (Z-91), bubliny, startovní slova (Z-85). |
+| `js/panel.js` | 200 | Budovy na mapě: ikonky vpravo dole (Z-111), přetažení na mapu, stavba, otočení telefonu. |
+| `js/onboarding.js` | 305 | Seznámení a začátek: průvodce hrou (📖), kroky seznámení (Z-91), bubliny, startovní slova (Z-85). |
 | `js/learn/lesson.js` | 303 | Lekce: výběr položek kola, nápověda k ovládání, začátek a průběh lekce, konec kola. |
 | `js/learn/drills.js` | 371 | Cvičení nových slov: kartičky, poznej, doplň druhou stranu, spoj, napiš. |
 | `js/learn/grammar.js` | 321 | Karta gramatiky (Z-81): vzor, příklady, všimni si, procvičení. |
@@ -83,7 +83,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `js/areas.js` | 98 | Klikací oblasti na obrázcích (Z-70): tvary, zásah, zvýraznění. |
 | `js/scenes/me.js` | 122 | Postava (Já): výběr postavy, šatník, obrazovka postavy. |
 | `js/scenes/pet.js` | 252 | Mazlíček: výběr klepnutím (Z-96), krmení, obrazovka mazlíčka. |
-| `js/scenes/zoo.js` | 323 | Zoo: kresba výběhů, zvířata, karty zvířat (řádky karty), stav zoo. |
+| `js/scenes/zoo.js` | 324 | Zoo: kresba výběhů, zvířata, karty zvířat (řádky karty), stav zoo. |
 | `js/scenes/zooplay.js` | 236 | Zoo jako scéna: výběhy, nákup zvířete, karta zvířete, doplnění řádku, obrazovka zoo. |
 | `js/scenes/farm.js` | 196 | Farma: plodiny, pole, setí, výběr produktu. |
 | `js/scenes/farmplay.js` | 311 | Farma: změna plodiny, zvířata, sklizeň, scéna a obrazovka farmy. |
@@ -96,19 +96,20 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `js/minigames/play.js` | 231 | Minihry: poslouchej a ukaž, poskládej slovo, najdi, kam to patří (vykreslení hry). |
 | `js/minigames/catch.js` | 101 | Minihra Chytej. |
 | `js/dev.js` | 348 | Vývojářský režim: lišta pro přechod mezi levely, stavy pro testy, ukázky zvuků, ladění oblastí. |
-| `js/render.js` | 176 | Vykreslení obrazovky: render s ochranou proti pádu (Z-97), přepínání obrazovek, výběr jazyka, nastavení, úvod. |
-| `js/actions.js` | 220 | Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act). |
+| `js/render.js` | 184 | Vykreslení obrazovky: render s ochranou proti pádu (Z-97), přepínání obrazovek, výběr jazyka, nastavení, úvod. |
+| `js/actions.js` | 229 | Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act). |
 | `js/main.js` | 94 | Rozhraní pro testy (window.CityDebug) a pro index.html (window.City). |
 
 `js/scenes/topic.js` (level budovy, jedna velká funkce `topicGame`) zatím přesahuje 400 řádků; rozdělí se, až se v ní bude dělat.
 
-**Testy (`tests/`)**: viz `tests/README.md`. Na GitHubu běží `.github/workflows/test.yml` při každém nahrání na main.
+**Testy (`tests/`)**: viz `tests/README.md` (nově `screen_check.py`: bez posouvání a klepání prstem). Na GitHubu běží `.github/workflows/test.yml` při každém nahrání na main.
 
 ## Známé otevřené věci
 - Kontrola osnovy hlásí 18 vět se slovy, která hráč v daném místě ještě neprobral (většinou záměrné pevné fráze, např. „I want to buy…“ v obchodě).
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 3. 12. noc – Z-106 až Z-112: ukazatel seznámení jako bublina u budovy / nad postavou (jde klepnout), mince jdou vybrat i během seznámení, obrazovka hry se neposouvá (pevná výška, posouvá se jen obsah lekcí a oken), startovní slova povinně celá před kapitolou 1, jedno tlačítko Zpět všude (i v oknech), zajíc menší a níž, jelen níž, místo panelu budov dvě ikonky vpravo dole, zadání úkolů v zeleném štítku. Nový test tests/screen_check.py.
 - 2. 12. noc – **Přestavba kódu Z-103 až Z-105 (bez nových funkcí, hra se chová a vypadá stejně)**: formát Prettier, obsah a souřadnice v content/, styly v css/, city.js rozdělený do 50 souborů v js/, jedno číslo verze window.VER, unit testy v node, testy na GitHubu při každém nahrání. Ověřeno: 38 obrazovek pixel po pixelu a vypočtené styly beze změny, 98 datových struktur shodných, průchod 10 kapitol en a es na Pixel 5 i en na 360×740 bez chyb. Záloha před přestavbou: `22963af`.
 - 2. 12. 00:37 – **záloha před přestavbou kódu**: commit `22963af` (zip u Jakuba). Návrat: `git checkout 22963af`.
 - 1. 12. noc – Z-96 až Z-102 + opravy Z-91 a Z-95: mazlíček klepnutím a bez ztráty, hra nespadne kvůli poškozenému stavu (normalizeState, okno „Něco se pokazilo“, test state_check), nové obrázky (man, woman, building…), kratší Poznej, čistší mapa začátečníka, mañana, legenda gramatiky, testy na skutečném telefonu (Pixel 5, 360×740, en i es), písma lokálně.

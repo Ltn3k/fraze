@@ -40,7 +40,7 @@ let MW = 1344,
   MIMG = "img/map-vesnice.webp?v=11301257";
 let VB = { x: 0, y: 0, w: MW, h: MH };
 // výška mapy na výšku = obrazovka bez horního okraje a panelu budov
-const PORT_FREE = 86;
+const PORT_FREE = 0; // Z-111 panel budov pod mapou nahradily ikonky na mapě
 function mapVB() {
   PORT = isPort();
   if (!PORT) {
@@ -58,14 +58,18 @@ function mapVB() {
   MOX = 380 - MS * 200;
   MOY = 643 - MS * 168;
   MIMG = "img/map-vesnice-vyska.webp?v=11301257";
-  const W = Math.max(300, innerWidth),
+  // Z-107 mapa přesně na výšku plochy hry (obrazovka se neposouvá; panel budov už není pod mapou)
+  const bd = document.getElementById("cityBody"),
+    W = Math.max(300, innerWidth),
     H = Math.max(
       360,
-      (window.visualViewport && !document.body.classList.contains("kbd")
-        ? visualViewport.height
-        : innerHeight) -
-        PORT_FREE -
-        (DEV() ? 42 : 0),
+      bd && bd.clientHeight > 200
+        ? bd.clientHeight
+        : (window.visualViewport && !document.body.classList.contains("kbd")
+            ? visualViewport.height
+            : innerHeight) -
+            PORT_FREE -
+            (DEV() ? 42 : 0),
     ),
     a = W / H;
   if (a < MW / MH) {
@@ -295,9 +299,9 @@ function renderMap() {
       `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn" data-go="pet">🦴</button></div>`,
     );
   const hint = picking
-    ? `<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z panelu budov na volné místo na mapě, nebo na volné místo klepni.</div></div>`
+    ? `<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z rozzářené ikonky vpravo dole na volné místo na mapě, nebo na volné místo klepni.</div></div>`
     : "";
-  body().innerHTML = `${hint}<div class="citylay"><div><div class="mapbox${isPort() ? " port" : ""}">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div>${bpanelHTML()}</div>`;
+  body().innerHTML = `${hint}<div class="citylay"><div><div class="mapbox${isPort() ? " port" : ""}">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div></div>`;
   const ms = $("#cityBody .mapscroll");
   if (ms) {
     const m0 = ms.scrollWidth - ms.clientWidth;
@@ -323,16 +327,8 @@ function renderMap() {
   requestAnimationFrame(layoutChips);
   if (isPort()) ambSchedule(true);
   document.body.dataset.onb = ONB();
-  if (ONB() < 3) {
-    const tg = $(
-      ONB() === 1 ? '#cityBody .mico[data-act="main"]' : '#cityBody .mico[data-act="me"]',
-    );
-    if (tg)
-      tg.insertAdjacentHTML(
-        "beforeend",
-        `<span class="onbhand">👆<b>${ONB() === 1 ? "Klepni sem" : "Tohle jsi ty!"}</b></span>`,
-      );
-  } else setTimeout(onbTips, 900);
+  if (ONB() < 3) onbPointer();
+  else setTimeout(onbTips, 900);
   setTimeout(twBubble, 700);
   if (eco().welcome && !eco().wbShown && $("#cmodal").hidden) setTimeout(welcomeBack, 400);
   if (c.unfog)

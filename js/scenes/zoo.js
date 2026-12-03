@@ -239,6 +239,7 @@ function cardRows(a) {
 function zoo2() {
   const c = C(),
     z = c.zoo2 || (c.zoo2 = { own: {}, cards: {}, seen: {}, t: Date.now(), cv: 3 });
+  for (const k of ["own", "cards", "seen"]) if (!isObj(z[k])) z[k] = {};
   if (!z.cv) {
     Object.keys(z.cards).forEach((k) => {
       const r = z.cards[k];

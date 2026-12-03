@@ -26,7 +26,7 @@ function startBLesson(src, learn) {
   };
   view = "lesson";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   firstHelp();
 }
 function roundItems(practice) {
@@ -121,7 +121,7 @@ function startLesson(practice) {
   };
   view = "lesson";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   firstHelp();
 }
 function renderLesson() {
@@ -131,7 +131,7 @@ function renderLesson() {
   const head = LS.practice
     ? ui("practice")
     : `${ui("level")} ${c.lv} · ${ui(c.part === "w" ? "words" : "sents")}`;
-  body().innerHTML = `<div class="thead"><button class="ib" id="lBack" aria-label="Mapa">←</button><div class="tt"><b>${LS.practice ? esc(Lg === "es" ? "Práctica" : "Practice") : esc(lv.t[Lg])}</b><small>${LS.practice ? "procvičování" : `${esc(lv.t.cs)} · ${lv.w[0].t === "w" ? "slova" : "věty"}`}</small></div>${!LS.practice && gData(lv) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>${LS.practice ? "" : ((n) => `<div class="stepbar"><div class="segs">${"<i class='ok'></i>".repeat(n - 1)}<i class="on"></i></div><span><b>${n}/${n}</b> ✏️ Napiš</span></div>`)(lv.w[0].t === "w" ? 5 : 4)}<div id="lList"></div><p class="help">Podrž český text pro nápovědu (bez odměny) · Enter = zkontrolovat</p>`;
+  body().innerHTML = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${LS.practice ? esc(Lg === "es" ? "Práctica" : "Practice") : esc(lv.t[Lg])}</b><small>${LS.practice ? "procvičování" : `${esc(lv.t.cs)} · ${lv.w[0].t === "w" ? "slova" : "věty"}`}</small></div>${!LS.practice && gData(lv) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>${LS.practice ? "" : ((n) => `<div class="stepbar"><div class="segs">${"<i class='ok'></i>".repeat(n - 1)}<i class="on"></i></div><span><b>${n}/${n}</b> ✏️ Napiš</span></div>`)(lv.w[0].t === "w" ? 5 : 4)}<div id="lList"></div><p class="help">Podrž český text pro nápovědu (bez odměny) · Enter = zkontrolovat</p>`;
   $("#lBack").onclick = () => {
     clearTimeout(nextT);
     view = LS && LS.src ? LS.src.back : "map";

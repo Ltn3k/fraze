@@ -1,4 +1,4 @@
-// Panel budov: odemčené budovy se přetáhnou na mapu, stavba a otočení telefonu.
+// Budovy na mapě: ikonky budov vpravo dole (Z-111), odemčené se přetáhnou na mapu, stavba a otočení telefonu.
 
 // ── panel budov: odemčené se rozzáří a přetáhnou se na mapu ──
 function bstate(pl) {
@@ -6,45 +6,30 @@ function bstate(pl) {
   if (avail(pl)) return "ready";
   return "lock";
 }
-function bpanelHTML() {
-  const Lg = L();
-  const rk = { ready: 0, done: 1, lock: 2 },
-    order = PLOTS.filter((pl) => needLv(pl) < 99 && IMPL.includes(pl.id)).sort(
-      (a, b) => rk[bstate(a)] - rk[bstate(b)] || needLv(a) - needLv(b),
-    );
-  return `<div class="bpanel"><h4>${bi({ en: "Buildings", es: "Edificios", cs: "Budovy" })}</h4><div class="blist">${order
+// Z-111 místo panelu budov dvě průhledné ikonky vpravo dole (ve výšce truhly): budovy, které se otevřou nejdřív.
+// Odemčená budova (lze postavit) se rozzáří a přetáhne se na mapu (data-bdrag) jako dřív.
+function bIconsHTML() {
+  const list = PLOTS.filter((pl) => needLv(pl) < 99 && IMPL.includes(pl.id));
+  const ready = list.filter((pl) => bstate(pl) === "ready"),
+    lock = list
+      .filter((pl) => bstate(pl) === "lock")
+      .sort((a, b) => needLv(a) - needLv(b))
+      .slice(0, Math.max(0, 2 - ready.length));
+  if (!ready.length && !lock.length) return "";
+  const img = (pl) =>
+    MAPIMG.has(pl.id) ? `<img src="img/map/${pl.id}.webp?v=${MAPV}" alt="" draggable="false">` : `<span>${PIC[pl.id]}</span>`;
+  const nm = (pl) => (BNAME[pl.id] ? BNAME[pl.id].cs : pl.cs || pl.id);
+  return `<div class="hud bb">${ready
+    .map(
+      (pl) =>
+        `<button class="bic ready" data-bdrag="${pl.id}" aria-label="${esc(nm(pl))} – přetáhni na mapu">${img(pl)}</button>`,
+    )
+    .join("")}${lock
     .map((pl) => {
-      const s = bstate(pl),
-        n = needLv(pl);
-      const sub =
-        s === "done"
-          ? "✓ " + (Lg === "es" ? "construido" : "built")
-          : s === "ready"
-            ? Lg === "es"
-              ? "¡Arrástralo al mapa!"
-              : "Drag to the map!"
-            : n < 99
-              ? unlockTxt(n)
-              : "brzy";
-      return `<div class="btile ${s}" ${s === "ready" ? `data-bdrag="${pl.id}"` : ""}><span class="e">${MAPIMG.has(pl.id) ? `<img src="img/map/${pl.id}.webp?v=${MAPV}" alt="">` : PIC[pl.id]}${s === "lock" ? uic("lock", "blk") : ""}</span><span><b>${esc(pl[Lg])}</b><small>${sub}</small></span>${
-        s === "ready"
-          ? [
-              [8, 6],
-              [84, 4],
-              [110, 30],
-              [40, 36],
-            ]
-              .map(
-                ([x, y], k) =>
-                  `<i class="spark" style="left:${x}%;top:${y}px;animation-delay:${k * 0.4}s">✦</i>`,
-              )
-              .join("")
-          : ""
-      }</div>`;
+      const w = `${nm(pl)} – otevře se po kapitole ${needLv(pl)}`;
+      return `<button class="bic lock" data-act="why" data-why="${esc(w)}" aria-label="${esc(w)}">${img(pl)}${uic("lock", "blk")}</button>`;
     })
-    .join(
-      "",
-    )}<div class="btile more"><span class="e">🏗️</span><span><small>Další budovy přibudou s rozšířením města</small></span></div></div></div>`;
+    .join("")}</div>`;
 }
 function placeBuilding(id, k) {
   SND.play("build");

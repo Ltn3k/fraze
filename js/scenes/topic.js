@@ -38,7 +38,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     )
     .join("");
   const scene = (ghost, frame, noLines) =>
-    `<div class="scene" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100vh - 150px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
+    `<div class="scene" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
       .map((t, i) => {
         const f = frame(t, i);
         return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
@@ -620,7 +620,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
             } else {
               A.toast(Lg === "es" ? "Otra ronda" : "Next round");
               sentences();
-              window.scrollTo({ top: el.offsetTop });
+              toTop(el.offsetTop);
             }
           }, 900);
       };

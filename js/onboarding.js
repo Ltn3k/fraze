@@ -11,7 +11,7 @@ function guideHTML(first) {
  <h3>👆 Ovládání</h3><ul><li><b>Podrž</b> český text = nápověda se správnými variantami (bez odměny).</li><li>Správná odpověď blikne zeleně a samo se pokračuje.</li><li><b>‹ ›</b> nahoře přepínají levely budovy, <b>?</b> vysvětlí aktuální obrazovku.</li><li>Tlačítka jsou ${lng} s malým českým překladem, který po kapitole 6 zmizí.</li></ul>
  <h3>🪙 Město vydělává</h3><ul><li>Každá budova (zoo, trh, obchod) vydělává <b>mince za hodinu</b>. Ukazatel „🪙 +X/h“ nahoře otevře přehled; mince se hromadí u budov nejvýš 24 h – vyber je klepnutím na bublinu 🪙 u budovy nebo tlačítkem <b>Vybrat vše</b>. Odměny za lekce, levely, zakázky a truhlu se taky nepřičítají hned – čekají v bublině 🪙 u budovy (nebo u hlavní budovy) a nepropadají.</li><li><b>⭐ Hodnocení</b>: každá nová budova začíná na <b>2 ⭐ z 5</b>. Hvězdy se získávají jen prací – dokončené levely, opakování slov (🔁, +1 ⭐ jednou denně), splněné zakázky (oranžová tečka), plné zásoby jídla, včasná sklizeň a doplněné karty zvířat. Za každý den bez péče klesne o 1 ⭐ (nejníž na 1). Víc hvězd = vyšší příjem budovy.</li><li><b>👥 Obyvatelé</b> jedí: 1 porce za 4 hodiny. Málo jídla = nižší příjem (nejvýš o polovinu).</li><li><b>🚜 Farma</b>: klepni na pole a zasej (semínka za mince), za pár hodin skliď – napíšeš, co sklízíš. Zvířata se nesejí, ale <b>krmí</b> (mléko, vejce, vlna).</li><li><b>🦁 Zoo</b>: kupuješ zvířata do výběhů (napíšeš jejich jméno), přivádějí návštěvníky, kteří platí vstupné. Zvířata jedí ze skladu jídla. Každé má <b>kartu</b>, která s každou kapitolou dostane nový řádek k doplnění – hotová karta = +10 % návštěvníků.</li><li><b>🛒 Doprava</b> rozváží jídlo – košík, později trakař a povoz (kupuješ v přehledu).</li></ul>
  <h3>🔁 🎁 Každý den</h3><ul><li><b>🔁 N</b> vlevo dole na mapě = slova, která máš dnes zopakovat. Hra si pamatuje, co umíš: správně → slovo se vrátí za 1, 2, 4, 8 a 16 dní; chyba → slovo je <b>slabé</b> a přijde brzy znovu.</li><li><b>🎁 0/3</b> = tři úkoly dne. Když je splníš, otevřeš <b>truhlu</b> (mince, vzácné semínko, zvíře zdarma nebo oblečení). Sedmý den v řadě je velká truhla; jeden vynechaný den v týdnu sérii nepřeruší.</li><li><b>🃏 Pexeso</b> najdeš v úkolech dne: hledáš dvojice obrázek ↔ slovo.</li></ul>
- <h3>🏗️ Stavění</h3><p>Za levely dostáváš mince (opakování dává méně). Po kapitolách se odemykají nové budovy: v panelu budov se rozzáří a ty je <b>přetáhneš na volné místo na mapě</b>. V obchodě nakoupíš nábytek a barvy.</p>
+ <h3>🏗️ Stavění</h3><p>Za levely dostáváš mince (opakování dává méně). Po kapitolách se odemykají nové budovy: jejich ikonka vpravo dole na mapě se rozzáří a ty je <b>přetáhneš na volné místo na mapě</b>. V obchodě nakoupíš nábytek a barvy.</p>
  <button class="btn wide" id="hok" style="margin-top:16px">${first ? ui("start") : "OK"}</button>${first ? "" : `<button class="btn ghost wide" id="greset" style="margin-top:8px">🔄 Začít hru úplně od začátku</button>`}</div>`;
 }
 function showGuide(then) {
@@ -40,6 +40,64 @@ const ONB_OK = new Set([
   "avatar",
   "srs",
 ]);
+// Z-106 ukazatel seznámení: bublina se šipkou přímo nad cílem (štítek hlavní budovy / postava hráče),
+// klepnutí na bublinu = klepnutí na cíl (data-act). Zmizí, jakmile hráč do cíle poprvé vstoupí (c.onbSeen),
+// a ukáže se znovu až u dalšího kroku seznámení. U postavy sleduje její aktuální polohu (i když chodí).
+let ONBP = 0;
+function onbPointer() {
+  cancelAnimationFrame(ONBP);
+  document.querySelectorAll(".onbtip").forEach((x) => x.remove());
+  const o = ONB(),
+    seen = C().onbSeen || {};
+  if (view !== "map" || o >= 3 || seen[o]) return;
+  const act = o === 1 ? "main" : "me",
+    host = $("#cityBody");
+  if (!host) return;
+  const tip = document.createElement("button");
+  tip.className = "onbtip";
+  tip.dataset.act = act;
+  tip.innerHTML = `<i>👆</i>${o === 1 ? "Klepni sem" : "Tohle jsi ty!"}`;
+  host.appendChild(tip);
+  const target = () =>
+    o === 1
+      ? document.querySelector('#cityBody .mico[data-act="main"]') ||
+        document.querySelector('#cityBody svg.map [data-act="main"]')
+      : document.querySelector('#cityBody svg.map [data-act="me"]') ||
+        document.querySelector('#cityBody .mico[data-act="me"]');
+  const place = () => {
+    if (!tip.isConnected) return;
+    const el = target();
+    let r = el && el.getBoundingClientRect();
+    // nad bublinou s mincemi, ať se nepřekrývají (Z-106 d)
+    const co = el && el.querySelector && el.querySelector(".micoin");
+    if (r && co) {
+      const q = co.getBoundingClientRect();
+      r = { left: r.left, width: r.width, top: Math.min(r.top, q.top), bottom: r.bottom };
+    }
+    const ok = r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+    const vis = ok ? "visible" : "hidden";
+    if (tip.style.visibility !== vis) tip.style.visibility = vis;
+    if (ok) {
+      const w = tip.offsetWidth,
+        h = tip.offsetHeight,
+        x = Math.max(w / 2 + 6, Math.min(innerWidth - w / 2 - 6, r.left + r.width / 2));
+      let y = r.top - 8;
+      // nepřekrýt mince u jiných budov – bublina se posune výš
+      document.querySelectorAll("#cityBody .micoin").forEach((m) => {
+        const q = m.getBoundingClientRect();
+        if (q.left < x + w / 2 && q.right > x - w / 2 && q.top < y && q.bottom > y - h - 14)
+          y = Math.min(y, q.top - 4);
+      });
+      y = Math.max(h + 8, y);
+      const L = Math.round(x) + "px",
+        T = Math.round(y) + "px";
+      if (tip.style.left !== L) tip.style.left = L;
+      if (tip.style.top !== T) tip.style.top = T;
+    }
+    ONBP = requestAnimationFrame(place);
+  };
+  place();
+}
 // jedna krátká bublina se šipkou, jen poprvé (mince, truhla, opakování…)
 function tipOnce(id, el, text) {
   const c = C(),
@@ -49,9 +107,15 @@ function tipOnce(id, el, text) {
   if (!r.width || r.top < 0 || r.top > innerHeight) return;
   t[id] = 1;
   save();
+  showTip(el, `${text}<small>klepni kamkoli</small>`, 9000, true);
+}
+// bublina se šipkou u prvku (zavře ji klepnutí kamkoli nebo čas)
+function showTip(el, html, ms = 2800, hl = false) {
+  document.querySelectorAll(".tip1").forEach((x) => x.remove());
+  const r = el.getBoundingClientRect();
   const b = document.createElement("div");
   b.className = "tip1";
-  b.innerHTML = `${text}<small>klepni kamkoli</small>`;
+  b.innerHTML = html;
   document.body.appendChild(b);
   const bw = b.offsetWidth,
     bh = b.offsetHeight,
@@ -60,14 +124,19 @@ function tipOnce(id, el, text) {
   b.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + "px";
   b.style.top = (below ? r.bottom + 12 : r.top - bh - 12) + "px";
   b.style.setProperty("--ax", r.left + r.width / 2 - parseFloat(b.style.left) + "px");
-  el.classList.add("tiphl");
+  if (hl) el.classList.add("tiphl");
+  // bublina patří k obrazovce: zmizí, jakmile se obsah hry vymění (jiná obrazovka)
+  const mo = new MutationObserver(() => off()),
+    host = document.getElementById("cityBody");
+  if (host) mo.observe(host, { childList: true });
   const off = () => {
+    mo.disconnect();
     b.remove();
     el.classList.remove("tiphl");
     document.removeEventListener("pointerdown", off, true);
   };
   setTimeout(() => document.addEventListener("pointerdown", off, true), 300);
-  setTimeout(off, 9000);
+  setTimeout(off, ms);
 }
 let TIPQ = 0;
 function onbTips() {
@@ -126,6 +195,10 @@ const stItems = (g) => {
 };
 const stDone = () => C().starter || (C().starter = {});
 const starterFinished = () => STARTER.every((g) => stDone()[g.id]);
+// Z-108 první procházení startovních slov je povinné celé; kdo už kapitolu 1 začal (stSkip), nemá nic zamčené
+const stLock = () => C().lv === 1 && !C().stSkip && !starterFinished();
+const stLockTxt = () =>
+  `Nejdřív si projdi první slova (${STARTER.filter((g) => stDone()[g.id]).length}/${STARTER.length})`;
 // do chytrého opakování jako „viděná“ (ne naučená): přijde na řadu zítra, nezvyšuje úroveň
 function srSeen(it) {
   const a = it.w;
@@ -150,10 +223,14 @@ function starterHub() {
   const Lg = L(),
     dn = stDone();
   view = "starter";
-  body().innerHTML = `<div class="thead"><button class="ib" data-go="tomap" aria-label="Mapa">←</button><div class="tt"><b>⭐ ${Lg === "es" ? "Primeras palabras" : "First words"}</b><small>Startovní slova</small></div></div>
- <div class="ccard"><div><b>Rozkoukej se v prvních slovech.</b><span>Jen se díváš, posloucháš a klepeš na obrázky – nic nepíšeš a nic nemůžeš pokazit. Skupina je hotová, když ji jednou projdeš. Kapitola 1 je otevřená i tak.</span></div></div>
+  body().innerHTML = `<div class="thead">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>⭐ ${Lg === "es" ? "Primeras palabras" : "First words"}</b><small>Startovní slova</small></div></div>
+ <div class="ccard"><div><b>Rozkoukej se v prvních slovech.</b><span>Jen se díváš, posloucháš a klepeš na obrázky – nic nepíšeš a nic nemůžeš pokazit. Skupina je hotová, když ji jednou projdeš.${stLock() ? " Kapitola 1 se otevře, až projdeš všechny skupiny." : ""}</span></div></div>
  <div class="sthub">${STARTER.map((g) => `<button class="stg${dn[g.id] ? " ok" : ""}" data-stg="${g.id}"><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>${g.w.length} slov${dn[g.id] ? " · ✓ hotovo" : ""}</small></button>`).join("")}</div>
- <button class="btn wide" data-act="stgo" style="margin-top:14px">${starterFinished() ? "✓ " : ""}${bi({ en: "Chapter 1", es: "Capítulo 1", cs: "Kapitola 1" })} →</button>`;
+ ${
+   stLock()
+     ? `<button class="btn wide ghost stlock" data-act="stgo" style="margin-top:14px">${uic("lock", "blk")} ${stLockTxt()}</button>`
+     : `<button class="btn wide" data-act="stgo" style="margin-top:14px">${starterFinished() ? "✓ " : ""}${bi({ en: "Chapter 1", es: "Capítulo 1", cs: "Kapitola 1" })} →</button>`
+ }`;
   body()
     .querySelectorAll("[data-stg]")
     .forEach((b) => (b.onclick = () => starterGroup(STARTER.find((g) => g.id === b.dataset.stg))));
@@ -171,7 +248,7 @@ const stGame = (x) => {
 };
 function starterGroup(g) {
   const items = stItems(g).map((x) => ({ ...x, g: g.t })),
-    top = `<div class="thead"><button class="ib" id="stBack" aria-label="Zpět">←</button><div class="tt"><b>${g.e} ${esc(g.t)}</b><small>Startovní slova · jen poznávání, nic nepíšeš</small></div></div>`;
+    top = `<div class="thead">${backBtn('id="stBack"')}<div class="tt"><b>${g.e} ${esc(g.t)}</b><small>Startovní slova · jen poznávání, nic nepíšeš</small></div></div>`;
   const root = () => body();
   body()._bind = () => {
     const b = body().querySelector("#stBack");

@@ -25,7 +25,7 @@ function renderLearn() {
         ],
     step = LS.learn;
   const bar = `<div class="stepbar"><div class="segs">${S3.map((_, i) => `<i class="${i < step - 1 ? "ok" : i === step - 1 ? "on" : ""}"></i>`).join("")}</div><span><b>${step}/${S3.length}</b> ${S3[step - 1][0]} ${S3[step - 1][1]}</span></div>`;
-  const head = `<div class="thead"><button class="ib" id="lBack" aria-label="Mapa">←</button><div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
+  const head = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
   const done = () => {
     c.learned = c.learned || {};
     c.learned[k] = 1;
@@ -49,7 +49,7 @@ function renderLearn() {
       onDone: () => {
         LS.tipOk = 1;
         render();
-        window.scrollTo({ top: 0 });
+        toTop();
       },
     });
   }
@@ -156,7 +156,7 @@ function renderLearn() {
       onDone: () => {
         LS.tipOk = 1;
         render();
-        window.scrollTo({ top: 0 });
+        toTop();
       },
     });
   }
@@ -184,7 +184,7 @@ function renderLearn() {
     $("#tipgo").onclick = () => {
       LS.tipOk = 1;
       render();
-      window.scrollTo({ top: 0 });
+      toTop();
     };
     return;
   }

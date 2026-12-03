@@ -79,3 +79,9 @@ const UI2 = {
   feedB: ["Food", "Comida", "Jídlo", "food"],
 };
 Object.assign(UI, UI2);
+// Z-107 stránka se neposouvá; posouvá se jen obsah hry (#cityBody), proto nahoru i tam
+function toTop(y = 0) {
+  window.scrollTo({ top: y });
+  const b = document.getElementById("cityBody");
+  if (b) b.scrollTop = y;
+}

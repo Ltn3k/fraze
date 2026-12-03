@@ -75,6 +75,27 @@ const FPOS = {
   },
 };
 
+// Z-110 jelen a zajíc níž na spodní louce (pod okruhem, nad truhlou a ikonkami budov)
+const AMBR_DEER = [
+  [
+    [-0.12, 0.875],
+    [1.12, 0.865],
+  ],
+  [
+    [1.12, 0.86],
+    [-0.12, 0.87],
+  ],
+];
+const AMBR_RABBIT = [
+  [
+    [-0.12, 0.905],
+    [1.12, 0.895],
+  ],
+  [
+    [1.12, 0.9],
+    [-0.12, 0.91],
+  ],
+];
 const AMBR = [
     [
       [-0.12, 0.8],

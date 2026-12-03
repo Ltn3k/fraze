@@ -51,7 +51,7 @@ const VIEW_GB = {
 };
 function topHead(title, cs, extra = "", sub = "", cls = "") {
   const gb = VIEW_GB[view];
-  return `<div class="thead${cls}"><button class="ib ico" data-go="tomap" aria-label="Mapa">${uic("back", "hbk")}</button><div class="tt"><b>${esc(title)}</b>${cs ? `<small>${esc(cs)}</small>` : ""}${sub}</div>${extra}${gb && view !== "game" ? `<button class="ib wide gbtn" data-act="games-${gb}" aria-label="Hry">${uic("games")} <span>Hry</span></button>` : ""}${helpBtn}</div>`;
+  return `<div class="thead${cls}">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>${esc(title)}</b>${cs ? `<small>${esc(cs)}</small>` : ""}${sub}</div>${extra}${gb && view !== "game" ? `<button class="ib wide gbtn" data-act="games-${gb}" aria-label="Hry">${uic("games")} <span>Hry</span></button>` : ""}${helpBtn}</div>`;
 }
 // ── Z-73 obrazovka budovy: nízká lišta, stavový štítek u hlavní stavby ve scéně, učení přes celou obrazovku ──
 let LFS = null;
@@ -85,7 +85,7 @@ function slab(k, id, warn) {
   return `<button class="slab${st.todo ? " todo" : ""}" data-act="learn-${k}" style="--x:${x};--y:${y}" aria-label="Učení a úkoly"><span class="sl1">${st.todo ? `<i class="odot w"></i>` : uic(st.done ? "done" : "play", "sli")}<b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b><span>${esc(T.t[Lg])}</span></span><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i>${warn ? `<small>${warn}</small>` : ""}</button>`;
 }
 function learnFS(k, title) {
-  return `<div class="learnfs" id="learnfs"${LFS === k ? "" : " hidden"}><div class="lfh"><b>${esc(title)}</b><button class="ib" data-act="lfclose" aria-label="Zpět do scény">${uic("close", "lfx")}</button></div>${lvNav(k)}<div id="game"></div></div>`;
+  return `<div class="learnfs" id="learnfs"${LFS === k ? "" : " hidden"}><div class="lfh">${backBtn('data-act="lfclose"', "Zpět do scény")}<b>${esc(title)}</b></div>${lvNav(k)}<div id="game"></div></div>`;
 }
 function lvNav(k) {
   const cur = tCur(k),

@@ -210,3 +210,17 @@ test("obsah: levely hlavní budovy a budov se načtou", () => {
   for (const k of Object.keys(G.TOPIC))
     assert.equal(G.TGATE[k].length >= G.TOPIC[k].length, true, `TGATE.${k}`);
 });
+
+test("startovní slova povinně celá před kapitolou 1 (Z-108)", () => {
+  const G = fresh("en", city({ ch: 0, lv: 1, stSkip: 0, starter: {} }));
+  assert.equal(G.stLock(), true);
+  assert.match(G.stLockTxt(), /^Nejdřív si projdi první slova \(0\/\d+\)$/);
+  const st = G.C().starter;
+  G.STARTER.forEach((g, i) => i && (st[g.id] = 1));
+  assert.equal(G.stLock(), true, "jedna skupina chybí");
+  st[G.STARTER[0].id] = 1;
+  assert.equal(G.stLock(), false);
+  // kdo už kapitolu 1 začal, nemá nic zamčené
+  assert.equal(fresh("en", city({ ch: 0, lv: 1, stSkip: 1, starter: {} })).stLock(), false);
+  assert.equal(fresh("en", city({ ch: 1, lv: 3, starter: {} })).stLock(), false);
+});

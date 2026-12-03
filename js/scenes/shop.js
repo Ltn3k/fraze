@@ -8,14 +8,14 @@ function goWalk(to) {
   WALK = { to, t0: Date.now() };
   view = "walk";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   clearTimeout(goWalk.t);
   goWalk.t = setTimeout(() => {
     if (view !== "walk") return;
     WALK = null;
     view = to === "store" ? "store" : "house";
     render();
-    window.scrollTo({ top: 0 });
+    toTop();
   }, 3600);
 }
 function walkPath(to) {
@@ -131,7 +131,7 @@ function shopLvDone(n) {
   LS = null;
   view = "shopb";
   render();
-  window.scrollTo({ top: 0 });
+  toTop();
   party(
     `${L() === "es" ? "TIENDA" : "SHOP"} · ${L() === "es" ? "NIVEL" : "LEVEL"} ${n}`,
     `✓ ${bi(SHOPB[n - 1].t)}${v ? ` · +${fmt(v)} 🪙${WAIT}` : ""}`,

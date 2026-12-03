@@ -1,7 +1,7 @@
 // Zvířátka na louce (Z-88/Z-95): animace po snímcích, bublina se slovem.
 
 // ── Z-88 / Z-95 zvířátka na louce (telefon na výšku): animace po snímcích (6 × 192×191), jednou za 30–90 s, nikdy dvě najednou ──
-// Z-99 e: jen louka pod okruhem (y ≥ 0,74), nikdy přes cestu a parcely
+// Z-99 e: jen louka pod okruhem (y ≥ 0,74), nikdy přes cestu a parcely; Z-110 jelen a zajíc níž, zajíc menší
 let AMBT = 0,
   AMBON = false;
 function ambSchedule(first) {
@@ -15,7 +15,7 @@ function ambSpawn() {
     return ambSchedule();
   }
   const a = pick(AMB),
-    R = pick(a.fly ? AMBF : AMBR),
+    R = pick(a.fly ? AMBF : a.id === "rabbit" ? AMBR_RABBIT : a.id === "deer" ? AMBR_DEER : AMBR),
     [[x0, y0], [x1, y1]] = R,
     left = x1 < x0,
     dur = (a.d[0] + Math.random() * (a.d[1] - a.d[0])) * 1000,

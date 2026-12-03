@@ -8,7 +8,7 @@
 <title>Frázový trenér</title>
 <script>
 // Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
-window.VER = "12020143";
+window.VER = "12030138";
 // načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
 window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
 LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
@@ -95,7 +95,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
 <!-- ── MĚSTO ── -->
 <section id="dict" class="screen"><div class="wrap" id="dictBody"></div></section>
 <section id="city" class="screen">
- <div class="chead"><div class="wrap"><button class="ib" id="cBack">←</button><button class="ib" id="cGuide" aria-label="Průvodce hrou" title="Průvodce hrou">📖</button><button class="ib" id="cDev" aria-label="Vývojářský režim" title="Vývojářský režim">🛠</button><div id="cRes"></div></div></div>
+ <div class="chead"><div class="wrap"><button class="ib backb" id="cBack" aria-label="Zpět"><img class="uic" src="img/ui/back.webp" alt="" draggable="false"></button><button class="ib" id="cGuide" aria-label="Průvodce hrou" title="Průvodce hrou">📖</button><button class="ib" id="cDev" aria-label="Vývojářský režim" title="Vývojářský režim">🛠</button><div id="cRes"></div></div></div>
  <div class="wrap" id="cityBody"></div>
 </section>
 <div id="cmodal" hidden><div class="sheet" id="cmodalBody"></div></div>

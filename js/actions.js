@@ -8,6 +8,7 @@ document.addEventListener("click", (e) => {
   if (
     ONB() < 3 &&
     view === "map" &&
+    !a.startsWith("collect-") &&
     (!ONB_OK.has(a) || (ONB() === 2 && a === "main")) &&
     !(ONB() === 2 && a === "me")
   ) {
@@ -18,8 +19,16 @@ document.addEventListener("click", (e) => {
     );
     return;
   }
-  if (a === "why") return A.toast("🔒 " + t.dataset.why);
+  // Z-106 b: ukazatel seznámení zmizí, jakmile hráč do cíle poprvé vstoupí
+  if (view === "map" && ((ONB() === 1 && a === "main") || (ONB() === 2 && a === "me"))) {
+    const c = C();
+    (c.onbSeen || (c.onbSeen = {}))[ONB()] = 1;
+    save();
+    document.querySelectorAll(".onbtip").forEach((x) => x.remove());
+  }
+  if (a === "why") return t.classList.contains("bic") ? showTip(t, "🔒 " + esc(t.dataset.why)) : A.toast("🔒 " + t.dataset.why);
   if (a === "stgo") {
+    if (stLock()) return A.toast("🔒 " + stLockTxt() + " – pak se otevře kapitola 1.");
     C().stSkip = 1;
     save();
     view = "map";

@@ -28,6 +28,7 @@ Jednotlivě:
 | `python3 tests/econ_sim.py` | simulace jídla a hodnocení ⭐ | ne | 1 s |
 | `python3 tests/emoji_check.py` | žádné emoji místo obrázku | ano | 20 s |
 | `python3 tests/state_check.py` | poškozená uložená hra nespadne na prázdnou plochu | ano | 15 s |
+| `python3 tests/screen_check.py` | obrazovka se neposouvá (mapa, farma, zoo, dům, trh, postava, mazlíček), ukazatel seznámení, mince a zamčené budovy jdou klepnout prstem (Pixel 5, 360×740) | ano | 40 s |
 | `python3 tests/typing_check.py` | psaní na telefonu (390×844 a 360×740) | ano | 40 s |
 | `python3 tests/playthrough.py --lang en --device pixel5` | průchod hrou jako nový hráč (screenshoty, chyby, zaseknutí, přetečení) | ano | 8 min |
 | `python3 tests/visual_check.py` | pevné obrazovky se zastaveným časem (pro porovnání před a po změně kódu) | ano | 30 s |

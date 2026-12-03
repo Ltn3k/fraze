@@ -834,15 +834,12 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 /* ── Z-91 seznámení ── */
 body[data-onb="1"] #cityBody .mapwrap svg g[data-act]:not([data-act="main"]),body[data-onb="1"] #cityBody .mico:not([data-act="main"]),body[data-onb="2"] #cityBody .mico:not([data-act="me"]){filter:grayscale(.7) brightness(.85);opacity:.55}
 body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not([data-act="guide"]):not([data-act="exit"]){opacity:.45}
-.onbhand{position:absolute;left:-22px;top:calc(100% + 52px);translate:-50% 0;display:grid;justify-items:center;font-size:30px;line-height:1;pointer-events:none;animation:onbh 1.2s ease-in-out infinite;z-index:5}
-.onbhand b{font:800 13px var(--fh);background:var(--cream);color:var(--g1);border:2px solid var(--gold1);border-radius:999px;padding:3px 10px;white-space:nowrap;margin-top:2px}
 .onbm{text-align:center}.onbe{font-size:64px}
 .tip1{position:fixed;z-index:9991;pointer-events:none;max-width:280px;background:var(--cream);color:var(--qink);border:2px solid var(--gold1);border-radius:14px;padding:10px 12px;font:700 15px/1.35 "Nunito",sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .tip1 small{display:block;color:#6b7280;font-weight:600;font-size:12px;margin-top:4px}
 .tip1::after{content:"";position:absolute;left:calc(var(--ax) - 9px);bottom:-10px;border:9px solid transparent;border-top-color:var(--gold1);border-bottom:0}
 .tip1.below::after{bottom:auto;top:-10px;border-top:0;border-bottom:9px solid var(--gold1)}
 .tiphl{outline:3px solid var(--orange);outline-offset:3px;border-radius:999px}
-@media(prefers-reduced-motion:reduce){.onbhand{animation:none}}
 /* ── Z-89 nápověda ── */
 .hrow2{display:flex;gap:8px;margin-top:8px}.hrow2>.btn:first-child{flex:1}.hintb{white-space:nowrap}
 .hintv{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fff8e1;border:1.5px dashed var(--gold1);color:var(--qink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -875,3 +872,62 @@ body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not
 .blist{padding-left:12px!important;padding-right:12px!important;scroll-padding:0 12px}.blist::after{content:"";flex:0 0 4px}
 .btile.lock{opacity:.75}.btile.lock small{white-space:normal;line-height:1.25}
 .dnote{display:block;margin-top:6px;font-size:14px;color:#7a4b00;background:#fff4d6;border-radius:10px;padding:6px 10px;font-weight:700}
+
+/* ── Z-107 obrazovka hry se neposouvá: pevná výška, posouvá se jen obsah lekcí a oken ── */
+html:has(body[data-screen=city]),body[data-screen=city]{height:100%;overflow:hidden;overscroll-behavior:none}
+body[data-screen=city]{height:100dvh}
+body[data-screen=city] #city{height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+body[data-screen=city] #city>.chead{flex:none}
+body[data-screen=city] #cityBody{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;position:relative}
+#city[data-v=map] #cityBody:has(.mapbox.port){overflow:hidden;padding:0;max-width:none}
+#city[data-v=map] #cityBody .mapbox.port{margin:0}
+#cityBody:has(.mapbox.port)>.buildhint{position:absolute;z-index:6;top:calc(max(8px,env(safe-area-inset-top)) + 52px);left:10px;right:10px;margin:0}
+#cityBody .citylay:has(.mapbox.port) .cards{position:absolute;z-index:5;left:10px;right:10px;bottom:72px;margin:0}
+#cityBody .citylay:has(.mapbox.port) .cards:empty{display:none}
+
+/* ── Z-111 zamčené budovy: dvě průhledné ikonky vpravo dole, ve výšce truhly ── */
+#cityBody .hud.bb{top:auto;left:auto;right:8px;bottom:8px;flex-wrap:nowrap;gap:8px;align-items:flex-end}
+#cityBody .mapbox.port .hud.bb{bottom:12px}
+.bic{position:relative;width:52px;height:52px;padding:0;border:0;background:none;display:grid;place-items:center;opacity:.7;touch-action:none;-webkit-user-select:none;user-select:none}
+.bic>img:not(.blk),.bic>span{width:52px;height:52px;object-fit:contain;font-size:34px;line-height:52px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.bic.lock>img:not(.blk){filter:grayscale(.35) drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.bic .blk{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px}
+.bic.ready{opacity:1;animation:bicglow 1.6s ease-in-out infinite;cursor:grab}
+@keyframes bicglow{0%,100%{filter:drop-shadow(0 0 3px #ffd23f)}50%{filter:drop-shadow(0 0 14px #ffd23f) brightness(1.15)}}
+@media(prefers-reduced-motion:reduce){.bic.ready{animation:none;filter:drop-shadow(0 0 8px #ffd23f)}}
+
+/* ── Z-106 ukazatel seznámení: bublina se šipkou u budovy / nad postavou, klepnutí = klepnutí na cíl ── */
+.onbtip{position:fixed;z-index:8;translate:-50% -100%;display:flex;align-items:center;gap:6px;min-height:48px;min-width:48px;box-sizing:border-box;padding:6px 14px 6px 10px;border:3px solid var(--gold1,#e2b23a);border-radius:999px;background:#1F4D3A;color:#fff;font:800 17px var(--fh,system-ui);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;animation:onbt 1.3s ease-in-out infinite}
+.onbtip::after{content:"";position:absolute;left:50%;bottom:-13px;translate:-50% 0;border:11px solid transparent;border-top-color:var(--gold1,#e2b23a);border-bottom:0}
+.onbtip i{font-style:normal;font-size:22px}
+@keyframes onbt{0%,100%{margin-top:-2px}50%{margin-top:-9px}}
+@media(prefers-reduced-motion:reduce){.onbtip{animation:none}}
+/* Z-106 d mince u budovy: klikací plocha aspoň 48×48 */
+.micoin{z-index:3}.micoin::after{content:"";position:absolute;inset:-8px -4px}
+body[data-screen=city] #cityBody{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
+.stlock .blk{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+
+/* ── Z-109 jedno tlačítko Zpět: 46 px, kulaté zelené se zlatým lemem, vlevo nahoře 12 px od kraje ── */
+.ib.backb,#city .ib.backb,.thead .ib.backb,.hud .ib.backb,.learnfs .lfh .ib.backb,#cmodal .ib.backb{width:46px;height:46px;min-width:46px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:grid;place-items:center;flex:none;cursor:pointer}
+.ib.backb .uic,#city .ib.backb .uic{width:46px;height:46px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.ib.backb:active{transform:scale(.94)}
+#cityBody .thead>.ib.backb:first-child{margin-left:-4px}
+#cityBody .mapbox .hud.l{left:12px;top:max(10px,env(safe-area-inset-top))}
+.learnfs .lfh{gap:10px}
+#cmodal .mback{display:flex;justify-content:flex-start;margin:-8px 0 -6px -8px}
+#cmodal .mback:has(+.mback){display:none}
+/* Z-110 zajíc menší (60 %), klikací plocha zůstává 48 px */
+.amb-rabbit{width:48px;height:48px;margin:-40px 0 0 -24px;display:grid;place-items:end center}
+.amb-rabbit i{width:38px;height:38px;background-size:228px 38px;animation-name:ambfr}
+@keyframes ambfr{to{background-position:-228px 0}}
+
+/* ── Z-112 zadání úkolu výrazně: tmavě zelený štítek, bílý tučný text ≥ 20 px, zlatý lem ── */
+.cmpcz,.dq .dqcs,.tq .tqcz b,.card.cc .crow>.cs,.card.cc .cs.crow,.gsp .gcs,.gq>b,#cw{display:inline-block;background:#1F4D3A;color:#fff!important;font-weight:800;font-size:clamp(20px,5.6vw,24px);line-height:1.3;border:2px solid #E2B23A;border-radius:14px;padding:8px 14px;box-shadow:0 3px 0 #163a2b;text-shadow:none}
+.cmpcz{display:block;text-align:center;margin-bottom:10px}
+.card.cc .cs.crow{display:flex;align-items:center;gap:8px}
+.card.cc .crow{flex-wrap:wrap;row-gap:6px}.card.cc .crow>.cs{flex:1 1 calc(100% - 76px);min-width:0;display:flex;align-items:center}
+.gq>b .hl,.gq>b mark,#cw .hl{background:none;color:#FFD54A;text-decoration:underline 3px #E2B23A;text-underline-offset:4px}
+#ccs{color:#1F4D3A;font-weight:700;font-size:16px}
+/* Z-111 bez panelu budov vpravo: mapa přes celou šířku i na počítači */
+@media(min-width:860px){.citylay{grid-template-columns:minmax(0,1fr)}}

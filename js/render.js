@@ -2,10 +2,18 @@
 
 // Z-97 chyba při vykreslení nesmí nechat prázdnou plochu
 let CRASH = 0;
+let RVIEW = null;
 function render() {
   try {
     renderInner();
     CRASH = 0;
+    // Z-107 jiná obrazovka začíná nahoře (obsah se posouvá uvnitř #cityBody, ne stránka)
+    if (RVIEW !== view) {
+      RVIEW = view;
+      const b = document.getElementById("cityBody");
+      if (b) b.scrollTop = 0;
+      document.querySelectorAll(".tip1").forEach((x) => x.remove());
+    }
   } catch (e) {
     console.error(e);
     CRASH++;

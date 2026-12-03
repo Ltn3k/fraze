@@ -120,7 +120,7 @@ function gramCard(root, lv, { practice, onDone, top = "" }) {
       nx.onclick = () => {
         pg++;
         draw();
-        window.scrollTo({ top: 0 });
+        toTop();
       };
     if (en) en.onclick = () => onDone && onDone();
     root._bind && root._bind();

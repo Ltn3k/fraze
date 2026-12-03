@@ -3,8 +3,13 @@
 // ── modální okno ──
 const modal = $("#cmodal"),
   mbody = $("#cmodalBody");
+// Z-109 jedno tlačítko Zpět pro celou hru: kulaté zelené se zlatým lemem (img/ui/back.webp), vždy vlevo nahoře, 46 px
+const backBtn = (attrs = 'data-go="tomap"', label = "Zpět") =>
+  `<button class="ib backb" ${attrs} aria-label="${label}" title="${label}">${uic("back")}</button>`;
 function openModal(html, bind, cls) {
-  mbody.innerHTML = html;
+  // Z-109 i okna mají Zpět vlevo nahoře (zamčené okno ho nemá – data-close se v něm maže)
+  mbody.innerHTML = `<div class="mback">${backBtn("data-close", "Zavřít okno")}</div>` + html;
+  document.querySelectorAll(".tip1").forEach((x) => x.remove());
   modal.className = cls || "";
   modal.hidden = false;
   if (bind) bind(mbody);
