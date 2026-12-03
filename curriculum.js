@@ -535,7 +535,7 @@ window.A1 = [
         it: [
           ["Pes je malý.", "The dog is small.|The dog is little.", "El perro es pequeño.", "🐶"],
           ["Je to velký dům.", "It is a big house.", "Es una casa grande.", "house"],
-          ["Muž je vysoký.", "The man is tall.", "El hombre es alto.", "m"],
+          ["Žirafa je vysoká.", "The giraffe is tall.", "La jirafa es alta.", "🦒"],
           ["Dům je starý.", "The house is old.", "La casa es vieja.", "🏚️"],
           [
             "Moje sestra je velmi šťastná.",

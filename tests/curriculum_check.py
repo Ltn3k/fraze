@@ -238,6 +238,53 @@ def adj_issues(D):
     return issues
 
 
+# Z-113 citlivost: velikost nebo vzhled u částí těla člověka a hodnotící slova o lidech (fat, thin, ugly, old,
+# tall, short…) jsou nález. U zvířat a věcí je to v pořádku; „long/short hair“ smí zůstat.
+BODY_EN = r"\b(head|hands?|nose|mouth|lips?|face|legs?|foot|feet|arms?|eyes?|ears?|body|tummy|belly|fingers?|teeth|tooth|neck)\b"
+BODY_ES = r"\b(cabeza|manos?|nariz|boca|labios?|cara|piernas?|pies?|brazos?|ojos?|orejas?|cuerpo|barriga|dedos?|dientes?|cuello)\b"
+SIZE_EN = r"\b(big|small|little|fat|thin|ugly|huge|tiny|skinny|large)\b"
+SIZE_ES = r"\b(grandes?|pequeñ[oa]s?|gord[oa]s?|delgad[oa]s?|fe[oa]s?|flac[oa]s?|enorme)\b"
+PERS_EN = r"\b(i|you|he|she|we|they|man|men|woman|women|mum|mom|dad|boy|girl|grandma|grandpa|granny|brother|sister|teacher|friend|baby|people|person|child|children|kid)\b"
+JUDGE_EN = r"\b(?:am|is|are|'m|'s|'re)\s+(?:very\s+|so\s+|not\s+)?(fat|thin|ugly|old|tall|short|skinny|big|small|little)\b"
+PERS_ES = r"\b(yo|tú|él|ella|hombre|mujer|mamá|papá|niño|niña|abuel[oa]|herman[oa]|profesora?|amig[oa]|bebé|gente|persona)\b"
+JUDGE_ES = r"\b(?:soy|eres|es|somos|son)\s+(?:muy\s+|no\s+)?(gord[oa]s?|delgad[oa]s?|fe[oa]s?|viej[oa]s?|alt[oa]s?|baj[oa]s?|flac[oa]s?)\b"
+ANIMAL = r"\b(dog|cat|pet|puppy|kitten|elephant|mouse|lion|giraffe|fox|bear|cow|horse|pig|rabbit|bird|fish|animal|perro|gato|mascota|elefante|ratón|jirafa|animal|oso|vaca)\b"
+
+
+def sensitive_issues(D):
+    issues = []
+    rx = lambda p, s: re.search(p, (s or "").lower())
+
+    def chk(where, en, es, cs, human):
+        bad = []
+        for txt, B, Z, P, J in ((en, BODY_EN, SIZE_EN, PERS_EN, JUDGE_EN), (es, BODY_ES, SIZE_ES, PERS_ES, JUDGE_ES)):
+            if not txt:
+                continue
+            if (human or not rx(ANIMAL, txt)) and rx(B, txt) and rx(Z, txt):
+                bad.append(f"velikost/vzhled u části těla: „{txt}“")
+            if rx(P, txt) and rx(J, txt) and not rx(ANIMAL, txt):
+                bad.append(f"hodnocení člověka: „{txt}“")
+        if bad:
+            issues.append(("citlivé", where, en, cs, bad))
+
+    for l in D["main"]:
+        for it in l["items"]:
+            chk(f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it.get("es"), it["cs"], False)
+    for x in D["bld"]:
+        if x["b"] in ("pet", "zoo", "zoocard", "farm"):
+            continue
+        human = x["b"] == "body"
+        where = f"{x['b']} L{x['i']} {x['t']}"
+        es = x.get("sents_es") or []
+        for k, s in enumerate(x["sents"]):
+            chk(where, s["en"], es[k]["es"] if k < len(es) else "", s["cs"], human)
+        if human:
+            for w in x.get("tk") or []:
+                if rx(SIZE_EN, w.get("en") or "") or rx(SIZE_ES, w.get("es") or ""):
+                    issues.append(("citlivé", where, w.get("en"), "štítek na obrázku člověka", [f"velikost na postavě: „{w.get('en')}“"]))
+    return issues
+
+
 def load_data():
     """Z-103 e / Z-105: obsah se čte v node přímo z content/ a js/ (bez prohlížeče); bez node přes prohlížeč."""
     import shutil, subprocess
@@ -364,12 +411,14 @@ def main():
 
     issues += plural_issues(D)
     issues += adj_issues(D)
+    issues += sensitive_issues(D)
     lines = ["# Kontrola osnovy", "",
              "Věty, které používají slovo, jež hráč v tu chvíli ještě nepotkal (podle pořadí kapitol a bran budov).",
              "Některé nálezy můžou být v pořádku (pevné fráze, slovo vysvětlené v tipu). Posuď je.", "",
              f"Nalezeno: **{len(issues)}**", ""]
     for kind, where, en, cs, bad in issues:
-        lines.append(f"- [{kind}] {where}: „{en}“ ({cs}) → neznámé: **{', '.join(sorted(set(bad)))}**")
+        lab = "" if kind == "citlivé" else "neznámé: "
+        lines.append(f"- [{kind}] {where}: „{en}“ ({cs}) → {lab}**{', '.join(sorted(set(bad)))}**")
     open(os.path.join(OUT, "curriculum.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:6]))
     print(f"→ {os.path.join(OUT, 'curriculum.md')}")

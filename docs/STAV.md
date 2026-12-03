@@ -109,6 +109,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 3. 12. noc – Z-113 citlivost: na postavě žádné velký/malý (štítky i věty nahrazeny oblečením), „Muž je vysoký“ → žirafa, nové pravidlo „citlivé“ v curriculum_check.
 - 3. 12. noc – Z-106 až Z-112: ukazatel seznámení jako bublina u budovy / nad postavou (jde klepnout), mince jdou vybrat i během seznámení, obrazovka hry se neposouvá (pevná výška, posouvá se jen obsah lekcí a oken), startovní slova povinně celá před kapitolou 1, jedno tlačítko Zpět všude (i v oknech), zajíc menší a níž, jelen níž, místo panelu budov dvě ikonky vpravo dole, zadání úkolů v zeleném štítku. Nový test tests/screen_check.py.
 - 2. 12. noc – **Přestavba kódu Z-103 až Z-105 (bez nových funkcí, hra se chová a vypadá stejně)**: formát Prettier, obsah a souřadnice v content/, styly v css/, city.js rozdělený do 50 souborů v js/, jedno číslo verze window.VER, unit testy v node, testy na GitHubu při každém nahrání. Ověřeno: 38 obrazovek pixel po pixelu a vypočtené styly beze změny, 98 datových struktur shodných, průchod 10 kapitol en a es na Pixel 5 i en na 360×740 bez chyb. Záloha před přestavbou: `22963af`.
 - 2. 12. 00:37 – **záloha před přestavbou kódu**: commit `22963af` (zip u Jakuba). Návrat: `git checkout 22963af`.

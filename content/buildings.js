@@ -699,13 +699,13 @@ const TOPIC = {
     },
     {
       t: { en: "Looks", es: "Aspecto", cs: "Jak vypadám" },
-      look: { shirt: "#e0614f", eye: "#3b6fd8", nose: "big", lips: "small" },
+      // Z-113 na lidském těle žádné velký/malý – jen vlasy, barva očí a oblečení
+      look: { shirt: "#e0614f", eye: "#3b6fd8" },
       targets: (g) => [
         TW(g === "f" ? "long" : "short", g === "f" ? 205 : 140, g === "f" ? 110 : 24, 50, 22),
         TW("brown", 131, 77, 35, 100),
         TW("white", 150, 180, 265, 160),
-        TW("big", 176, 62, 255, 22),
-        TW("small", 228, 226, 265, 300),
+        TW("orange", 180, 362, 265, 300),
       ],
       sents: [
         SX(
@@ -729,21 +729,12 @@ const TOPIC = {
         SX(
           "b2_2",
           3,
-          "Moje hlava je velká.",
-          E("My head is big."),
-          ["Mi cabeza es grande."],
-          ["My head is _.", ["big"]],
-          ["Mi cabeza es _.", ["grande"]],
-        ),
-        SX(
-          "b2_3",
-          4,
-          "Ruka je malá.",
-          E("The hand is small."),
-          ["La mano es pequeña."],
-          ["The hand is _.", ["small"]],
-          ["La mano es _.", ["pequeña"]],
-          AG,
+          "Moje boty jsou oranžové.",
+          E("My shoes are orange."),
+          ["Mis zapatos son naranjas.", "Mis zapatos son naranja."],
+          ["My shoes are _.", ["orange"]],
+          ["Mis zapatos son _.", ["naranjas", "naranja"]],
+          { en: "Shoes = boty (víc bot → are).", es: "Los zapatos = boty, víc věcí → son." },
         ),
         SX(
           "b2_4",
