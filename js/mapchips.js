@@ -151,7 +151,7 @@ function mapChips(picking) {
   });
   if (P().g) {
     const bs = bStatus("body");
-    if (bs.todo || ONB() === 2)
+    if (ONB() >= 2 && (bs.todo || ONB() === 2))
       items.push({
         x: 284,
         y: 170,

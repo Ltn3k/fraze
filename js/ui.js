@@ -221,7 +221,7 @@ function kbScroll() {
   if (r.bottom > vh - 8) scrollBy(0, r.bottom - vh + 60);
 }
 function okFlash() {
-  SND.play("correct");
+  SND.correct("answer");
   const f = document.createElement("div");
   f.className = "okflash";
   f.textContent = "✓";

@@ -832,7 +832,7 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 @media(max-width:380px){.holdl{font-size:11px;padding:3px 8px}}
 .cs.hrow{display:flex;align-items:center;gap:10px}
 /* ── Z-91 seznámení ── */
-body[data-onb="1"] #cityBody .mapwrap svg g[data-act]:not([data-act="main"]),body[data-onb="1"] #cityBody .mico:not([data-act="main"]),body[data-onb="2"] #cityBody .mico:not([data-act="me"]){filter:grayscale(.7) brightness(.85);opacity:.55}
+body[data-onb="1"] #cityBody .mapwrap svg g[data-act]:not([data-act="main"]),body[data-onb="1"] #cityBody .mico:not([data-act="main"]),body[data-onb="2"] #cityBody .mico:not([data-act="me"]):not([data-act="main"]){filter:grayscale(.7) brightness(.85);opacity:.55}
 body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not([data-act="guide"]):not([data-act="exit"]){opacity:.45}
 .onbm{text-align:center}.onbe{font-size:64px}
 .tip1{position:fixed;z-index:9991;pointer-events:none;max-width:280px;background:var(--cream);color:var(--qink);border:2px solid var(--gold1);border-radius:14px;padding:10px 12px;font:700 15px/1.35 "Nunito",sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35)}
@@ -931,3 +931,28 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 #ccs{color:#1F4D3A;font-weight:700;font-size:16px}
 /* Z-111 bez panelu budov vpravo: mapa přes celou šířku i na počítači */
 @media(min-width:860px){.citylay{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Z-116 pexeso: čísla a slova výrazně (tmavě zelené tučné na krémové, ≥ 28 px; dlouhá slova se zmenší, aby se vešla) ── */
+.pxc .fr{container-type:inline-size}
+.pxc .fr .pnum{font:900 clamp(34px,46cqi,60px)/1 var(--fh,system-ui);color:#1F4D3A;text-shadow:0 2px 0 #E2B23A}
+.pxc .fr b{font-family:var(--fh,system-ui);font-weight:800;color:#1F4D3A;font-size:max(15px,min(28px,calc(150cqi / var(--n,4))));line-height:1.1;overflow-wrap:normal;word-break:normal;hyphens:none}
+/* Z-116 a barevný puntík i pro bílou a černou: výraznější obrys */
+.cswatch{box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.15)}
+
+/* Z-118 prohlídka prostředí: ztmavení, výřez kolem cíle a bublina se šipkou + „Rozumím“ */
+.tourbg{position:fixed;inset:0;z-index:40;background:transparent}
+.tourhole{position:fixed;z-index:41;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,20,15,.62);border:3px solid var(--gold1,#e2b23a);pointer-events:none;transition:all .25s}
+.tourb{position:fixed;z-index:42;width:min(320px,calc(100vw - 20px));box-sizing:border-box;padding:14px 16px 12px;border-radius:16px;background:#FFF8E7;color:#1F4D3A;border:3px solid var(--gold1,#e2b23a);box-shadow:0 10px 28px rgba(0,0,0,.4);font:600 16px/1.4 var(--fb,system-ui)}
+.tourb p{margin:0 0 10px}
+.tourb::after{content:"";position:absolute;left:var(--ax,50%);translate:-50% 0;bottom:-14px;border:12px solid transparent;border-top-color:var(--gold1,#e2b23a);border-bottom:0}
+.tourb.below::after{bottom:auto;top:-14px;border-top:0;border-bottom:12px solid var(--gold1,#e2b23a)}
+.tourb.mid::after{display:none}
+.tourf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tourf small{opacity:.7;font-weight:700}
+.tourf .btn{min-height:44px;padding:0 22px}
+/* Z-117 postava se poprvé „vynoří“ + dlouhá bublina představení */
+.avin{transform-box:fill-box;transform-origin:50% 100%;animation:avin .9s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes avin{0%{transform:scale(0);opacity:0}60%{opacity:1}100%{transform:scale(1)}}
+.onbtip.long{white-space:normal;width:min(260px,80vw);border-radius:18px;font-size:15px;line-height:1.3;text-align:left;align-items:flex-start;padding:8px 12px}
+.onbtip.long b{display:block;font-size:17px}
+@media(prefers-reduced-motion:reduce){.avin{animation:none}.tourhole{transition:none}}

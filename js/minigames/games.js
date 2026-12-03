@@ -62,7 +62,8 @@ function gWords(bid, dev) {
       ...extra,
     });
   };
-  const met = (tk, i) => dev || tDone(tk, i) || !!(c.qs || {})[tKey(tk, i)];
+  // Z-115 jen slova z dokončených levelů (dev = „všechna slova“)
+  const met = (tk, i) => dev || tDone(tk, i);
   const tgOf = (tk, T) => {
     let tg = T.targets;
     if (typeof tg === "function")
@@ -95,6 +96,8 @@ function gWords(bid, dev) {
     });
   if (bid === "farm" && (dev || slots().farm != null))
     FA.forEach((a) =>
+      // Z-115 zvíře farmy jen když ho hráč už potkal (je v chytrém opakování)
+      (dev || SR.db()[SR.key(Lg === "es" ? a.es1 : a.en1)]) &&
       add(
         { cs: a.cs, en: a.en1, es: (a.esg === "f" ? "la " : "el ") + a.es1, k: a.en1, emo: a.e },
         { en: "animals", es: "animales", cs: "zvířata" },
@@ -102,7 +105,7 @@ function gWords(bid, dev) {
     );
   if (bid === "shop") {
     SHOPB[0].w.forEach((w) => {
-      if (!(dev || shopLv() >= 1 || shopOpen(0))) return;
+      if (!(dev || shopLv() >= 1)) return;
       add(
         {
           cs: w.cs,
@@ -265,7 +268,7 @@ function sparkle(el) {
 }
 const gRes = (w, ok, el) => {
   if (ok) {
-    SND.play("match");
+    SND.correct("match");
     if (el) sparkle(el);
   }
   if (!gDev()) SR.res(w.cs, w.a, ok, w.emo);

@@ -3,7 +3,8 @@
 // note: „Všimni si“ (jedno pravidlo lidsky); bad: „Pozor“ [❌ chyba, ✅ správně, proč].
 // Příklady a procvičení se berou z vět osnovy (curriculum.js), takže používají jen slova, která hráč zná.
 window.GRAM = {
-  "1_art": {
+  "3_art": {
+    // Z-120 členy až v kap. 3
     en: {
       pat: [
         ["a", "dog", "nějaký pes"],

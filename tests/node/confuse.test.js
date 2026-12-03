@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const load = require("./load.js");
 
-const city = (o = {}) => ({ v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, onb: 9, stSkip: 1, ch: 10, lv: 41, part: "w", coins: 100, slots: { zoo: 1, market: 5, farm: 2, shop: 3 }, b: { shop: true }, ...o });
+const city = (o = {}) => ({ v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, onb: 9, stSkip: 1, ch: 10, lv: 41, part: "w", coins: 100, slots: { zoo: 1, market: 5, farm: 2, shop: 3 }, b: { shop: true }, ...o });
 const G = load({ lang: "en", langs: {}, cityP: { name: "T", g: "m" }, city2: { en: city() }, srs: {} });
 const word = (x) => G.confWord(x);
 

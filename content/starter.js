@@ -8,6 +8,9 @@ const NUMS = {
   cs: ["jedna", "dvě", "tři", "čtyři", "pět", "šest", "sedm", "osm", "devět", "deset"],
 };
 
+// Z-115 jen slova, která potřebuje kapitola 1, a malá skupina „Ve hře“. Barvy se učí na trhu, čísla v domě (Z-84).
+// Z-120 španělská podstatná jména rovnou se členem el / la (ukazuje rod), bez výkladu.
+// Z-114 lidé a rodina ve dvou různých skupinách (obrázky se nesmí plést).
 const STARTER = [
   {
     id: "hi",
@@ -23,76 +26,49 @@ const STARTER = [
     ],
   },
   {
+    id: "lid",
+    t: "Lidé",
+    e: "🧑",
+    w: [
+      ["man", "el hombre", "muž", "man"],
+      ["woman", "la mujer", "žena", "woman"],
+      ["boy", "el niño", "kluk", "boy"],
+      ["girl", "la niña", "holka", "girl"],
+    ],
+  },
+  {
     id: "fam",
-    // Z-114 jen rodina (obrázky ukazují vztah); muž, žena, kluk a holka se učí až v kap. 1 L1, nikdy spolu s rodinou
+    // Z-114 jen rodina (obrázky ukazují vztah), nikdy spolu s lidmi
     t: "Rodina",
     e: "👪",
     w: [
-      ["mum", "mamá", "máma", "mum"],
-      ["dad", "papá", "táta", "dad"],
-      ["baby", "bebé", "miminko", "baby"],
+      ["mum", "la mamá", "máma", "mum"],
+      ["dad", "el papá", "táta", "dad"],
+      ["baby", "el bebé", "miminko", "baby"],
     ],
   },
   {
     id: "ani",
-    t: "Zvířata",
-    e: "🐾",
+    t: "Doma a zvířata",
+    e: "🏠",
     w: [
-      ["dog", "perro", "pes", "dog"],
-      ["cat", "gato", "kočka", "cat"],
-      ["cow", "vaca", "kráva", "cow"],
-      ["bird", "pájaro", "pták", "bird"],
-      ["fish", "pez", "ryba", "fish"],
+      ["house", "la casa", "dům", "house"],
+      ["dog", "el perro", "pes", "dog"],
+      ["cat", "el gato", "kočka", "cat"],
     ],
   },
-  {
-    id: "food",
-    t: "Jídlo",
-    e: "🍎",
-    w: [
-      ["apple", "manzana", "jablko", "apple"],
-      ["banana", "plátano", "banán", "banana"],
-      ["bread", "pan", "chleba", "bread"],
-      ["milk", "leche", "mléko", "milk"],
-      ["egg", "huevo", "vejce", "egg"],
-    ],
-  },
-  {
-    id: "col",
-    t: "Barvy",
-    e: "🎨",
-    w: [
-      ["red", "rojo", "červená", "#e0483e"],
-      ["blue", "azul", "modrá", "#2f6fdc"],
-      ["green", "verde", "zelená", "#2f9e4f"],
-      ["yellow", "amarillo", "žlutá", "#f5c518"],
-      ["white", "blanco", "bílá", "#ffffff"],
-      ["black", "negro", "černá", "#222222"],
-    ],
-  },
-  {
-    id: "num",
-    t: "Čísla 1–10",
-    e: "🔢",
-    w: NUMS.en.map((n, i) => [n, NUMS.es[i], NUMS.cs[i], "#" + (i + 1)]),
-  },
-  // Z-92 slova, která hráč vidí v prostředí hry (ikony z img/ui a mapy)
+  // Z-92 slova, která hráč vidí v prostředí hry (ikony z img/ui a mapy); Z-115 jen tahle
   {
     id: "game",
     t: "Ve hře",
     e: "🏘️",
     w: [
-      ["coin", "moneda", "mince", "ui:coin"],
-      ["star", "estrella", "hvězda", "ui:star"],
-      ["level", "nivel", "level (úroveň)", "level"],
-      ["chapter", "capítulo", "kapitola", ""],
-      ["building", "edificio", "budova", "building"],
-      ["house", "casa", "dům", "house"],
-      ["people", "gente", "lidé, obyvatelé", "ui:people"],
-      ["task", "tarea", "úkol", "task"],
-      ["map", "mapa", "mapa", "map"],
-      ["chest", "cofre", "truhla", "chest"],
-      ["town", "pueblo", "město", ""],
+      ["coin", "la moneda", "mince", "ui:coin"],
+      ["star", "la estrella", "hvězda", "ui:star"],
+      ["level", "el nivel", "level (úroveň)", "level"],
+      ["chapter", "el capítulo", "kapitola", ""],
+      ["chest", "el cofre", "truhla", "chest"],
+      ["task", "la tarea", "úkol", "task"],
     ],
   },
 ];

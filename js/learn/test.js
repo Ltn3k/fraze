@@ -222,15 +222,8 @@ function testFinish() {
     pct = Math.round(sc * 100);
   if (sc >= g.pass) {
     delete c.tret;
-    if (TS.ch === 1 && c.onb && c.onb < 3 && !tDone("body", 0)) {
-      c.onb = 2;
-      c.t1pct = pct;
-      TS = null;
-      view = "map";
-      save();
-      render();
-      return setTimeout(meIntro, 300);
-    }
+    // Z-118 (5) konec kapitoly 1 = konec seznámení, pak volba mazlíčka (chapterDone)
+    if (TS.ch === 1 && c.onb && c.onb < 3) c.onb = 3;
     save();
     return chapterDone(TS.ch, pct);
   }

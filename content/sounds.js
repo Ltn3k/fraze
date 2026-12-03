@@ -35,3 +35,8 @@ const SOUND_ALIAS = {
   spider: null,
   lizard: null,
 };
+
+// Z-119 jedno místo pro zvuk „správně“: správná odpověď (answer) a správná dvojice / zásah (match).
+// Výměna zvuku = přepsat soubor (sounds/ui-correct.mp3, ui-match.mp3) nebo tady změnit název zvuku z FILES.
+// Soubory ui-cheer-1..5 se zatím nepoužívají (Jakub je ladí).
+const SOUND_CORRECT = { answer: "correct", match: "match" };

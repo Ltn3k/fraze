@@ -9,26 +9,31 @@ document.addEventListener("click", (e) => {
     ONB() < 3 &&
     view === "map" &&
     !a.startsWith("collect-") &&
-    (!ONB_OK.has(a) || (ONB() === 2 && a === "main")) &&
+    !ONB_OK.has(a) &&
     !(ONB() === 2 && a === "me")
   ) {
     A.toast(
       ONB() === 1
         ? "👆 Nejdřív hlavní budova – ostatní se otevře postupně."
-        : "🙋 Teď klepni na sebe – na svou postavu.",
+        : "🙋 Pokračuj v kapitole 1, nebo klepni na sebe – na svou postavu.",
     );
     return;
   }
   // Z-106 b: ukazatel seznámení zmizí, jakmile hráč do cíle poprvé vstoupí
-  if (view === "map" && ((ONB() === 1 && a === "main") || (ONB() === 2 && a === "me"))) {
+  const os = view === "map" && ONB() < 3 && onbStage();
+  if (os && os.act === a) {
     const c = C();
-    (c.onbSeen || (c.onbSeen = {}))[ONB()] = 1;
+    (c.onbSeen || (c.onbSeen = {}))[os.k] = 1;
     save();
     document.querySelectorAll(".onbtip").forEach((x) => x.remove());
   }
   if (a === "why") return t.classList.contains("bic") ? showTip(t, "🔒 " + esc(t.dataset.why)) : A.toast("🔒 " + t.dataset.why);
   if (a === "stgo") {
     if (stLock()) return A.toast("🔒 " + stLockTxt() + " – pak se otevře kapitola 1.");
+    if (tourDue()) {
+      view = "map";
+      return render();
+    }
     C().stSkip = 1;
     save();
     view = "map";
@@ -39,6 +44,11 @@ document.addEventListener("click", (e) => {
   if (a === "main") {
     if (testPending()) return testInfo();
     if (C().lv === 1 && !C().stSkip && !starterFinished()) return starterHub();
+    if (tourDue()) return onbTour();
+    if (ONB() === 1 && !C().stSkip) {
+      C().stSkip = 1;
+      save();
+    }
     if (C().lv <= LV.length) return startLesson(false);
     return startLesson(true);
   }
@@ -125,6 +135,7 @@ document.addEventListener("click", (e) => {
     return A.toast(`🔒 Level ${+i + 1}: ${unlockTxt(TGATE[k][+i])}`);
   }
   if (a === "tomap") {
+    save(); // Z-116 c odchod ze scény = uložit
     view = "map";
     LFS = null;
     return render();

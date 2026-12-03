@@ -195,7 +195,7 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
 ## Poznámky k osnově
 - **Citlivost (3. 12.):** žádné hodnotící popisy lidského těla ani vzhledu (velký/malý nos, hlava, ruka, tlustý/hubený, ošklivý…). Na velký/malý jen zvířata a věci (slon/myš, velký/malý míč, dům). Nic, co by si dítě mohlo vztáhnout na sebe nebo co by mohlo vyznít posměšně. Hlídá to `tests/curriculum_check.py` (nález „citlivé“: velikost nebo vzhled u části lidského těla, hodnocení člověka fat/thin/ugly/old/tall/short v en i es).
-- **Pravidlo posloupnosti (Z-93, závazné, hlídá `tests/curriculum_check.py`):** kapitola 1 před levelem členů (L2 „A and the“) ukazuje jen holá slova bez a / an / the (startovní slova, Slova kapitoly, kartičky). Věty až od lekce s „be“ (kap. 1 L4). Příběh kapitoly 1 je jen česky. Věty hlavní budovy se kontrolují level po levelu: smí použít jen startovní slova, Slova kapitoly (včetně pomocných slov CHW), slova slovních levelů **před** sebou, dřívější kapitoly a budovy podle bran. Kontrola hlídá i startovní slova a Slova kapitoly (žádný člen v kap. 1, žádné celé věty).
+- **Pravidlo posloupnosti (Z-93, závazné, hlídá `tests/curriculum_check.py`):** kapitola 1 ukazuje jen holá slova bez a / an / the (lekce členů je od Z-120 až v kap. 3) (startovní slova, Slova kapitoly, kartičky). Věty až od lekce s „be“ (kap. 1 L4). Příběh kapitoly 1 je jen česky. Věty hlavní budovy se kontrolují level po levelu: smí použít jen startovní slova, Slova kapitoly (včetně pomocných slov CHW), slova slovních levelů **před** sebou, dřívější kapitoly a budovy podle bran. Kontrola hlídá i startovní slova a Slova kapitoly (žádný člen v kap. 1, žádné celé věty).
 - **Brány budov (Z-90, 1. 12.):** mazlíček (odměna za kap. 1, pes / kočka) a jeho L1 po kap. 1, L2 po kap. 2; zoo a trh po kap. 2; farma po kap. 3; obchod po kap. 5. Kapitola 1 = úkoly hlavní budovy + 1. level postavy (seznámení Z-91).
 - **A2:** minulý čas was/were (vyřazen z kap. 10 A1).
 - **Obrázky jednoznačně:** barva se ukazuje jen barevným puntíkem, nikdy předmětem (zelené jablko svádí k „apple“). Abstraktní slova do obrázkových her nepatří.
@@ -225,4 +225,5 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 ## Členy (rozhodnuto 3. 12.)
 - Kap. 1–2: žádná teorie určitý/neurčitý. EN členy jen jako hotová spojení ve větách, kartičky bez členu. ES slovo vždy se členem el/la (rod) bez výkladu.
 - Pravidlo a/the, el/un se vysvětluje až v kap. 3–4.
+- Provedeno (Z-120): lekce „Členy“ je L5 kapitoly 3; v kap. 1–2 ji `curriculum_check` nepustí (žádná úloha ani tip na výběr členu).
 

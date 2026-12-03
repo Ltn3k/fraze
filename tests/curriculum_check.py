@@ -21,6 +21,7 @@ JS = r"""() => {
  const v = x => typeof x === "function" ? x(c) : x;
  const first = x => { x = v(x); return Array.isArray(x) ? x[0] : x };
  const main = D.LV.map((l, i) => ({n: i+1, ch: l.ch, li: l.li, t: l.t.cs, type: l.w[0].t,
+   id: ((String(l.w[0].id).match(/^a\d+_([^_]+)_/) || [])[1]) || "", tip_es: (l.tip && l.tip.es) || "",
    tip: (l.tip && l.tip.en) || "", items: l.w.map(w => ({cs: v(w.cs), en: first(w.en), all: [].concat(v(w.en)).join(" "), es: first(w.es), t: w.t}))}));
  const bld = [];
  for (const key of Object.keys(D.TOPIC)) D.TOPIC[key].forEach((T, i) => {
@@ -38,7 +39,8 @@ JS = r"""() => {
  if (D.ZA) [...D.ZA, ...(D.FA || [])].forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: D.ROW_CH ? D.ROW_CH[i] : [1,3,4,5,6,8,10][i], t: a.en1,
    words: [a.en1, a.en, ...(r.kw || [])], sents: [{cs: r.cs, en: r.en, tip: ""}], qa: []})));
  const chwords = {}; if (D.chWords) for (let ch = 1; ch <= D.CHS.length; ch++) chwords[ch] = D.chWords(ch).map(x => x.w[0]);
- return {main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}, chwords};
+ const gram = {}; for (const [key, g] of Object.entries(window.GRAM || {})) gram[key] = [...new Set([...((g.en && g.en.hl) || []), ...((g.es && g.es.hl) || [])])];
+ return {gram, main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}, chwords};
 }"""
 
 IRR = {"men": "man", "women": "woman", "children": "child", "feet": "foot", "teeth": "tooth",
@@ -340,21 +342,48 @@ def main():
     k = set()
     for w in D.get("starter", []):
         add(k, w)
-    k0 = set(k)
-    # Z-93 členy (a / an / the) a věty až po probrání: kap. 1 před levelem „art“ jen holá slova
+    # Z-120 členy jsou ve větách hotová spojení (a dog, the cat) bez výkladu – počítají se jako známé
     ART = {"a", "an", "the"}
+    k |= ART
+    k0 = set(k)
     has_art = lambda t: any(x.lower() in ART for x in toks(t))
     is_sent = lambda t: len(toks(t)) >= 3 or bool(re.search(r"[.?!]\s*$", t.strip()))
     ch1 = main_by_ch.get(1, [])
-    art_i = next((i for i, l in enumerate(ch1) if l["type"] == "p"), 0)
-    be_i = next((i for i, l in enumerate(ch1) if l["type"] == "s"), len(ch1))
-    for i, l in enumerate(ch1[:art_i]):
-        for it in l["items"]:
-            if has_art(it["en"]):
-                issues.append(("pořadí", f"kap. 1 · L{l['li']} {l['t']} (před členy)", it["en"], it["cs"], ["člen"]))
+    # Z-120 kartičky slov v kap. 1 bez členu
+    for l in ch1:
+        if l["type"] != "s":
+            for it in l["items"]:
+                if has_art(it["en"]):
+                    issues.append(("členy", f"kap. 1 · L{l['li']} {l['t']}", it["en"], it["cs"], ["kartička se členem"]))
+    # Z-120 v kap. 1–2 žádný úkol na výběr členu: žádný level „Členy“, karta gramatiky ani tip s pravidlem o členech
+    for ch in (1, 2):
+        for l in main_by_ch.get(ch, []):
+            if l["type"] == "p" or l.get("id") == "art":
+                issues.append(("členy", f"kap. {ch} · L{l['li']} {l['t']}", l["t"], "", ["level Členy (výběr členu) až od kap. 3"]))
+            g = (D.get("gram") or {}).get(f"{ch}_{l.get('id')}")
+            if g and set(g) & {"a", "an", "the", "un", "una", "el", "la"}:
+                issues.append(("členy", f"kap. {ch} · L{l['li']} {l['t']}", "karta gramatiky", "", ["procvičuje volbu členu"]))
+            if re.search(r"\bčlen|\ba / an\b|\bun / una\b|\bel / la\b", (l.get("tip") or "") + " " + (l.get("tip_es") or "")):
+                issues.append(("členy", f"kap. {ch} · L{l['li']} {l['t']}", "tip „Jak na to“", "", ["vysvětluje členy"]))
     for w in D.get("starter", []):
         if has_art(w) or is_sent(w):
             issues.append(("pořadí", "startovní slova", w, "", ["člen nebo věta"]))
+    # Z-115 startovní slova = jen to, co potřebuje kapitola 1, plus pozdravy, rodina (Z-114) a malá skupina „Ve hře“;
+    # žádné barvy (učí se na trhu) ani čísla (v domě)
+    COLORS = {"red", "blue", "green", "yellow", "white", "black", "orange", "pink", "brown", "grey", "gray", "purple"}
+    NUMS_W = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}
+    EXTRA = {"hello", "bye", "yes", "no", "please", "thank you", "mum", "dad", "baby", "coin", "star", "level", "chapter", "chest", "task"}
+    ch1_words = set()
+    for l in main_by_ch.get(1, []):
+        for it in l["items"]:
+            for x in toks(it["all"] or it["en"] or ""):
+                ch1_words.add(x.lower())
+    for w in D.get("starter", []):
+        wl = w.lower()
+        if wl in COLORS or wl in NUMS_W:
+            issues.append(("startovní", "startovní slova", w, "", ["barvy a čísla se učí až v budovách"]))
+        elif wl not in EXTRA and wl not in ch1_words:
+            issues.append(("startovní", "startovní slova", w, "", ["kapitola 1 ho nepotřebuje"]))
     for w in D.get("chwords", {}).get("1", []):
         if has_art(w):
             issues.append(("pořadí", "Slova kapitoly 1 (před členy)", w, "", ["člen"]))
@@ -395,7 +424,7 @@ def main():
             if y["b"] == x["b"] and y["gate"] <= g:
                 for w in y["words"]:
                     add(own, w)
-        al = allowed | own
+        al = allowed | own | ART
         where = f"{x['b']} L{x['i']} {x['t']} (po kap. {g})"
         for s in x["sents"]:
             add(al, s.get("tip", ""))  # slova vysvětlená v tipu (pevné fráze)

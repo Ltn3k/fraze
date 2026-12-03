@@ -43,20 +43,145 @@ const ONB_OK = new Set([
 // Z-106 ukazatel seznámení: bublina se šipkou přímo nad cílem (štítek hlavní budovy / postava hráče),
 // klepnutí na bublinu = klepnutí na cíl (data-act). Zmizí, jakmile hráč do cíle poprvé vstoupí (c.onbSeen),
 // a ukáže se znovu až u dalšího kroku seznámení. U postavy sleduje její aktuální polohu (i když chodí).
+// Z-118 pořadí začátku: (1) startovní slova celá → (2) prohlídka prostředí (bubliny „Rozumím“) → (3) kapitola 1
+// → (4) po prvním levelu kapitoly 1 se objeví postava (Z-117, onb 2) → (5) konec kapitoly 1 = mazlíček (onb 3).
+// Rozehrané hry (onb 3, nebo už začatá kapitola 1) nic z toho neopakují.
+const tourDue = () => {
+  const c = C();
+  return c.onb === 1 && !c.tour && !c.stSkip && starterFinished();
+};
+// který ukazatel seznámení teď patří na mapu
+function onbStage() {
+  const c = C(),
+    o = ONB();
+  if (o === 1 && !c.stSkip && !starterFinished()) return { k: "1", act: "main", txt: "Klepni sem" };
+  if (o === 1 && !c.stSkip && c.tour)
+    return { k: "c1", act: "main", txt: "Kapitola 1 – klepni sem" };
+  if (o === 2)
+    return {
+      k: "2",
+      act: "me",
+      long: 1,
+      txt: "<b>Tohle jsi ty!</b> Klepni na sebe. Tady se budeš učit o lidském těle a oblečení.",
+    };
+  return null;
+}
+// Z-118 (4) po prvním levelu kapitoly 1 přijde na řadu postava
+function onbAdvance() {
+  const c = C();
+  if (c.onb === 1 && c.stSkip && c.lv >= 2) {
+    c.onb = 2;
+    save();
+  }
+}
+// Z-118 (2) prohlídka prostředí: jedna bublina se šipkou, tlačítko „Rozumím“
+const TOUR = [
+  {
+    sel: ['#cityBody svg.map [data-act="main"]', '#cityBody .mico[data-act="main"]'],
+    t: "🏛️ <b>Hlavní budova</b> – tady se učíš gramatiku. Je rozdělená na kapitoly, každá má pár levelů a na konci krátký test.",
+  },
+  {
+    sel: ["#hudcoin", '#cityBody [data-act="eco"]'],
+    t: "🪙 <b>Mince</b> dostáváš za lekce a stavíš za ně město. 👥 <b>Obyvatelé</b> přibývají s každou budovou.",
+  },
+  {
+    sel: [],
+    t: "💡 V každé lekci je <b>Nápověda</b>. A když <b>podržíš český text</b>, ukáže se správná odpověď (to kolo se pak zopakuje).",
+  },
+  {
+    sel: ['#cityBody [data-act="guide"]'],
+    t: "📖 <b>Průvodce</b> – tady si kdykoli přečteš, jak hra funguje.",
+  },
+  {
+    sel: ['#cityBody [data-act="daily"]'],
+    t: "🎁 <b>Truhla a úkoly dne</b> – každý den 3 malé úkoly. Když je splníš, otevřeš truhlu.",
+  },
+  {
+    sel: ['#cityBody [data-act="srs"]'],
+    t: "🔁 <b>Opakování</b> – hra si pamatuje, co umíš, a tady ti každý den nabídne slova k zopakování.",
+  },
+  {
+    sel: ['#cityBody svg.map [data-act="house"]', '#cityBody .mico[data-act="house"]'],
+    t: "🏠 <b>Dům</b> a další budovy – v nich se učíš slovíčka. Otevírají se postupně po kapitolách.",
+  },
+];
+function onbTour() {
+  if (view !== "map" || !tourDue() || document.querySelector(".tourbg")) return;
+  if (!$("#cmodal").hidden || document.querySelector("#lvl")) return setTimeout(onbTour, 1200);
+  const c = C();
+  let i = Math.min(c.tourStep || 0, TOUR.length - 1);
+  document.querySelectorAll(".tip1,.onbtip").forEach((x) => x.remove());
+  const bg = document.createElement("div"),
+    hole = document.createElement("div"),
+    b = document.createElement("div");
+  bg.className = "tourbg";
+  hole.className = "tourhole";
+  b.className = "tourb";
+  document.body.append(bg, hole, b);
+  const close = () => [bg, hole, b].forEach((x) => x.remove());
+  const show = () => {
+    const S = TOUR[i];
+    const el = S.sel
+      .map((s) => document.querySelector(s))
+      .find((e) => e && e.getBoundingClientRect().width);
+    b.innerHTML = `<p>${S.t}</p><div class="tourf"><small>${i + 1} / ${TOUR.length}</small><button class="btn" id="tourok">Rozumím</button></div>`;
+    const bw = b.offsetWidth,
+      bh = b.offsetHeight;
+    if (el) {
+      const r = el.getBoundingClientRect(),
+        pad = 6;
+      Object.assign(hole.style, {
+        display: "block",
+        left: r.left - pad + "px",
+        top: r.top - pad + "px",
+        width: r.width + 2 * pad + "px",
+        height: r.height + 2 * pad + "px",
+      });
+      const below = r.top < bh + 30;
+      b.classList.toggle("below", below);
+      b.classList.remove("mid");
+      const x = Math.max(10, Math.min(innerWidth - bw - 10, r.left + r.width / 2 - bw / 2));
+      b.style.left = x + "px";
+      b.style.top = (below ? r.bottom + 16 : r.top - bh - 16) + "px";
+      b.style.setProperty("--ax", r.left + r.width / 2 - x + "px");
+    } else {
+      hole.style.display = "none";
+      b.classList.add("mid");
+      b.style.left = (innerWidth - bw) / 2 + "px";
+      b.style.top = (innerHeight - bh) / 2 + "px";
+    }
+    b.querySelector("#tourok").onclick = () => {
+      SND.play("tap", 0.2);
+      i++;
+      c.tourStep = i;
+      if (i >= TOUR.length) {
+        c.tour = 1;
+        delete c.tourStep;
+        save();
+        close();
+        return render();
+      }
+      save();
+      show();
+    };
+  };
+  show();
+}
 let ONBP = 0;
 function onbPointer() {
   cancelAnimationFrame(ONBP);
   document.querySelectorAll(".onbtip").forEach((x) => x.remove());
-  const o = ONB(),
+  const s = onbStage(),
     seen = C().onbSeen || {};
-  if (view !== "map" || o >= 3 || seen[o]) return;
-  const act = o === 1 ? "main" : "me",
+  if (view !== "map" || !s || seen[s.k] || tourDue()) return;
+  const o = s.act === "main" ? 1 : 2,
+    act = s.act,
     host = $("#cityBody");
   if (!host) return;
   const tip = document.createElement("button");
-  tip.className = "onbtip";
+  tip.className = "onbtip" + (s.long ? " long" : "");
   tip.dataset.act = act;
-  tip.innerHTML = `<i>👆</i>${o === 1 ? "Klepni sem" : "Tohle jsi ty!"}`;
+  tip.innerHTML = `<i>👆</i><span>${s.txt}</span>`;
   host.appendChild(tip);
   const target = () =>
     o === 1
@@ -239,7 +364,8 @@ function starterHub() {
 const stGame = (x) => {
   const p = x.p || "";
   let pic = null;
-  if (/^#\d+$/.test(p)) pic = { e: p.slice(1), key: "n" + p };
+  if (/^#\d{1,2}$/.test(p))
+    pic = { e: p.slice(1), key: "n" + p }; // Z-116 #222222 (černá) není číslo
   else if (p[0] === "#") pic = { color: p, key: p };
   else if (p.startsWith("ui:")) pic = { src: `img/ui/${p.slice(3)}.webp?v=${UIV}`, key: p };
   else if (p.startsWith("map:")) pic = { src: `img/map/${p.slice(4)}.webp?v=${MAPV}`, key: p };
@@ -254,13 +380,7 @@ function starterGroup(g) {
     const b = body().querySelector("#stBack");
     if (b) b.onclick = () => starterHub();
   };
-  const mine = items.map(stGame).filter(Boolean),
-    others = shuffle(
-      STARTER.filter((x) => x !== g)
-        .flatMap((x) => stItems(x).map((y) => ({ ...y, g: x.t })))
-        .map(stGame)
-        .filter(Boolean),
-    );
+  const mine = items.map(stGame).filter(Boolean);
   const finish = () => {
     items.forEach(srSeen);
     stDone()[g.id] = 1;
@@ -280,14 +400,12 @@ function starterGroup(g) {
   };
   const catchStep = () => {
     if (mine.length < 3) return finish();
-    const ws = mine.concat(others).slice(0, Math.max(6, mine.length));
-    gStart("catch", "starter", true, ws, finish);
+    // Z-115 jen slova skupiny, kterou hráč právě prošel
+    gStart("catch", "starter", true, mine.slice(), finish);
   };
   const pexStep = () => {
     if (mine.length < 3) return finish();
-    const pool = mine
-      .concat(others.filter((o) => !mine.some((m) => m.pic.key === o.pic.key)))
-      .slice(0, 6);
+    const pool = mine.slice(0, 6);
     PXPOOL = pool;
     PXMETA = { bid: "starter", dev: true, onEnd: catchStep };
     pexGame(6, false);

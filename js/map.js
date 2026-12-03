@@ -228,12 +228,15 @@ function mapSVG(pick, walkTo) {
     );
   out.push(decoSVG());
   out.push(transportSVG());
+  // Z-117 postava je na mapě až od kroku seznámení, kdy se představuje (onb 2); poprvé se „vynoří“
+  const meOn = ONB() >= 2,
+    meNew = ONB() === 2 && !(c.onbSeen || {})["2"];
   if (walkTo) out.push(walkersSVG(walkTo));
-  else if (walking) out.push(walkSVG(p, c));
+  else if (walking && meOn) out.push(walkSVG(p, c));
   else {
-    if (p.g)
+    if (p.g && meOn)
       out.push(
-        `<g class="tap" data-act="me" transform="translate(258,218)"><rect x="-40" y="-60" width="80" height="86" fill="transparent"/><image href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-28" y="-54" width="56" height="56"/></g>`,
+        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}"><rect x="-40" y="-60" width="80" height="86" fill="transparent"/><image href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-28" y="-54" width="56" height="56"/></g></g>`,
       );
     if (c.pet) {
       const h = hunger();
@@ -265,6 +268,7 @@ function renderPick(pl) {
   body().innerHTML = `<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({ en: `Where shall we build the ${pl.en.toLowerCase()}?`, es: `¿Dónde construimos ${pl.id === "zoo" ? "el zoo" : "la tienda"}?`, cs: `Kde postavíme ${pl.id === "zoo" ? "zoo" : "obchod"}?` })}</b><span class="small">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
 }
 function renderMap() {
+  onbAdvance();
   const c = C(),
     cards = [],
     pend = pending(),
@@ -327,8 +331,10 @@ function renderMap() {
   requestAnimationFrame(layoutChips);
   if (isPort()) ambSchedule(true);
   document.body.dataset.onb = ONB();
-  if (ONB() < 3) onbPointer();
-  else setTimeout(onbTips, 900);
+  if (ONB() < 3) {
+    onbPointer();
+    if (tourDue()) setTimeout(onbTour, 500);
+  } else setTimeout(onbTips, 900);
   setTimeout(twBubble, 700);
   if (eco().welcome && !eco().wbShown && $("#cmodal").hidden) setTimeout(welcomeBack, 400);
   if (c.unfog)

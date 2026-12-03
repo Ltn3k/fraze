@@ -44,6 +44,12 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
       })
       .join("")}</div>`;
+  // Z-116 c level hotový: zapsat a uložit hned, odměna a oslava přijdou v onDone
+  const markDone = () => {
+    q[key] = true;
+    delete qs[key];
+    save();
+  };
   const go = (n) => {
     step = n;
     if (!done) {
@@ -605,7 +611,10 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
           cel.classList.add("compact");
           if (next) next.inp.scrollIntoView({ block: "center", behavior: "smooth" });
         }, 600);
-        if (cards.every((x) => x.S2.done))
+        if (cards.every((x) => x.S2.done)) {
+          // Z-116 c hotový level se uloží hned (ne až po animaci) – odchod ani zavření hry ho neztratí
+          const fin = !done && sents.every((x) => st(x.id).c >= NEED);
+          if (fin) markDone();
           setTimeout(() => {
             if (done) {
               finishRun(key);
@@ -613,9 +622,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
               step = 0;
               return render();
             }
-            if (sents.every((x) => st(x.id).c >= NEED)) {
-              delete qs[key];
-              save();
+            if (fin) {
               onDone(true);
             } else {
               A.toast(Lg === "es" ? "Otra ronda" : "Next round");
@@ -623,6 +630,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
               toTop(el.offsetTop);
             }
           }, 900);
+        }
       };
       inp.addEventListener("input", () => {
         inp.value = inp.value.replace(/\s*\n\s*/g, " ");
@@ -705,6 +713,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
           shown = false;
           if (k < order.length) return setTimeout(paint, 500);
           if (qa.every((x) => st(x.id).c >= NEED)) {
+            if (!done) markDone();
             delete qs[key];
             save();
             if (done) {

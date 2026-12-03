@@ -125,6 +125,10 @@ window.SND = (() => {
       localStorage.setItem("sndpick", JSON.stringify(PICK));
     } catch (e) {}
   }
+  // Z-119 všechny zvuky „správně“ jdou tudy (kind: "answer" = odpověď, "match" = dvojice v pexesu, zásah ve hře)
+  function correct(kind = "answer", vol, opt) {
+    return play((window.SOUND_CORRECT || SOUND_CORRECT)[kind] || "correct", vol, opt);
+  }
   function animal(id) {
     if (!on || !unlocked || !ac()) return;
     let k = String(id || "").toLowerCase();
@@ -167,6 +171,7 @@ window.SND = (() => {
   );
   return {
     play,
+    correct,
     animal,
     has,
     set,

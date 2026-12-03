@@ -5,7 +5,8 @@ const colName = (k) => {
   return `${esc(L() === "es" ? cl[2] : cl[1])}<small>${cl[0]}</small>`;
 };
 function topicDone(k, i, title, sub, art) {
-  if (k === "body" && i === 0 && C().onb === 2) {
+  // starší hry (Z-91): test kapitoly 1 hotový (t1pct), čekalo se jen na postavu
+  if (k === "body" && i === 0 && C().onb === 2 && C().t1pct) {
     const c = C();
     c.onb = 3;
     const q = c.quiz || (c.quiz = {});

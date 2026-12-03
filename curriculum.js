@@ -24,23 +24,6 @@ window.A1 = [
         ],
       },
       {
-        id: "art",
-        t: ["A and the", "Un, una, el, la", "Členy"],
-        tip: {
-          en: "Čeština členy nemá, angličtina je dává skoro vždy před podstatné jméno. A (před samohláskou an) = nějaký, jeden – věc, o které mluvíš poprvé: a dog. The = ten konkrétní, o kterém už oba víte: the dog. Příklad: I have a dog. The dog is black.",
-          es: "Každé podstatné jméno má ve španělštině rod – mužský nebo ženský – a člen se učí spolu se slovem. Mužský: un perro (nějaký pes), el perro (ten pes). Ženský: una casa (nějaký dům), la casa (ten dům). Slova na -o bývají mužská, na -a ženská. Un / una = nějaký, el / la = ten konkrétní.",
-        },
-        it: [
-          ["pes (nějaký)", "a dog", "un perro", "🐶"],
-          ["ten pes", "the dog", "el perro", "🐕"],
-          ["žena (nějaká)", "a woman", "una mujer", "f"],
-          ["ta žena", "the woman", "la mujer", "f"],
-          ["dům (nějaký)", "a house", "una casa", "house"],
-          ["vejce (nějaké)", "an egg", "un huevo", "egg"],
-          ["ten dům", "the house", "la casa", "🏡"],
-        ],
-      },
-      {
         id: 2,
         t: ["I, you, he, she", "Yo, tú, él, ella", "Já, ty, on, ona"],
         it: [
@@ -56,8 +39,8 @@ window.A1 = [
         id: 3,
         t: ["To be", "Ser", "Být"],
         tip: {
-          en: "Sloveso být: I am (já jsem), you are (ty jsi), he / she / it is (on / ona / to je). Před podstatné jméno patří a / an: I am a woman. Zkráceně: I'm, you're, he's, it's.",
-          es: "Sloveso ser: yo soy, tú eres, él / ella es. Před podstatné jméno patří un / una: Soy una mujer. Zájmeno se často vynechává: Soy = já jsem.",
+          en: "Sloveso být: I am (já jsem), you are (ty jsi), he / she / it is (on / ona / to je). Zkráceně: I'm, you're, he's, it's.",
+          es: "Sloveso ser: yo soy, tú eres, él / ella es. Zájmeno se často vynechává: Soy = já jsem.",
         },
         it: [
           ["Jsem žena.", "I am a woman.", "Soy una mujer.|Yo soy una mujer.", "f"],
@@ -313,6 +296,24 @@ window.A1 = [
             "La escuela no está aquí, está allí.|La escuela no está aquí, está ahí.",
             "🏫",
           ],
+        ],
+      },
+      {
+        id: "art",
+        // Z-120 členy jako pravidlo (určitý / neurčitý) až v kap. 3; v kap. 1–2 jen hotová spojení bez výkladu
+        t: ["A and the", "Un, una, el, la", "Členy"],
+        tip: {
+          en: "Čeština členy nemá, angličtina je dává skoro vždy před podstatné jméno. A (před samohláskou an) = nějaký, jeden – věc, o které mluvíš poprvé: a dog. The = ten konkrétní, o kterém už oba víte: the dog. Příklad: I have a dog. The dog is black.",
+          es: "Každé podstatné jméno má ve španělštině rod – mužský nebo ženský – a člen se učí spolu se slovem. Mužský: un perro (nějaký pes), el perro (ten pes). Ženský: una casa (nějaký dům), la casa (ten dům). Slova na -o bývají mužská, na -a ženská. Un / una = nějaký, el / la = ten konkrétní.",
+        },
+        it: [
+          ["pes (nějaký)", "a dog", "un perro", "🐶"],
+          ["ten pes", "the dog", "el perro", "🐕"],
+          ["žena (nějaká)", "a woman", "una mujer", "f"],
+          ["ta žena", "the woman", "la mujer", "f"],
+          ["dům (nějaký)", "a house", "una casa", "house"],
+          ["vejce (nějaké)", "an egg", "un huevo", "egg"],
+          ["ten dům", "the house", "la casa", "🏡"],
         ],
       },
     ],

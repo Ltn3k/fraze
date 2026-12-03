@@ -1,10 +1,15 @@
 // Pexeso (Z-43): obrázek ↔ slovo, 6/8/12 dvojic.
 
 // ══ Z-43 Pexeso: obrázek ↔ slovo, 6/8/12 dvojic ══
+// Z-115 pexeso jen ze slov, která hráč už má hotová: startovní skupiny, dokončené levely hlavní budovy
+// a dokončené levely budov (nikdy z celého slovníku ani z rozdělaného levelu)
 function pexPool() {
   const seen = new Set(),
-    out = [];
+    out = [],
+    Lg = L(),
+    c = C();
   const add = (w) => {
+    if (!w.a || !w.a[0]) return;
     const pc = wordPic(w);
     if (!pc) return;
     const k = SR.key(w.a[0]);
@@ -12,16 +17,18 @@ function pexPool() {
     seen.add(k);
     out.push({ cs: w.cs, a: w.a, pic: pc });
   };
-  Object.values(SR.db()).forEach(add);
-  if (out.length < 12) {
-    const Lg = L();
-    Object.keys(TOPIC).forEach((k) =>
-      (TOPIC[k] || []).forEach((T, i) => {
-        if (!tDone(k, i) || typeof T.targets === "function" || !T.targets) return;
-        T.targets.forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), p: t.emo }));
-      }),
-    );
-  }
+  STARTER.forEach((g) => {
+    if (stDone()[g.id]) g.w.forEach((r) => add({ cs: r[2], a: [Lg === "es" ? r[1] : r[0]], p: r[3] }));
+  });
+  LV.slice(0, Math.max(0, (c.lv || 1) - 1)).forEach((l) =>
+    l.w.forEach((it) => it.t !== "s" && add({ cs: tx(it, "cs"), a: [].concat(tx(it, Lg)), p: it.pic })),
+  );
+  Object.keys(TOPIC).forEach((k) =>
+    (TOPIC[k] || []).forEach((T, i) => {
+      if (!tDone(k, i) || typeof T.targets === "function" || !T.targets) return;
+      T.targets.forEach((t) => add({ cs: t.cs, a: String(t[Lg] || "").split("|"), p: t.emo }));
+    }),
+  );
   return out;
 }
 let PX = null;
@@ -89,8 +96,8 @@ function renderPexeso() {
     const w = P_.ws[c.p],
       up = P_.open.includes(i) || P_.found.has(c.p);
     const inner = c.pic
-      ? `${w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
-      : `<b>${esc(w.a[0])}</b>`;
+      ? `${w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe${/^\d+$/.test(w.pic.e) ? " pnum" : ""}">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
+      : `<b style="--n:${Math.max(4, Math.max(...String(w.a[0]).split(" ").map((x) => x.length)))}">${esc(w.a[0])}</b>`;
     return `<button class="pxc${up ? " up" : ""}${P_.found.has(c.p) ? " ok" : ""}${P_.pop === c.p ? " pop" : ""}" data-pc="${i}" aria-label="Karta"><span class="bk"></span><span class="fr">${inner}</span></button>`;
   };
   const cols = P_.cards.length > 16 ? 4 : P_.cards.length > 12 ? 4 : 3;
@@ -120,7 +127,7 @@ function pexFlip(i) {
     P_.found.add(a.p);
     P_.open = [];
     P_.pop = a.p;
-    SND.play("match");
+    SND.correct("match");
     setTimeout(() => {
       if (PX === P_) {
         P_.pop = null;

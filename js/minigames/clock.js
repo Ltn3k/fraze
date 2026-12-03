@@ -59,7 +59,7 @@ function clockGame(head) {
     const ok = h === th && m === tm,
       msg = body().querySelector(".amsg");
     if (ok) {
-      SND.play("match");
+      SND.correct("match");
       sparkle(sv);
       okFlash();
       setTimeout(() => {

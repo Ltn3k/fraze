@@ -159,6 +159,24 @@ function C() {
     if (c.lv > 1) c.stSkip = 1;
     A.save();
   }
+  if (!c.v10) {
+    c.v10 = 1;
+    // Z-120 level „Členy“ se přesunul z kap. 1 (dřív level 2) na konec kap. 3 (teď level 13)
+    const mv = (n) => (n === 2 ? 13 : n >= 3 && n <= 13 ? n - 1 : n);
+    if (c.lv >= 3 && c.lv <= 13) c.lv--;
+    if (c.learned) {
+      const L2 = {};
+      Object.entries(c.learned).forEach(([k, v]) => {
+        const m = k.match(/^(\d+)(\w)$/);
+        L2[m ? mv(+m[1]) + m[2] : k] = v;
+      });
+      c.learned = L2;
+    }
+    // Z-115 startovní slova mají novou skupinu „Lidé“: kdo prošel všechny dřívější skupiny, má hotovou i ji
+    const st = c.starter;
+    if (st && ["hi", "fam", "ani", "game"].every((k) => st[k])) st.lid = 1;
+    A.save();
+  }
   if (!c.v3) {
     c.v3 = 1;
     if ((c.ch || 0) < 4) {
