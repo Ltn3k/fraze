@@ -221,3 +221,8 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 - 🎧 Poslech: hlas prohlížeče (speechSynthesis, zdarma, en/es) nebo předgenerované nahrávky. Hráč slyší větu a napíše ji, vybere odpověď nebo odpoví.
 - 🎤 Mluvení: rozpoznávání řeči v Chrome (i na Androidu). Odpovídá se prodavači, číšníkovi nebo turistovi a porovnává se tolerantně.
 - Přepínač „🔇 Teď nemůžu mluvit ani poslouchat“: mluvené a poslechové úkoly se nahradí psanými, bez penalizace. Odložené mluvené úkoly počkají jako bonus na později.
+
+## Členy (rozhodnuto 3. 12.)
+- Kap. 1–2: žádná teorie určitý/neurčitý. EN členy jen jako hotová spojení ve větách, kartičky bez členu. ES slovo vždy se členem el/la (rod) bez výkladu.
+- Pravidlo a/the, el/un se vysvětluje až v kap. 3–4.
+
