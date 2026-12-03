@@ -21,7 +21,8 @@ function startBLesson(src, learn) {
     practice: false,
     lang: L(),
     src,
-    items: shuffle(src.lv.w.concat(weighted(src.older, REVIEW))),
+    // Z-114 v jedné lekci nic zaměnitelného a nikdy lidé spolu s rodinou
+    items: shuffle(peopleFamilyApart(noConf(src.lv.w.concat(weighted(src.older, REVIEW))))),
     learn: learn ? 1 : 0,
   };
   view = "lesson";
@@ -33,14 +34,18 @@ function roundItems(practice) {
   const c = C();
   if (practice)
     return shuffle(
-      weighted(
-        ALL.filter((i) => i.lv < c.lv),
-        6,
+      peopleFamilyApart(
+        noConf(
+          weighted(
+            ALL.filter((i) => i.lv < c.lv),
+            6,
+          ),
+        ),
       ),
     );
   const nw = LV[c.lv - 1][c.part],
     older = LV.slice(0, c.lv - 1).flatMap((l) => l[c.part]);
-  return shuffle(nw.concat(weighted(older, REVIEW)));
+  return shuffle(peopleFamilyApart(noConf(nw.concat(weighted(older, REVIEW)))));
 }
 // ── nápověda k ovládání (poprvé) ──
 function helpHTML() {

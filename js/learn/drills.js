@@ -44,6 +44,15 @@ function drillCards(root, top, items, onDone) {
   };
   paint();
 }
+// možnosti jedné otázky Poznej: Z-98 nikdy dva stejné obrázky ani překlady, Z-114 nic zaměnitelného (muž/táta…)
+function recogOpts(it, pool) {
+  const o = [it];
+  shuffle(pool.filter((x) => x !== it && x.w[0] !== it.w[0])).forEach((x) => {
+    if (o.length < 4 && !o.some((y) => (y.pic && y.pic === x.pic) || y.cs === x.cs || confuses(y, x)))
+      o.push(x);
+  });
+  return shuffle(o);
+}
 function drillRecog(root, top, items, older, onDone, opt = {}) {
   const pool = items.concat(older || []),
     MD = opt.modes || ["a", "b", "c"],
@@ -51,13 +60,7 @@ function drillRecog(root, top, items, older, onDone, opt = {}) {
       .map((it) => ({ it, m: MD[0] }))
       .concat(...MD.slice(1).map((m) => shuffle(items.slice()).map((it) => ({ it, m }))));
   let k = 0;
-  const opts = (it) => {
-    const o = [it];
-    shuffle(pool.filter((x) => x !== it && x.w[0] !== it.w[0])).forEach((x) => {
-      if (o.length < 4 && !o.some((y) => (y.pic && y.pic === x.pic) || y.cs === x.cs)) o.push(x);
-    });
-    return shuffle(o);
-  }; // Z-98 v jedné otázce nikdy dva stejné obrázky
+  const opts = (it) => recogOpts(it, pool);
   const paint = () => {
     const q = qs[k],
       it = q.it,
@@ -151,7 +154,7 @@ function drillTwoSide(root, top, items, onDone) {
             blank = r.done
               ? ""
               : `<div class="d2o">${shuffle(
-                  [it].concat(shuffle(items.filter((x) => x !== it)).slice(0, 2)),
+                  [it].concat(noConf([it, ...shuffle(items.filter((x) => x !== it))]).slice(1, 3)),
                 )
                   .map(
                     (x) =>

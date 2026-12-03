@@ -24,15 +24,12 @@ const STARTER = [
   },
   {
     id: "fam",
-    t: "Lidé a rodina",
+    // Z-114 jen rodina (obrázky ukazují vztah); muž, žena, kluk a holka se učí až v kap. 1 L1, nikdy spolu s rodinou
+    t: "Rodina",
     e: "👪",
     w: [
-      ["mum", "mamá", "máma", "mother"],
-      ["dad", "papá", "táta", "father"],
-      ["man", "hombre", "muž", "man"],
-      ["woman", "mujer", "žena", "woman"],
-      ["boy", "niño", "kluk", "boy"],
-      ["girl", "niña", "holka", "girl"],
+      ["mum", "mamá", "máma", "mum"],
+      ["dad", "papá", "táta", "dad"],
       ["baby", "bebé", "miminko", "baby"],
     ],
   },

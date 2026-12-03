@@ -30,6 +30,9 @@ const GAMES = [
 let GM = null;
 const gDev = () => !!(GM && GM.dev);
 // slova, která hráč v budově už potkal (v dev režimu všechna)
+// Z-114 možnosti Poslouchej a ukaž: hledané + 3 jiné obrázky, nic zaměnitelného
+const listenOpts = (w, pics) =>
+  shuffle([w, ...noConf([w, ...shuffle(pics.filter((x) => x !== w && x.pic.key !== w.pic.key))]).slice(1, 4)]);
 function gWords(bid, dev) {
   const Lg = L(),
     c = C(),
@@ -198,15 +201,13 @@ function gStart(id, bid, dev, wsX, onEnd) {
       .map((w) => ({ cs: w.cs, a: w.a, pic: { ...w.pic, en: w.pic.key } }));
     return pexStart(pool, { bid, dev });
   }
-  const pick = (n, arr) => (dev ? shuffle(arr.slice()).slice(0, n) : pickWords(n, arr));
+  // Z-114 v jedné hře nikdy dvě zaměnitelná slova (pickWords to hlídá, vývojářský výběr taky)
+  const pick = (n, arr) => (dev ? noConf(shuffle(arr.slice())).slice(0, n) : pickWords(n, arr));
   if (id === "listen") {
     const pics = ws.filter(gPic);
     GM.items = pick(8, pics).map((w) => ({
       w,
-      opts: shuffle([
-        w,
-        ...shuffle(pics.filter((x) => x !== w && x.pic.key !== w.pic.key)).slice(0, 3),
-      ]),
+      opts: listenOpts(w, pics),
     }));
   }
   if (id === "spell") GM.items = pick(6, ws.filter(spellable)).map((w) => ({ w, s: spellable(w) }));
@@ -238,7 +239,9 @@ function gStart(id, bid, dev, wsX, onEnd) {
     });
     const gs = shuffle(Object.values(gr).filter((x) => x.length >= 3)).slice(0, 2);
     GM.groups = gs.map((x) => x[0].grp);
-    GM.items = shuffle(gs.flatMap((x, gi) => pick(5, x).map((w) => ({ w, g: gi })))).slice(0, 10);
+    const all = gs.flatMap((x, gi) => pick(5, x).map((w) => ({ w, g: gi }))),
+      keep = new Set(noConf(all.map((o) => o.w)));
+    GM.items = shuffle(all.filter((o) => keep.has(o.w))).slice(0, 10);
   }
   GM.k = 0;
   view = "game";

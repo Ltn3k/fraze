@@ -23,7 +23,7 @@ Jednotlivě:
 
 | Příkaz | Co hlídá | Prohlížeč | Čas |
 |---|---|---|---|
-| `node --test tests/node/*.test.js` | kontrola odpovědí, množné číslo, chytré opakování, doplnění poškozeného stavu, ekonomika, obsah | ne | 1 s |
+| `node --test tests/node/*.test.js` | kontrola odpovědí, množné číslo, chytré opakování, doplnění poškozeného stavu, ekonomika, obsah, zaměnitelné obrázky (Z-114) | ne | 1 s |
 | `python3 tests/curriculum_check.py` | věty jen se slovy, která hráč už zná (osnova), čte obsah v node | ne | 1 s |
 | `python3 tests/econ_sim.py` | simulace jídla a hodnocení ⭐ | ne | 1 s |
 | `python3 tests/emoji_check.py` | žádné emoji místo obrázku | ano | 20 s |

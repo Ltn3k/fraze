@@ -63,8 +63,8 @@ function startRetry() {
         );
         q.opts = shuffle(
           [tx(it, L())[0]].concat(
-            shuffle(pool.slice())
-              .slice(0, 3)
+            noConf([it, ...shuffle(pool.slice())])
+              .slice(1, 4)
               .map((x) => tx(x, L())[0]),
           ),
         );
@@ -110,8 +110,8 @@ function startTest(fresh) {
       );
       q.opts = shuffle(
         [tx(q.it, L())[0]].concat(
-          shuffle(pool.slice())
-            .slice(0, 3)
+          noConf([q.it, ...shuffle(pool.slice())])
+            .slice(1, 4)
             .map((x) => tx(x, L())[0]),
         ),
       );

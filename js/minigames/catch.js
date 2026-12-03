@@ -44,7 +44,11 @@ function catchGame(head) {
     const w =
       Math.random() < 0.45 || !live.some((i) => i.w === target)
         ? target
-        : pool[Math.floor(Math.random() * pool.length)];
+        : (() => {
+            // Z-114 nepadá nic, co se dá splést s hledaným (muž/táta…)
+            const ok = pool.filter((x) => !confuses(x, target));
+            return (ok.length ? ok : pool)[Math.floor(Math.random() * (ok.length || pool.length))];
+          })();
     const el = document.createElement("div");
     el.className = "fall";
     el.innerHTML = picHTML(w.pic, "gimg");

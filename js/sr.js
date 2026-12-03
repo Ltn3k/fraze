@@ -71,7 +71,8 @@ const SR = {
       return { x, r, d: w ? w.d : 0, z: Math.random() };
     });
     items.sort((p, q) => p.r - q.r || (p.r === 1 ? p.d - q.d : 0) || p.z - q.z);
-    return items.slice(0, n).map((o) => o.x);
+    // Z-114 nikdy dvě zaměnitelná slova (muž/táta…) v jedné hře nebo kole
+    return noConf(items.map((o) => o.x)).slice(0, n);
   },
 };
 const pickWords = (n, pool) => SR.pick(n, pool);

@@ -3,7 +3,7 @@
 
 // ── Z-44 obrázky kartiček (img/cards, 384×384, krémové pozadí) ──
 const CARDS = new Set(
-  "album ant apple baby bag ball banana basket bath beans bear bed bee bird blanket bone book bowl boy bread brother building butterfly cabbage camel cap card-back carrot cat chair chest chest-big chest-open clock coins collar corn cow crab crocodile cup cupboard deer dinosaur dog dolphin door dress duck eagle ear egg elephant euros eye father fingers fish flamingo floor fly fox fridge frog fur giraffe girl glasses gorilla grandfather grandmother grapes hair hand hat head hedgehog hen hippo house jacket jellyfish kangaroo kilo ladybird lamp leg lemon level lion lizard man map medal melon milk mirror money monkey mother mouth nose octopus old-man onion orange oven owl parrot paw pear penguin picture pig pillow pineapple plate polar-bear potato pumpkin rabbit rhino scale seahorse seal seeds shark sheep shoes shorts shower signpost sink sister snake soap sofa spider squirrel starfish strawberry t-shirt table tail task tiger toilet tomato tortoise towel trousers turtle tv wall wallet wardrobe whale window wolf woman wool zebra".split(
+  "dad family grandma grandpa mum parents album ant apple baby bag ball banana basket bath beans bear bed bee bird blanket bone book bowl boy bread brother building butterfly cabbage camel cap card-back carrot cat chair chest chest-big chest-open clock coins collar corn cow crab crocodile cup cupboard deer dinosaur dog dolphin door dress duck eagle ear egg elephant euros eye father fingers fish flamingo floor fly fox fridge frog fur giraffe girl glasses gorilla grandfather grandmother grapes hair hand hat head hedgehog hen hippo house jacket jellyfish kangaroo kilo ladybird lamp leg lemon level lion lizard man map medal melon milk mirror money monkey mother mouth nose octopus old-man onion orange oven owl parrot paw pear penguin picture pig pillow pineapple plate polar-bear potato pumpkin rabbit rhino scale seahorse seal seeds shark sheep shoes shorts shower signpost sink sister snake soap sofa spider squirrel starfish strawberry t-shirt table tail task tiger toilet tomato tortoise towel trousers turtle tv wall wallet wardrobe whale window wolf woman wool zebra".split(
     " ",
   ),
 );
@@ -171,3 +171,23 @@ const EMOJI_CARD = {
   "🥛": "milk",
   "🧶": "wool",
 };
+
+// Z-114 zaměnitelné obrázky: slova ze stejné skupiny nikdy v jedné otázce, kole Poznej ani hře.
+// Lidé (man, woman, boy, girl, old-man) a rodina (mum, dad, brother, sister, grandmother, grandfather) navíc
+// nikdy v jedné lekci (hlídá tests/node/confuse.test.js). house a building tu nejsou: od Z-98 mají jasně odlišné obrázky.
+const CONFUSE = [
+  ["man", "dad", "father"],
+  ["woman", "mum", "mother"],
+  ["boy", "brother"],
+  ["girl", "sister"],
+  ["old-man", "grandfather"],
+  ["house", "home"],
+  ["pillow", "blanket", "towel"],
+  ["orange", "pumpkin"],
+  ["cup", "glass"],
+  ["bear", "polar-bear"],
+  ["hippo", "rhino"],
+];
+// Z-114 b: lidé a rodina se nikdy neučí v jedné lekci
+const PEOPLE_WORDS = ["man", "woman", "boy", "girl", "old-man"];
+const FAMILY_WORDS = ["mum", "dad", "mother", "father", "brother", "sister", "baby", "grandmother", "grandfather", "family", "parents"];

@@ -122,3 +122,73 @@ const wordPic = (w) => {
   });
   return pc ? { ...pc, en: pc.key } : null;
 };
+
+// ── Z-114 zaměnitelné obrázky (CONFUSE v content/images.js) ──
+// klíč slova: obrázek, jinak anglické slovo bez členu, přes CALIAS (mum → mother)
+function confWord(x) {
+  if (x == null) return "";
+  if (typeof x === "object")
+    x =
+      (x.pic && x.pic.key) ||
+      (Array.isArray(x.w) ? x.w[0] : x.w) ||
+      (Array.isArray(x.a) ? x.a[0] : x.a) ||
+      (Array.isArray(x.en) ? x.en[0] : x.en) ||
+      x.k ||
+      x.key ||
+      "";
+  if (Array.isArray(x)) x = x[0];
+  let k = String(x)
+    .split("|")[0]
+    .toLowerCase()
+    .replace(/[.!?]/g, "")
+    .replace(/^(the|a|an|my|your) /, "")
+    .trim();
+  return CALIAS[k] || k;
+}
+let CONFG = null;
+function confGroup(x) {
+  if (!CONFG) {
+    CONFG = {};
+    CONFUSE.forEach((g, i) =>
+      g.forEach((w) => {
+        CONFG[w] = i;
+        CONFG[CALIAS[w] || w] = i;
+      }),
+    );
+  }
+  const g = CONFG[confWord(x)];
+  return g === undefined ? -1 : g;
+}
+// dvě různá slova, která se dají splést podle obrázku
+const confuses = (a, b) => {
+  const g = confGroup(a);
+  return g >= 0 && g === confGroup(b) && confWord(a) !== confWord(b);
+};
+// nechá z každé skupiny jen první slovo (pořadí zůstává)
+function noConf(list) {
+  const seen = {};
+  return list.filter((x) => {
+    const g = confGroup(x),
+      w = confWord(x);
+    if (g < 0) return true;
+    if (seen[g] !== undefined && seen[g] !== w) return false;
+    seen[g] = w;
+    return true;
+  });
+}
+// Z-114 b: lekce s rodinou nebere k opakování lidi a naopak
+const PEOPLE_SET = new Set(PEOPLE_WORDS),
+  FAMILY_SET = new Set(FAMILY_WORDS.map((w) => CALIAS[w] || w));
+function peopleFamilyApart(list) {
+  const kind = (x) => {
+    const w = confWord(x);
+    return PEOPLE_SET.has(w) ? "p" : FAMILY_SET.has(w) ? "f" : "";
+  };
+  let first = "";
+  return list.filter((x) => {
+    const k = kind(x);
+    if (!k) return true;
+    if (!first) first = k;
+    return k === first;
+  });
+}

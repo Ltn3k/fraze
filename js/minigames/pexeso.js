@@ -54,7 +54,7 @@ function pexStart(pool0, meta) {
 }
 function pexGame(n, kid) {
   const pool = PXPOOL || pexPool(),
-    ws = PXMETA && PXMETA.dev ? shuffle(pool.slice()).slice(0, n) : pickWords(n, pool);
+    ws = PXMETA && PXMETA.dev ? noConf(shuffle(pool.slice())).slice(0, n) : pickWords(n, pool);
   n = ws.length;
   const cards = shuffle(
     ws.flatMap((w, i) => [
