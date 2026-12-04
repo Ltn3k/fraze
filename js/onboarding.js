@@ -370,6 +370,7 @@ function srSeen(it) {
     s: 0,
     n: 0,
     v: 1,
+    t0: CLOCK.now(),
     p: it.p && !/^#/.test(it.p) ? it.p : undefined,
   };
 }

@@ -18,10 +18,13 @@ function pexPool() {
     out.push({ cs: w.cs, a: w.a, pic: pc });
   };
   STARTER.forEach((g) => {
-    if (stDone()[g.id]) g.w.forEach((r) => add({ cs: r[2], a: [Lg === "es" ? r[1] : r[0]], p: r[3] }));
+    if (stDone()[g.id])
+      g.w.forEach((r) => add({ cs: r[2], a: [Lg === "es" ? r[1] : r[0]], p: r[3] }));
   });
   LV.slice(0, Math.max(0, (c.lv || 1) - 1)).forEach((l) =>
-    l.w.forEach((it) => it.t !== "s" && add({ cs: tx(it, "cs"), a: [].concat(tx(it, Lg)), p: it.pic })),
+    l.w.forEach(
+      (it) => it.t !== "s" && add({ cs: tx(it, "cs"), a: [].concat(tx(it, Lg)), p: it.pic }),
+    ),
   );
   Object.keys(TOPIC).forEach((k) =>
     (TOPIC[k] || []).forEach((T, i) => {
@@ -97,10 +100,17 @@ function renderPexeso() {
       up = P_.open.includes(i) || P_.found.has(c.p);
     const inner = c.pic
       ? `${w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe${/^\d+$/.test(w.pic.e) ? " pnum" : ""}">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
-      : `<b style="--n:${Math.max(4, Math.max(...String(w.a[0]).split(" ").map((x) => x.length)))}">${esc(w.a[0])}</b>`;
+      : `<b style="--n:${Math.max(
+          4,
+          Math.max(
+            ...String(w.a[0])
+              .split(" ")
+              .map((x) => x.length),
+          ),
+        )}">${esc(w.a[0])}</b>`;
     return `<button class="pxc${up ? " up" : ""}${P_.found.has(c.p) ? " ok" : ""}${P_.pop === c.p ? " pop" : ""}" data-pc="${i}" aria-label="Karta"><span class="bk"></span><span class="fr">${inner}</span></button>`;
   };
-  const cols = P_.cards.length > 16 ? 4 : P_.cards.length > 12 ? 4 : 3;
+  const cols = P_.cards.length > 24 ? 5 : P_.cards.length > 12 ? 4 : 3; // Z-136 15 dvojic = 5 sloupců (karty ≥ 56 px)
   body().innerHTML = `${topHead("🃏 Pexeso", `${P_.found.size}/${P_.n} dvojic · tahy ${P_.moves}`)}<div class="pxg c${cols}" style="--cols:${cols}">${P_.cards.map(face).join("")}</div>`;
   body()
     .querySelectorAll("[data-pc]")

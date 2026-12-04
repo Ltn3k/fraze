@@ -68,6 +68,7 @@ function renderInner() {
   if (!P().name) return renderStart();
   if (view === "lesson" && LS) return LS.learn ? renderLearn() : renderLesson();
   if (view === "starter") return starterHub();
+  if (view === "bonus") return; // Z-133 balíček bonusových slov běží ve vlastním průchodu
   if (view === "chw") {
     const ch = needChWords();
     if (ch) return chWordsRun(ch);

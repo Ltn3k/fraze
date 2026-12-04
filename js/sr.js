@@ -29,7 +29,7 @@ const SR = {
       k = SR.key(answers[0]);
     if (!k) return;
     const now = CLOCK.now(),
-      w = db[k] || (db[k] = { cs, a: answers.slice(0, 4), b: 0, d: now, e: 0, wk: 0, s: 0, n: 0 });
+      w = db[k] || (db[k] = { cs, a: answers.slice(0, 4), b: 0, d: now, e: 0, wk: 0, s: 0, n: 0, t0: now }); // t0: kdy poprvé (Z-136)
     if (pic && !w.p) w.p = pic;
     w.n++;
     w.seen = now;

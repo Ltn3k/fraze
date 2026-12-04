@@ -1070,3 +1070,12 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .ahint b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:30px;font-weight:800;color:var(--g1);line-height:1.15;letter-spacing:.5px}
 .row3{display:flex;gap:8px}.row3>*{flex:1}.row3>[data-close]{flex:0 0 auto}.row3 [hidden]{display:none}
 
+/* Z-136 závěrečná hra dne: volba velikosti */
+.fgsz{display:grid;gap:10px;margin:10px 0 12px}
+.fgb{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid light-dark(#d6dcd8,#44514a);background:light-dark(#fff,#1f2622);color:inherit;cursor:pointer;min-height:64px}
+.fgb i{grid-row:1/3;font-style:normal;font-size:30px;text-align:center}
+.fgb b{font-size:19px;color:light-dark(#1F4D3A,#d8efe2)}
+.fgb small{font-size:14px;font-weight:600;color:light-dark(#1F4D3A,#d8efe2)}
+.fgb.last{border-color:var(--gold1,#e2b23a);box-shadow:0 0 0 3px rgba(226,178,58,.25)}
+.newgame{background:#FFF8EC;color:#1F4D3A;border:2px solid var(--gold1,#e2b23a);border-radius:14px;padding:10px 12px;font-weight:700;font-size:17px}
+.aftr{display:grid;gap:8px;margin:6px 0 8px}

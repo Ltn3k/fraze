@@ -95,10 +95,14 @@ function roadHTML() {
         cur = m === nx;
       return `<span class="rstep${ok ? " ok" : cur ? " cur" : ""}"><i>${PIC[m.id] ? cpic(m.id, PIC[m.id], "rico") : m.id === "pet" ? "🐾" : "•"}</i><small>${esc(m.cs)}</small></span>`;
     })
-    .join('<b class="rline"></b>')}</div>`;
+    .join(
+      '<b class="rline"></b>',
+    )}${dayS().fin ? '<b class="rline"></b><span class="rstep ok day"><i>⭐</i><small>Den dokončen</small></span>' : ""}</div>`;
 }
 // ── karta konce dne ──
 function dayEndCard() {
+  const d0 = dayS();
+  if (!d0.fg && !d0.lock && !daySkip()) return finalOffer(); // Z-136 nejdřív závěrečná hra (jde přeskočit)
   const d = dayS(),
     nw = Math.max(0, wordsTotal() - (d.w0 || 0)),
     ov = overnight();
@@ -109,12 +113,26 @@ function dayEndCard() {
 <p class="pokyn">Zítra pokračujeme. Dnes ses naučil <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.</p>
 ${ov.length ? `<h3>Přes noc</h3><ul class="ovl">${ov.map((o) => `<li><i>${o.e}</i>${esc(o.t)}</li>`).join("")}</ul>` : ""}
 <h3>Cesta městem</h3>${roadHTML()}
-<p class="pokyn">Chceš ještě? Opakování a hry jdou kdykoli, nové levely se otevřou zítra ráno.</p>
-<div class="gbtns"><button class="btn" data-go="srs">🔁 Opakovat</button><button class="btn ghost" data-close>Hotovo</button></div>`,
+<h3>Chceš ještě?</h3>
+<div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen slova, která znáš · +3 🪙</small></button>${
+      bonusNext()
+        ? `<button class="fgb" data-go="bonus"><i>⭐</i><b>Bonusová slova</b><small>${esc(bonusNext().t)} · 5 slov navíc · ${BONUS_DAY - (dayS().bn || 0)}× dnes</small></button>`
+        : ""
+    }</div>
+<p class="pokyn">Příběh, stavby a nové levely se otevřou zítra ráno.</p>
+<div class="gbtns"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Hotovo</button></div>`,
     (b) =>
-      b
-        .querySelectorAll("[data-go]")
-        .forEach((x) => (x.onclick = () => (closeModal(), srsReview()))),
+      b.querySelectorAll("[data-go]").forEach(
+        (x) =>
+          (x.onclick = () => {
+            closeModal();
+            const g = x.dataset.go;
+            if (g === "srs") return srsReview();
+            if (g === "games") return afterGames();
+            const P = bonusNext();
+            if (P) bonusPack(P);
+          }),
+      ),
   );
 }
 // zámek nového levelu (hlavní budova i budovy)
@@ -177,3 +195,210 @@ function arrivals() {
   }
 }
 const addDays = (d, n) => CLOCK.today(new Date(d + "T12:00:00").getTime() + n * 864e5);
+
+// ── Z-136 závěrečná hra dne: poslední krok porce, před kartou konce dne ──
+const FG = [
+  { id: "s", e: "🟢", cs: "Malá", min: 2, n: 6, c: 10 },
+  { id: "m", e: "🟡", cs: "Střední", min: 4, n: 10, c: 20 },
+  { id: "l", e: "🔴", cs: "Velká", min: 7, n: 15, c: 35 },
+];
+// slova: dnešní nová napřed, pak podle chytrého opakování; jen naučená (v SR) a s obrázkem
+function fgWords() {
+  const db = SR.db(),
+    seen = new Set(),
+    all = [];
+  Object.keys(GB).forEach((bid) => {
+    try {
+      gWords(bid).forEach((w) => {
+        const k = SR.key(w.a[0]);
+        if (!db[k] || seen.has(k)) return;
+        seen.add(k);
+        all.push({
+          ...w,
+          _t: CLOCK.today(db[k].t0 || 0) === CLOCK.today(),
+          _r: db[k].wk ? 0 : SR.isDue(db[k]) ? 1 : 2,
+        });
+      });
+    } catch (e) {}
+  });
+  // Z-133 naučená bonusová slova patří do miniher a opakování (ne do povinných úkolů)
+  const Lg = L();
+  BONUSW.filter((P) => (C().bonus || {})[P.id]).forEach((P) =>
+    P.w.forEach((r) => {
+      const a = [Lg === "es" ? r[1] : r[0]],
+        k = SR.key(a[0]);
+      if (!db[k] || seen.has(k)) return;
+      seen.add(k);
+      all.push({
+        cs: r[2],
+        a,
+        label: a[0],
+        pic: { key: r[0], src: cardSrc(r[0]) || null, e: r[3] },
+        _t: CLOCK.today(db[k].t0 || 0) === CLOCK.today(),
+        _r: 2,
+      });
+    }),
+  );
+  return all.sort((a, b) => b._t - a._t || a._r - b._r);
+}
+// která hra: nová (dosud nehraná) má přednost, jinak většinou pexeso, každý třetí den jiná
+function fgGame(ws) {
+  const pics = ws.filter(gPic).length,
+    can = {
+      pexeso: pics >= 6,
+      catch: pics >= 6,
+      listen: pics >= 4,
+      spell: ws.filter(spellable).length >= 3,
+    },
+    played = A.S.gPlayed || {},
+    rec = A.S.gRec || {},
+    was = (id) => played[id] || Object.keys(rec).some((k) => k.startsWith(id + ":"));
+  const nw = ["pexeso", "catch", "listen", "spell"].find((id) => can[id] && !was(id));
+  if (nw) return { id: nw, isNew: true };
+  const day = +CLOCK.today().slice(-2);
+  const alt = ["catch", "listen", "spell"].filter((id) => can[id]);
+  return {
+    id:
+      day % 3 === 0 && alt.length ? alt[day % alt.length] : can.pexeso ? "pexeso" : alt[0] || null,
+  };
+}
+function fgFinish(sz, stars) {
+  const d = dayS(),
+    c = C();
+  d.fg = 1;
+  if (sz) {
+    d.fin = 1;
+    c.coins += sz.c;
+    A.toast(`⭐ Den dokončen! +${sz.c} 🪙`);
+  }
+  save();
+  view = "map";
+  render();
+  setTimeout(dayEndCard, 600);
+}
+function finalOffer() {
+  const ws = fgWords(),
+    g = fgGame(ws);
+  if (!g.id) return fgFinish(null);
+  dayS().fg = 1; // nabídka jen jednou denně; zavření = jako „Dnes už ne“ (karta se ukáže při dalším návratu na mapu)
+  save();
+  const last = A.S.fgSize || "s",
+    gm = GAMES.find((x) => x.id === g.id) || { cs: "Hra", e: "🎮" };
+  openModal(
+    `<h2>🏁 Závěrečná hra dne</h2>${g.isNew ? `<p class="newgame">✨ Dnes nová hra: <b>${esc(gm.e + " " + gm.cs)}</b>!</p>` : `<p class="pokyn">${esc(gm.e + " " + gm.cs)} se slovy, která ses dnes naučil.</p>`}
+<div class="fgsz">${FG.map((s) => `<button class="fgb${s.id === last ? " last" : ""}" data-sz="${s.id}"><i>${s.e}</i><b>${s.cs}</b><small>asi ${s.min} min${g.id === "pexeso" ? ` · ${s.n} dvojic` : ""} · +${s.c} 🪙</small></button>`).join("")}</div>
+<button class="btn ghost wide" data-skip>Dnes už ne</button>`,
+    (b) => {
+      b.querySelector("[data-skip]").onclick = () => {
+        closeModal();
+        fgFinish(null);
+      };
+      b.querySelectorAll("[data-sz]").forEach(
+        (x) =>
+          (x.onclick = () => {
+            const sz = FG.find((s) => s.id === x.dataset.sz);
+            A.S.fgSize = sz.id;
+            (A.S.gPlayed || (A.S.gPlayed = {}))[g.id] = 1;
+            save();
+            closeModal();
+            const end = (stars) => fgFinish(sz, stars);
+            if (g.id === "pexeso") {
+              PXPOOL = ws
+                .filter(gPic)
+                .slice(0, sz.n)
+                .map((w) => ({ cs: w.cs, a: w.a, pic: { ...w.pic, en: w.pic.key } }));
+              PXMETA = { onEnd: end, final: 1 };
+              return pexGame(Math.min(sz.n, PXPOOL.length), A.S.pexKid);
+            }
+            gStart(g.id, null, false, ws.slice(0, Math.max(sz.n, 8)), end);
+          }),
+      );
+    },
+  );
+}
+
+// ── Z-133 po denní porci: minihry a bonusová slova (příběh a nové levely zůstávají zamčené) ──
+const BONUS_DAY = 2;
+const bonusOpen = (P) =>
+  P.b === "house" ||
+  (P.b === "me" ? ONB() >= 2 : slots()[P.b] != null && bReady(P.b) && tDone(P.b, 0));
+const bonusDone = () => C().bonus || (C().bonus = {});
+// další balíček pro dnešek (nebo nic: všechno hotové / dnes už 2)
+function bonusNext() {
+  const d = dayS(),
+    done = bonusDone();
+  if ((d.bn || 0) >= BONUS_DAY) return null;
+  return BONUSW.find((P) => !done[P.id] && bonusOpen(P)) || null;
+}
+const bonusItems = (P) => {
+  const Lg = L();
+  return P.w.map((r, i) => {
+    const p = cardSrc(r[0]) ? r[0] : r[3];
+    return {
+      id: "bn_" + P.id + "_" + i,
+      w: [Lg === "es" ? r[1] : r[0]],
+      cs: r[2],
+      say: Lg === "es" ? r[1] : r[0],
+      pic: stPic(p),
+      p,
+    };
+  });
+};
+function bonusPack(P) {
+  const items = bonusItems(P),
+    top = `<div class="thead">${backBtn('data-act="tomap"')}<div class="tt"><b>⭐ ${esc(P.t)}</b><small>Bonusová slova navíc · ${nSlov(items.length)}</small></div></div>`,
+    root = () => body();
+  view = "bonus";
+  const fin = () => {
+    items.forEach(srSeen);
+    bonusDone()[P.id] = CLOCK.today();
+    const d = dayS();
+    d.bn = (d.bn || 0) + 1;
+    C().coins += 5;
+    save();
+    SND.play("level", 0.45, { fade: 2 });
+    burst();
+    const nx = bonusNext();
+    body().innerHTML =
+      top +
+      `<div class="ccard stdone"><div><b>⭐ ${esc(P.t)} – hotovo! +5 🪙</b><span>Nová slova jsou ve sbírce a v opakování. Do kapitol se nepočítají.</span></div></div>
+<div class="row2" style="margin-top:12px"><button class="btn ghost" data-act="tomap">← Mapa</button>${nx ? `<button class="btn" id="bnNx">⭐ ${esc(nx.t)} →</button>` : ""}</div>`;
+    const n2 = body().querySelector("#bnNx");
+    if (n2) n2.onclick = () => bonusPack(nx);
+  };
+  // kartičky → poznej → spoj → napiš (bez nové gramatiky)
+  drillCards(root(), top, items, () =>
+    drillRecog(
+      root(),
+      top,
+      items,
+      [],
+      () => drillMatch(root(), top, items, () => drillWrite(root(), top, items, fin)),
+      {
+        modes: ["a", "b"],
+      },
+    ),
+  );
+}
+// minihry po porci: jen naučená slova, podle chytrého opakování, malá odměna
+function afterGames() {
+  const ws = fgWords();
+  const g = ws.filter(gPic).length >= 6 ? "pexeso" : ws.length >= 4 ? "listen" : null;
+  if (!g) return A.toast("Na minihry potřebuješ aspoň 6 naučených slov s obrázkem.");
+  const end = () => {
+    C().coins += 3;
+    save();
+    A.toast("🎮 +3 🪙");
+    view = "map";
+    render();
+  };
+  if (g === "pexeso") {
+    PXPOOL = ws
+      .filter(gPic)
+      .slice(0, 8)
+      .map((w) => ({ cs: w.cs, a: w.a, pic: { ...w.pic, en: w.pic.key } }));
+    PXMETA = { onEnd: end };
+    return pexGame(Math.min(8, PXPOOL.length), A.S.pexKid);
+  }
+  gStart(g, null, false, ws.slice(0, 10), end);
+}

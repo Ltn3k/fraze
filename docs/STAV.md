@@ -114,6 +114,12 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 - Kontrola osnovy hlásí 18 vět se slovy, která hráč v daném místě ještě neprobral (většinou záměrné pevné fráze, např. „I want to buy…“ v obchodě).
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
+## Obrázky k bonusovým slovům (Z-133 d) – generuje brainstorm
+
+Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `img/cards/<anglické slovo>.webp`. Do té doby hra ukazuje emoji. Seznam (content/bonus.js):
+
+34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (meloun), peach (broskev), mango (mango), lettuce (salát), spinach (špenát), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), umbrella (deštník), scarf (šála), gloves (rukavice), boots (holínky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály)
+
 ## Tempo hry (Z-132, `node tests/node/pace_sim.js`)
 
 Hráč dělá denně porci 2 nových levelů (nejdřív hlavní budova). Výstup simulace na skutečném obsahu:
@@ -141,6 +147,7 @@ OK
 Pozn.: v simulaci hráč nedělá levely budov (hlavní budova má vždy další level), takže tempo příběhu je nejrychlejší možné. Brainstorm může doladit DAY_NEW (js/day.js) nebo brány v content/story.js.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 4. 12. večer – Z-133 (po porci volba Minihry / Bonusová slova, 7 balíčků v content/bonus.js, max. 2 denně, seznam 34 obrázků pro brainstorm), Z-136 (závěrečná hra dne Malá / Střední / Velká, nová minihra poprvé jako závěrečná, ⭐ Den dokončen na Cestě městem).
 - 4. 12. večer – Z-132 (denní porce 2 nových levelů, den 1 končí mazlíčkem, přes noc stavba / zvíře / pole / ranní hlad mazlíčka krmený opakováním 5 slov, karta konce dne, Cesta městem 🛤️, simulace tempa), Z-137 (nábytek ve scéně jako výřezy bez bílých čtverců), Z-138 (odznak 🎮 na mapě, bublina „Tady jsou hry!“ se „Zahrát si teď“, zlaté tlačítko her s počtem a hvězdami), Z-139 (přepínač levelů 51 px s pruhem teček a mřížkou na klepnutí). Z-133 a Z-136 zatím ne.
 - 4. 12. odpoledne – Z-121, Z-122, Z-124 až Z-128, Z-130, Z-134 (c částečně), Z-135: zadání nikdy šedé (.qtext, .pokyn) a test čitelnosti na 93 obrazovkách i v každém průchodu, slovo pod reproduktorem ve startovních slovech, Rodina 7 slov, titulky a scény na telefonu, čísla v domě, mapa na monitoru, obsah (mince místo eur, boys/girls, Here are nine dolphins, mueble de cocina), bez úpadku za nepřítomnost; struktura kódu: content/story.js + js/progress.js, jedny hodiny js/clock.js (dev ☀️ další den), budovy a zoo rozdělené do souborů, simulace ekonomiky na skutečném kódu. Z-132, Z-133 a Z-136 (denní porce) zatím nezačaté – další kolo.
 - 4. 12. dopoledne – Z-106 c, Z-118 (vráceno), Z-123, Z-129: okno kapitoly 1 až při jejím otevření, prohlídka jako data (content/tour.js) s bublinami až u věcí, které se objeví, bublina u postavy se vyhýbá mincím do strany, postava jde klepnout (sloupec ikon chytal klepnutí, plocha 88×88), španělské „Uno → muchos“ bez číslovek a barev a až po kapitole 3.

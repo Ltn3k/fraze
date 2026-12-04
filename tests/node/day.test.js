@@ -65,3 +65,51 @@ test("přes noc: stavba, zvíře, pole; mazlíček ráno hladový, nikdy smutný
   assert.equal(G.bReady("zoo"), true);
   assert.equal(G.petHungry(), true, "další ráno zase hlad");
 });
+
+test("Z-136 závěrečná hra: nová hra poprvé, jinak hlavně pexeso; slova jen naučená, dnešní napřed", () => {
+  const G = fresh({
+    ch: 6,
+    lv: 30,
+    quiz: { living: true, living2: true, zoo: true, farm: true },
+    pet: { kind: "cat", name: "Micka" },
+  });
+  Object.keys(G.GB).forEach((b) => {
+    try {
+      G.gWords(b)
+        .slice(0, 8)
+        .forEach((w) => G.SR.res(w.cs, w.a, true, w.emo));
+    } catch (e) {}
+  });
+  const ws = G.fgWords();
+  assert.ok(ws.length >= 6);
+  const db = G.SR.db();
+  assert.ok(
+    ws.every((w) => db[G.SR.key(w.a[0])]),
+    "nic neprobraného",
+  );
+  assert.ok(ws[0]._t, "dnešní slova napřed");
+  const g1 = G.fgGame(ws);
+  assert.equal(g1.isNew, true);
+  G.A.S.gPlayed = { pexeso: 1, catch: 1, listen: 1, spell: 1 };
+  const g2 = G.fgGame(ws);
+  assert.ok(!g2.isNew && ["pexeso", "catch", "listen", "spell"].includes(g2.id));
+  assert.deepEqual(JSON.parse(JSON.stringify(G.FG.map((s) => s.n))), [6, 10, 15]);
+});
+
+test("Z-133 bonusová slova: jen otevřená témata, max. 2 balíčky denně, pak v minihrách", () => {
+  const G = fresh({ ch: 3, lv: 13, pet: { kind: "cat", name: "Micka" }, slots: {}, quiz: {} });
+  const P = G.bonusNext();
+  assert.equal(P.b, "house", "bez budov jen dům");
+  assert.ok(G.BONUSW.every((x) => x.w.length === 5));
+  G.bonusItems(P).forEach(G.srSeen);
+  G.bonusDone()[P.id] = G.CLOCK.today();
+  G.dayS().bn = 1;
+  assert.ok(
+    G.fgWords().some((w) => w.a[0] === "shelf"),
+    "naučené bonusové slovo je v minihrách",
+  );
+  G.dayS().bn = 2;
+  assert.equal(G.bonusNext(), null, "dnes už 2 balíčky");
+  G.CLOCK.skip(1);
+  assert.ok(G.bonusNext(), "zítra další");
+});
