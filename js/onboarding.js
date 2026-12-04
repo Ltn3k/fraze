@@ -197,7 +197,7 @@ function onbPointer() {
   const tip = document.createElement("button");
   tip.className = "onbtip" + (s.long ? " long" : "");
   tip.dataset.act = act;
-  tip.innerHTML = `<i>👆</i><span>${s.txt}</span>`;
+  tip.innerHTML = `<i>✨</i><span>${s.txt}</span>`;
   host.appendChild(tip);
   const target = () =>
     o === 1

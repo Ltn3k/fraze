@@ -14,7 +14,7 @@ document.addEventListener("click", (e) => {
   ) {
     A.toast(
       ONB() === 1
-        ? "👆 Nejdřív hlavní budova – ostatní se otevře postupně."
+        ? "🏛️ Nejdřív hlavní budova – ostatní se otevře postupně."
         : "🙋 Pokračuj v kapitole 1, nebo klepni na sebe – na svou postavu.",
     );
     return;
