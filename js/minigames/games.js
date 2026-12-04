@@ -24,7 +24,6 @@ const GAMES = [
     pic: 1,
     only: ["market", "farm"],
   },
-  { id: "sort", e: "🗂️", cs: "Kam to patří?", en: "Where does it go?", need: 6, pic: 1 },
   { id: "clock", e: "🕒", cs: "Nastav hodiny", en: "Set the clock", need: 1, only: ["house"] },
 ];
 let GM = null;
@@ -164,16 +163,6 @@ function gAvail(bid, dev) {
         bid === "house"
           ? ws.filter((w) => w.room != null && w.ax != null).length
           : ws.filter((w) => w.ax != null && /^(el|la|los|las) /i.test(String(w.es || ""))).length;
-    if (g.id === "sort") {
-      const gr = {};
-      pics
-        .filter((w) => !w.pic.color)
-        .forEach((w) => {
-          const k = JSON.stringify(w.grp);
-          gr[k] = (gr[k] || 0) + 1;
-        });
-      n = Object.values(gr).filter((x) => x >= 3).length >= 2 ? pics.length : 0;
-    }
     return { ...g, n, ok: n >= g.need };
   });
 }
@@ -256,19 +245,6 @@ function gStart(id, bid, dev, wsX, onEnd) {
     GM.pool = ws.filter(gPic);
     GM.score = 0;
     GM.end = CLOCK.now() + (wsX ? 30000 : 60000);
-  }
-  if (id === "sort") {
-    const pics = ws.filter((w) => gPic(w) && !w.pic.color),
-      gr = {};
-    pics.forEach((w) => {
-      const k = JSON.stringify(w.grp);
-      (gr[k] = gr[k] || []).push(w);
-    });
-    const gs = shuffle(Object.values(gr).filter((x) => x.length >= 3)).slice(0, 2);
-    GM.groups = gs.map((x) => x[0].grp);
-    const all = gs.flatMap((x, gi) => pick(5, x).map((w) => ({ w, g: gi }))),
-      keep = new Set(noConf(all.map((o) => o.w)));
-    GM.items = shuffle(all.filter((o) => keep.has(o.w))).slice(0, 10);
   }
   GM.k = 0;
   view = "game";

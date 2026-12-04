@@ -1,4 +1,4 @@
-// Minihry: poslouchej a ukaž, poskládej slovo, najdi, kam to patří (vykreslení hry).
+// Minihry: poslouchej a ukaž, poskládej slovo, najdi (vykreslení hry). „Kam to patří?“ odstraněno 5. 12.
 
 function renderGame() {
   if (!GM) {
@@ -167,64 +167,6 @@ function renderGame() {
         );
       }
     };
-    return;
-  }
-  if (GM.id === "sort") {
-    const it = GM.items[GM.k];
-    if (!it)
-      return gEnd(
-        GM.err <= 1 ? 3 : GM.err <= 3 ? 2 : 1,
-        `${GM.items.length} obrázků, ${GM.err} omylů`,
-      );
-    let miss = false;
-    body().innerHTML = `${head}<div class="gq"><b>${bi({ en: "Where does it go?", es: "¿Dónde va?", cs: "Kam to patří?" })}</b><span class="wk">${GM.k + 1}/${GM.items.length}</span></div>
-<div class="sortc" id="scard">${picHTML(it.w.pic, "gimg")}<b>${esc(it.w.label)}</b><small>${esc(it.w.cs)}</small></div>
-<div class="bins">${GM.groups.map((g, i) => `<button class="bin" data-b="${i}"><b>${esc(g[Lg] || g.en)}</b><small>${esc(g.cs)}</small></button>`).join("")}</div><p class="pokyn" style="text-align:center">Klepni na správnou skupinu (nebo obrázek přetáhni).</p>`;
-    A.say && A.say(it.w.label);
-    const choose = (i) => {
-      const b = body().querySelector(`[data-b="${i}"]`);
-      if (i === it.g) {
-        b.classList.add("ok");
-        gRes(it.w, !miss, b);
-        setTimeout(() => {
-          GM.k++;
-          renderGame();
-        }, 450);
-      } else {
-        if (!miss) {
-          GM.err++;
-          miss = true;
-        }
-        b.classList.remove("no");
-        void b.offsetWidth;
-        b.classList.add("no");
-      }
-    };
-    body()
-      .querySelectorAll("[data-b]")
-      .forEach((b) => (b.onclick = () => choose(+b.dataset.b)));
-    const card = body().querySelector("#scard");
-    card.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      const g = card.cloneNode(true);
-      g.classList.add("drag");
-      document.body.appendChild(g);
-      const mv = (ev) => {
-        g.style.left = ev.clientX + "px";
-        g.style.top = ev.clientY + "px";
-      };
-      mv(e);
-      const up = (ev) => {
-        document.removeEventListener("pointermove", mv);
-        document.removeEventListener("pointerup", up);
-        g.remove();
-        const el = document.elementFromPoint(ev.clientX, ev.clientY),
-          b = el && el.closest("[data-b]");
-        if (b) choose(+b.dataset.b);
-      };
-      document.addEventListener("pointermove", mv);
-      document.addEventListener("pointerup", up);
-    });
     return;
   }
   if (GM.id === "catch") return catchGame(head);
