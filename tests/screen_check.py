@@ -74,6 +74,13 @@ async def main():
                 )
                 good = r[0] == r[1] and (v not in INNER0 or r[2] <= 1)
                 ok(good, f"[{dev}] {v}: stránka {r[0]} / okno {r[1]}" + (f", obsah přetéká o {r[2]} px" if r[2] > 1 else ""))
+                # Z-124 a: titulek obrazovky není useknutý; scéna budovy přes celou šířku
+                cut = await pg.evaluate("""()=>{const b=document.querySelector('#cityBody .thead .tt b');if(!b)return '';
+                  return b.scrollWidth>b.clientWidth+1?b.textContent:''}""")
+                ok(not cut, f"[{dev}] {v}: titulek celý{' – useknutý „' + cut + '“' if cut else ''}")
+                sw = await pg.evaluate("()=>{const s=document.querySelector('#cityBody .bscene');if(!s)return innerWidth;const i=s.querySelector('.bldhead,.fsvg')||s;return Math.round(Math.max(s.getBoundingClientRect().width,i.getBoundingClientRect().width))}")
+                vw = await pg.evaluate("()=>innerWidth")
+                ok(sw >= vw - 1, f"[{dev}] {v}: scéna {sw} / {vw} px")
             # Z-111 zamčená budova vpravo dole
             await pg.evaluate("()=>{C().slots={};C().ch=1;save();CityDebug.go('map')}")
             await pg.wait_for_timeout(800)

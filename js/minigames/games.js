@@ -177,7 +177,7 @@ function gamesMenu(bid, dev = false) {
   const list = gAvail(bid, dev),
     rec = A.S.gRec || {};
   openModal(
-    `<h2>🎮 ${bi({ en: "Games", es: "Juegos", cs: "Hry" })} <small>${esc(GB[bid].e + " " + GB[bid].cs)}</small></h2><p class="small">Krátké hry se slovy, která už z této budovy znáš. Nedávají mince, ale počítají se do úkolu dne a do opakování.</p>
+    `<h2>🎮 ${bi({ en: "Games", es: "Juegos", cs: "Hry" })} <small>${esc(GB[bid].e + " " + GB[bid].cs)}</small></h2><p class="pokyn">Krátké hry se slovy, která už z této budovy znáš. Nedávají mince, ale počítají se do úkolu dne a do opakování.</p>
  <div class="glist">${list
    .map((g) => {
      const r = rec[g.id + ":" + bid];
@@ -197,7 +197,7 @@ function gamesMenu(bid, dev = false) {
 }
 function gStart(id, bid, dev, wsX, onEnd) {
   const ws = wsX || gWords(bid, dev);
-  GM = { id, bid, dev, t0: Date.now(), err: 0, ok: 0, onEnd };
+  GM = { id, bid, dev, t0: CLOCK.now(), err: 0, ok: 0, onEnd };
   if (id === "pexeso") {
     const pool = ws
       .filter(gPic)
@@ -231,7 +231,7 @@ function gStart(id, bid, dev, wsX, onEnd) {
   if (id === "catch") {
     GM.pool = ws.filter(gPic);
     GM.score = 0;
-    GM.end = Date.now() + (wsX ? 30000 : 60000);
+    GM.end = CLOCK.now() + (wsX ? 30000 : 60000);
   }
   if (id === "sort") {
     const pics = ws.filter((w) => gPic(w) && !w.pic.color),
@@ -282,7 +282,7 @@ function gEnd(stars, detail, score) {
   }
   const g = GAMES.find((x) => x.id === GM.id),
     key = GM.id + ":" + GM.bid,
-    secs = Math.round((Date.now() - GM.t0) / 1000),
+    secs = Math.round((CLOCK.now() - GM.t0) / 1000),
     rec = A.S.gRec || (A.S.gRec = {}),
     old = rec[key];
   let best = false;

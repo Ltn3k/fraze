@@ -41,14 +41,19 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `content/sounds.js` | zvuky rozhraní, zvířata se zvukem, náhrady |
 | `content/starter.js` | startovní slova (STARTER), čísla (NUMS), pomocná slova kapitol (CHW) |
 | `content/main.js` | starší levely hlavní budovy (OLD) |
-| `content/buildings.js` | levely domu, postavy, mazlíčka a trhu (TOPIC), brány (TGATE), obchod (SHOPB, CATS, FURN), trh, parcely, odměny kapitol (UNLOCK) |
-| `content/zoo.js` | levely zoo, výběhy, zvířata a karty (ZA_T, ZW, FACT, FA) |
+| `content/story.js` | příběh a brány: milníky (mazlíček, zoo, trh, farma, obchod, kavárna) a po které kapitole se otevřou (Z-134) |
+| `content/tour.js` | prohlídka prostředí a bubliny seznámení jako data (Z-118) |
+| `content/buildings.js` | společné zkratky pro levely budov (T3, SX, ZT…), brány levelů (TGATE), obchod (SHOPB, CATS, FURN), parcely, odměny kapitol (UNLOCK) |
+| `content/buildings/<budova>.js` | levely jedné budovy: living (dům), body (já), pet (mazlíček), market (trh) |
+| `content/zoo/levels.js`, `content/zoo/animals.js` | levely zoo; výběhy, zvířata a karty (ZA_T, ZW, FACT, FA) |
 | `content/farm.js` | plodiny (CROP_T), levely farmy |
 
 **Hra (`js/`), v pořadí načítání:**
 
 | Soubor | Řádků | Co v něm je |
 |---|---|---|
+| `js/clock.js` | 25 | Jedny hodiny hry (CLOCK.now, CLOCK.today), v dev režimu posun na další den (Z-134). |
+| `js/progress.js` | 15 | Brány z content/story.js: PROG.gate, PROG.open, PROG.next (Z-134). |
 | `js/core.js` | 87 | Jádro hry: zkratky (A = APP, $, esc), jazyk, pomocné funkce, texty rozhraní (UI), stav obrazovky (view, LS). |
 | `js/state.js` | 213 | Stav hry: hráč (P), stav města pro jazyk (C), doplnění poškozeného stavu (normalizeState), migrace v2–v9, uložení, nový začátek. |
 | `js/pics.js` | 124 | Obrázky slov: slovo → img/cards (cardSrc), emoji → slovo, jednoznačný obrázek (picFor), barvy. |
@@ -109,6 +114,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 4. 12. odpoledne – Z-121, Z-122, Z-124 až Z-128, Z-130, Z-134 (c částečně), Z-135: zadání nikdy šedé (.qtext, .pokyn) a test čitelnosti na 93 obrazovkách i v každém průchodu, slovo pod reproduktorem ve startovních slovech, Rodina 7 slov, titulky a scény na telefonu, čísla v domě, mapa na monitoru, obsah (mince místo eur, boys/girls, Here are nine dolphins, mueble de cocina), bez úpadku za nepřítomnost; struktura kódu: content/story.js + js/progress.js, jedny hodiny js/clock.js (dev ☀️ další den), budovy a zoo rozdělené do souborů, simulace ekonomiky na skutečném kódu. Z-132, Z-133 a Z-136 (denní porce) zatím nezačaté – další kolo.
 - 4. 12. dopoledne – Z-106 c, Z-118 (vráceno), Z-123, Z-129: okno kapitoly 1 až při jejím otevření, prohlídka jako data (content/tour.js) s bublinami až u věcí, které se objeví, bublina u postavy se vyhýbá mincím do strany, postava jde klepnout (sloupec ikon chytal klepnutí, plocha 88×88), španělské „Uno → muchos“ bez číslovek a barev a až po kapitole 3.
 - 3. 12. odpoledne – Z-115 až Z-120: nový začátek hry (startovní slova → prohlídka prostředí s „Rozumím“ → kapitola 1 → po 1. levelu se objeví postava → konec kap. 1 mazlíček), postava na mapě až od svého představení, startovní slova jen pro kap. 1 + „Ve hře“, minihry jen ze slov hotových levelů, level Členy přesunut do kap. 3 (kap. 1 bez teorie členů), barvy s puntíkem, větší čísla v pexesu, level domu se ukládá hned, SND.correct jako jedno místo pro „správně“ zvuk.
 - 3. 12. dopoledne – Z-114: nové obrázky rodiny zapojené, startovní „Rodina“ jen máma, táta, miminko; lidé a rodina nikdy v jedné lekci; zaměnitelné obrázky (CONFUSE) nikdy v jedné otázce ani hře; test tests/node/confuse.test.js.

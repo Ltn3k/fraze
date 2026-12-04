@@ -1,7 +1,7 @@
 // Chytré opakování (Z-41): krabičky 0–5, příští opakování za 1/2/4/8/16 dní, slabá slova, výběr slov.
 
 const DAYMS = 864e5,
-  dayStart = (d = new Date()) => {
+  dayStart = (d = CLOCK.date()) => {
     const x = new Date(d);
     x.setHours(0, 0, 0, 0);
     return x.getTime();
@@ -28,7 +28,7 @@ const SR = {
     const db = SR.db(),
       k = SR.key(answers[0]);
     if (!k) return;
-    const now = Date.now(),
+    const now = CLOCK.now(),
       w = db[k] || (db[k] = { cs, a: answers.slice(0, 4), b: 0, d: now, e: 0, wk: 0, s: 0, n: 0 });
     if (pic && !w.p) w.p = pic;
     w.n++;
@@ -55,7 +55,7 @@ const SR = {
     }
     save();
   },
-  isDue: (w) => w.wk || w.d <= Date.now(),
+  isDue: (w) => w.wk || w.d <= CLOCK.now(),
   dueList() {
     return Object.entries(SR.db())
       .filter(([, w]) => SR.isDue(w))
@@ -67,7 +67,7 @@ const SR = {
     const items = (pool || Object.values(db)).map((x) => {
       const a = Array.isArray(x.a) ? x.a : [x.a];
       const w = db[SR.key(a[0])];
-      const r = !w ? 2 : w.wk ? 0 : w.d <= Date.now() ? 1 : 3;
+      const r = !w ? 2 : w.wk ? 0 : w.d <= CLOCK.now() ? 1 : 3;
       return { x, r, d: w ? w.d : 0, z: Math.random() };
     });
     items.sort((p, q) => p.r - q.r || (p.r === 1 ? p.d - q.d : 0) || p.z - q.z);

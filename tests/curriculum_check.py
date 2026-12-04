@@ -172,6 +172,9 @@ def plural_issues(D):
                     if " " not in w: esn.add(w)
     esmap = {es_plural(n)[0]: (n, es_plural(n)[1]) for n in esn}
     esmap = {k: v for k, v in esmap.items() if k not in esn}
+    # Z-123 barvy (naranja, rosa…) jsou ve větách přídavná jména, ne množné číslo podstatného jména
+    for k in ("naranjas", "rosas", "marrones", "verdes", "azules", "rojos", "rojas", "negros", "negras", "blancos", "blancas"):
+        esmap.pop(k, None)
     before = lambda ch, li=99: ch < PL_CH or (ch == PL_CH and li < PL_LI)
     # hlavní budova před kap. 3 L3
     for l in D["main"]:
@@ -372,7 +375,7 @@ def main():
     # žádné barvy (učí se na trhu) ani čísla (v domě)
     COLORS = {"red", "blue", "green", "yellow", "white", "black", "orange", "pink", "brown", "grey", "gray", "purple"}
     NUMS_W = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}
-    EXTRA = {"hello", "bye", "yes", "no", "please", "thank you", "mum", "dad", "baby", "coin", "star", "level", "chapter", "chest", "task"}
+    EXTRA = {"hello", "bye", "yes", "no", "please", "thank you", "mum", "dad", "baby", "brother", "sister", "grandma", "grandpa", "coin", "star", "level", "chapter", "chest", "task"}
     ch1_words = set()
     for l in main_by_ch.get(1, []):
         for it in l["items"]:

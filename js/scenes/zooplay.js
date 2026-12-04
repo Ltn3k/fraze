@@ -34,7 +34,7 @@ function zooScene() {
       return `<g class="tap" data-encl="${i}" transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
     })
     .join("");
-  return `<div class="farmscene"><svg viewBox="0 0 ${P_.w} ${P_.h}" class="fsvg"><image href="${P_.img}?v=11300800" width="${P_.w}" height="${P_.h}"/>${g}</svg></div>`;
+  return `<div class="farmscene"><svg viewBox="0 0 ${P_.w} ${P_.h}" class="fsvg" preserveAspectRatio="xMidYMid slice"><image href="${P_.img}?v=11300800" width="${P_.w}" height="${P_.h}"/>${g}</svg></div>`;
 }
 function enclTap(i) {
   const Lg = L(),
@@ -79,7 +79,7 @@ function buyAnimal(id) {
   const ask = () =>
     askWord({
       title: `${cpic(a.en1, a.e, "hico")} ${Lg === "es" ? "Comprar" : "Buy"}`,
-      top: `<p class="small">Napiš název zvířete ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,
+      top: `<p class="pokyn">Napiš název zvířete ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,
       cs: a.cs,
       answers: [a[Lg + "1"], a[Lg]],
       onOk: () => {
@@ -88,7 +88,7 @@ function buyAnimal(id) {
         if (free) z.free--;
         z.own[id] = 1;
         z.seen[id] = 1;
-        (z.bought || (z.bought = {}))[id] = Date.now();
+        (z.bought || (z.bought = {}))[id] = CLOCK.now();
         save();
         closeModal();
         render();
@@ -126,8 +126,8 @@ function showCard(id) {
     tag = n >= 6 && f[5] ? rows[5].tag : null;
   openModal(
     `<div class="zcard2">${cpic(a.en1, a.e, "zbig")}<div class="zname"><b>${esc(a[Lg + "1"])}</b><small>${esc(a.cs)}${tag ? ` · <span class="ztag">${esc(tag[Lg])} · ${esc(tag.cs)}</span>` : ""}</small>${cardDone(a) ? `<span class="zbd">📋</span>` : ""}</div>
- ${done.length ? `<p class="zdesc">${done.map((r) => esc(r[Lg])).join(" ")}</p><p class="zdesc cs">${done.map((r) => esc(r.cs)).join(" ")}</p>` : `<p class="small">Karta je zatím prázdná – doplň první větu.</p>`}
- ${next >= 0 ? `<button class="btn wide gbtn" data-fill="${next}">${uic("edit")} Doplnit novou větu</button>` : cardDone(a) ? `<p class="small">📋 Karta je hotová${a.farm ? "" : " – +10 % návštěvníků tohoto zvířete"}.</p>` : `<p class="small">Další věta přibude po další kapitole v hlavní budově.</p>`}
+ ${done.length ? `<p class="zdesc">${done.map((r) => esc(r[Lg])).join(" ")}</p><p class="zdesc cs">${done.map((r) => esc(r.cs)).join(" ")}</p>` : `<p class="pokyn">Karta je zatím prázdná – doplň první větu.</p>`}
+ ${next >= 0 ? `<button class="btn wide gbtn" data-fill="${next}">${uic("edit")} Doplnit novou větu</button>` : cardDone(a) ? `<p class="pokyn">📋 Karta je hotová${a.farm ? "" : " – +10 % návštěvníků tohoto zvířete"}.</p>` : `<p class="small">Další věta přibude po další kapitole v hlavní budově.</p>`}
  <button class="btn ghost wide" data-close>Zavřít</button></div>`,
     (b) => {
       b.querySelectorAll("[data-fill]").forEach(
@@ -169,7 +169,7 @@ function fillRow(id, i) {
       ),
       opts = shuffle([ans[0], ...shuffle(pool).slice(0, 2)]);
     return openModal(
-      `<h2>${cpic(a.en1, a.e, "hico")} ${uic("edit")} Doplň chybějící slovo</h2><p class="zq"><b>${blankIn(r[Lg], ans[0])}</b></p><p class="small">${markIn(r.cs, r.b.cs)}</p><div class="sowlist">${opts.map((o) => `<button class="sowb" data-o="${esc(o)}"><b>${esc(o)}</b></button>`).join("")}</div>`,
+      `<h2>${cpic(a.en1, a.e, "hico")} ${uic("edit")} Doplň chybějící slovo</h2><p class="zq"><b>${blankIn(r[Lg], ans[0])}</b></p><p class="qtext">${markIn(r.cs, r.b.cs)}</p><div class="sowlist">${opts.map((o) => `<button class="sowb" data-o="${esc(o)}"><b>${esc(o)}</b></button>`).join("")}</div>`,
       (b) => {
         let miss = false;
         b.querySelectorAll("[data-o]").forEach(
@@ -191,7 +191,7 @@ function fillRow(id, i) {
   }
   askWord({
     title: `${cpic(a.en1, a.e, "hico")} ${uic("edit")} Doplň chybějící slovo`,
-    top: `<p class="zq"><b>${blankIn(r[Lg], ans[0])}</b></p><p class="small">${markIn(r.cs, r.b.cs)}</p>`,
+    top: `<p class="zq"><b>${blankIn(r[Lg], ans[0])}</b></p><p class="qtext">${markIn(r.cs, r.b.cs)}</p>`,
     cs: r.b.cs,
     answers: ans,
     onOk: done,

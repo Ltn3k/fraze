@@ -38,7 +38,7 @@ jobs:
       - name: Osnova (curriculum_check)
         run: python3 tests/curriculum_check.py
       - name: Ekonomika (econ_sim)
-        run: python3 tests/econ_sim.py
+        run: node tests/node/econ_sim.js
       - name: Prohlížeč pro testy
         run: |
           pip install playwright pillow
@@ -51,6 +51,8 @@ jobs:
         run: python3 tests/typing_check.py
       - name: Obrazovka bez posouvání a klepání prstem (screen_check)
         run: python3 tests/screen_check.py
+      - name: Čitelnost textu (Z-128)
+        run: python3 tests/contrast_check.py
       - name: Výsledky
         if: always()
         uses: actions/upload-artifact@v4

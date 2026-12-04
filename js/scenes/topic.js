@@ -37,8 +37,11 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         `<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".5"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.4 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>`,
     )
     .join("");
+  // Z-124 b: štítky blízko pod sebou (čísla 1–10) = jednořádkové, ať se nepřekrývají
+  const ly = targets.map((t) => t.ly).sort((a, b) => a - b),
+    dense = ly.length > 4 && Math.min(...ly.slice(1).map((v, i) => v - ly[i]).filter((d) => d > 0)) < h * 0.11;
   const scene = (ghost, frame, noLines) =>
-    `<div class="scene" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
+    `<div class="scene${dense ? " dense" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
       .map((t, i) => {
         const f = frame(t, i);
         return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
@@ -155,7 +158,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         bar() +
         `<div class="whereq"><button class="ib" id="wsay" aria-label="Přehrát">🔊</button><div><b>${ask(t)}</b><small>Kde ${/^(oči|uši|ruce|nohy|prsty|tlapky|boty|kraťasy|brýle|vlasy)$/.test(t.cs) ? "jsou" : "je"} ${esc(t.cs)}? Klepni na obrázek.</small></div><span class="wk">${k + 1}/${targets.length}</span>${IMG() ? devAreaBtn() : ""}</div>` +
         scene(false, () => ["hide", ""], true) +
-        `<p class="small" style="text-align:center">Klepni přímo na místo v obrázku.</p>`;
+        `<p class="pokyn" style="text-align:center">Klepni přímo na místo v obrázku.</p>`;
       A.say &&
         A.say(
           Lg === "es"
@@ -242,7 +245,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
       (pls.length
         ? `<div class="plbox"><b>👥 ${bi({ en: "One → many", es: "Uno → muchos", cs: "Jeden → víc" })}</b>${pls.map((e) => `<button class="plp" data-pl="${esc(e.pl)}"><b>${esc(e.sg)} → ${esc(e.pl)}</b><small>${esc(e.cs)}${e.csP ? ` → ${esc(e.csP)}` : ""}</small></button>`).join("")}<p class="small">${Lg === "es" ? "Víc věcí: -s, po souhlásce -es, z → ces (pez → peces)." : "Víc věcí: -s; po s, x, ch, sh -es (fox → foxes); souhláska + y → -ies (fly → flies); fish, sheep, deer se nemění."}</p></div>`
         : "") +
-      `<p class="small" style="text-align:center">${done ? `Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).` : "Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done ? btn("gP", "ghost", `🙈 ${ui("practice")}`) : btn("gN", "", `${ui("next")} →`)}</div>`;
+      `<p class="pokyn" style="text-align:center">${done ? `Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).` : "Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done ? btn("gP", "ghost", `🙈 ${ui("practice")}`) : btn("gN", "", `${ui("next")} →`)}</div>`;
     el.querySelectorAll(".frame").forEach(
       (f) => (f.onclick = () => A.say(targets[+f.dataset.i].label)),
     );
@@ -302,7 +305,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         .map((i) => `<button class="chipl" data-i="${i}">${esc(targets[i].label)}</button>`)
         .join(
           "",
-        )}</div><p class="small" style="text-align:center">Přetáhni štítek na správné místo (nebo klepni na štítek a pak na rámeček).</p>`;
+        )}</div><p class="pokyn" style="text-align:center">Přetáhni štítek na správné místo (nebo klepni na štítek a pak na rámeček).</p>`;
     const attempt = (i, fr, ch) => {
       sel = null;
       el.querySelectorAll(".chipl").forEach((x) => x.classList.remove("sel"));
@@ -532,7 +535,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     el.innerHTML =
       bar() +
       scene(false, (t) => ["ok", lab(t)]) +
-      `<p class="small" style="text-align:center;margin-top:10px">${bi({ en: "Now write the whole sentence. Each one 2× correct.", es: "Ahora escribe la frase entera. Cada una 2× bien.", cs: "Teď napiš celou větu. Každou 2× správně." })}</p><div id="sl"></div>`;
+      `<p class="pokyn" style="text-align:center;margin-top:10px">${bi({ en: "Now write the whole sentence. Each one 2× correct.", es: "Ahora escribe la frase entera. Cada una 2× bien.", cs: "Teď napiš celou větu. Každou 2× správně." })}</p><div id="sl"></div>`;
     const list = el.querySelector("#sl"),
       cards = [];
     shuffle(sents.slice()).forEach((it) => {
@@ -685,7 +688,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         ans = typeof it.a[Lg] === "function" ? it.a[Lg](ctx()) : it.a[Lg];
       const t = it.ti != null ? targets[it.ti] : null;
       el.innerHTML = `<div class="scene" style="aspect-ratio:${w}/${h}"><svg viewBox="${vb.join(" ")}">${svg(false)}${t ? `<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".6"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.6 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>` : ""}</svg>${t ? `<div class="frame cur" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">?</div>` : ""}</div>
-  <div class="wbox">${t ? ktask(t) : ""}<p class="small">${bi({ en: "Answer the question.", es: "Responde a la pregunta.", cs: "Odpověz na otázku." })} · ${k + 1}/${order.length} · <span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < st(it.id).c ? "on" : ""}"></i>`).join("")}</span></p>
+  <div class="wbox">${t ? ktask(t) : ""}<p class="pokyn">${bi({ en: "Answer the question.", es: "Responde a la pregunta.", cs: "Odpověz na otázku." })} · ${k + 1}/${order.length} · <span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < st(it.id).c ? "on" : ""}"></i>`).join("")}</span></p>
    <p class="qq">${esc(q[Lg])} <button class="say" id="qSay" aria-label="Play">${A.SPK}</button></p><p class="small" id="qcs"><a href="#" id="qShow">💡 Co to znamená?</a></p>
    <textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p>${btn("qOk", "wide", ui("ok"))}</div>`;
       const inp = el.querySelector(".ain"),

@@ -17,3 +17,23 @@ Chaty spolu přímo mluvit neumí. Spojuje je tahle složka `docs/` v repozitá�
 
 ## Stavy úkolů
 `NOVÉ` → `HOTOVO` (vývoj) → `OVĚŘENO` / `VRÁCENO` (po beta testu, potvrdí brainstorm). `ODLOŽENO` = nápad na později.
+
+## Struktura kódu (Z-134)
+
+Bez sestavování: `index.html` načte soubory v pořadí `LOAD([...])`, všechny sdílí globální rozsah.
+
+| Kde | Co tam je |
+|---|---|
+| `content/story.js` | **příběh a brány**: milníky (mazlíček, zoo, trh, farma, obchod, kavárna) – po které kapitole se otevřou, co se dokončí „přes noc“ |
+| `js/progress.js` | `PROG.gate(id)`, `PROG.open(id)`, `PROG.next()` – jediné místo, které odpovídá „je X otevřené?“ |
+| `js/clock.js` | `CLOCK.now()`, `CLOCK.today()` – jedny hodiny hry; v dev režimu ☀️ = posun na další den |
+| `content/tour.js` | prohlídka a bubliny seznámení (id, cíl, kdy se ukáže, text); přehrává je `js/onboarding.js` |
+| `content/buildings.js` | společné zkratky pro zápis levelů budov (T3, SX, ZT…), brány levelů `TGATE`, nábytek |
+| `content/buildings/<budova>.js` | levely jedné budovy: `living` (dům), `body` (já), `pet`, `market` |
+| `content/zoo/levels.js`, `content/zoo/animals.js` | levely zoo; zvířata, výběhy a karty |
+| `content/farm.js`, `content/starter.js`, `curriculum.js` | farma, startovní slova, hlavní budova (kapitoly) |
+
+**Přidat budovu:** milník do `content/story.js` (kind `build`, kapitola), levely do `content/buildings/<id>.js` (`TOPIC.<id> = [...]`, brány do `TGATE.<id>`), soubor do `LOAD` v `index.html`.
+**Přidat milník:** řádek do `STORY`; kód se ptá jen přes `PROG.open("<id>")`.
+**Přidat bublinu seznámení:** řádek do `TOUR` (`at: "start" | "map" | "lesson"`, `sel` = cíl, `t` = text); ukáže se sama, až cíl poprvé uvidí.
+**Čas:** nikdy `Date.now()` přímo, vždy `CLOCK.now()` (kvůli „přes noc“ a dev posunu dní).

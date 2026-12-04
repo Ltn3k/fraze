@@ -38,7 +38,7 @@ function testInfo() {
           .forEach((x) => x.addEventListener("click", () => closeModal())),
     );
   openModal(
-    `<h2>${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Test kapitoly ${ch}` })}</h2><p>${esc(CHS[ch - 1].t.cs)}: ${((R) => (R && R.ch === ch && R.left.length ? `máš už ${R.ok} z ${R.N} správně, zbývají jen ${R.left.length} – ty, ve kterých se to minule spletlo.` : `${testCount(ch)} otázek, nejdřív výběr, pak psaní. Na postup potřebuješ ${Math.round(g.pass * 100)} %.`))(C().tret)}</p><p class="small">V testu není nápověda a každá odpověď se píše jen jednou, rovnou přesně${L() === "es" ? " (i s diakritikou)" : ""}. Když to nevyjde, ukážu ti chyby a můžeš to zkusit znovu.</p><button class="btn wide" id="tgo">${bi(C().tret && C().tret.ch === ch ? { en: "Continue", es: "Continuar", cs: "Pokračovat" } : { en: "Start the test", es: "Empezar", cs: "Začít test" })}</button>`,
+    `<h2>${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Test kapitoly ${ch}` })}</h2><p>${esc(CHS[ch - 1].t.cs)}: ${((R) => (R && R.ch === ch && R.left.length ? `máš už ${R.ok} z ${R.N} správně, zbývají jen ${R.left.length} – ty, ve kterých se to minule spletlo.` : `${testCount(ch)} otázek, nejdřív výběr, pak psaní. Na postup potřebuješ ${Math.round(g.pass * 100)} %.`))(C().tret)}</p><p class="pokyn">V testu není nápověda a každá odpověď se píše jen jednou, rovnou přesně${L() === "es" ? " (i s diakritikou)" : ""}. Když to nevyjde, ukážu ti chyby a můžeš to zkusit znovu.</p><button class="btn wide" id="tgo">${bi(C().tret && C().tret.ch === ch ? { en: "Continue", es: "Continuar", cs: "Pokračovat" } : { en: "Start the test", es: "Empezar", cs: "Začít test" })}</button>`,
     (b) =>
       (b.querySelector("#tgo").onclick = () => {
         closeModal();
@@ -134,7 +134,7 @@ function renderTest() {
   if (q.learn && !q.seen) {
     body().innerHTML =
       head +
-      `<div class="ccard tq tlearn"><p class="small">Tohle slovo ti zatím nejde – podívej se na něj ještě jednou.</p><div class="tlc">${it.pic ? `<span class="cpic">${pic(it.pic, tx(it, "en")[0], tx(it, "cs"))}</span>` : ""}<b class="tlw">${esc(ans[0])}</b><span>${esc(tx(it, "cs"))}</span><button class="say" id="tsay" aria-label="Přehrát">${A.SPK}</button></div><button class="btn wide" id="tlgo">${bi({ en: "Got it – ask me", es: "Entendido – pregúntame", cs: "Rozumím – zeptej se mě" })}</button></div>`;
+      `<div class="ccard tq tlearn"><p class="pokyn">Tohle slovo ti zatím nejde – podívej se na něj ještě jednou.</p><div class="tlc">${it.pic ? `<span class="cpic">${pic(it.pic, tx(it, "en")[0], tx(it, "cs"))}</span>` : ""}<b class="tlw">${esc(ans[0])}</b><span>${esc(tx(it, "cs"))}</span><button class="say" id="tsay" aria-label="Přehrát">${A.SPK}</button></div><button class="btn wide" id="tlgo">${bi({ en: "Got it – ask me", es: "Entendido – pregúntame", cs: "Rozumím – zeptej se mě" })}</button></div>`;
     $("#tBack").onclick = () => {
       view = "map";
       TS = null;
@@ -153,9 +153,9 @@ function renderTest() {
     : "";
   let main;
   if (q.mode === "c")
-    main = `<p class="small">${bi({ en: "Choose the translation.", es: "Elige la traducción.", cs: "Vyber překlad." })}</p><div class="topts">${q.opts.map((o, k) => `<button class="topt${TS.ans ? (o === ans[0] ? " ok" : TS.ans.pick === k ? " no" : "") : ""}" data-o="${k}" ${TS.ans ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+    main = `<p class="pokyn">${bi({ en: "Choose the translation.", es: "Elige la traducción.", cs: "Vyber překlad." })}</p><div class="topts">${q.opts.map((o, k) => `<button class="topt${TS.ans ? (o === ans[0] ? " ok" : TS.ans.pick === k ? " no" : "") : ""}" data-o="${k}" ${TS.ans ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   else
-    main = `<p class="small">${bi({ en: "Write it.", es: "Escríbelo.", cs: "Napiš překlad." })} <span class="tag st">${Lg === "es" ? "přesně, s diakritikou" : "přesně"}</span></p><textarea class="tin tta" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" ${TS.ans ? "readonly" : ""}>${TS.ans ? esc(TS.ans.val) : ""}</textarea>${TS.ans ? "" : `<button class="btn wide" id="tok" style="margin-top:8px">${bi({ en: "Check", es: "Comprobar", cs: "Zkontrolovat" })}</button>`}`;
+    main = `<p class="pokyn">${bi({ en: "Write it.", es: "Escríbelo.", cs: "Napiš překlad." })} <span class="tag st">${Lg === "es" ? "přesně, s diakritikou" : "přesně"}</span></p><textarea class="tin tta" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" ${TS.ans ? "readonly" : ""}>${TS.ans ? esc(TS.ans.val) : ""}</textarea>${TS.ans ? "" : `<button class="btn wide" id="tok" style="margin-top:8px">${bi({ en: "Check", es: "Comprobar", cs: "Zkontrolovat" })}</button>`}`;
   body().innerHTML =
     head +
     `<div class="ccard tq"><div class="tqcz">${it.t === "w" && it.pic ? `<span class="cpic sm">${pic(it.pic, tx(it, "en")[0], it.t === "w" ? tx(it, "cs") : "")}</span>` : ""}<b>${esc(tx(it, "cs"))}</b></div>${main}${fb}</div>`;

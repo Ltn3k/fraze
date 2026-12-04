@@ -238,7 +238,7 @@ function cardRows(a) {
 }
 function zoo2() {
   const c = C(),
-    z = c.zoo2 || (c.zoo2 = { own: {}, cards: {}, seen: {}, t: Date.now(), cv: 3 });
+    z = c.zoo2 || (c.zoo2 = { own: {}, cards: {}, seen: {}, t: CLOCK.now(), cv: 3 });
   for (const k of ["own", "cards", "seen"]) if (!isObj(z[k])) z[k] = {};
   if (!z.cv) {
     Object.keys(z.cards).forEach((k) => {
@@ -311,7 +311,7 @@ function zooHungry() {
 function zooVisitorsH() {
   const hun = zooHungry(),
     b = zoo2().bought || {},
-    now = Date.now();
+    now = CLOCK.now();
   return owned().reduce(
     (s, a) =>
       s +

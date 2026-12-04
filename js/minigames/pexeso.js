@@ -79,7 +79,7 @@ function pexGame(n, kid) {
     seen: new Set(),
     bad: new Set(),
     moves: 0,
-    t0: Date.now(),
+    t0: CLOCK.now(),
     lock: false,
   };
   view = "pexeso";
@@ -159,7 +159,7 @@ function pexFlip(i) {
 }
 function pexEnd() {
   const P_ = PX,
-    s = Math.round((Date.now() - P_.t0) / 1000),
+    s = Math.round((CLOCK.now() - P_.t0) / 1000),
     r = P_.moves / P_.n,
     stars = r <= 1.6 ? 3 : r <= 2.3 ? 2 : 1;
   if (PXMETA && PXMETA.onEnd) {

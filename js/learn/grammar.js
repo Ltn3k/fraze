@@ -190,7 +190,7 @@ function gramCard(root, lv, { practice, onDone, top = "" }) {
         );
         root.innerHTML =
           head() +
-          `<p class="gsub">Vyber správný tvar:</p><p class="gq2"><b>${blank}</b></p><p class="small">${esc(x.cs)}</p><div class="gopts">${q.opts.map((o, j) => `<button class="gopt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="gfb"></div></div>`;
+          `<p class="gsub">Vyber správný tvar:</p><p class="gq2"><b>${blank}</b></p><p class="qtext">${esc(x.cs)}</p><div class="gopts">${q.opts.map((o, j) => `<button class="gopt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="gfb"></div></div>`;
         root.querySelectorAll(".gopt").forEach(
           (b) =>
             (b.onclick = () => {
@@ -222,7 +222,7 @@ function gramCard(root, lv, { practice, onDone, top = "" }) {
         const pb = () => {
           root.innerHTML =
             head() +
-            `<p class="gsub">Slož větu z dlaždic:</p><p class="small">${esc(x.cs)}</p><div class="cmpline">${built.map((b, j) => `<button class="dchip on" data-b="${j}">${esc(b.t)}</button>`).join("") || `<span class="small">Klepni na slova dole…</span>`}</div><div class="dtray cmptray">${pool
+            `<p class="gsub">Slož větu z dlaždic:</p><p class="qtext">${esc(x.cs)}</p><div class="cmpline">${built.map((b, j) => `<button class="dchip on" data-b="${j}">${esc(b.t)}</button>`).join("") || `<span class="small">Klepni na slova dole…</span>`}</div><div class="dtray cmptray">${pool
               .filter((p) => !built.includes(p))
               .map((p) => `<button class="dchip" data-p="${p.j}">${esc(p.t)}</button>`)
               .join("")}</div><div id="gfb"></div></div>`;

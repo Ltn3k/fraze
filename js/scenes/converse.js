@@ -161,13 +161,13 @@ function converse(item, onBought, practice) {
     else
       inp = `${
         stage === 3
-          ? `<p class="small">Nápověda: <b>${esc(
+          ? `<p class="pokyn">Nápověda: <b>${esc(
               u.t
                 .split(" ")
                 .map((w) => w.replace(/^([¡¿]?.).*?([.!?]?)$/, "$1…$2"))
                 .join(" "),
             )}</b> · ${esc(u.cs)}</p>`
-          : `<p class="small" id="cHint">💡 <a href="#" id="cShow">Ukázat, co mám říct česky</a></p>`
+          : `<p class="pokyn" id="cHint">💡 <a href="#" id="cShow">Ukázat, co mám říct česky</a></p>`
       }<textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn wide" id="cOk">${ui("ok")}</button>`;
     openModal(
       `<div class="shopk"><div class="sk">${A.CRIT[1]}</div><div class="skh"><b>${bi({ en: "Shopping", es: "De compras", cs: "Nákup" })}</b><span class="small">Nákup č. ${(c.buys || 0) + 1} · ${STAGES[stage]} · ${esc(nm[0])} ${item.price} 🪙 · máš ${c.coins} 🪙</span></div></div>
@@ -249,7 +249,7 @@ function converse(item, onBought, practice) {
     save();
     log.push(skB(2));
     openModal(
-      `<div class="chat">${log.join("")}</div><h2>${bi({ en: "You bought it!", es: "¡Lo has comprado!", cs: "Koupeno!" })}</h2><p>${esc(nm[0])} · −${item.price} 🪙</p><p class="small">Další nákup bude těžší: ${STAGES[Math.min(c.buys, 4)]}.</p><button class="btn wide" data-close>${ui("close")}</button>`,
+      `<div class="chat">${log.join("")}</div><h2>${bi({ en: "You bought it!", es: "¡Lo has comprado!", cs: "Koupeno!" })}</h2><p>${esc(nm[0])} · −${item.price} 🪙</p><p class="pokyn">Další nákup bude těžší: ${STAGES[Math.min(c.buys, 4)]}.</p><button class="btn wide" data-close>${ui("close")}</button>`,
     );
     render();
   }

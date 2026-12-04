@@ -188,7 +188,7 @@ test("ekonomika: příjem podle ⭐ a jídla, obyvatelé", () => {
   assert.equal(G.population(), G.ECO.HOME + S.zoo + S.market + S.farm + S.shop);
 });
 
-test("ekonomika: −1 ⭐ za každý den bez hraní, nikdy pod 1", () => {
+test("ekonomika (Z-135): za dny bez hraní hodnocení neklesá, jen přivítání", () => {
   const G = fresh();
   const e = G.eco();
   e.stars.market = 4;
@@ -196,8 +196,8 @@ test("ekonomika: −1 ⭐ za každý den bez hraní, nikdy pod 1", () => {
   e.active = Date.now() - 2.5 * DAY;
   e.t = Date.now();
   G.ecoTick();
-  assert.equal(e.stars.market, 2);
-  assert.equal(e.stars.zoo, 1);
+  assert.equal(e.stars.market, 4);
+  assert.equal(e.stars.zoo, 2);
   assert.equal(e.welcome, 1, "ukáže se „Vítej zpět“");
 });
 

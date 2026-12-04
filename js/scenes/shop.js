@@ -5,7 +5,7 @@
 let WALK = null;
 function goWalk(to) {
   const c = C();
-  WALK = { to, t0: Date.now() };
+  WALK = { to, t0: CLOCK.now() };
   view = "walk";
   render();
   toTop();
@@ -187,9 +187,9 @@ function shop(knowPrice) {
     es: "¡Hola! ¿Qué desea?",
     cs: "Dobrý den! Co si přejete?",
   };
-  if (c.ch < 4)
+  if (!PROG.open("shopgoods"))
     return openModal(
-      `<div class="shopk"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi({ en: "Hello! Sorry, the shelves are empty.", es: "¡Hola! Lo siento, no hay nada.", cs: "Dobrý den! Promiň, regály jsou zatím prázdné." })}</div></div><p class="small">Zboží přibude po levelu 7.</p><button class="btn ghost wide" data-close>${ui("close")}</button>`,
+      `<div class="shopk"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi({ en: "Hello! Sorry, the shelves are empty.", es: "¡Hola! Lo siento, no hay nada.", cs: "Dobrý den! Promiň, regály jsou zatím prázdné." })}</div></div><p class="pokyn">Zboží přibude po levelu 7.</p><button class="btn ghost wide" data-close>${ui("close")}</button>`,
     );
   openModal(
     `<div class="shopk"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi(greet)}</div></div>
@@ -237,7 +237,7 @@ ${knowPrice ? "" : `<button class="btn ghost wide" id="askPrice">💬 ${ui("ask"
                 c.goods[k]++;
                 if (k === "petfood" && c.pet) {
                   c.pet.h = 100;
-                  c.pet.ts = Date.now();
+                  c.pet.ts = CLOCK.now();
                 }
                 save();
                 render();

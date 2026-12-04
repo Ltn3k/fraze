@@ -369,7 +369,7 @@ function starterHub() {
   view = "starter";
   body().innerHTML = `<div class="thead">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>⭐ ${Lg === "es" ? "Primeras palabras" : "First words"}</b><small>Startovní slova</small></div></div>
  <div class="ccard"><div><b>Rozkoukej se v prvních slovech.</b><span>Jen se díváš, posloucháš a klepeš na obrázky – nic nepíšeš a nic nemůžeš pokazit. Skupina je hotová, když ji jednou projdeš.${stLock() ? " Kapitola 1 se otevře, až projdeš všechny skupiny." : ""}</span></div></div>
- <div class="sthub">${STARTER.map((g) => `<button class="stg${dn[g.id] ? " ok" : ""}" data-stg="${g.id}"><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>${g.w.length} slov${dn[g.id] ? " · ✓ hotovo" : ""}</small></button>`).join("")}</div>
+ <div class="sthub">${STARTER.map((g) => `<button class="stg${dn[g.id] ? " ok" : ""}" data-stg="${g.id}"><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>${nSlov(g.w.length)}${dn[g.id] ? " · ✓ hotovo" : ""}</small></button>`).join("")}</div>
  ${
    stLock()
      ? `<button class="btn wide ghost stlock" data-act="stgo" style="margin-top:14px">${uic("lock", "blk")} ${stLockTxt()}</button>`
@@ -410,7 +410,7 @@ function starterGroup(g) {
     const nx = STARTER.find((x) => !stDone()[x.id]);
     body().innerHTML =
       top +
-      `<div class="ccard stdone"><div><b>🎉 ${esc(g.t)} – hotovo!</b><span>Těchhle ${items.length} slov uvidíš znovu v kapitolách a v chytrém opakování.</span></div></div>
+      `<div class="ccard stdone"><div><b>🎉 ${esc(g.t)} – hotovo!</b><span>Tato slova (${nSlov(items.length)}) uvidíš znovu v kapitolách a v chytrém opakování.</span></div></div>
 <div class="row2" style="margin-top:12px"><button class="btn ghost" id="stHub">← Startovní slova</button>${nx ? `<button class="btn" id="stNx">${nx.e} ${esc(nx.t)} →</button>` : `<button class="btn" data-act="stgo">${bi({ en: "Chapter 1", es: "Capítulo 1", cs: "Kapitola 1" })} →</button>`}</div>`;
     body()._bind();
     body().querySelector("#stHub").onclick = () => starterHub();

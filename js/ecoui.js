@@ -116,11 +116,11 @@ function ecoPanel() {
 }
 function ecoBar(id) {
   if (id === "farm" && slots().farm != null)
-    return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🔁 Opakovat slova ${(eco().revDay || {}).farm === new Date().toDateString() ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button></div>`;
+    return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🔁 Opakovat slova ${(eco().revDay || {}).farm === CLOCK.dayStr() ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button></div>`;
   if (!ECO.BASE[id] || slots()[id] == null) return "";
   const e = ecoTick(),
     v = Math.floor(e.bank[id] || 0);
-  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span><span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">🔁 Opakovat slova ${(eco().revDay || {})[id] === new Date().toDateString() ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
+  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span><span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">🔁 Opakovat slova ${(eco().revDay || {})[id] === CLOCK.dayStr() ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
 }
 // opakovací lekce budovy: 5 slov z hotových levelů
 function reviewWords(id) {
@@ -181,14 +181,10 @@ function review(id) {
   const next = () => {
     if (i >= ws.length) {
       const e = eco(),
-        day = new Date().toDateString(),
+        day = CLOCK.dayStr(),
         rd = e.revDay || (e.revDay = {});
       let extra = "";
-      if (e.welcome) {
-        starBuilt().forEach((b) => addStar(b, 2));
-        e.welcome = 0;
-        extra = " Vítej zpět: všechny budovy +2 ⭐!";
-      }
+      if (e.welcome) e.welcome = 0;
       if (rd[id] === day) {
         save();
         closeModal();
@@ -225,7 +221,7 @@ function welcomeBack() {
   e.wbShown = 1;
   save();
   openModal(
-    `<h2>👋 Vítej zpět!</h2><p>Zatímco jsi byl pryč, hodnocení budov trochu kleslo (−1 ⭐ za každý den bez hraní). Nic se nezavřelo ani nesmazalo.</p><p><b>První opakovací lekce</b> (🔁 Opakovat slova v zoo nebo obchodě) vrátí <b>všem budovám +2 ⭐</b>.</p><button class="btn wide" data-close>Jdu na to</button>`,
+    `<h2>👋 Vítej zpět!</h2><p>Město na tebe počkalo. Mince se mezitím nasbíraly ve skladech budov (nejvýš za 24 hodin) – klepni na ně na mapě.</p><button class="btn wide" data-close>Jdu na to</button>`,
   );
 }
 // doprava: nákup dalšího stupně = napsat jeho slovíčko + zaplatit
@@ -238,7 +234,7 @@ function buyTransport() {
   if (c.coins < n.price) return A.toast(`Potřebuješ ${n.price} 🪙 (máš ${c.coins}).`);
   askWord({
     title: `${n.e} ${Lg === "es" ? "Nuevo transporte" : "New transport"}`,
-    top: `<p class="small">Napiš, co kupuješ – ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,
+    top: `<p class="pokyn">Napiš, co kupuješ – ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,
     cs: n.cs,
     answers: n[Lg].split("|"),
     onOk: () => {

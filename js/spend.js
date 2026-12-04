@@ -9,7 +9,7 @@ const lvDoneOf = (id) =>
 const lvAllOf = (id) => (id === "shop" ? SHOPB.length : TOPIC[id] ? TOPIC[id].length : 0);
 const decoMult = () =>
   !ECO.SPEND_UP ? 1 : 1 + Math.min(ECO.DECO_MAX, (eco().deco || []).length * ECO.DECO_BONUS);
-const managerOn = () => (eco().manager || 0) > Date.now();
+const managerOn = () => (eco().manager || 0) > CLOCK.now();
 function upgrade(id) {
   const c = C(),
     e = eco(),
@@ -45,7 +45,7 @@ function buyDeco(k) {
   if (c.coins < d.price) return A.toast(`${d.cs} stojí ${d.price} 🪙.`);
   askWord({
     title: `${d.e} ${Lg === "es" ? "Decoración" : "Decoration"}`,
-    top: `<p class="small">Co kupuješ? Napiš to ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,
+    top: `<p class="pokyn">Co kupuješ? Napiš to ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,
     cs: d.cs,
     answers: [d[Lg]],
     onOk: () => {
@@ -64,7 +64,7 @@ function hireManager(days) {
     cost = days * ECO.MANAGER_DAY;
   if (c.coins < cost) return A.toast(`Správce na ${days} dny stojí ${cost} 🪙.`);
   c.coins -= cost;
-  e.manager = Math.max(Date.now(), e.manager || 0) + days * ECO.DAY;
+  e.manager = Math.max(CLOCK.now(), e.manager || 0) + days * ECO.DAY;
   save();
   closeModal();
   render();
@@ -115,7 +115,7 @@ function spendPanel() {
    .join("")}</div>`
      : ""
  }
- <h3>🧑‍💼 Správce na dovolenou</h3><p class="small">${managerOn() ? `Správce je tu ještě ${hrsTxt(e.manager - Date.now())}. ` : ""}Sklízí zralá pole a hodnocení ⭐ neklesá. ${ECO.MANAGER_DAY} 🪙 za den.</p><div class="sowrow">${[1, 2, 3].map((d) => `<button class="btn sm ghost" data-mgr="${d}">${d} ${d === 1 ? "den" : "dny"} · ${d * ECO.MANAGER_DAY} 🪙</button>`).join("")}</div>
+ <h3>🧑‍💼 Správce na dovolenou</h3><p class="small">${managerOn() ? `Správce je tu ještě ${hrsTxt(e.manager - CLOCK.now())}. ` : ""}Sklízí zralá pole a hodnocení ⭐ neklesá. ${ECO.MANAGER_DAY} 🪙 za den.</p><div class="sowrow">${[1, 2, 3].map((d) => `<button class="btn sm ghost" data-mgr="${d}">${d} ${d === 1 ? "den" : "dny"} · ${d * ECO.MANAGER_DAY} 🪙</button>`).join("")}</div>
  <p class="small">Za mince nejde koupit postup v jazyce – levely se vždycky musí naučit.</p><button class="btn ghost wide" data-close>Zavřít</button>`,
     (b) => {
       b.querySelectorAll("[data-up]").forEach((x) => (x.onclick = () => upgrade(x.dataset.up)));

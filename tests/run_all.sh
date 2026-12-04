@@ -10,11 +10,12 @@ FAIL=0
 t() { echo "── $*"; "$@" || { echo "❌ $*"; FAIL=1; }; }
 t node --test tests/node/*.test.js
 t python3 tests/curriculum_check.py
-t python3 tests/econ_sim.py
+t node tests/node/econ_sim.js
 t python3 tests/typing_check.py
 t python3 tests/state_check.py
 t python3 tests/emoji_check.py
 t python3 tests/screen_check.py
+t python3 tests/contrast_check.py
 t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device pixel5
 t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang es --device pixel5
 t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device small

@@ -45,6 +45,11 @@ const STARTER = [
       ["mum", "la mamá", "máma", "mum"],
       ["dad", "el papá", "táta", "dad"],
       ["baby", "el bebé", "miminko", "baby"],
+      // Z-122 víc slov, ať má pexeso dost dvojic
+      ["brother", "el hermano", "bratr", "brother"],
+      ["sister", "la hermana", "sestra", "sister"],
+      ["grandma", "la abuela", "babička", "grandmother"],
+      ["grandpa", "el abuelo", "děda", "grandfather"],
     ],
   },
   {

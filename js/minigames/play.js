@@ -54,7 +54,7 @@ function renderGame() {
   if (GM.id === "spell") {
     const it = GM.items[GM.k];
     if (!it)
-      return gEnd(GM.err <= 2 ? 3 : GM.err <= 6 ? 2 : 1, `${GM.items.length} slov, ${GM.err} chyb`);
+      return gEnd(GM.err <= 2 ? 3 : GM.err <= 6 ? 2 : 1, `${nSlov(GM.items.length)}, ${GM.err} chyb`);
     const s = [...it.s],
       tiles = shuffle(s.map((ch, i) => ({ ch, i })));
     let pos = 0,
@@ -179,7 +179,7 @@ function renderGame() {
     let miss = false;
     body().innerHTML = `${head}<div class="gq"><b>${bi({ en: "Where does it go?", es: "¿Dónde va?", cs: "Kam to patří?" })}</b><span class="wk">${GM.k + 1}/${GM.items.length}</span></div>
 <div class="sortc" id="scard">${picHTML(it.w.pic, "gimg")}<b>${esc(it.w.label)}</b><small>${esc(it.w.cs)}</small></div>
-<div class="bins">${GM.groups.map((g, i) => `<button class="bin" data-b="${i}"><b>${esc(g[Lg] || g.en)}</b><small>${esc(g.cs)}</small></button>`).join("")}</div><p class="small" style="text-align:center">Klepni na správnou skupinu (nebo obrázek přetáhni).</p>`;
+<div class="bins">${GM.groups.map((g, i) => `<button class="bin" data-b="${i}"><b>${esc(g[Lg] || g.en)}</b><small>${esc(g.cs)}</small></button>`).join("")}</div><p class="pokyn" style="text-align:center">Klepni na správnou skupinu (nebo obrázek přetáhni).</p>`;
     A.say && A.say(it.w.label);
     const choose = (i) => {
       const b = body().querySelector(`[data-b="${i}"]`);

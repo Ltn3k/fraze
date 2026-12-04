@@ -174,7 +174,7 @@ function build() {
     );
   askWord({
     title: `${ui("build")}: ${COST.shop} 🪙`,
-    top: `<div class="petpick"><svg viewBox="${VB_S}">${DEFS}${SHOP(shopLbl())}</svg></div><p class="small">Řekni stavitelům, co mají postavit.</p>`,
+    top: `<div class="petpick"><svg viewBox="${VB_S}">${DEFS}${SHOP(shopLbl())}</svg></div><p class="pokyn">Řekni stavitelům, co mají postavit.</p>`,
     cs: "obchod",
     answers: BYID.shop[L()],
     okHtml: ui("build"),

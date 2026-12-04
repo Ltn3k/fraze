@@ -79,9 +79,9 @@ function fieldInfo(f) {
   const cr = CROPS.find((x) => x.id === f.crop),
     T = ECO.FARM.TIER[cr.tier],
     ready = f.t + T.h * 36e5,
-    now = Date.now();
+    now = CLOCK.now();
   const mult = Math.max(ECO.FARM.ROT_MIN, 1 - ECO.FARM.ROT * (f.rep || 0)),
-    spoiled = now > ready + ECO.FARM.SPOIL_H * 36e5;
+    spoiled = false; // Z-135 úroda se nezkazí
   return {
     st: now >= ready ? "ready" : "grow",
     cr,
@@ -98,7 +98,7 @@ function animInfo(k) {
   if (!a || !a.own) return { st: "none" };
   if (!a.t) return { st: "hungry" };
   const ready = a.t + A_.h * 36e5;
-  return Date.now() >= ready ? { st: "ready" } : { st: "grow", left: ready - Date.now() };
+  return CLOCK.now() >= ready ? { st: "ready" } : { st: "grow", left: ready - CLOCK.now() };
 }
 function farmState() {
   const built = slots().farm != null,
@@ -169,7 +169,7 @@ function sowField(i, id) {
   if (rare) f.rare--;
   else c.coins -= T.seed;
   const rep = fd.last === id ? (fd.rep || 0) + 1 : 0;
-  f.fields[i] = { crop: id, t: Date.now(), rep, last: id, rare: rare ? 1 : 0 };
+  f.fields[i] = { crop: id, t: CLOCK.now(), rep, last: id, rare: rare ? 1 : 0 };
   save();
   closeModal();
   render();
@@ -184,7 +184,7 @@ function askProduct(title, cr, onOk) {
     ans = [...String(cr[Lg]).split("|"), ...String(cr[Lg + "1"] || "").split("|")].filter(Boolean);
   askWord({
     title,
-    top: `${cpic(cr.en, cr.e, "mpic")}<p class="small">Napiš to ${Lg === "es" ? "španělsky" : "anglicky"} – jedno i víc se počítá.</p>`,
+    top: `${cpic(cr.en, cr.e, "mpic")}<p class="pokyn">Napiš to ${Lg === "es" ? "španělsky" : "anglicky"} – jedno i víc se počítá.</p>`,
     cs: `${cr.cs} (jedno i víc)`,
     answers: ans,
     srsOff: true,

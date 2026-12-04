@@ -1,0 +1,17 @@
+{
+ "js/actions.js": 1,
+ "js/dev.js": 1,
+ "js/learn/test.js": 5,
+ "js/map.js": 38,
+ "js/minigames/games.js": 9,
+ "js/minigames/play.js": 3,
+ "js/onboarding.js": 1,
+ "js/scenes/farmplay.js": 24,
+ "js/scenes/market.js": 12,
+ "js/scenes/pet.js": 21,
+ "js/scenes/shop.js": 1,
+ "js/scenes/topic.js": 15,
+ "js/scenes/zoo.js": 26,
+ "js/scenes/zooplay.js": 6,
+ "js/ui.js": 6
+}

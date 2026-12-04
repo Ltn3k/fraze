@@ -1,4 +1,4 @@
-// Ekonomika: konstanty ECO a výpočty (příjem, hodnocení ⭐, jídlo, doprava, úpadek při nehraní).
+// Ekonomika: konstanty ECO a výpočty (příjem, hodnocení ⭐, jídlo, doprava). Za nepřítomnost žádný úpadek (Z-135).
 
 // ══ EKONOMIKA (Z-05, Z-06, Z-08 základ) – všechny konstanty tady ══
 const ECO = {
@@ -40,8 +40,8 @@ function eco() {
   const c = C();
   if (!c.eco)
     c.eco = {
-      t: Date.now(),
-      active: Date.now(),
+      t: CLOCK.now(),
+      active: CLOCK.now(),
       bank: {},
       stars: {},
       food: { stock: 0, cov: 1, prod: 0 },
@@ -86,20 +86,16 @@ const rateH = (id, mult) =>
   ECO.UP.MULT[bLevel(id) - 1] *
   decoMult();
 const foodMult = () => 0.5 + 0.5 * (eco().food.cov == null ? 1 : eco().food.cov);
-// jeden výpočet za uplynulý čas: jídlo, příjem do skladu u budov, údržba, úpadek hodnocení
+// jeden výpočet za uplynulý čas: jídlo, příjem do skladu u budov (sklad max. 24 h), údržba
 function ecoTick() {
   const c = C(),
     e = eco(),
-    now = Date.now(),
+    now = CLOCK.now(),
     dt = Math.max(0, (now - e.t) / 36e5);
-  // úpadek: −1 ⭐ za každý celý den bez hraní, nikdy pod 1
+  // Z-135 žádný úpadek za nepřítomnost: hodnocení neklesá, jen přivítání „Vítej zpět!“
   const away = (now - (e.active || now)) / ECO.DAY;
   managerTick();
-  if (away >= 1 && !managerOn()) {
-    const d = Math.floor(away);
-    starBuilt().forEach((id) => {
-      e.stars[id] = Math.max(1, stars(id) - d);
-    });
+  if (away >= 1) {
     e.welcome = 1;
     e.wbShown = 0;
   }
@@ -126,13 +122,13 @@ function ecoTick() {
       hasFarm &&
       e.food.covA < 0.999 &&
       owned().length &&
-      e.hungryDay !== new Date().toDateString()
+      e.hungryDay !== CLOCK.dayStr()
     ) {
-      e.hungryDay = new Date().toDateString();
+      e.hungryDay = CLOCK.dayStr();
       addStar("zoo", -1);
     }
     e.food.del = need ? (del / dt) * 24 : 0;
-    const day = new Date().toDateString();
+    const day = CLOCK.dayStr();
     if (hasFarm && cov >= 0.999 && e.fullDay !== day && dt < 6) {
       e.fullDay = day;
       ecoBuilt().forEach((id) => addStar(id, 1));

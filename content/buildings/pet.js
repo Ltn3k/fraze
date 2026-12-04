@@ -1,0 +1,398 @@
+// Z-134 d: Mazlíček – levely (rozděleno z content/buildings.js; společné zkratky T3, SX, ZT… jsou tam).
+TOPIC.pet.push(
+  {
+    t: { en: "Body", es: "Cuerpo", cs: "Tělo" },
+    targets: (k) =>
+      k === "cat"
+        ? [
+            T3("head", "hlava", "head", "la cabeza", 122, 62, 200, 22),
+            T3("eye", "oko", "eye", "el ojo", 136, 98, 265, 90),
+            T3("nose", "nos", "nose", "la nariz", 93, 112, 35, 150),
+            T3("ear", "ucho", "ear", "la oreja", 70, 48, 40, 22),
+            T3("tail", "ocas", "tail", "la cola", 258, 150, 265, 230),
+            T3("paw", "tlapka", "paw", "la pata", 75, 335, 150, 378),
+          ]
+        : [
+            T3("head", "hlava", "head", "la cabeza", 110, 60, 200, 22),
+            T3("eye", "oko", "eye", "el ojo", 117, 95, 265, 70),
+            T3("nose", "nos", "nose", "la nariz", 65, 95, 40, 22),
+            T3("ear", "ucho", "ear", "la oreja", 35, 110, 35, 210),
+            T3("tail", "ocas", "tail", "la cola", 245, 140, 265, 230),
+            T3("paw", "tlapka", "paw", "la pata", 65, 345, 150, 378),
+          ],
+    sents: [
+      SX(
+        "p1_0",
+        0,
+        "To je hlava.",
+        E("It is the head.", "It is a head.", "This is the head.", "This is a head."),
+        ["Es la cabeza.", "Esta es la cabeza."],
+        ["It is the _.", ["head"]],
+        ["Es la _.", ["cabeza"]],
+      ),
+      SX(
+        "p1_1",
+        1,
+        "Je to oko?",
+        E("Is it an eye?", "Is this an eye?"),
+        ["¿Es un ojo?"],
+        ["Is it an _?", ["eye"]],
+        ["¿Es un _?", ["ojo"]],
+      ),
+      SX(
+        "p1_2",
+        2,
+        "Je to nos? Ano.",
+        E("Is it the nose? Yes, it is.", "Is it the nose? Yes."),
+        ["¿Es la nariz? Sí."],
+        ["Is it the _? Yes, it is.", ["nose"]],
+        ["¿Es la _? Sí.", ["nariz"]],
+        { es: "Nariz je ženského rodu." },
+      ),
+      SX(
+        "p1_3",
+        3,
+        "To není ocas, to je ucho.",
+        E("It is not the tail, it is the ear.", "It isn't the tail, it is the ear."),
+        ["No es la cola, es la oreja."],
+        ["It is not the tail, it is the _.", ["ear"]],
+        ["No es la cola, es la _.", ["oreja"]],
+      ),
+      SX(
+        "p1_4",
+        4,
+        "To je ocas.",
+        E("It is the tail.", "It is a tail.", "That is the tail.", "That is a tail."),
+        ["Es la cola.", "Esa es la cola."],
+        ["It is the _.", ["tail"]],
+        ["Es la _.", ["cola"]],
+      ),
+      SX(
+        "p1_5",
+        5,
+        "To je tlapka.",
+        E("It is a paw.", "It is the paw.", "This is a paw.", "This is the paw."),
+        ["Es una pata.", "Esta es una pata."],
+        ["It is a _.", ["paw"]],
+        ["Es una _.", ["pata"]],
+      ),
+    ],
+  },
+  {
+    t: { en: "Looks", es: "Aspecto", cs: "Jak vypadá" },
+    pal: {
+      eye: "#3b6fd8",
+      nose: "#1a1a1a",
+      fur: "#b87a40",
+      head: "#c98b4f",
+      leg: "#a86f3a",
+      tail: "#b87a40",
+    },
+    targets: (k) =>
+      k === "cat"
+        ? [
+            TW("long", 258, 150, 265, 230),
+            TW("big", 70, 48, 40, 22),
+            TW("pink", 93, 112, 35, 150),
+            TW("white", 128, 230, 35, 300),
+            TW("orange", 190, 240, 265, 320),
+          ]
+        : [
+            TW("long", 245, 140, 265, 230),
+            TW("big", 35, 110, 35, 210),
+            TW("black", 65, 95, 40, 22),
+            TW("white", 65, 345, 150, 378),
+            TW("brown", 185, 205, 265, 320),
+          ],
+    sents: [
+      SX(
+        "p2_0",
+        0,
+        "Ocas je dlouhý.",
+        E("The tail is long."),
+        ["La cola es larga."],
+        ["The tail is _.", ["long"]],
+        ["La cola es _.", ["larga"]],
+        AG,
+      ),
+      SX(
+        "p2_1",
+        1,
+        "Ucho je velké.",
+        E("The ear is big."),
+        ["La oreja es grande."],
+        ["The ear is _.", ["big"]],
+        ["La oreja es _.", ["grande"]],
+      ),
+      SX(
+        "p2_2",
+        2,
+        (c) => (c.pet === "cat" ? "Nos je růžový." : "Nos je černý."),
+        (c) => E(`The nose is ${c.pet === "cat" ? "pink" : "black"}.`),
+        (c) => [c.pet === "cat" ? "La nariz es rosa." : "La nariz es negra."],
+        (c) => ["The nose is _.", [c.pet === "cat" ? "pink" : "black"]],
+        (c) => ["La nariz es _.", [c.pet === "cat" ? "rosa" : "negra"]],
+        AG,
+      ),
+      SX(
+        "p2_3",
+        3,
+        "Tlapka je bílá.",
+        E("The paw is white."),
+        ["La pata es blanca."],
+        ["The paw is _.", ["white"]],
+        ["La pata es _.", ["blanca"]],
+        AG,
+      ),
+      SX(
+        "p2_4",
+        4,
+        (c) => (c.pet === "cat" ? "Kočka je oranžová." : "Pes je hnědý."),
+        (c) => E(`The ${c.pet || "dog"} is ${c.pet === "cat" ? "orange" : "brown"}.`),
+        (c) =>
+          c.pet === "cat"
+            ? ["El gato es naranja.", "La gata es naranja."]
+            : ["El perro es marrón."],
+        (c) => [`The ${c.pet || "dog"} is _.`, [c.pet === "cat" ? "orange" : "brown"]],
+        (c) => [
+          c.pet === "cat" ? "El gato es _." : "El perro es _.",
+          [c.pet === "cat" ? "naranja" : "marrón"],
+        ],
+      ),
+    ],
+  },
+  {
+    t: { en: "It has", es: "Tiene", cs: "Má" },
+    targets: (k) =>
+      k === "cat"
+        ? [
+            T3("collar", "obojek", "collar", "el collar", 100, 182, 35, 150),
+            T3("ball", "míč", "ball", "la pelota", 265, 360, 265, 300),
+            T3("fur", "srst", "fur", "el pelo", 170, 240, 265, 170),
+            T3("bowl", "miska", "bowl", "el cuenco", 55, 362, 40, 300),
+          ]
+        : [
+            T3("collar", "obojek", "collar", "el collar", 110, 160, 35, 210),
+            T3("bone", "kost", "bone", "el hueso", 190, 355, 265, 300),
+            T3("fur", "srst", "fur", "el pelo", 180, 205, 265, 170),
+            T3("bowl", "miska", "bowl", "el cuenco", 65, 375, 40, 300),
+          ],
+    sents: [
+      SX(
+        "p3_0",
+        0,
+        (c) => (c.pet === "cat" ? "Moje kočka má obojek." : "Můj pes má obojek."),
+        (c) => E(`My ${c.pet || "dog"} has a collar.`),
+        (c) => [c.pet === "cat" ? "Mi gato tiene un collar." : "Mi perro tiene un collar."],
+        (c) => [`My ${c.pet || "dog"} has a _.`, ["collar"]],
+        (c) => [c.pet === "cat" ? "Mi gato tiene un _." : "Mi perro tiene un _.", ["collar"]],
+        { en: "Has = má (on, ona, ono): I have, ale it has.", es: "Tiene = má." },
+      ),
+      SX(
+        "p3_1",
+        1,
+        (c) => (c.pet === "cat" ? "Má míček." : "Má kost."),
+        (c) => E(c.pet === "cat" ? "It has a ball." : "It has a bone."),
+        (c) => [c.pet === "cat" ? "Tiene una pelota." : "Tiene un hueso."],
+        (c) => ["It has a _.", [c.pet === "cat" ? "ball" : "bone"]],
+        (c) => [
+          c.pet === "cat" ? "Tiene una _." : "Tiene un _.",
+          [c.pet === "cat" ? "pelota" : "hueso"],
+        ],
+      ),
+      SX(
+        "p3_2",
+        2,
+        (c) => (c.pet === "cat" ? "Míček je růžový." : "Kost je bílá."),
+        (c) => E(c.pet === "cat" ? "The ball is pink." : "The bone is white."),
+        (c) => [c.pet === "cat" ? "La pelota es rosa." : "El hueso es blanco."],
+        (c) => (c.pet === "cat" ? ["The _ is pink.", ["ball"]] : ["The _ is white.", ["bone"]]),
+        (c) => (c.pet === "cat" ? ["La _ es rosa.", ["pelota"]] : ["El _ es blanco.", ["hueso"]]),
+      ),
+      SX(
+        "p3_3",
+        3,
+        (c) => (c.pet === "cat" ? "Srst je oranžová." : "Srst je hnědá."),
+        (c) => E(`The fur is ${c.pet === "cat" ? "orange" : "brown"}.`),
+        (c) => [`El pelo es ${c.pet === "cat" ? "naranja" : "marrón"}.`],
+        (c) => [`The _ is ${c.pet === "cat" ? "orange" : "brown"}.`, ["fur"]],
+        (c) => [`El _ es ${c.pet === "cat" ? "naranja" : "marrón"}.`, ["pelo"]],
+        { en: "Fur = srst (bez a).", es: "Srst = el pelo." },
+      ),
+      SX(
+        "p3_4",
+        4,
+        (c) => (c.pet === "cat" ? "Miska je růžová." : "Miska je červená."),
+        (c) => E(`The bowl is ${c.pet === "cat" ? "pink" : "red"}.`),
+        (c) => [c.pet === "cat" ? "El cuenco es rosa." : "El cuenco es rojo."],
+        (c) => [`The _ is ${c.pet === "cat" ? "pink" : "red"}.`, ["bowl"]],
+        (c) => [`El _ es ${c.pet === "cat" ? "rosa" : "rojo"}.`, ["cuenco"]],
+      ),
+    ],
+  },
+  {
+    t: { en: "How many", es: "Cuántos", cs: "Kolik" },
+    targets: (k) =>
+      k === "cat"
+        ? [
+            T3("ears", "uši", "ears", "las orejas", 70, 48, 40, 22),
+            T3("eyes", "oči", "eyes", "los ojos", 118, 96, 265, 90),
+            T3("tail", "ocas", "tail", "la cola", 258, 150, 265, 230),
+            T3("paws", "tlapky", "paws", "las patas", 100, 335, 150, 378),
+          ]
+        : [
+            T3("ears", "uši", "ears", "las orejas", 35, 110, 35, 210),
+            T3("eyes", "oči", "eyes", "los ojos", 96, 85, 200, 22),
+            T3("tail", "ocas", "tail", "la cola", 245, 140, 265, 230),
+            T3("paws", "tlapky", "paws", "las patas", 90, 350, 150, 378),
+          ],
+    sents: [
+      SX(
+        "p4_0",
+        3,
+        (c) => (c.pet === "cat" ? "Moje kočka má čtyři tlapky." : "Můj pes má čtyři tlapky."),
+        (c) => E(`My ${c.pet || "dog"} has four paws.`),
+        (c) => [c.pet === "cat" ? "Mi gato tiene cuatro patas." : "Mi perro tiene cuatro patas."],
+        (c) => [`My ${c.pet || "dog"} has four _.`, ["paws"]],
+        (c) => [
+          c.pet === "cat" ? "Mi gato tiene cuatro _." : "Mi perro tiene cuatro _.",
+          ["patas"],
+        ],
+      ),
+      SX(
+        "p4_1",
+        0,
+        "Má dvě uši.",
+        E("It has two ears."),
+        ["Tiene dos orejas."],
+        ["It has two _.", ["ears"]],
+        ["Tiene dos _.", ["orejas"]],
+        { en: "Množné číslo: ear → ears." },
+      ),
+      SX(
+        "p4_2",
+        1,
+        "Má dvě oči.",
+        E("It has two eyes."),
+        ["Tiene dos ojos."],
+        ["It has two _.", ["eyes"]],
+        ["Tiene dos _.", ["ojos"]],
+      ),
+      SX(
+        "p4_3",
+        2,
+        "Má jeden ocas.",
+        E("It has one tail.", "It has a tail."),
+        ["Tiene una cola."],
+        ["It has _ tail.", ["one", "a"]],
+        ["Tiene _ cola.", ["una"]],
+      ),
+    ],
+  },
+);
+
+TOPIC.pet.push({
+  t: QZ,
+  qa: [
+    Q("p5_0", 0, WHAT, { en: itIs("tail"), es: esIt("una", "cola") }),
+    Q(
+      "p5_1",
+      null,
+      (c) => ({
+        en: `How many paws does your ${c.pet || "dog"} have?`,
+        es: "¿Cuántas patas tiene tu mascota?",
+        cs: "Kolik tlapek má tvůj mazlíček?",
+      }),
+      {
+        en: (c) => [
+          "Four.",
+          "It has four paws.",
+          "Four paws.",
+          "4",
+          `My ${c.pet || "dog"} has four paws.`,
+        ],
+        es: ["Cuatro.", "Tiene cuatro patas.", "Cuatro patas.", "4"],
+      },
+    ),
+    Q(
+      "p5_2",
+      1,
+      {
+        en: "What color is the collar?",
+        es: "¿De qué color es el collar?",
+        cs: "Jakou barvu má obojek?",
+      },
+      {
+        en: (c) =>
+          c.pet === "cat"
+            ? ["Pink.", "It is pink.", "It's pink.", "The collar is pink."]
+            : ["Red.", "It is red.", "It's red.", "The collar is red."],
+        es: (c) =>
+          c.pet === "cat"
+            ? ["Rosa.", "Es rosa.", "El collar es rosa."]
+            : ["Rojo.", "Es rojo.", "El collar es rojo."],
+      },
+    ),
+    Q(
+      "p5_3",
+      null,
+      (c) => ({
+        en: `Is your ${c.pet || "dog"} big?`,
+        es: "¿Es grande tu mascota?",
+        cs: "Je tvůj mazlíček velký?",
+      }),
+      {
+        en: [
+          "No, it isn't.",
+          "No.",
+          "No, it is not.",
+          "No, it is small.",
+          "No, it's small.",
+          "Yes, it is.",
+          "Yes.",
+          "Yes, it is big.",
+        ],
+        es: ["No.", "No, es pequeño.", "No, es pequeña.", "Sí.", "Sí, es grande."],
+      },
+    ),
+    Q(
+      "p5_4",
+      0,
+      { en: "Is the tail long?", es: "¿Es larga la cola?", cs: "Je ocas dlouhý?" },
+      {
+        en: [
+          "Yes, it is.",
+          "Yes.",
+          "Yes, it's long.",
+          "Yes, it is long.",
+          "Yes, the tail is long.",
+        ],
+        es: ["Sí.", "Sí, es larga.", "Sí, la cola es larga."],
+      },
+    ),
+  ],
+  targets: (k) => [
+    T3(
+      "tail",
+      "ocas",
+      "tail",
+      "la cola",
+      k === "cat" ? 258 : 245,
+      k === "cat" ? 150 : 140,
+      265,
+      230,
+    ),
+    T3(
+      "collar",
+      "obojek",
+      "collar",
+      "el collar",
+      k === "cat" ? 100 : 110,
+      k === "cat" ? 182 : 160,
+      35,
+      150,
+    ),
+  ],
+});
+
+// ── trh: levely (Z-11) ──

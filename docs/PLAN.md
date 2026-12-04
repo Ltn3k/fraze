@@ -229,7 +229,7 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 ## Čitelnost zadání (pevné pravidlo, 4. 12.)
 - To, co má hráč přeložit nebo udělat, je vždy největší text na obrazovce: třída `.qtext`, tučně, ≥ 22 px na telefonu, tmavě zelená na krémové.
 - Nikdy šedý text pro obsah, nikdy světlý text na světlém pozadí. `.small` jen pro nepodstatné poznámky.
-- Hlídá to automatický test kontrastu (Z-128), každá nová obrazovka musí projít.
+- Hlídá to automatický test kontrastu (Z-128, `tests/contrast_check.py` a každý snímek v `playthrough.py`), každá nová obrazovka musí projít.
 
 ## Denní porce a příběh (rozhodnuto 4. 12., nahrazuje profily Dítě/Dospělý)
 - Hra se zatím nedělí na děti a dospělé: jeden příběh a jedna denní porce pro všechny, bez časových limitů.

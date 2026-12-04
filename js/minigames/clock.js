@@ -17,7 +17,7 @@ function clockGame(head) {
     sv.innerHTML = clockFace(150, 150, 120, h, m, { still: true, sec: false });
   };
   body().innerHTML = `${head}<div class="gq"><button class="ib" id="gs">🔊</button><b><span class="hl">${esc(txt)}</span></b><span class="wk">${GM.k + 1}/${GM.items.length}</span></div>
- <p class="small" style="text-align:center">Táhni velkou ručičku (minuty) a malou ručičku (hodiny). Pak potvrď.</p><svg id="cset" viewBox="0 0 300 300" style="width:min(86vw,360px);display:block;margin:0 auto;touch-action:none"></svg>
+ <p class="pokyn" style="text-align:center">Táhni velkou ručičku (minuty) a malou ručičku (hodiny). Pak potvrď.</p><svg id="cset" viewBox="0 0 300 300" style="width:min(86vw,360px);display:block;margin:0 auto;touch-action:none"></svg>
  <div style="max-width:420px;margin:10px auto 0"><button class="btn wide" id="cok">${bi({ en: "Done", es: "Listo", cs: "Hotovo" })}</button></div><p class="amsg" style="text-align:center"></p>`;
   const say = () => A.say && A.say(txt);
   say();

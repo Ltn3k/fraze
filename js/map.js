@@ -85,7 +85,6 @@ const unlockTxt = (n) =>
 const IMPL = ["zoo", "shop", "farm", "market"];
 const avail = (pl) =>
   IMPL.includes(pl.id) && (C().ch >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null));
-const needLv = (pl) => ({ zoo: 2, market: 2, farm: 3, shop: 5, cafe: 7 })[pl.id] || 99;
 // Z-90 zoo až po mazlíčkovi (kap. 2)
 function slots() {
   const c = C();
@@ -105,7 +104,7 @@ const freeSlots = () => {
 function tod() {
   const q = new URLSearchParams(location.search).get("tod");
   if (q) return q;
-  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  const h = CLOCK.date().getHours() + CLOCK.date().getMinutes() / 60;
   return h < 5 || h >= 21 ? "night" : h < 7.5 || h >= 19.5 ? "blue" : h >= 16.5 ? "gold" : "day";
 }
 function todLayer(t) {
@@ -265,7 +264,7 @@ function nextUnlocks() {
     .join("");
 }
 function renderPick(pl) {
-  body().innerHTML = `<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({ en: `Where shall we build the ${pl.en.toLowerCase()}?`, es: `¿Dónde construimos ${pl.id === "zoo" ? "el zoo" : "la tienda"}?`, cs: `Kde postavíme ${pl.id === "zoo" ? "zoo" : "obchod"}?` })}</b><span class="small">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
+  body().innerHTML = `<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({ en: `Where shall we build the ${pl.en.toLowerCase()}?`, es: `¿Dónde construimos ${pl.id === "zoo" ? "el zoo" : "la tienda"}?`, cs: `Kde postavíme ${pl.id === "zoo" ? "zoo" : "obchod"}?` })}</b><span class="pokyn">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
 }
 function renderMap() {
   onbAdvance();

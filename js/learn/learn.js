@@ -86,7 +86,7 @@ function renderLearn() {
       body().innerHTML =
         head +
         bar +
-        `<p class="small" style="margin:0 4px 8px">Slož větu z dlaždic ve správném pořadí. <b>${q.i + 1}/${nw.length}</b></p>
+        `<p class="pokyn" style="margin:0 4px 8px">Slož větu z dlaždic ve správném pořadí. <b>${q.i + 1}/${nw.length}</b></p>
  <div class="ccard cmp"><div class="cmpcz">${esc(tx(it, "cs"))}</div><div class="cmpline">${q.built.map((b, j) => `<button class="dchip on" data-b="${j}">${esc(b.t)}</button>`).join("") || `<span class="small">Klepni na slova dole…</span>`}</div></div>
  <div class="dtray cmptray">${q.pool
    .filter((x) => !q.built.includes(x))
@@ -225,7 +225,7 @@ function renderLearn() {
       body().innerHTML =
         head +
         bar +
-        `<p class="small" style="margin:0 4px 8px">Přetáhni ${Lg === "es" ? "španělský" : "anglický"} překlad na české ${isW ? "slovo" : "větu"} (nebo klepni na překlad a pak na ${isW ? "slovo" : "větu"}).</p>
+        `<p class="pokyn" style="margin:0 4px 8px">Přetáhni ${Lg === "es" ? "španělský" : "anglický"} překlad na české ${isW ? "slovo" : "větu"} (nebo klepni na překlad a pak na ${isW ? "slovo" : "větu"}).</p>
  <div class="dlist">${nw.map((it, i) => `<div class="drow drop${solved.has(i) ? " ok" : ""}" data-i="${i}">${isW ? `<div class="cpic sm">${pic(it.pic, it.t === "w" ? tx(it, "en")[0] : "", it.t === "w" ? tx(it, "cs") : "")}</div>` : ""}<span class="cz">${esc(tx(it, "cs"))}</span><span class="slot">${solved.has(i) ? esc(tx(it, Lg)[0]) : ""}</span></div>`).join("")}</div>
  ${solved.size < nw.length ? `<p class="dhrow"><button class="hintb3" type="button" id="lHint">💡 Nápověda</button></p>` : ""}   <div class="dtray">${
    order

@@ -45,7 +45,7 @@ function adopt() {
     );
   };
   openModal(
-    `<h2>🎁 ${bi({ en: "Your reward: a pet!", es: "Tu premio: ¡una mascota!", cs: "Odměna: mazlíček!" })}</h2><p class="small" style="text-align:center">Klepni na toho, kterého chceš.</p>
+    `<h2>🎁 ${bi({ en: "Your reward: a pet!", es: "Tu premio: ¡una mascota!", cs: "Odměna: mazlíček!" })}</h2><p class="pokyn" style="text-align:center">Klepni na toho, kterého chceš.</p>
 <div class="petpick2">${["dog", "cat"].map((k) => `<button class="ppk" data-k="${k}"><img src="img/cards/${k}.webp" alt=""><b>${esc(W[k][Lg] || W[k].en)}</b><small>${W[k].cs}</small></button>`).join("")}</div>
 <button class="btn ghost wide" id="ppw" style="margin-top:10px">✏️ ${bi({ en: "Try to write it", es: "Intenta escribirlo", cs: "Zkus to napsat (bonus)" })}</button>`,
     (b) => {
@@ -101,7 +101,7 @@ function petModal() {
     fed = true;
   const feed = (v) => {
     p.h = Math.min(100, hunger() + v);
-    p.ts = Date.now();
+    p.ts = CLOCK.now();
     save();
     A.toast(pick(["Mňam!", "Ňam ňam!", L() === "es" ? "¡Gracias!" : "Thank you!"]));
     petModal();

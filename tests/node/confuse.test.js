@@ -4,8 +4,33 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const load = require("./load.js");
 
-const city = (o = {}) => ({ v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, onb: 9, stSkip: 1, ch: 10, lv: 41, part: "w", coins: 100, slots: { zoo: 1, market: 5, farm: 2, shop: 3 }, b: { shop: true }, ...o });
-const G = load({ lang: "en", langs: {}, cityP: { name: "T", g: "m" }, city2: { en: city() }, srs: {} });
+const city = (o = {}) => ({
+  v2: 1,
+  v3: 1,
+  v4: 1,
+  v5: 1,
+  v6: 1,
+  v7: 1,
+  v8: 1,
+  v9: 1,
+  v10: 1,
+  onb: 9,
+  stSkip: 1,
+  ch: 10,
+  lv: 41,
+  part: "w",
+  coins: 100,
+  slots: { zoo: 1, market: 5, farm: 2, shop: 3 },
+  b: { shop: true },
+  ...o,
+});
+const G = load({
+  lang: "en",
+  langs: {},
+  cityP: { name: "T", g: "m" },
+  city2: { en: city() },
+  srs: {},
+});
 const word = (x) => G.confWord(x);
 
 // najde dvojici zaměnitelných slov nebo směs lidé + rodina; vrací popis chyby nebo ""
@@ -29,7 +54,11 @@ test("skupiny CONFUSE fungují i přes CALIAS (mum = mother)", () => {
   assert.ok(!G.confuses("mum", "mother"), "stejné slovo není záměna");
   assert.ok(!G.confuses("dog", "cat"));
   assert.ok(!G.confuses("house", "building"), "od Z-98 mají jasně odlišné obrázky");
-  assert.deepEqual(JSON.parse(JSON.stringify(G.noConf(["man", "dog", "dad", "woman", "mum"]))), ["man", "dog", "woman"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(G.noConf(["man", "dog", "dad", "woman", "mum"]))), [
+    "man",
+    "dog",
+    "woman",
+  ]);
 });
 
 test("obsah: žádná lekce, skupina startovních slov ani Slova kapitoly nemíchá lidi s rodinou ani zaměnitelné obrázky", () => {
@@ -42,7 +71,10 @@ test("obsah: žádná lekce, skupina startovních slov ani Slova kapitoly nemíc
     }
   });
   G.STARTER.forEach((g) => {
-    const e = bad(g.w.map((r) => r[3] || r[0]), true);
+    const e = bad(
+      g.w.map((r) => r[3] || r[0]),
+      true,
+    );
     if (e) errs.push(`startovní ${g.t}: ${e}`);
   });
   for (let ch = 1; ch <= G.CHS.length; ch++) {
@@ -52,9 +84,23 @@ test("obsah: žádná lekce, skupina startovních slov ani Slova kapitoly nemíc
   assert.deepEqual(errs, []);
 });
 
-test("startovní slova: rodina jen máma, táta, miminko (bez muže a ženy)", () => {
+test("startovní slova: rodina 7 slov (Z-122), bez muže a ženy, dost dvojic na pexeso", () => {
   const fam = G.STARTER.find((g) => g.id === "fam");
-  assert.deepEqual(JSON.parse(JSON.stringify(fam.w.map((r) => r[0]))), ["mum", "dad", "baby"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(fam.w.map((r) => r[0]))), [
+    "mum",
+    "dad",
+    "baby",
+    "brother",
+    "sister",
+    "grandma",
+    "grandpa",
+  ]);
+  const pics = fam.w.map((r) => r[3]);
+  assert.ok(
+    pics.every((p) => G.FAMILY_WORDS.includes(p)),
+    "jen rodinné obrázky",
+  );
+  assert.ok(new Set(pics).size >= 6, "pexeso 6 dvojic");
 });
 
 test("kola lekcí (nová slova + opakování) a procvičování: nic zaměnitelného, lidé a rodina zvlášť", () => {
@@ -102,8 +148,31 @@ test("minihry: výběr slov (pickWords) a možnosti Poslouchej a ukaž bez zám�
     } catch (e) {}
   }
   // doplnit zaměnitelná slova, ať je co testovat
-  for (const w of ["man", "dad", "woman", "mum", "boy", "brother", "girl", "sister", "pillow", "blanket", "towel", "cup", "glass", "bear", "polar bear"])
-    ws.push({ cs: w, a: [w], label: w, en: w, k: w, pic: { key: G.confWord(w), src: G.cardSrc(w) } });
+  for (const w of [
+    "man",
+    "dad",
+    "woman",
+    "mum",
+    "boy",
+    "brother",
+    "girl",
+    "sister",
+    "pillow",
+    "blanket",
+    "towel",
+    "cup",
+    "glass",
+    "bear",
+    "polar bear",
+  ])
+    ws.push({
+      cs: w,
+      a: [w],
+      label: w,
+      en: w,
+      k: w,
+      pic: { key: G.confWord(w), src: G.cardSrc(w) },
+    });
   const pics = ws.filter((w) => w.pic);
   for (let k = 0; k < 300; k++) {
     for (const n of [6, 8, 12]) {

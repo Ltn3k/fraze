@@ -85,7 +85,7 @@ function party(label, big, sub, art, ms = 4200) {
   }).join("");
   const o = document.createElement("div");
   o.id = "lvl";
-  o.innerHTML = `<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[L()]))}</div><div class="lv-crit">${art}</div><div class="lv-shadow"></div><div class="lv-label">${label}</div><div class="lv-num" style="font-size:clamp(34px,10vw,56px)">${big}</div><div class="lv-sub">${sub}</div></div>`;
+  o.innerHTML = `<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[L()]))}</div><div class="lv-crit">${art}</div><div class="lv-shadow"></div><div class="lv-label">${label}</div><div class="lv-num lv-mid">${big}</div><div class="lv-sub">${sub}</div></div>`;
   document.body.appendChild(o);
   return new Promise((res) => {
     const close = () => {
@@ -299,3 +299,6 @@ function holdPeek(root, def) {
     );
   });
 }
+
+// Z-125 b: české skloňování „1 slovo / 2–4 slova / 5 slov“
+const nSlov = (n) => `${n} ${n === 1 ? "slovo" : n >= 2 && n <= 4 ? "slova" : "slov"}`;

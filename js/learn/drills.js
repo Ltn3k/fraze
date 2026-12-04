@@ -68,8 +68,16 @@ function drillRecog(root, top, items, older, onDone, opt = {}) {
     expSee(it);
     root.innerHTML =
       top +
-      `<p class="small dhint">${q.m === "a" ? "Přečti si slovo a klepni na správný obrázek." : q.m === "c" ? "Jen poslouchej: klepni na obrázek, který slyšíš." : "Podívej se na obrázek a vyber správné slovo."} <b>${k + 1}/${qs.length}</b>${older && older.includes(it) ? ` <span class="tag">opakování</span>` : ""}</p>
-<div class="dq">${q.m !== "b" ? `<button class="btn ghost dqs" id="dqs">${A.SPK}${q.m === "a" ? ` <b>${esc(it.w[0])}</b>` : ` <small>znovu</small>`}</button>` : `${dPic(it, "dqpic")}<b class="dqcs">${esc(it.cs)}</b>`}${expBadge(it)}</div>
+      `<p class="small dhint">${q.m === "a" ? `Přečti si slovo a klepni na ${it.pic ? "správný obrázek" : "správné slovo"}.` : q.m === "c" ? (it.pic ? "Jen poslouchej: klepni na obrázek, který slyšíš." : "Jen poslouchej: klepni na slovo, které slyšíš.") : "Podívej se na obrázek a vyber správné slovo."} <b>${k + 1}/${qs.length}</b>${older && older.includes(it) ? ` <span class="tag">opakování</span>` : ""}</p>
+<div class="dq">${
+        q.m === "b"
+          ? `${dPic(it, "dqpic")}<b class="dqcs">${esc(it.cs)}</b>`
+          : q.m === "a"
+            ? `<button class="btn ghost dqs dqs2" id="dqs" aria-label="Přehrát znovu">${A.SPK}</button><b class="dqcs dqen">${esc(it.w[0])}</b>` // Z-126 a: slovo v zeleném štítku
+            : opt.soft
+              ? `<button class="btn ghost dqs dqs2" id="dqs" aria-label="Přehrát znovu">${A.SPK}</button><b class="dqword">${esc(it.w[0])}</b>` // Z-121 první setkání: slovo vidět
+              : `<button class="btn ghost dqs" id="dqs" aria-label="Přehrát znovu">${A.SPK}</button>`
+      }${expBadge(it)}</div>
 <p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p><div class="dopts ${q.m === "b" ? "b" : "a"}">${o.map((x, j) => `<button class="dopt" data-j="${j}">${q.m !== "b" ? dPic(x, "dopic") : `<b>${esc(x.w[0])}</b>`}</button>`).join("")}</div>`;
     if (q.m !== "b") {
       A.say(it.say || it.w[0]);

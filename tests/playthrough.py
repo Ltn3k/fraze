@@ -18,6 +18,7 @@ OUT = os.path.join(ROOT, "tests", "out")
 SHOTS = os.path.join(OUT, "shots")
 
 log, problems, seen = [], [], set()
+CONTRAST = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "contrast.js")).read()
 LANG = ["en"]
 shot_n = 0
 
@@ -40,6 +41,9 @@ async def snap(pg, tag, force=False):
     if key in seen and not force:
         return
     seen.add(key)
+    # Z-128 čitelnost: kontrast ≥ 4.5:1 a zadání ≥ 20 px na každé nové obrazovce
+    for r in await pg.evaluate(CONTRAST):
+        problems.append(f"Čitelnost ({tag}): {r}")
     shot_n += 1
     fn = f"{shot_n:03d}_{re.sub(r'[^a-z0-9]+', '_', tag.lower())[:40]}.png"
     await pg.screenshot(path=os.path.join(SHOTS, fn), full_page=True)
@@ -284,14 +288,20 @@ async def run(args):
         await pd.click("#hPlay")
         await pd.wait_for_timeout(500)
         await pd.screenshot(path=os.path.join(SHOTS, "901_desktop_map.png"))
-        for i, act in enumerate(["house", "zoo", "shop"]):
-            await pd.evaluate(f"""()=>document.querySelector('#cityBody [data-act="{act}"]')?.dispatchEvent(new MouseEvent('click',{{bubbles:true}}))""")
-            await pd.wait_for_timeout(400)
+        # Z-127 obrazovky opravdu otevřít (CityDebug.go) a ověřit, že jsou otevřené
+        for i, (v, want) in enumerate([("house", "house"), ("zoo", "zoo"), ("store", "store"), ("market", "market")]):
+            await pd.evaluate(f"()=>CityDebug.go('{v}')")
+            await pd.wait_for_timeout(600)
+            got = await pd.evaluate("()=>CityDebug.view()")
+            if got != want:
+                problems.append(f"Monitor: {v} se neotevřel (obrazovka {got})")
             h = await pd.evaluate("()=>document.documentElement.scrollHeight")
             if h > 800 * 1.6:
-                problems.append(f"Monitor: obrazovka {act} je vysoká {h}px (nutné posouvání)")
-            await pd.screenshot(path=os.path.join(SHOTS, f"90{2+i}_desktop_{act}.png"))
-            await pd.evaluate("()=>document.querySelector('#cityBody .thead .ib')?.click()")
+                problems.append(f"Monitor: obrazovka {v} je vysoká {h}px (nutné posouvání)")
+            for r in await pd.evaluate(CONTRAST):
+                problems.append(f"Čitelnost (monitor {v}): {r}")
+            await pd.screenshot(path=os.path.join(SHOTS, f"90{2+i}_desktop_{v}.png"))
+            await pd.evaluate("()=>CityDebug.go('map')")
             await pd.wait_for_timeout(300)
         await b.close()
 

@@ -58,7 +58,7 @@ let LFS = null;
 const starIc = (n) =>
   `<span class="bst" aria-label="${n} z 5 hvězd">${[0, 1, 2, 3, 4].map((i) => uic(i < n ? "star" : "star-empty", "sti")).join("")}</span>`;
 function bhead(id, title, cs) {
-  const rd = (eco().revDay || {})[id] === new Date().toDateString(),
+  const rd = (eco().revDay || {})[id] === CLOCK.dayStr(),
     e = ecoTick(),
     v = Math.floor((e.bank || {})[id] || 0),
     op = ECO.BASE[id] && orderPool(id).length;
@@ -71,7 +71,7 @@ function bhead(id, title, cs) {
     (v
       ? `<button class="bchip cn" data-act="collect-${id}" aria-label="Vybrat mince">${uic("coin")}${v}</button>`
       : "");
-  return topHead(title, "", chips, starIc(stars(id)), " bh");
+  return topHead(title, "", `<div class="bchips">${chips}</div>`, starIc(stars(id)), " bh");
 }
 // pozice štítku (0–1) zvlášť pro široký obrázek a obrázek na výšku
 function slab(k, id, warn) {

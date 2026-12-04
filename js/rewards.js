@@ -41,11 +41,11 @@ const fmt = (v) => (v > 0 && v < 1 ? "<1" : String(Math.floor(v + 1e-9)));
 function hunger() {
   const p = C().pet;
   if (!p || !p.ts) return 100;
-  return Math.max(0, Math.round(p.h - ((Date.now() - p.ts) / 36e5) * DECAY));
+  return Math.max(0, Math.round(p.h - ((CLOCK.now() - p.ts) / 36e5) * DECAY));
 }
 function pending() {
   const c = C();
   if (c.lv > 1 && !P().g) return "avatar";
-  if (c.ch >= 1 && !c.pet) return "pet";
+  if (PROG.open("pet") && !c.pet) return "pet";
   return null;
 }

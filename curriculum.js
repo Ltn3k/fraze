@@ -213,8 +213,9 @@ window.A1 = [
           ["domy", "houses", "casas|las casas", "house"],
           ["muži", "men", "hombres|los hombres", "m"],
           ["ženy", "women", "mujeres|las mujeres", "f"],
-          ["děti", "children|kids", "niños|los niños", "👦"],
-          ["kamarádi", "friends", "amigos|los amigos", "🤝"],
+          // Z-125 e: jen slova, která hráč zná v jednotném čísle (boy, girl ze startu a kap. 1)
+          ["kluci", "boys", "niños|los niños", "👦"],
+          ["holky", "girls", "niñas|las niñas", "👧"],
           ["lišky", "foxes", "zorros|los zorros", "🦊"],
           ["miminka", "babies", "bebés|los bebés", "👶"],
           ["ryby", "fish", "peces|los peces", "🐟"],
@@ -227,12 +228,12 @@ window.A1 = [
           es: "Pro víc lidí: somos (my jsme), sois (vy jste), son (oni jsou). Víc věcí: přidej -s, po souhlásce -es: perro → perros, mujer → mujeres. Slova na -z mění z na c: pez → peces, lápiz → lápices. Člen se mění: el → los, la → las. Kde něco je: están – Las casas están allí.",
         },
         it: [
-          ["My jsme kamarádi.", "We are friends.", "Somos amigos.|Nosotros somos amigos.", "🤝"],
+          ["My jsme kluci.", "We are boys.", "Somos niños.|Nosotros somos niños.", "👦"],
           [
-            "Oni jsou děti.",
-            "They are children.|They are kids.",
-            "Son niños.|Ellos son niños.",
-            "👦",
+            "Ony jsou holky.",
+            "They are girls.",
+            "Son niñas.|Ellas son niñas.",
+            "👧",
           ],
           [
             "To jsou psi.",
@@ -285,10 +286,10 @@ window.A1 = [
             "👇",
           ],
           [
-            "Jsme kamarádi? Ano, jsme.",
-            "Are we friends? Yes, we are.",
-            "¿Somos amigos? Sí, somos.|¿Somos amigos? Sí.",
-            "🤝",
+            "Jsme kluci? Ano, jsme.",
+            "Are we boys? Yes, we are.",
+            "¿Somos niños? Sí, somos.|¿Somos niños? Sí.",
+            "👦",
           ],
           [
             "Škola není tady, je tam.",
@@ -546,7 +547,7 @@ window.A1 = [
           ],
           [
             "Je to dobrý kamarád.",
-            "He is a good friend.|It is a good friend.",
+            "He is a good friend.|She is a good friend.",
             "Es un buen amigo.",
             "🤝",
           ],

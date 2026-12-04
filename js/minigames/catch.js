@@ -93,7 +93,7 @@ function catchGame(head) {
       }
     });
     bsk.style.left = bx * 100 + "%";
-    const left = Math.max(0, Math.ceil((G.end - Date.now()) / 1000));
+    const left = Math.max(0, Math.ceil((G.end - CLOCK.now()) / 1000));
     body().querySelector("#ctm").textContent = left;
     if (left <= 0) {
       document.removeEventListener("keydown", key);
