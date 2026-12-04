@@ -218,7 +218,7 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
 ## Otevřené: poslech a mluvení
 - 🎧 Poslech: hlas prohlížeče (speechSynthesis, zdarma, en/es) nebo předgenerované nahrávky. Hráč slyší větu a napíše ji, vybere odpověď nebo odpoví.
-- 🎤 Mluvení: rozpoznávání řeči v Chrome (i na Androidu). Odpovídá se prodavači, číšníkovi nebo turistovi a porovnává se tolerantně.
+- 🎤 Mluvení (rozhodnuto 4. 12., Z-140): samostatné mluvicí kroky přes rozpoznávání řeči v prohlížeči. Na začátku jen občas (kap. 1–2 max. 1 na level, slova), postupně přibývá (kap. 6+ 2–3 na level, repliky v rozhovorech), cílem je procvičit komunikaci. Vždy jde přeskočit nebo napsat, bez trestu. Hodnotí se, jestli telefon rozuměl, ne jemná výslovnost.
 - Přepínač „🔇 Teď nemůžu mluvit ani poslouchat“: mluvené a poslechové úkoly se nahradí psanými, bez penalizace. Odložené mluvené úkoly počkají jako bonus na později.
 
 ## Členy (rozhodnuto 3. 12.)
