@@ -1065,4 +1065,8 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .furn{filter:drop-shadow(0 3px 2px rgba(60,30,10,.25))}
 /* postava a mazlíček na mapě výraznější (4. 12.) */
 .mebig{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+/* askWord nápověda 💡 (4. 12.): slovo velké a výrazné, pak se píše ještě jednou zpaměti */
+.ahint{margin:6px 0 4px;padding:10px 12px;border-radius:14px;background:var(--cream);border-left:6px solid var(--gold1);color:var(--qink);font-size:16px;text-align:center}
+.ahint b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:30px;font-weight:800;color:var(--g1);line-height:1.15;letter-spacing:.5px}
+.row3{display:flex;gap:8px}.row3>*{flex:1}.row3>[data-close]{flex:0 0 auto}.row3 [hidden]{display:none}
 

@@ -29,18 +29,46 @@ new MutationObserver(() => {
     mbody.querySelectorAll("[data-close]").forEach((b) => b.remove());
 }).observe(mbody, { childList: true, subtree: true });
 function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff }) {
-  let tries = 0;
+  // tries = chybné pokusy; hint = použitá nápověda 💡 (slovo se ukáže a pak se musí napsat ještě jednou zpaměti)
+  let tries = 0,
+    hint = 0;
   openModal(
-    `${top}<h2>${title}</h2><p>${bi(writeIn())} <b class="ask">${esc(cs)}</b></p>
+    `${top}<h2>${title}</h2><p class="pokyn">${bi(writeIn())}</p><b class="qtext ask">${esc(cs)}</b>
+<p class="ahint" hidden></p>
 <textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
-<p class="amsg"></p><div class="row2"><button class="btn ghost" data-close>${ui("close")}</button><button class="btn" id="aok">${okHtml || ui("ok")}</button></div>`,
+<p class="amsg"></p><div class="row3"><button class="btn ghost" data-close>${ui("close")}</button><button class="btn ghost" id="ahb">💡 Nápověda</button><button class="btn" id="aok">${okHtml || ui("ok")}</button></div>`,
     (b) => {
       const inp = b.querySelector(".ain"),
-        msg = b.querySelector(".amsg");
+        msg = b.querySelector(".amsg"),
+        hb = b.querySelector("#ahb"),
+        hp = b.querySelector(".ahint");
+      const showHint = () => {
+        hint = 1;
+        hp.hidden = false;
+        hp.innerHTML = `<span>Opiš:</span> <b>${esc(answers[0])}</b>`;
+        hb.hidden = true;
+        msg.textContent = "";
+        inp.value = "";
+        try {
+          A.say(answers[0]);
+        } catch (e) {}
+        inp.focus();
+      };
+      hb.onclick = showHint;
       const go = () => {
         const r = check(inp.value, answers, strip);
         if (r.s === "ok" || r.s === "accent") {
-          r.bad = tries > 0;
+          if (hint === 1) {
+            // opsáno podle nápovědy → teď ještě jednou bez nápovědy
+            hint = 2;
+            hp.innerHTML = `<span>Výborně! A teď ještě jednou zpaměti.</span>`;
+            inp.value = "";
+            window.SND && SND.correct && SND.correct("answer");
+            inp.focus();
+            return;
+          }
+          r.bad = tries > 0 || hint > 0;
+          r.hint = hint > 0;
           if (!srsOff) SR.res(cs, answers, !r.bad);
           onOk(r);
         } else if (r.s !== "empty") {
@@ -48,7 +76,11 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
           inp.classList.remove("shake");
           void inp.offsetWidth;
           (inp.classList.add("shake"), SND.play("wrong"));
-          msg.innerHTML = tries >= 2 ? `Správně: <b>${esc(answers[0])}</b>` : "Zkus to znovu.";
+          if (hint === 2) {
+            hp.innerHTML = `<span>Opiš:</span> <b>${esc(answers[0])}</b>`;
+            hint = 1;
+            msg.textContent = "Podívej se ještě jednou a opiš.";
+          } else msg.innerHTML = tries >= 2 && !hint ? "Zkus 💡 Nápovědu." : "Zkus to znovu.";
         }
       };
       b.querySelector("#aok").onclick = go;
