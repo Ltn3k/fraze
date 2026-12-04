@@ -227,3 +227,8 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 - Pravidlo a/the, el/un se vysvětluje až v kap. 3–4.
 - Provedeno (Z-120): lekce „Členy“ je L5 kapitoly 3; v kap. 1–2 ji `curriculum_check` nepustí (žádná úloha ani tip na výběr členu).
 
+## Čitelnost zadání (pevné pravidlo, 4. 12.)
+- To, co má hráč přeložit nebo udělat, je vždy největší text na obrazovce: třída `.qtext`, tučně, ≥ 22 px na telefonu, tmavě zelená na krémové.
+- Nikdy šedý text pro obsah, nikdy světlý text na světlém pozadí. `.small` jen pro nepodstatné poznámky.
+- Hlídá to automatický test kontrastu (Z-128), každá nová obrazovka musí projít.
+
