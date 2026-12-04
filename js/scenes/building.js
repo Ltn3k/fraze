@@ -15,6 +15,11 @@ function tLim(k) {
 }
 function lockCard(k) {
   const i = tCur(k);
+  if (!tDone(k, i) && tOpen(k, i) && dayLocked()) {
+    $("#game").innerHTML = dayLockHTML(); // Z-132
+    $("#game [data-day]").onclick = dayEndCard;
+    return true;
+  }
   if (tOpen(k, i)) return false;
   $("#game").innerHTML =
     `<div class="ccard lockc big"><div><b>🔒 ${bi({ en: "Not yet", es: "Todavía no", cs: "Zatím zamčeno" })}</b><span>${unlockTxt(TGATE[k][i])} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn" data-go="tomap">← ${bi({ en: "Map", es: "Mapa", cs: "Mapa" })}</button></div>`;
@@ -51,7 +56,7 @@ const VIEW_GB = {
 };
 function topHead(title, cs, extra = "", sub = "", cls = "") {
   const gb = VIEW_GB[view];
-  return `<div class="thead${cls}">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>${esc(title)}</b>${cs ? `<small>${esc(cs)}</small>` : ""}${sub}</div>${extra}${gb && view !== "game" ? `<button class="ib wide gbtn" data-act="games-${gb}" aria-label="Hry">${uic("games")} <span>Hry</span></button>` : ""}${helpBtn}</div>`;
+  return `<div class="thead${cls}">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>${esc(title)}</b>${cs ? `<small>${esc(cs)}</small>` : ""}${sub}</div>${extra}${gb && view !== "game" ? gBtn(gb) : ""}${helpBtn}</div>`;
 }
 // ── Z-73 obrazovka budovy: nízká lišta, stavový štítek u hlavní stavby ve scéně, učení přes celou obrazovku ──
 let LFS = null;
@@ -87,6 +92,16 @@ function slab(k, id, warn) {
 function learnFS(k, title) {
   return `<div class="learnfs" id="learnfs"${LFS === k ? "" : " hidden"}><div class="lfh">${backBtn('data-act="lfclose"', "Zpět do scény")}<b>${esc(title)}</b></div>${lvNav(k)}<div id="game"></div></div>`;
 }
+let LVGRID = "";
+// mřížka levelů (dřívější řada tlačítek) jako vyskakovací panel
+const lvGrid = () =>
+  openModal(
+    `<h2>Levely</h2><div class="lvbs grid">${LVGRID}</div><button class="btn ghost wide" data-close>Zavřít</button>`,
+    (b) =>
+      b
+        .querySelectorAll("[data-act]")
+        .forEach((x) => x.addEventListener("click", () => closeModal())),
+  );
 function lvNav(k) {
   const cur = tCur(k),
     N = TOPIC[k].length,
@@ -108,5 +123,19 @@ function lvNav(k) {
       : cur + 1 < N
         ? `data-act="tlock-${k}-${cur + 1}"`
         : "disabled";
-  return `<div class="lvnav"><button class="ib" ${cur > 0 ? `data-act="tsel-${k}-${cur - 1}"` : "disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b><small>${esc(T.t.cs)}</small><span class="rw">${d ? "✓" : tOpen(k, cur) ? "🎁 20 🪙" : ""}</span></div><div class="lvbs">${nums}</div></div><button class="ib${cur >= lim && cur + 1 < N ? " lkb" : ""}" ${right} aria-label="Další level">${cur < lim || cur + 1 >= N ? "›" : "🔒"}</button></div>${d && cur === lim && nx ? `<div class="lockban"><span class="e">🔒</span><div><b>Level ${cur + 2} je zatím zamčený</b><span><b>${unlockTxt(TGATE[k][cur + 1])}</b> v hlavní budově. Tam se naučíš gramatiku, kterou bude level potřebovat.</span></div><button class="btn sm" data-go="tomap">🏛️ ${bi({ en: "Main building", es: "Edificio principal", cs: "Hlavní budova" })}</button></div>` : ""}`;
+  // Z-139 nízký přepínač: ‹ · štítek + název (1 řádek), česky (1 řádek), pruh teček · ›; mřížka levelů po klepnutí na tečky
+  const dots = TOPIC[k]
+    .map((_, i) => {
+      const o = tOpen(k, i) && i <= lim;
+      return `<i class="${tDone(k, i) ? "ok" : ""}${i === cur ? " cur" : ""}${o ? "" : " lk"}"></i>`;
+    })
+    .join("");
+  LVGRID = nums;
+  return `<div class="lvnav"><button class="ib" ${cur > 0 ? `data-act="tsel-${k}-${cur - 1}"` : "disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b></div><div class="lvt2"><small>${esc(T.t.cs)}</small><button class="lvdots" data-act="lvgrid" aria-label="Všechny levely">${dots}</button></div></div><button class="ib${cur >= lim && cur + 1 < N ? " lkb" : ""}" ${right} aria-label="Další level">${cur < lim || cur + 1 >= N ? "›" : "🔒"}</button></div>${d && cur === lim && nx ? `<div class="lockban"><span>🔒 <b>Level ${cur + 2}</b> · ${unlockTxt(TGATE[k][cur + 1])}</span><button class="btn sm" data-go="tomap">🏛️</button></div>` : ""}`;
+}
+
+// Z-138 c: velké zlaté tlačítko her s počtem a hvězdami („🎮 Hry 3 · ⭐ 4/9“)
+function gBtn(gb) {
+  const s = gStats(gb);
+  return `<button class="ib wide gbtn${s.n ? " gold" : ""}" data-act="games-${gb}" aria-label="Hry">${uic("games")} <span><em class="gw">Hry </em>${s.n ? `${s.n} · ⭐ ${s.s}/${s.max}` : ""}</span></button>`;
 }

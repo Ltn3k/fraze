@@ -3,6 +3,7 @@
 // ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
 ECO.DAILY = { N: 3, COINS: [20, 30, 40, 50], BIG: 7 };
 const DTASK = {
+  pet: { e: "🐾", cs: "Nakrm mazlíčka (zopakuj 5 slov)", en: "Feed your pet" },
   review: { e: "🔁", cs: "Zopakuj dnešní slova", en: "Review" },
   harvest: { e: "🧺", cs: "Skliď úrodu na farmě", en: "Harvest" },
   card: { e: "✏️", cs: "Doplň řádek karty zvířete", en: "Animal card" },
@@ -45,11 +46,11 @@ function daily() {
     d.day = today;
     d.done = {};
     d.opened = false;
-    d.tasks = fill(["review", ...shuffle(av).slice(0, ECO.DAILY.N - 1)]);
+    d.tasks = fill([c.pet ? "pet" : "review", ...shuffle(av).slice(0, ECO.DAILY.N - 1)]); // Z-132 ráno nejdřív mazlíček
     save();
   } else if (!d.opened) {
     d.tasks.forEach((k, i) => {
-      if (i && !dTaskDone(d, i) && !av.includes(k) && k !== "review") {
+      if (i && !dTaskDone(d, i) && !av.includes(k) && k !== "review" && k !== "pet") {
         const alt = av.find((x) => !d.tasks.includes(x)) || av[0] || "review";
         d.tasks[i] = alt;
         save();
@@ -100,6 +101,7 @@ function dailyMark(k) {
 function dailyGo(k) {
   closeModal();
   if (k === "review") return srsReview();
+  if (k === "pet") return petFeed();
   if (k === "pexeso") return pexStart();
   const act = {
     harvest: "farm",

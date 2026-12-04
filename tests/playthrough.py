@@ -188,7 +188,7 @@ async def run(args):
             await pg.wait_for_timeout(400)
         await close_modals(pg, "příběh")
         # jazyk + vývojářský režim
-        await pg.evaluate(f"""()=>{{const S=JSON.parse(localStorage.getItem('frazovy-trener-v1'));S.dev=true;S.lang='{args.lang}';localStorage.setItem('frazovy-trener-v1',JSON.stringify(S))}}""")
+        await pg.evaluate(f"""()=>{{const S=JSON.parse(localStorage.getItem('frazovy-trener-v1'));S.dev=true;S.devNoDay=true;S.lang='{args.lang}';localStorage.setItem('frazovy-trener-v1',JSON.stringify(S))}}""")
         await pg.reload()
         await pg.click("#hPlay")
         await pg.wait_for_timeout(500)

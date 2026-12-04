@@ -92,6 +92,8 @@ document.addEventListener("click", (e) => {
     view = "me";
     return render();
   }
+  if (a.startsWith("building-") || (["zoo", "farm", "market", "shop"].includes(a) && !bReady(a)))
+    return A.toast("🏗️ Tady se staví. Hotovo zítra ráno!"); // Z-132
   if (a === "zoo") {
     view = "zoo";
     return render();
@@ -105,6 +107,8 @@ document.addEventListener("click", (e) => {
     return render();
   }
   if (a === "eco") return ecoPanel();
+  if (a === "road") return roadModal(); // Z-132
+  if (a === "lvgrid") return lvGrid(); // Z-139
   if (a.startsWith("collect-")) return collect(a.slice(8), t);
   if (a.startsWith("orders-")) return ordersModal(a.slice(7));
   if (a.startsWith("review-")) return review(a.slice(7));

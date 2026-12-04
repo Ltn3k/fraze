@@ -31,7 +31,7 @@ SCAN = r"""() => {
 
 def state():
     c = {"v2": 1, "v3": 1, "v4": 1, "v5": 1, "v6": 1, "v7": 1, "ch": 10, "lv": 999, "part": "w", "coins": 5000, "st": {},
-         "pet": {"kind": "dog", "name": "Rex", "fed": 9e15}, "b": {"shop": True},
+         "pet": {"kind": "dog", "name": "Rex", "fed": 9e15}, "b": {"shop": True}, "tour": 1, "tips": {k: 1 for k in ("main", "guide", "hint", "games", "coin", "hudcoin", "chest", "srs", "house")},
          "slots": {"zoo": 1, "market": 5, "farm": 2, "shop": 3}, "goods": {}, "avatar": 1, "quiz": {}, "orders": []}
     return {"lang": "en", "langs": {}, "guideSeen": 1, "helpSeen": {"en": 1}, "dev": True,
             "cityP": {"name": "Tester", "g": "m"}, "city2": {"en": c}, "srs": {"en": {}}}

@@ -38,10 +38,9 @@ function finishRun(key) {
 }
 // Z-26 jen celá čísla: dolů na celé, malá odměna se ukáže jako „<1“
 const fmt = (v) => (v > 0 && v < 1 ? "<1" : String(Math.floor(v + 1e-9)));
+// Z-132: mazlíček má hlad každé ráno (nakrmí se opakováním 5 slov), nikdy není smutný ani neumře
 function hunger() {
-  const p = C().pet;
-  if (!p || !p.ts) return 100;
-  return Math.max(0, Math.round(p.h - ((CLOCK.now() - p.ts) / 36e5) * DECAY));
+  return petHungry() ? 35 : 100;
 }
 function pending() {
   const c = C();

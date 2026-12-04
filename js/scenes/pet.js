@@ -14,7 +14,8 @@ function adopt() {
       (b) => {
         const go = () => {
           const nm = b.querySelector("#petName").value.trim() || (kind === "dog" ? "Rex" : "Micka");
-          c.pet = { kind, name: nm, h: 100, ts: 0 };
+          c.pet = { kind, name: nm, h: 100, ts: 0, fed: CLOCK.today() };
+          dayEndPet(); // Z-132 den 1 končí mazlíčkem
           save();
           closeModal();
           render();
@@ -98,7 +99,7 @@ function petModal() {
     p = c.pet;
   if (!p) return;
   const h = hunger(),
-    fed = true;
+    fed = petHungry();
   const feed = (v) => {
     p.h = Math.min(100, hunger() + v);
     p.ts = CLOCK.now();
@@ -111,12 +112,8 @@ function petModal() {
     `<div class="petpick"><img src="img/map/${p.kind === "cat" ? "cat" : "dog"}.webp" alt="" class="${h < 40 ? "" : "happy"}"></div><h2>${esc(p.name)}</h2>
 ${
   fed
-    ? `<p>${ui("hungry")}</p><div class="hbar"><div style="width:${100 - h}%;background:${h < 40 ? "#e0614f" : "#3fae5a"}"></div></div>
-<div class="items" style="margin-top:12px">
- <button class="item" data-f="petfood" ${c.coins >= GOODS.petfood.price ? "" : "disabled"}><span class="emo">🦴</span><b>Granule</b><span>${GOODS.petfood.price} 🪙</span></button>
- <button class="item" data-f="water"><span class="emo">💧</span><b>${ui("water")}</b><span>zdarma</span></button>
-</div><p class="small" style="margin-top:8px">🪙 ${c.coins}</p><div>
-</div>`
+    ? `<p class="pokyn">${esc(p.name)} má ráno hlad. Nakrmíš ho tím, že zopakuješ 5 slov (asi 3 minuty).</p>
+<button class="btn wide" data-f="review">🐾 Nakrmit – zopakovat 5 slov</button>`
     : `<p>${bi({ en: "Your pet is happy.", es: "Tu mascota está feliz.", cs: "Mazlíček je spokojený." })}</p>`
 }
 <button class="btn ghost wide" data-close style="margin-top:12px">${ui("close")}</button>`,
@@ -124,11 +121,8 @@ ${
       b.querySelectorAll("[data-f]").forEach(
         (btn) =>
           (btn.onclick = () => {
-            const k = btn.dataset.f;
-            if (k === "water") return feed(5);
-            if (c.coins < GOODS.petfood.price) return A.toast(`${GOODS.petfood.price} 🪙`);
-            c.coins -= GOODS.petfood.price;
-            feed(GOODS.petfood.feed);
+            closeModal();
+            petFeed(); // Z-132 krmení = opakování 5 slov
           }),
       );
     },
@@ -197,7 +191,7 @@ function renderPetV() {
   }
   const i = tCur("pet"),
     T = TOPIC.pet[i];
-  body().innerHTML = `${topHead(p.name, "", (tDone("pet", 0) ? coinPill() : "") + `<button class="ib wide" data-act="feed">🦴</button>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
+  body().innerHTML = `${topHead(p.name, "", (tDone("pet", 0) ? coinPill() : "") + `<button class="ib wide" data-act="feed">Krmit</button>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
   if (lockCard("pet")) return;
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {

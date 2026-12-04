@@ -39,6 +39,8 @@ jobs:
         run: python3 tests/curriculum_check.py
       - name: Ekonomika (econ_sim)
         run: node tests/node/econ_sim.js
+      - name: Tempo (pace_sim, Z-132)
+        run: node tests/node/pace_sim.js
       - name: Prohlížeč pro testy
         run: |
           pip install playwright pillow

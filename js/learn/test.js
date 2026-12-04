@@ -316,6 +316,7 @@ function levelDone() {
     n = c.lv,
     lv = LV[n - 1];
   c.lv++;
+  dayCount(); // Z-132
   c.part = "w";
   earn(BONUS, "main");
   c.walkPend = 1;

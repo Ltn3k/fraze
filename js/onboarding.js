@@ -102,7 +102,7 @@ function tourPlay(steps, done) {
   const show = () => {
     const S = steps[i],
       el = tourEl(S);
-    b.innerHTML = `<p>${S.t}</p><div class="tourf"><small>${steps.length > 1 ? `${i + 1} / ${steps.length}` : ""}</small><button class="btn" id="tourok">Rozumím</button></div>`;
+    b.innerHTML = `<p>${S.t}</p><div class="tourf"><small>${steps.length > 1 ? `${i + 1} / ${steps.length}` : ""}</small>${S.play && el ? `<button class="btn gold" id="tourplay">Zahrát si teď</button>` : ""}<button class="btn${S.play && el ? " ghost" : ""}" id="tourok">Rozumím</button></div>`;
     const bw = b.offsetWidth,
       bh = b.offsetHeight;
     if (el) {
@@ -129,6 +129,16 @@ function tourPlay(steps, done) {
       b.style.left = (innerWidth - bw) / 2 + "px";
       b.style.top = (innerHeight - bh) / 2 + "px";
     }
+    const pl = b.querySelector("#tourplay");
+    if (pl)
+      pl.onclick = () => {
+        tourSeen()[S.id] = 1;
+        save();
+        [bg, hole, b].forEach((x) => x.remove());
+        const bid = el.dataset.gb,
+          g = gAvail(bid).find((x) => x.ok && x.id === "pexeso") || gAvail(bid).find((x) => x.ok);
+        g ? gStart(g.id, bid) : gamesMenu(bid);
+      };
     b.querySelector("#tourok").onclick = () => {
       SND.play("tap", 0.2);
       tourSeen()[S.id] = 1;

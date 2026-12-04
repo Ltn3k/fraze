@@ -28,6 +28,13 @@ const TOUR = [
     t: "🪙 Tady čekají tvoje <b>mince</b>. Klepni a přiletí do počítadla.",
   },
   {
+    id: "games",
+    at: "map",
+    sel: ["#cityBody .mgame"],
+    play: 1, // Z-138 b: hned nabídnout krátké pexeso
+    t: "🎮 <b>Tady jsou hry!</b> Zahraj si pexeso se slovy, která už znáš.",
+  },
+  {
     id: "hudcoin",
     at: "map",
     sel: ["#hudcoin"],

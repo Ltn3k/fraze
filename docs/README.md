@@ -26,6 +26,7 @@ Bez sestavování: `index.html` načte soubory v pořadí `LOAD([...])`, všechn
 |---|---|
 | `content/story.js` | **příběh a brány**: milníky (mazlíček, zoo, trh, farma, obchod, kavárna) – po které kapitole se otevřou, co se dokončí „přes noc“ |
 | `js/progress.js` | `PROG.gate(id)`, `PROG.open(id)`, `PROG.next()` – jediné místo, které odpovídá „je X otevřené?“ |
+| `js/day.js` | denní porce (2 nové levely, den 1 bez limitu), „přes noc“ (stavba, zvíře, pole, ranní hlad), karta konce dne, Cesta městem (Z-132) |
 | `js/clock.js` | `CLOCK.now()`, `CLOCK.today()` – jedny hodiny hry; v dev režimu ☀️ = posun na další den |
 | `content/tour.js` | prohlídka a bubliny seznámení (id, cíl, kdy se ukáže, text); přehrává je `js/onboarding.js` |
 | `content/buildings.js` | společné zkratky pro zápis levelů budov (T3, SX, ZT…), brány levelů `TGATE`, nábytek |

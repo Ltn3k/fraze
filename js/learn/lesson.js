@@ -113,6 +113,7 @@ const dPic = (it, cls = "dpic") =>
 function startLesson(practice) {
   const c = C();
   if (!practice && (pending() || c.lv > LV.length || testPending())) return;
+  if (!practice && dayLocked()) return dayEndCard(); // Z-132 dnešní 2 nové levely hotové
   if (!practice) {
     const ch = needChWords();
     if (ch) return chWordsRun(ch);

@@ -78,7 +78,7 @@ function fieldInfo(f) {
   if (!f.crop) return { st: "empty" };
   const cr = CROPS.find((x) => x.id === f.crop),
     T = ECO.FARM.TIER[cr.tier],
-    ready = f.t + T.h * 36e5,
+    ready = Math.max(f.t + T.h * 36e5, CLOCK.nextDay(f.t)), // Z-132 dozraje přes noc
     now = CLOCK.now();
   const mult = Math.max(ECO.FARM.ROT_MIN, 1 - ECO.FARM.ROT * (f.rep || 0)),
     spoiled = false; // Z-135 úroda se nezkazí

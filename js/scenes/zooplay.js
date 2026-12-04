@@ -9,7 +9,7 @@ function zooScene() {
       const w = P_.ew,
         h = P_.eh,
         an = ZA.filter((a) => a.encl === i),
-        own = an.filter((a) => zoo2().own[a.id]);
+        own = an.filter((a) => zoo2().own[a.id] && zArrived(a.id)); // Z-132 objednané přijede zítra
       let inner = "";
       if (!enclOpen(i))
         inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="800">🔒 ${ECO.ZOO.ENCL_NEED[i]}. level zoo</text>`;
@@ -97,7 +97,7 @@ function buyAnimal(id) {
           cardSrc(a.en1)
             ? `<img src="${cardSrc(a.en1)}" alt="" style="width:clamp(90px,26vw,130px);height:clamp(90px,26vw,130px);border-radius:20px;object-fit:cover;background:#FFF8EC">`
             : a.e,
-          `${a[Lg + "1"]} · ${a.cs}`,
+          `${a[Lg + "1"]} · ${a.cs} – je na cestě, přijede zítra ráno 🚚`, // Z-132
           A.CRIT[2],
           2200,
         ).then?.(() => {});

@@ -36,6 +36,7 @@ function placeBuilding(id, k) {
   const pl = PLOTS.find((p) => p.id === id);
   if (!pl || slots()[id] != null || !freeSlots().includes(k)) return;
   slots()[id] = k;
+  bStartBuild(id); // Z-132 hotovo až zítra ráno
   if (id === "shop") C().b.shop = true;
   if (id === "farm") {
     const e = eco();
@@ -44,29 +45,11 @@ function placeBuilding(id, k) {
   }
   save();
   render();
+  // Z-132 stavba přes noc
   party(
-    bi({ en: "NEW BUILDING", es: "NUEVO EDIFICIO", cs: "NOVÁ BUDOVA" }),
+    bi({ en: "BUILDING STARTED", es: "OBRA EMPEZADA", cs: "STAVBA ZAČALA" }),
     PIC[id],
-    bi(
-      {
-        zoo: { en: "The zoo is open!", es: "¡El zoo está abierto!", cs: "Zoo je otevřená!" },
-        market: {
-          en: "The market is open!",
-          es: "¡El mercado está abierto!",
-          cs: "Trh je otevřený!",
-        },
-        farm: {
-          en: "The farm is ready – sow your first field!",
-          es: "La granja está lista: ¡siembra tu primer campo!",
-          cs: "Farma je hotová – zasej první pole!",
-        },
-        shop: {
-          en: "The shop is open!",
-          es: "¡La tienda está abierta!",
-          cs: "Obchod je otevřený!",
-        },
-      }[id] || { en: "New building!", es: "¡Nuevo edificio!", cs: "Nová budova!" },
-    ),
+    bi({ en: "Ready tomorrow morning!", es: "¡Lista mañana por la mañana!", cs: "Přes noc se postaví – hotovo zítra ráno!" }),
     A.CRIT[1],
     2600,
   );

@@ -2,11 +2,13 @@
 // a co se má dokončit „přes noc“ (Z-132 – zatím jen popis, hra to ještě nepoužívá).
 // Odpovědi „je X otevřené?“ dává js/progress.js (PROG), ne natvrdo psaná čísla v kódu.
 const STORY = [
-  { id: "pet", ch: 1, kind: "pet", over: "mazlíček má každé ráno hlad" },
-  { id: "zoo", ch: 2, kind: "build", over: "stavba zoo" },
-  { id: "market", ch: 2, kind: "build", over: "stavba trhu" },
-  { id: "farm", ch: 3, kind: "build", over: "stavba farmy" },
-  { id: "shopgoods", ch: 4, kind: "goods", over: "" }, // zboží v obchodě s nábytkem
-  { id: "shop", ch: 5, kind: "build", over: "stavba obchodu" },
-  { id: "cafe", ch: 7, kind: "build", over: "stavba kavárny" },
+  { id: "pet", ch: 1, kind: "pet", cs: "Mazlíček", over: "mazlíček má každé ráno hlad" },
+  { id: "zoo", ch: 2, kind: "build", cs: "Zoo", over: "stavba zoo, zvířata přijedou druhý den" },
+  { id: "market", ch: 2, kind: "build", cs: "Trh", over: "stavba trhu" },
+  { id: "farm", ch: 3, kind: "build", cs: "Farma", over: "stavba farmy, pole dozraje přes noc" },
+  { id: "shopgoods", ch: 4, kind: "goods", cs: "Zboží", over: "" }, // zboží v obchodě s nábytkem
+  { id: "shop", ch: 5, kind: "build", cs: "Obchod", over: "stavba obchodu" },
+  { id: "cafe", ch: 7, kind: "build", cs: "Kavárna", over: "stavba kavárny" },
+  { id: "park", ch: 9, kind: "later", cs: "Park", over: "" },
+  { id: "visit", ch: 10, kind: "later", cs: "Návštěva", over: "" },
 ];

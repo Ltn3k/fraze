@@ -32,7 +32,10 @@ const gDev = () => !!(GM && GM.dev);
 // slova, která hráč v budově už potkal (v dev režimu všechna)
 // Z-114 možnosti Poslouchej a ukaž: hledané + 3 jiné obrázky, nic zaměnitelného
 const listenOpts = (w, pics) =>
-  shuffle([w, ...noConf([w, ...shuffle(pics.filter((x) => x !== w && x.pic.key !== w.pic.key))]).slice(1, 4)]);
+  shuffle([
+    w,
+    ...noConf([w, ...shuffle(pics.filter((x) => x !== w && x.pic.key !== w.pic.key))]).slice(1, 4),
+  ]);
 function gWords(bid, dev) {
   const Lg = L(),
     c = C(),
@@ -95,13 +98,14 @@ function gWords(bid, dev) {
       });
     });
   if (bid === "farm" && (dev || slots().farm != null))
-    FA.forEach((a) =>
-      // Z-115 zvíře farmy jen když ho hráč už potkal (je v chytrém opakování)
-      (dev || SR.db()[SR.key(Lg === "es" ? a.es1 : a.en1)]) &&
-      add(
-        { cs: a.cs, en: a.en1, es: (a.esg === "f" ? "la " : "el ") + a.es1, k: a.en1, emo: a.e },
-        { en: "animals", es: "animales", cs: "zvířata" },
-      ),
+    FA.forEach(
+      (a) =>
+        // Z-115 zvíře farmy jen když ho hráč už potkal (je v chytrém opakování)
+        (dev || SR.db()[SR.key(Lg === "es" ? a.es1 : a.en1)]) &&
+        add(
+          { cs: a.cs, en: a.en1, es: (a.esg === "f" ? "la " : "el ") + a.es1, k: a.en1, emo: a.e },
+          { en: "animals", es: "animales", cs: "zvířata" },
+        ),
     );
   if (bid === "shop") {
     SHOPB[0].w.forEach((w) => {
@@ -173,6 +177,25 @@ function gAvail(bid, dev) {
     return { ...g, n, ok: n >= g.need };
   });
 }
+// Z-138 počet dostupných her a hvězdy v budově, hráno dnes
+function gStats(bid) {
+  const rec = A.S.gRec || {},
+    list = gAvail(bid).filter((g) => g.ok);
+  return {
+    n: list.length,
+    s: list.reduce((a, g) => a + ((rec[g.id + ":" + bid] || {}).s || 0), 0),
+    max: list.length * 3,
+  };
+}
+const gPlayed = (bid) => ((A.S.gDay || {})[bid] || "") === CLOCK.today();
+// budovy, kde je dnes co hrát (odznak 🎮 na mapě)
+const gBadge = (bid) => {
+  try {
+    return !gPlayed(bid) && gStats(bid).n > 0;
+  } catch (e) {
+    return false;
+  }
+};
 function gamesMenu(bid, dev = false) {
   const list = gAvail(bid, dev),
     rec = A.S.gRec || {};
@@ -197,6 +220,7 @@ function gamesMenu(bid, dev = false) {
 }
 function gStart(id, bid, dev, wsX, onEnd) {
   const ws = wsX || gWords(bid, dev);
+  if (bid && GB[bid]) (A.S.gDay || (A.S.gDay = {}))[bid] = CLOCK.today(); // Z-138
   GM = { id, bid, dev, t0: CLOCK.now(), err: 0, ok: 0, onEnd };
   if (id === "pexeso") {
     const pool = ws

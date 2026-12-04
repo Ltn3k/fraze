@@ -12,6 +12,12 @@ const CLOCK = {
   },
   // stejný den ve starém zápisu (toDateString), kvůli uloženým hrám
   dayStr: () => CLOCK.date().toDateString(),
+  // začátek dalšího dne po čase t (půlnoc místního času) – „přes noc“ (Z-132)
+  nextDay: (t) => {
+    const d = new Date(t);
+    d.setHours(24, 0, 0, 0);
+    return d.getTime();
+  },
   // dev: posunout čas o n dní (na začátek dalšího dne + 1 min, ať se „přes noc“ hned projeví)
   skip: (days = 1) => {
     const d = CLOCK.date();

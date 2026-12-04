@@ -191,6 +191,11 @@ function mapSVG(pick, walkTo) {
     if (k == null) return;
     const [x, y] = sp(k),
       T = `transform="translate(${x.toFixed(1)},${y.toFixed(1)})"`;
+    // Z-132 stavba přes noc: lešení a štítek „Hotovo zítra ráno“
+    if (!bReady(pl.id))
+      return out.push(
+        `<g class="tap" data-act="building-${pl.id}" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/><g transform="translate(0,6)">${siteArt()}</g>${banner("Hotovo zítra ráno", 26)}</g>`,
+      );
     if (pl.id === "zoo") {
       const n = TOPIC.zoo.filter((_, i) => tDone("zoo", i)).length;
       out.push(
@@ -299,7 +304,7 @@ function renderMap() {
     );
   if (c.pet && hunger() < 40)
     cards.push(
-      `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn" data-go="pet">🦴</button></div>`,
+      `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn" data-go="pet">Nakrmit</button></div>`,
     );
   const hint = picking
     ? `<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z rozzářené ikonky vpravo dole na volné místo na mapě, nebo na volné místo klepni.</div></div>`
@@ -330,6 +335,9 @@ function renderMap() {
   requestAnimationFrame(layoutChips);
   if (isPort()) ambSchedule(true);
   document.body.dataset.onb = ONB();
+  setTimeout(arrivals, 700); // Z-132 ráno přivítat, co dorazilo přes noc
+  // Z-132 karta konce dne, jakmile je dnešní porce hotová
+  if (C().pet && dayLocked() && !dayS().card) setTimeout(() => view === "map" && $("#cmodal").hidden && !dayS().card && dayEndCard(), 1200);
   if (ONB() < 3) {
     onbPointer();
     if (tourDue()) setTimeout(onbTour, 500);

@@ -23,9 +23,10 @@ Jednotlivě:
 
 | Příkaz | Co hlídá | Prohlížeč | Čas |
 |---|---|---|---|
-| `node --test tests/node/*.test.js` | kontrola odpovědí, množné číslo, chytré opakování, doplnění poškozeného stavu, ekonomika, obsah, zaměnitelné obrázky (Z-114), zdroje slov miniher a startovní slova (Z-115), „Jeden → víc“ bez číslovek a barev (Z-123, plural.test.js), brány a hodiny (Z-134, progress.test.js) | ne | 1 s |
+| `node --test tests/node/*.test.js` | kontrola odpovědí, množné číslo, chytré opakování, doplnění poškozeného stavu, ekonomika, obsah, zaměnitelné obrázky (Z-114), zdroje slov miniher a startovní slova (Z-115), „Jeden → víc“ bez číslovek a barev (Z-123, plural.test.js), brány a hodiny (Z-134, progress.test.js), denní porce a přes noc (Z-132, day.test.js) | ne | 1 s |
 | `python3 tests/curriculum_check.py` | věty jen se slovy, která hráč už zná (osnova), čte obsah v node | ne | 1 s |
 | `node tests/node/econ_sim.js` | simulace jídla a hodnocení ⭐ na skutečném kódu (ECO, PROG, ecoTick, posun hodin CLOCK) – Z-134 f | ne | 1 s |
+| `node tests/node/pace_sim.js` | tempo příběhu při porci 2 levelů denně; selže, když den nekončí háčkem „přes noc“ (Z-132) | ne | 1 s |
 | `python3 tests/contrast_check.py` | čitelnost textu: kontrast ≥ 4.5:1 a zadání ≥ 20 px na všech obrazovkách (telefon světlý i tmavý režim, monitor, en i es) – Z-128; stejnou kontrolu (`tests/contrast.js`) dělá playthrough na každém snímku | ano | 8 min |
 | `python3 tests/emoji_check.py` | žádné emoji místo obrázku | ano | 20 s |
 | `python3 tests/state_check.py` | poškozená uložená hra nespadne na prázdnou plochu | ano | 15 s |

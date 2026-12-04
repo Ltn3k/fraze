@@ -49,6 +49,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
       .join("")}</div>`;
   // Z-116 c level hotový: zapsat a uložit hned, odměna a oslava přijdou v onDone
   const markDone = () => {
+    if (!q[key]) dayCount(); // Z-132 nový level budovy
     q[key] = true;
     delete qs[key];
     save();

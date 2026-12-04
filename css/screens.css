@@ -1019,3 +1019,47 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 }
 .lv-num{color:color-mix(in srgb,var(--acc) 72%,light-dark(#000,#fff))}
 .lv-num.lv-mid{font-size:clamp(34px,10vw,56px)}
+/* Z-132 karta konce dne, cesta městem */
+.ovl{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:6px}
+.ovl li{display:flex;gap:10px;align-items:center;background:#FFF8EC;color:#1F4D3A;border-radius:12px;padding:8px 12px;font-weight:600}
+.ovl li i{font-style:normal;font-size:24px}
+.road{display:flex;align-items:center;gap:0;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}
+.rstep{display:grid;justify-items:center;gap:2px;flex:none;min-width:58px}
+.rstep i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:light-dark(#eef1ee,#2a332e);border:2px dashed light-dark(#9aa59e,#5c6b62);font-size:20px;overflow:hidden}
+.rstep .rico{width:36px;height:36px;object-fit:contain}
+.rstep small{font-size:12px;font-weight:700;color:light-dark(#1F4D3A,#d8efe2)}
+.rstep.ok i{background:#d9f2e2;border:2px solid #2f9e6a}
+.rstep.cur i{background:#fff4cc;border:3px solid var(--gold1,#e2b23a);box-shadow:0 0 0 4px rgba(226,178,58,.25)}
+.rline{flex:1 0 14px;height:3px;background:light-dark(#c9d2cc,#44514a);border-radius:2px;margin-bottom:16px}
+/* Z-138 minihry vidět: odznak na mapě, zlaté tlačítko v budově */
+.mgame{position:absolute;translate:-50% -50%;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#ffd75e,#e2a41c);box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:20px;display:grid;place-items:center;padding:0;pointer-events:auto;z-index:4;cursor:pointer}
+.gbtn.gold{background:linear-gradient(#ffd75e,#e2a41c);color:#3b2a00;border:2px solid #fff3c4;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gbtn.gold span{color:#3b2a00}
+.btn.gold{background:linear-gradient(#ffd75e,#e2a41c);color:#3b2a00}
+.tourf{flex-wrap:wrap}
+.arrimg{width:clamp(90px,26vw,130px);height:clamp(90px,26vw,130px);border-radius:20px;object-fit:cover;background:#FFF8EC}
+/* Z-139 nízký přepínač levelů: telefon ≤ 64 px, monitor ≤ 56 px */
+.lvnav{min-height:0;padding:3px 4px;gap:4px;align-items:center}
+.lvnav>.ib{width:36px;height:36px;min-width:36px;flex:none}
+.lvnav .lvc{min-width:0;flex:1;display:grid;gap:1px}
+.lvnav .lvt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;min-width:0;justify-content:flex-start;line-height:1.2}
+.lvnav .lvt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lvnav .lvn{flex:none;font-size:11px;padding:1px 7px;border-radius:999px;background:#1F6B47;color:#fff;font-weight:800}
+.lvnav .lvn i{font-style:normal;opacity:.85}
+.lvt2{display:flex;align-items:center;gap:8px;min-width:0}
+.lvt2 small{flex:1;min-width:0;font-size:12px;font-weight:600;color:light-dark(#1F4D3A,#d8efe2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvdots{flex:none;display:flex;gap:4px;align-items:center;background:none;border:0;padding:6px 2px;cursor:pointer;min-height:24px}
+.lvdots i{width:10px;height:10px;border-radius:50%;background:light-dark(#fff,#2a332e);border:2px solid #9aa59e;box-sizing:border-box}
+.lvdots i.ok{background:#2f9e6a;border-color:#2f9e6a}
+.lvdots i.cur{width:13px;height:13px;background:var(--gold1,#e2b23a);border-color:#b8860b}
+.lvdots i.lk{background:transparent;border-color:light-dark(#c3c9c5,#55605a)}
+.lvbs.grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 14px}
+.lvbs.grid .lvb{width:44px;height:44px;font-size:16px}
+.lockban{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:0}
+.lockban>span{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thead .gbtn.gold{width:auto;min-width:44px;padding:0 10px;display:flex;flex-direction:row;align-items:center;gap:4px;white-space:nowrap}
+.thead .gbtn.gold span{font-size:13px;line-height:1}
+@media(max-width:420px){.thead .gbtn.gold span{font-size:12px}.thead .gbtn.gold .uic{width:22px;height:22px}}
+.gbtn .gw{font-style:normal}
+@media(max-width:520px){.thead .gbtn.gold .gw{display:none}.thead .gbtn.gold{padding:0 8px}}
+.furn{filter:drop-shadow(0 3px 2px rgba(60,30,10,.25))}

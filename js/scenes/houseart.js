@@ -157,6 +157,25 @@ const sticker = (en, emo, x, y, s) => {
     ? `<g><rect x="${x - s / 2 + 2}" y="${y - s / 2 + 3}" width="${s}" height="${s}" rx="${s * 0.2}" fill="rgba(60,30,10,.22)"/><rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="${s * 0.2}" fill="#FFF8EC"/><image href="${src}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" style="clip-path:inset(0 round ${s * 0.2}px)"/></g>`
     : `<text x="${x}" y="${y + s * 0.32}" font-size="${s * 0.9}" text-anchor="middle">${emo}</text>`;
 };
+// Z-137 nábytek ve scéně jako výřez s průhledným pozadím (img/furn/<id>.webp) – bez čtverce a rámečku.
+// Šířka podle FURN.g, poměr stran podle obrázku; podlaha = spodní okraj na zemi, zeď (obraz) = na střed.
+const FURNR = {
+  table: 0.82,
+  chair: 1.38,
+  sofa: 0.65,
+  tv: 1.14,
+  lamp: 2.06,
+  picture: 0.96,
+  plant: 1.25,
+  rug: 0.6,
+  fruit: 0.87,
+};
+const furnPic = (id, x, y, w, wall) => {
+  const r = FURNR[id];
+  if (!r) return ""; // výřez chybí: nekreslit nic místo bílého čtverce
+  const h = w * r;
+  return `<image href="img/furn/${id}.webp?v=${window.VER || 1}" x="${x - w / 2}" y="${wall ? y - h / 2 : y - h}" width="${w}" height="${h}" class="furn"/>`;
+};
 const LIV_WALL = ["0,28 300,28 300,203 0,203"];
 function roomSVG(own, ghost, wall, li = 0) {
   const o = [sceneImg("living")];
@@ -165,15 +184,20 @@ function roomSVG(own, ghost, wall, li = 0) {
       `<g style="mix-blend-mode:multiply" opacity=".45">${LIV_WALL.map((p) => `<polygon points="${p}" fill="${wall}"/>`).join("")}</g>`,
     );
   // stůl a židle (1. level domu: Věci)
-  o.push(sticker("table", "🪑", 165, 290, 62), sticker("chair", "🪑", 100, 300, 46));
+  o.push(furnPic("table", 165, 318, 78), furnPic("chair", 100, 326, 44));
   ["rug", "plant", "picture", "lamp", "tv", "sofa"].forEach((k) => {
     if (!own[k]) return;
     const [x, y, w, h] = FURN[k].g;
-    if (k === "rug")
+    // kytka a koberec už ve scéně jsou: nepřidávat druhé, jen je zvýraznit
+    if (k === "plant")
       o.push(
-        `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 3}" fill="#e0614f" opacity=".55"/>`,
+        `<ellipse class="furnhi" cx="36" cy="178" rx="26" ry="32" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>`,
       );
-    else o.push(sticker(k, k === "plant" ? "🪴" : "", x + w / 2, y + h / 2, w));
+    else if (k === "rug")
+      o.push(
+        `<ellipse class="furnhi" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 + 4}" ry="${k === "rug" ? h / 3 + 4 : h / 2 + 4}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>`,
+      );
+    else o.push(furnPic(k, x + w / 2, k === "picture" ? y + h / 2 : y + h, w, k === "picture"));
   });
   if (ghost)
     Object.values(FURN).forEach((f) => {

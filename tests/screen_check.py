@@ -25,7 +25,7 @@ def st(lang="en", **kw):
     s = V.state(lang, c=V.city(**kw))
     for c in s["city2"].values():
         c["eco"]["t"] = c["eco"]["active"] = NOW
-        c["tips"] = {"coin": 1, "chest": 1, "srs": 1}
+        c["tips"] = {"coin": 1, "chest": 1, "srs": 1, "games": 1}
     return s
 
 
@@ -197,6 +197,34 @@ async def main():
         await pg.wait_for_timeout(1000)
         mo = await pg.evaluate("()=>!document.querySelector('#cmodal').hidden && document.querySelector('#cmodal').textContent")
         ok(not mo, f"[pixel5] po zadání jména žádné okno kapitoly{' – ' + mo[:40] if mo else ''}")
+        await ctx.close()
+        # Z-139 přepínač levelů v každé budově nejvýš 64 px (Pixel 5, en i es)
+        for lang in ("en", "es"):
+            ctx, pg = await page(b, "pixel5", st(lang, ch=10, lv=60, coins=3000))
+            for v in ("house", "zoo", "farm", "market", "me", "petv"):
+                await pg.evaluate(f"()=>CityDebug.go('{v}')")
+                await pg.wait_for_timeout(500)
+                h = await pg.evaluate("()=>{const n=document.querySelector('#cityBody .lvnav');if(!n)return -1;const l=document.querySelector('#cityBody .lockban');return Math.round(n.getBoundingClientRect().height)}")
+                if h > 0:
+                    ok(h <= 64, f"[pixel5 {lang}] {v}: přepínač levelů {h} px (≤ 64)")
+            await ctx.close()
+        # Z-138 po L1 domu odznak 🎮 na mapě a bublina „Tady jsou hry!“ jen jednou
+        tips = {"main": 1, "guide": 1, "hint": 1, "hudcoin": 1, "house": 1, "coin": 1, "chest": 1, "srs": 1}
+        sg = st(ch=1, lv=5, onb=3, quiz={"living": True}, tour=1)
+        for cc in sg["city2"].values():
+            cc["tips"] = tips
+        ctx, pg = await page(b, "pixel5", sg)
+        await pg.wait_for_timeout(2500)
+        badge = await pg.evaluate("()=>!!document.querySelector('#cityBody .mgame[data-gb=house]')")
+        bub = await pg.evaluate("()=>document.querySelector('.tourb p')?.textContent||''")
+        ok(badge and "Tady jsou hry" in bub, f"[pixel5] po L1 domu odznak 🎮 ({badge}) a bublina „{bub[:30]}“")
+        if bub:
+            await pg.click("#tourok")
+            await pg.wait_for_timeout(300)
+        await pg.reload()
+        await pg.wait_for_timeout(2500)
+        bub2 = await pg.evaluate("()=>document.querySelector('.tourb p')?.textContent||''")
+        ok("Tady jsou hry" not in bub2, f"[pixel5] bublina her podruhé ne{' – ' + bub2[:30] if bub2 else ''}")
         await ctx.close()
         # Z-116 c: dokončit L1 domu → hned Zpět a zavřít hru (časovače se ztratí) → znovu vstoupit = L2
         ctx, pg = await page(b, "pixel5", st(ch=1, lv=4, quiz={}, qs={}))

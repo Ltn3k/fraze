@@ -77,7 +77,7 @@ const SR = {
 };
 const pickWords = (n, pool) => SR.pick(n, pool);
 // opakování dnešních slov (ukazatel 🔁 N na mapě)
-function srsReview() {
+function srsReview(n, done) {
   let ws = SR.dueList();
   ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
   if (!ws.length) {
@@ -85,7 +85,7 @@ function srsReview() {
     if (ws.length < 3)
       return A.toast("Zatím nemáš co opakovat. Nejdřív se nauč pár slov v lekcích a budovách.");
   }
-  ws = ws.slice(0, ECO.SRS.REVIEW_N);
+  ws = ws.slice(0, n || ECO.SRS.REVIEW_N);
   let i = 0,
     ok = 0;
   const next = () => {
@@ -93,6 +93,7 @@ function srsReview() {
       dailyMark("review");
       save();
       closeModal();
+      if (done) return done();
       render();
       const left = SR.dueList().length;
       return A.toast(

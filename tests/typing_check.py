@@ -20,7 +20,7 @@ URL = "file://" + os.path.join(ROOT, "index.html") + "?tod=day"
 def state():
     now = int(time.time() * 1000)
     c = {"v2": 1, "v3": 1, "v4": 1, "v5": 1, "v6": 1, "v7": 1, "ch": 6, "lv": 40, "part": "w", "coins": 5000, "st": {},
-         "pet": {"kind": "dog", "name": "Rex", "fed": 9e15}, "b": {"shop": True}, "cv": 3,
+         "pet": {"kind": "dog", "name": "Rex", "fed": 9e15}, "b": {"shop": True}, "cv": 3, "tour": 1, "tips": {k: 1 for k in ("main", "guide", "hint", "games", "coin", "hudcoin", "chest", "srs", "house")},
          "slots": {"zoo": 1, "market": 5, "farm": 2, "shop": 3}, "goods": {}, "avatar": 1, "orders": [],
          "quiz": {"zoo": True, "zoo2": True, "farm": True, "farm2": True},
          "zoo2": {"own": {"fox": 1}, "cards": {"fox": [1]}, "seen": {"fox": 1, "bear": 1}, "t": now, "cv": 3},

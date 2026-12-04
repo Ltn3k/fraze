@@ -237,6 +237,22 @@ function mapChips(picking) {
       `data-act="why" data-why="${esc(w)}"`,
     );
   });
+  // Z-138 a: odznak 🎮 u budovy, kde je dnes co hrát
+  const gpos = { house: [196, 150], me: [292, 214], pet: [104, 214] };
+  ["zoo", "market", "farm"].forEach(
+    (id) =>
+      S_[id] != null && bReady(id) && (gpos[id] = ((x, y) => [x - 34, y - 52])(...sp(S_[id]))),
+  );
+  if (S_.shop != null && c.b.shop && bReady("shop"))
+    gpos.shop = ((x, y) => [x - 34, y - 52])(...sp(S_.shop));
+  if (ONB() >= 3 || C().tour)
+    Object.entries(gpos).forEach(([bid, [x, y]]) => {
+      if ((bid === "me" && !(P().g && ONB() >= 2)) || (bid === "pet" && !c.pet)) return;
+      if (gBadge(bid))
+        out.push(
+          `<button class="mgame" data-act="games-${bid}" data-gb="${bid}" style="${pc(x, y)}" aria-label="Hry – ${esc(GB[bid].cs)}">🎮</button>`,
+        );
+    });
   // Z-129 velká klepací plocha (88×88 px) přes postavu a mazlíčka, nad vším ostatním na mapě
   const walking = c.walkNow;
   if (P().g && ONB() >= 2 && !walking)

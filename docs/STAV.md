@@ -53,6 +53,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | Soubor | Řádků | Co v něm je |
 |---|---|---|
 | `js/clock.js` | 25 | Jedny hodiny hry (CLOCK.now, CLOCK.today), v dev režimu posun na další den (Z-134). |
+| `js/day.js` | 150 | Denní porce, přes noc, karta konce dne, Cesta městem (Z-132). |
 | `js/progress.js` | 15 | Brány z content/story.js: PROG.gate, PROG.open, PROG.next (Z-134). |
 | `js/core.js` | 87 | Jádro hry: zkratky (A = APP, $, esc), jazyk, pomocné funkce, texty rozhraní (UI), stav obrazovky (view, LS). |
 | `js/state.js` | 213 | Stav hry: hráč (P), stav města pro jazyk (C), doplnění poškozeného stavu (normalizeState), migrace v2–v9, uložení, nový začátek. |
@@ -113,7 +114,34 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 - Kontrola osnovy hlásí 18 vět se slovy, která hráč v daném místě ještě neprobral (většinou záměrné pevné fráze, např. „I want to buy…“ v obchodě).
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
+## Tempo hry (Z-132, `node tests/node/pace_sim.js`)
+
+Hráč dělá denně porci 2 nových levelů (nejdřív hlavní budova). Výstup simulace na skutečném obsahu:
+
+```
+den 1: startovní slova, prohlídka, kap. 1 (4 levelů + test) → mazlíček · přes noc: mazlíček bude mít hlad
+den 2: kap.2, kap.2 · přes noc: mazlíček ráno hladový
+den 3: kap.2, kap.2 · přes noc: mazlíček ráno hladový, stavba Zoo, stavba Trh
+den 4: otevřít zoo, otevřít market, kap.3, kap.3 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 5: kap.3, kap.3 · přes noc: mazlíček ráno hladový, objednané zvíře
+den 6: kap.3, kap.4 · přes noc: mazlíček ráno hladový, stavba Farma, objednané zvíře
+den 7: otevřít farm, kap.4, kap.4 · přes noc: mazlíček ráno hladový, pole zraje, objednané zvíře
+den 8: kap.4, kap.5 · přes noc: mazlíček ráno hladový, objednané zvíře, zasetá pole
+den 9: kap.5, kap.5 · přes noc: mazlíček ráno hladový, objednané zvíře, zasetá pole
+den 10: kap.5, kap.6 · přes noc: mazlíček ráno hladový, stavba Obchod, objednané zvíře, zasetá pole
+den 11: otevřít shop, kap.6, kap.6 · přes noc: mazlíček ráno hladový, objednané zvíře, zasetá pole
+den 12: kap.6, kap.7 · přes noc: mazlíček ráno hladový, objednané zvíře, zasetá pole
+den 13: kap.7, kap.7 · přes noc: mazlíček ráno hladový, objednané zvíře, zasetá pole
+den 14: kap.7, kap.8 · přes noc: mazlíček ráno hladový, stavba Kavárna, objednané zvíře, zasetá pole
+
+Milníky: pet den 1, zoo den 4, market den 4, farm den 7, shop den 11, cafe den –
+OK
+```
+
+Pozn.: v simulaci hráč nedělá levely budov (hlavní budova má vždy další level), takže tempo příběhu je nejrychlejší možné. Brainstorm může doladit DAY_NEW (js/day.js) nebo brány v content/story.js.
+
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 4. 12. večer – Z-132 (denní porce 2 nových levelů, den 1 končí mazlíčkem, přes noc stavba / zvíře / pole / ranní hlad mazlíčka krmený opakováním 5 slov, karta konce dne, Cesta městem 🛤️, simulace tempa), Z-137 (nábytek ve scéně jako výřezy bez bílých čtverců), Z-138 (odznak 🎮 na mapě, bublina „Tady jsou hry!“ se „Zahrát si teď“, zlaté tlačítko her s počtem a hvězdami), Z-139 (přepínač levelů 51 px s pruhem teček a mřížkou na klepnutí). Z-133 a Z-136 zatím ne.
 - 4. 12. odpoledne – Z-121, Z-122, Z-124 až Z-128, Z-130, Z-134 (c částečně), Z-135: zadání nikdy šedé (.qtext, .pokyn) a test čitelnosti na 93 obrazovkách i v každém průchodu, slovo pod reproduktorem ve startovních slovech, Rodina 7 slov, titulky a scény na telefonu, čísla v domě, mapa na monitoru, obsah (mince místo eur, boys/girls, Here are nine dolphins, mueble de cocina), bez úpadku za nepřítomnost; struktura kódu: content/story.js + js/progress.js, jedny hodiny js/clock.js (dev ☀️ další den), budovy a zoo rozdělené do souborů, simulace ekonomiky na skutečném kódu. Z-132, Z-133 a Z-136 (denní porce) zatím nezačaté – další kolo.
 - 4. 12. dopoledne – Z-106 c, Z-118 (vráceno), Z-123, Z-129: okno kapitoly 1 až při jejím otevření, prohlídka jako data (content/tour.js) s bublinami až u věcí, které se objeví, bublina u postavy se vyhýbá mincím do strany, postava jde klepnout (sloupec ikon chytal klepnutí, plocha 88×88), španělské „Uno → muchos“ bez číslovek a barev a až po kapitole 3.
 - 3. 12. odpoledne – Z-115 až Z-120: nový začátek hry (startovní slova → prohlídka prostředí s „Rozumím“ → kapitola 1 → po 1. levelu se objeví postava → konec kap. 1 mazlíček), postava na mapě až od svého představení, startovní slova jen pro kap. 1 + „Ve hře“, minihry jen ze slov hotových levelů, level Členy přesunut do kap. 3 (kap. 1 bez teorie členů), barvy s puntíkem, větší čísla v pexesu, level domu se ukládá hned, SND.correct jako jedno místo pro „správně“ zvuk.

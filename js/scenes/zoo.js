@@ -267,7 +267,8 @@ function zoo2() {
 const zooDone = () => TOPIC.zoo.filter((_, i) => tDone("zoo", i)).length;
 const enclOpen = (i) => zooDone() >= ECO.ZOO.ENCL_NEED[i];
 const rowsOpen = () => ECO.ZOO.ROW_CH.filter((ch) => (C().ch || 0) >= ch).length;
-const owned = () => ZA.filter((a) => zoo2().own[a.id]);
+const owned = () => ZA.filter((a) => zoo2().own[a.id] && zArrived(a.id)); // Z-132 objednané zvíře přijede zítra
+const onWay = () => ZA.filter((a) => zoo2().own[a.id] && !zArrived(a.id));
 const animRec = (id) => ZA.find((x) => x.id === id) || FA.find((x) => x.id === id);
 const cardStore = (a) => {
   if (a.farm) {
