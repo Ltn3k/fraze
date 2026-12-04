@@ -239,3 +239,5 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 - Pocit pokroku: karta konce dne (počet slov), Cesta městem s milníky.
 - Žádná vina ani trest za nepřítomnost (mazlíček nikdy neumře, neuteče, není smutný), série se jen zastaví.
 - Cílová skupina 8–16 let, hrají i dospělí. Doporučení odborníků: dětem 5–17 let max. 2 h zábavy u obrazovky denně celkem.
+- Závěrečná hra dne (Z-136): poslední krok porce, hráč si sám vybere velikost (malá 2 min / střední 4 / velká 7), hlavně dnešní slova, občas nová minihra. Dá se přeskočit.
+
