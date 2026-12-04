@@ -64,14 +64,13 @@ Odhad rozsahu: A1 10 kapitol (hotovo), A2 asi 12, B1 asi 14, tedy celkem kolem 3
 - plní zakázky,
 - hráč opakuje slova té budovy.
 
-**Mírný úpadek:**
-- Nesklizená farma přestane vyrábět, takže obchodům dojde zboží a zákazníci jsou nespokojení.
-- Hodnocení klesá nejvýš o 1 ⭐ za den a nikdy pod 1 ⭐. Nic se nezavře ani nezboří.
-- Sklad mincí se plní nejvýš 24 hodin.
-- **Návrat:** po výpadku dostaneš balíček „Vítej zpět“. První opakovací lekce vrátí budovám 2 ⭐ a celé město je zase v pořádku asi za 15 minut.
-- 1–2 dny pauzy tedy znamenají jen menší příjem, ne ztrátu postupu.
+**Žádný úpadek za nepřítomnost (změněno 4. 12., Z-135):**
+- Hodnocení ⭐ za nepřítomnost neklesá. Klesnout nemůže vůbec, jen růst se zastaví.
+- Jediný „následek“ pauzy: sklad mincí se plní nejvýš 24 hodin a dál neroste.
+- Nesklizená úroda počká, nezkazí se. Zakázky za nepřítomnosti nepropadají, čekají.
+- **Návrat:** po výpadku přivítání („Vítej zpět!“) a mazlíček se raduje. Žádná vina.
 
-**Zakázky:** každá budova má 1–3 zakázky s termínem 24 hodin. Příklad: „Paní Brownová chce 2 kávy a jablečný koláč“. Zakázka potřebuje zboží ze skladu (tedy z farmy) a krátký rozhovor (✍️ nebo 🎤). Splněná zakázka přinese mince a ⭐, propadlá jen trochu sníží hodnocení.
+**Zakázky:** každá budova má 1–3 zakázky s termínem 24 hodin. Příklad: „Paní Brownová chce 2 kávy a jablečný koláč“. Zakázka potřebuje zboží ze skladu (tedy z farmy) a krátký rozhovor (✍️ nebo 🎤). Splněná zakázka přinese mince a ⭐, za nepřítomnosti nepropadá (Z-135).
 
 **Vývoj dopravy:**
 1. Na začátku lidé nosí zboží v rukou: pomalé a jen trochu.
