@@ -110,7 +110,7 @@ function dayEndCard() {
   save();
   openModal(
     `<h2>🌙 Pro dnešek hotovo</h2>
-<p class="pokyn">Zítra pokračujeme. Dnes ses naučil <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.</p>
+<p class="pokyn">Zítra pokračujeme. Dnes ses naučil <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Dnes jsi nahlas řekl <b>${d.spoke} ${d.spoke === 1 ? "větu" : d.spoke < 5 ? "věty" : "vět"}</b> 🎤.` : ""}</p>
 ${ov.length ? `<h3>Přes noc</h3><ul class="ovl">${ov.map((o) => `<li><i>${o.e}</i>${esc(o.t)}</li>`).join("")}</ul>` : ""}
 <h3>Cesta městem</h3>${roadHTML()}
 <h3>Chceš ještě?</h3>

@@ -55,6 +55,8 @@ jobs:
         run: python3 tests/screen_check.py
       - name: Čitelnost textu (Z-128)
         run: python3 tests/contrast_check.py
+      - name: Mluvicí krok (Z-140)
+        run: python3 tests/speak_check.py
       - name: Výsledky
         if: always()
         uses: actions/upload-artifact@v4

@@ -10,6 +10,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
   const c = C(),
     qs = c.qs || (c.qs = {}),
     stt = qs[key] || (qs[key] = { step: 1 }),
+    spk = (speakReset("T" + key), "T" + key), // Z-140 kvóta mluvení na průchod levelem
     q = c.quiz || (c.quiz = {}),
     Lg = L();
   const done = !!q[key],
@@ -457,6 +458,19 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
       }
     });
     holdPeek(el.querySelector(".wbox"), peek || answers[0]);
+    // Z-140 🎤 Řekni to místo psaní (podle content/speak.js), vždy jde přepnout na psaní
+    if (speakWant(spk, C().ch || 1, answers[0])) {
+      speakBox(
+        wb,
+        { answers, strip: true, at: inp },
+        (r) => {
+          sr(r);
+          setTimeout(() => onOk(r, hinted), 500);
+        },
+        () => setTimeout(() => inp.focus({ preventScroll: true }), 30),
+      );
+      return;
+    }
     setTimeout(() => inp.focus({ preventScroll: true }), 50);
   }
   function write() {
@@ -750,6 +764,17 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
           ok();
         }
       });
+      // Z-140 repliky v rozhovoru nahlas (podle content/speak.js)
+      if (speakWant(spk, C().ch || 1, ans[0]))
+        return speakBox(
+          el.querySelector(".wbox"),
+          { answers: ans, strip: false, at: inp },
+          (r) => {
+            inp.value = r.a;
+            setTimeout(ok, 400);
+          },
+          () => setTimeout(() => inp.focus({ preventScroll: true }), 30),
+        );
       setTimeout(() => inp.focus({ preventScroll: true }), 50);
     };
     paint();

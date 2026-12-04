@@ -25,7 +25,7 @@ def state():
          "quiz": {"zoo": True, "zoo2": True, "farm": True, "farm2": True},
          "zoo2": {"own": {"fox": 1}, "cards": {"fox": [1]}, "seen": {"fox": 1, "bear": 1}, "t": now, "cv": 3},
          "farm2": {"fields": [{"crop": "potato", "t": now - 30 * 864e5}] + [{} for _ in range(7)], "anim": {}, "seen": {}, "wool": 0}}
-    return {"lang": "en", "langs": {}, "guideSeen": 1, "helpSeen": {"en": 1}, "dev": False,
+    return {"lang": "en", "langs": {}, "guideSeen": 1, "helpSeen": {"en": 1}, "dev": False, "speakOn": False,
             "cityP": {"name": "Tester", "g": "m"}, "city2": {"en": c}, "srs": {"en": {}}}
 
 

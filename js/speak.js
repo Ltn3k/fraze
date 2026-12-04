@@ -1,0 +1,151 @@
+// Z-140 mluvicí krok „🎤 Řekni to“: rozpoznávání řeči v prohlížeči, tolerantní kontrola jako psaní (check()).
+// Nikdy povinné: „🙊 Teď nemůžu mluvit“ (vypne mluvení na hodinu), po 3 neúspěších „✍️ Napsat místo toho“,
+// bez podpory nebo bez povolení mikrofonu se krok sám změní na psaní. Tempo v content/speak.js.
+const SR_API = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const speakOn = () => A.S.speakOn !== false;
+function speakCan() {
+  return !!SR_API() && speakOn() && !A.S.speakDenied && !((A.S.speakMute || 0) > CLOCK.now());
+}
+const speakRule = (ch) => SPEAK.find((r) => (ch || 1) <= r.to) || SPEAK[SPEAK.length - 1];
+// kvóta na jeden průchod levelem
+const SPQ = {};
+function speakWant(key, ch, answer) {
+  if (!speakCan()) return false;
+  const r = speakRule(ch),
+    q = SPQ[key] || (SPQ[key] = { used: 0 });
+  if (q.used >= r.max) return false;
+  if (String(answer).trim().split(/\s+/).length > r.words) return false;
+  if (!window.__speakForce && Math.random() < 0.45) return false; // rozprostřít po levelu (testy: __speakForce)
+  q.used++;
+  return true;
+}
+const speakReset = (key) => delete SPQ[key];
+// statistika „řečeno nahlas“ (karta konce dne)
+function speakCount() {
+  const d = dayS();
+  d.spoke = (d.spoke || 0) + 1;
+  A.S.spokeAll = (A.S.spokeAll || 0) + 1;
+  save();
+}
+// první použití: krátká karta o soukromí
+function speakPrivacy(go) {
+  if (A.S.speakPriv) return go();
+  openModal(
+    `<h2>🎤 Mluvení</h2><p class="pokyn">Mluvení vyhodnocuje tvůj prohlížeč. Zvuk zpracuje Google nebo Apple, hra nic nenahrává ani neukládá.</p><p class="pokyn">Prohlížeč se teď zeptá na povolení mikrofonu.</p><button class="btn wide" data-ok>Rozumím, mluvit</button><button class="btn ghost wide" data-no>Teď ne</button>`,
+    (b) => {
+      b.querySelector("[data-ok]").onclick = () => {
+        A.S.speakPriv = 1;
+        save();
+        closeModal();
+        go();
+      };
+      b.querySelector("[data-no]").onclick = () => {
+        closeModal();
+        go(false);
+      };
+    },
+  );
+}
+// host = karta / box s textovým polem; o = { answers, strip, cs }
+function speakBox(host, o, onOk, onType) {
+  const Lg = L();
+  let fails = 0,
+    rec = null,
+    done = false;
+  host.classList.add("spkon");
+  (o.at || host).insertAdjacentHTML(
+    o.at ? "beforebegin" : "afterbegin",
+    `<div class="spkp"><button class="spkbtn" type="button" aria-label="Mluvit">🎤</button><b class="spkt">Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"}</b><p class="spkmsg pokyn" aria-live="polite"></p><div class="spkalt"><button class="btn ghost sm" data-x="mute" type="button">🙊 Teď nemůžu mluvit</button></div></div>`,
+  );
+  const p = host.querySelector(".spkp"),
+    msg = p.querySelector(".spkmsg"),
+    mic = p.querySelector(".spkbtn");
+  const toType = (why) => {
+    if (done) return;
+    done = true;
+    try {
+      rec && rec.abort();
+    } catch (e) {}
+    host.classList.remove("spkon");
+    p.remove();
+    if (why) A.toast(why);
+    onType && onType();
+  };
+  p.querySelector("[data-x=mute]").onclick = () => {
+    A.S.speakMute = CLOCK.now() + 36e5;
+    save();
+    toType("🙊 Mluvení vypnuté na hodinu – teď píšeš.");
+  };
+  const fail = (heard) => {
+    fails++;
+    SND.play("wrong");
+    msg.innerHTML = `${heard ? `Slyšel jsem: <b>${esc(heard)}</b>. ` : "Nic jsem neslyšel. "}Správně: <b>${esc(o.answers[0])}</b> – poslechni si to a zkus znovu.`;
+    A.say(o.answers[0]);
+    mic.classList.remove("on");
+    if (fails >= 3 && !p.querySelector("[data-x=type]")) {
+      p.querySelector(".spkalt").insertAdjacentHTML(
+        "beforeend",
+        `<button class="btn sm" data-x="type" type="button">✍️ Napsat místo toho</button>`,
+      );
+      p.querySelector("[data-x=type]").onclick = () => toType();
+    }
+  };
+  const listen = () => {
+    const API = SR_API();
+    if (!API) return toType();
+    try {
+      rec = new API();
+    } catch (e) {
+      return toType();
+    }
+    rec.lang = Lg === "es" ? "es-ES" : "en-US";
+    rec.maxAlternatives = 5;
+    rec.interimResults = false;
+    rec.continuous = false;
+    let got = false;
+    rec.onresult = (e) => {
+      got = true;
+      const alts = [...(e.results[0] || [])].map((a) => a.transcript);
+      for (const t of alts) {
+        const r = check(t, o.answers, o.strip, false);
+        if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
+          done = true;
+          mic.classList.remove("on");
+          host.classList.add("spkok");
+          msg.innerHTML = `✅ <b>${esc(r.a || o.answers[0])}</b>`;
+          SND.correct();
+          speakCount();
+          return onOk({ ...r, s: "ok", a: r.a || o.answers[0] });
+        }
+      }
+      fail(alts[0]);
+    };
+    rec.onerror = (e) => {
+      mic.classList.remove("on");
+      if (["not-allowed", "service-not-allowed", "audio-capture"].includes(e.error)) {
+        A.S.speakDenied = 1; // bez mikrofonu / bez povolení: mluvicí kroky se mění na psaní
+        save();
+        return toType("🎤 Mikrofon není k dispozici – píšeš.");
+      }
+      if (e.error === "no-speech") fail("");
+    };
+    rec.onend = () => {
+      mic.classList.remove("on");
+      if (!got && !done && !fails) msg.textContent = "Klepni na 🎤 a řekni to.";
+    };
+    mic.classList.add("on");
+    msg.textContent = "Poslouchám…";
+    try {
+      rec.start();
+    } catch (e) {
+      toType();
+    }
+  };
+  mic.onclick = () => {
+    if (done) return;
+    speakPrivacy((ok) => (ok === false ? toType() : listen()));
+  };
+}
+// nastavení: přepínač „🎤 Mluvicí úkoly“
+const speakLbl = () =>
+  `🎤 Mluvicí úkoly: ${speakOn() ? "zapnuté" : "vypnuté"}${speakOn() && !SR_API() ? " (tenhle prohlížeč mluvení neumí – píšeš)" : ""}`;

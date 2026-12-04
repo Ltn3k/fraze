@@ -145,7 +145,9 @@ function renderLesson() {
     render();
   };
   const list = $("#lList"),
-    cards = [];
+    cards = [],
+    spk = "L" + c.lv + c.part; // Z-140 kvóta mluvicích kroků na průchod levelem
+  speakReset(spk);
   LS.items.forEach((it) => {
     if (!LS.practice) expSee(it);
     const isNew = !LS.practice && (LS.src ? lv.w.includes(it) : it.lv === c.lv),
@@ -270,6 +272,9 @@ function renderLesson() {
     });
     inp.addEventListener("blur", judge);
     el.querySelector(".say").onclick = () => A.say(ans[0]);
+    // Z-140 🎤 Řekni to (ne náhrada psaní – jen některé karty, podle content/speak.js)
+    if (!LS.practice && speakWant(spk, lv.ch, ans[0]))
+      speakBox(el, { answers: ans, strip: it.t === "w", at: el.querySelector(".field") }, (r) => win(r), () => setTimeout(() => inp.focus({ preventScroll: true }), 30));
   });
 }
 function roundDone() {
