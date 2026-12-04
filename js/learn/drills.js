@@ -319,7 +319,7 @@ function drillWrite(root, top, items, onDone) {
     const it = queue[k];
     root.innerHTML =
       top +
-      `<p class="small dhint">Napiš ${Lg === "es" ? "španělsky" : "anglicky"} – každé slovo 2× správně. <b>${k + 1}/${queue.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><textarea class="tin gin" rows="1" lang="${Lg}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><div class="hrow2"><button class="btn" id="dwok">${ui("ok")}</button><button class="btn ghost hintb" type="button" id="dHint">💡 Nápověda</button></div><p class="hintv" hidden></p><p class="amsg"></p>`;
+      `<p class="small dhint">Napiš ${Lg === "es" ? "španělsky" : "anglicky"} – každé slovo 2× správně. <b>${k + 1}/${queue.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><p class="hintv" hidden></p><textarea class="tin gin" rows="1" lang="${Lg}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><div class="hrow2"><button class="btn" id="dwok">${ui("ok")}</button><button class="btn ghost hintb" type="button" id="dHint">💡 Nápověda</button></div><p class="amsg"></p>`;
     root._bind && root._bind();
     const inp = root.querySelector(".gin"),
       msg = root.querySelector(".amsg");
@@ -331,7 +331,7 @@ function drillWrite(root, top, items, onDone) {
         n = Math.max(1, Math.ceil(a.length / 3)),
         hv = root.querySelector(".hintv");
       hv.hidden = false;
-      hv.innerHTML = `<b>${esc(hn >= 2 ? a : a.slice(0, n) + "…")}</b><small>tohle slovo přijde ještě jednou bez nápovědy</small>`;
+      hv.innerHTML = `<b>${esc(hn >= 2 ? a : a.slice(0, n) + "…")}</b><small>${hn >= 2 ? "přijde znovu bez nápovědy" : "💡 znovu = celé slovo"}</small>`;
       inp.focus({ preventScroll: true });
     };
     const sub = () => {

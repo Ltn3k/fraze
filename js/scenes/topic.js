@@ -398,7 +398,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     };
     el.insertAdjacentHTML(
       "beforeend",
-      `<div class="wbox">${html}<textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p><div class="hrow2">${btn("wOk", "", ui("ok"))}<button class="btn ghost hintb" id="wHint" type="button">💡 Nápověda</button></div><p class="hintv" hidden></p></div>`,
+      `<div class="wbox">${html}<p class="hintv" hidden></p><textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p><div class="hrow2">${btn("wOk", "", ui("ok"))}<button class="btn ghost hintb" id="wHint" type="button">💡 Nápověda</button></div></div>`,
     );
     const wb = el.querySelector(".wbox");
     wb.addEventListener("peek", () => {
@@ -413,7 +413,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         n = Math.max(1, Math.ceil(a.length / 3)),
         hv = wb.querySelector(".hintv");
       hv.hidden = false;
-      hv.innerHTML = `${spic && cardSrc(spic) ? `<img class="hpic" src="${cardSrc(spic)}" alt="">` : ""}<b>${esc(hl >= 2 ? a : a.slice(0, n) + "…")}</b><small>${hl >= 2 ? "" : "Klepni znovu pro celé slovo · "}tohle kolo se zopakuje bez nápovědy</small>`;
+      hv.innerHTML = `${spic && cardSrc(spic) ? `<img class="hpic" src="${cardSrc(spic)}" alt="">` : ""}<b>${esc(hl >= 2 ? a : a.slice(0, n) + "…")}</b><small>${hl >= 2 ? "přijde znovu bez nápovědy" : "💡 znovu = celé slovo"}</small>`;
       const i2 = wb.querySelector(".ain");
       setTimeout(() => i2.focus({ preventScroll: true }), 30);
     };

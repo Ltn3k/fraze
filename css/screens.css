@@ -1095,4 +1095,8 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .pxc .fr .pxcs{display:block;color:var(--g1);font-style:italic;font-family:var(--fh);font-weight:800;font-size:clamp(13px,calc(110px / var(--n)),22px);line-height:1.1}
 /* tlačítko přehrání v Poznej (5. 12.): vždy viditelná ikona reproduktoru */
 .dqs{min-width:64px;min-height:64px;display:inline-grid;place-items:center}.dqs .dqsi{width:40px;height:40px;display:block}.dqs.dqs2 .dqsi{width:36px;height:36px}
+/* nápověda části slova (5. 12.): hned nad políčkem, jeden řádek, nic neposkočí pod klávesnici */
+.hintv{margin:6px 0 4px;padding:4px 10px;flex-wrap:nowrap;justify-content:center;gap:8px;min-height:0}
+.hintv b{font-size:24px;letter-spacing:1px}.hintv small{flex-basis:auto;font-size:12px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hintv .hpic{width:32px;height:32px}
 
