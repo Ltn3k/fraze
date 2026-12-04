@@ -7,7 +7,7 @@
 - **Začátek hry krok za krokem:** nejdřív jen hlavní budova, pak postava, kapitola 1 hotová až po obou, odměna = mazlíček (pes nebo kočka) před zoo.
 - **Nejdřív slova, pak věty (1. 12.):** startovní balíček ~30 slov před kapitolou 1 jen pro povědomí (bez psaní a bez zkoušení), každá kapitola začíná levelem „Slova kapitoly“, věty jen ze známých slov. Každé nové slovo hráč potká aspoň 8× v různých podobách, než se ověřuje.
 - **Vzhled aplikace (30. 11.):** tmavá zelená #1F4D3A + zlatá #C9A227/#F2D675 + krémová #FFF8EC, oranžová jen pro upozornění, font Baloo 2 / Nunito. Výrazné, čitelné, žádný šedý text na bílém. Budovy začínají na 2 ⭐, hvězdy se získávají prací.
-- **Hráč je pravděpodobně dítě (8–12 let):** vše co nejjednodušší, žádné složité herní mechaniky (zrušeno: střídání plodin, úrovně budov, výzdoba). Pole se po sklizni automaticky znovu oseje.
+- **Hráč je dítě nebo dospívající (8–16 let), případně dospělý:** vše co nejjednodušší, žádné složité herní mechaniky (zrušeno: střídání plodin, úrovně budov, výzdoba). Pole se po sklizni automaticky znovu oseje.
 - **Jednotný vizuál:** všechny obrázky (lidé, mazlíčci, zvířata, hmyz, plodiny, nábytek, oblečení, části těla, ikony) ve stejném ručně malovaném stylu jako mapa, farma a zoo, v `img/cards/` na krémovém pozadí.
 - **Princip (30. 11.): učení má přednost.** Na obrazovce jen to, co jde právě dělat. Hotové věci se zmenší na malou ikonu, žádné úrovně budov ani výzdoba. Všechna čísla jsou celá.
 - Trakař je dostupný hned s farmou. Do kapitol se vstupuje přes hlavní budovu. Mince a obyvatelé jsou přímo na mapě.
@@ -233,7 +233,7 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 - Hlídá to automatický test kontrastu (Z-128), každá nová obrazovka musí projít.
 
 ## Denní dávka a rytmus (rozhodnuto 4. 12.)
-- Hra je pro děti i dospělé. Dva profily (Dítě / Dospělý) se liší jen limity, prostředí a vzhled zůstávají stejné.
+- Hra je pro děti i dospělé. Dva profily („Do 16 let“ pro 8–16 let / „Dospělý“) se liší jen limity, prostředí a vzhled zůstávají stejné.
 - Dítě: 30–45 min denně (výchozí 40), max. 3 nové levely. Dospělý: až 75 min (výchozí 75), max. 5 nových levelů. Konec dne je měkký: nové levely do zítřka zamčené, opakování jde dál. U dítěte může rodič zapnout pevný konec.
 - Důvod se vracet: mazlíček na konci 1. dne, každý další den krmení = opakování 5 slov, sklizeň dozraje zítra, série dní, triky mazlíčka.
 - Žádná vina ani trest za nepřítomnost (mazlíček nikdy neumře, neuteče, není smutný), série se jen zastaví.
