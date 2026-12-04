@@ -232,10 +232,11 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 - Nikdy šedý text pro obsah, nikdy světlý text na světlém pozadí. `.small` jen pro nepodstatné poznámky.
 - Hlídá to automatický test kontrastu (Z-128), každá nová obrazovka musí projít.
 
-## Denní dávka a rytmus (rozhodnuto 4. 12.)
-- Hra je pro děti i dospělé. Dva profily („Do 16 let“ pro 8–16 let / „Dospělý“) se liší jen limity, prostředí a vzhled zůstávají stejné.
-- Dítě: 30–45 min denně (výchozí 40), max. 3 nové levely. Dospělý: až 75 min (výchozí 75), max. 5 nových levelů. Konec dne je měkký: nové levely do zítřka zamčené, opakování jde dál. U dítěte může rodič zapnout pevný konec.
-- Důvod se vracet: mazlíček na konci 1. dne, každý další den krmení = opakování 5 slov, sklizeň dozraje zítra, série dní, triky mazlíčka.
+## Denní porce a příběh (rozhodnuto 4. 12., nahrazuje profily Dítě/Dospělý)
+- Hra se zatím nedělí na děti a dospělé: jeden příběh a jedna denní porce pro všechny, bez časových limitů.
+- Denní porce: krmení mazlíčka (opakování 5 slov) → co dorazilo přes noc → 2 nové levely → večer spustit něco na zítra. Asi 30 min. Další nové levely až zítra.
+- Háček „přes noc“: stavba budovy, zvíře do zoo, úroda a hlad mazlíčka se dokončí až další den. Každý den končí aspoň jedním takovým háčkem.
+- Kdo chce víc: minihry z naučených slov a bonusová slova (5 slov navíc, max. 2× denně), příběh to neposune.
+- Pocit pokroku: karta konce dne (počet slov), Cesta městem s milníky.
 - Žádná vina ani trest za nepřítomnost (mazlíček nikdy neumře, neuteče, není smutný), série se jen zastaví.
-- Doporučení odborníků: dětem 5–17 let max. 2 h zábavy u obrazovky denně celkem, proto naše hra jen zlomek.
-
+- Cílová skupina 8–16 let, hrají i dospělí. Doporučení odborníků: dětem 5–17 let max. 2 h zábavy u obrazovky denně celkem.
