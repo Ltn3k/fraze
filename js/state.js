@@ -159,6 +159,19 @@ function C() {
     if (c.lv > 1) c.stSkip = 1;
     A.save();
   }
+  if (!c.v11) {
+    c.v11 = 1;
+    // Z-118 prohlídka jako data (content/tour.js): rozehrané hry ji neopakují
+    const old = c.tour;
+    if (old || c.onb === 3 || c.stSkip || c.lv > 1) {
+      const t = c.tips || (c.tips = {});
+      ["main", "guide", "hint", "hudcoin", "house"]
+        .concat(old ? ["chest", "srs", "coin"] : [])
+        .forEach((k) => (t[k] = 1));
+      c.tour = 1;
+      delete c.tourStep;
+    }
+  }
   if (!c.v10) {
     c.v10 = 1;
     // Z-120 level „Členy“ se přesunul z kap. 1 (dřív level 2) na konec kap. 3 (teď level 13)

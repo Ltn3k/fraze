@@ -235,7 +235,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     paint();
   }
   function study() {
-    const pls = levelPlurals({ targets, sents }, Lg);
+    const pls = plTaught() ? levelPlurals({ targets, sents }, Lg) : []; // Z-123
     el.innerHTML =
       bar() +
       scene(done, (t) => ["ok", `${lab(t)} <span class="spk">🔊</span>`]) +

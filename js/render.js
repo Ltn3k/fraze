@@ -111,7 +111,7 @@ function switchLang(l) {
   LFS = null;
   A.S.langPicked = 1;
   window.setLang(l);
-  if (fresh && P().name) setTimeout(() => storyModal(1), 300);
+  // Z-118: nové město začíná startovními slovy, okno kapitoly 1 až při jejím otevření
   A.toast(l === "es" ? "Učíš se španělsky 🇪🇸" : "Učíš se anglicky 🇬🇧");
 }
 function settingsModal() {
@@ -163,22 +163,22 @@ function renderStart() {
     if (!n) return A.toast("Napiš svoje jméno");
     P().name = n;
     save();
-    render();
-    storyModal(1);
+    render(); // Z-118: okno kapitoly 1 až při jejím otevření (po startovních slovech a prohlídce)
   };
   $("#avGo").onclick = go;
   $("#avName").addEventListener("keydown", (e) => {
     if (e.key === "Enter") go();
   });
 }
-function storyModal(n) {
+function storyModal(n, then) {
   if (testPending()) return testInfo();
-  if (n > LV.length) return;
+  if (n > LV.length) return then && then();
   const lv = LV[n - 1];
-  if (!lv.story) return;
+  if (!lv.story) return then && then();
   info(
     `${bi({ en: "Chapter", es: "Capítulo", cs: "Kapitola" })} ${lv.ch}: ${bi(CHS[lv.ch - 1].t)}`,
     lv.ch === 1 ? esc(lv.story.cs) : bi(lv.story),
     "start",
+    then,
   );
 }

@@ -109,6 +109,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 - V kapitolách 8–10 se neotevírá žádný level budovy (slovíčka času, měst a volného času se v budovách neprocvičují). Návrh: nové budovy Café, Bus stop / Station, Doctor s levely pro kap. 8–10.
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 4. 12. dopoledne – Z-106 c, Z-118 (vráceno), Z-123, Z-129: okno kapitoly 1 až při jejím otevření, prohlídka jako data (content/tour.js) s bublinami až u věcí, které se objeví, bublina u postavy se vyhýbá mincím do strany, postava jde klepnout (sloupec ikon chytal klepnutí, plocha 88×88), španělské „Uno → muchos“ bez číslovek a barev a až po kapitole 3.
 - 3. 12. odpoledne – Z-115 až Z-120: nový začátek hry (startovní slova → prohlídka prostředí s „Rozumím“ → kapitola 1 → po 1. levelu se objeví postava → konec kap. 1 mazlíček), postava na mapě až od svého představení, startovní slova jen pro kap. 1 + „Ve hře“, minihry jen ze slov hotových levelů, level Členy přesunut do kap. 3 (kap. 1 bez teorie členů), barvy s puntíkem, větší čísla v pexesu, level domu se ukládá hned, SND.correct jako jedno místo pro „správně“ zvuk.
 - 3. 12. dopoledne – Z-114: nové obrázky rodiny zapojené, startovní „Rodina“ jen máma, táta, miminko; lidé a rodina nikdy v jedné lekci; zaměnitelné obrázky (CONFUSE) nikdy v jedné otázce ani hře; test tests/node/confuse.test.js.
 - 3. 12. noc – Z-113 citlivost: na postavě žádné velký/malý (štítky i věty nahrazeny oblečením), „Muž je vysoký“ → žirafa, nové pravidlo „citlivé“ v curriculum_check.

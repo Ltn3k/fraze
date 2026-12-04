@@ -34,21 +34,16 @@ document.addEventListener("click", (e) => {
       view = "map";
       return render();
     }
-    C().stSkip = 1;
-    save();
     view = "map";
     render();
-    return startLesson(false);
+    return ch1Open();
   }
   if (a === "starter") return starterHub();
   if (a === "main") {
     if (testPending()) return testInfo();
     if (C().lv === 1 && !C().stSkip && !starterFinished()) return starterHub();
     if (tourDue()) return onbTour();
-    if (ONB() === 1 && !C().stSkip) {
-      C().stSkip = 1;
-      save();
-    }
+    if (ONB() === 1 && !C().stSkip) return ch1Open();
     if (C().lv <= LV.length) return startLesson(false);
     return startLesson(true);
   }
@@ -238,3 +233,9 @@ document.addEventListener("click", (e) => {
     return A.toast(`${pl[L()]} · ${L() === "es" ? "nivel" : "level"} ${pl.lv}`);
   }
 });
+// Z-118 (3) kapitola 1 se otevírá až po startovních slovech a prohlídce: teprve teď její úvodní okno
+function ch1Open() {
+  C().stSkip = 1;
+  save();
+  storyModal(1, () => startLesson(false));
+}

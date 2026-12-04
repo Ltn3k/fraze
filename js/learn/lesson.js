@@ -156,6 +156,7 @@ function renderLesson() {
     el.innerHTML = `<div class="crow"><div class="cpic">${pic(it.pic, it.t === "w" ? tx(it, "en")[0] : "", it.t === "w" ? tx(it, "cs") : "")}</div><div class="cs">${esc(tx(it, "cs"))}</div>${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((k) => `<i class="${k < s0.c ? "on" : ""}"></i>`).join("")}</span>${isNew ? `<span class="tag new">${ui("new")}</span>` : ""}${L() === "es" && s0.c >= 2 ? `<span class="tag st">přesně s diakritikou</span>` : ""}${ans.length > 1 ? `<span class="tag">${ans.length} ${ans.length >= 5 ? "variant" : "varianty"}</span>` : ""}</div>
 <div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info">${it.n && it.n[Lg] ? `<span class="dnote">💡 ${esc(it.n[Lg])}</span>` : ""}</div>`;
     list.appendChild(el);
+    setTimeout(() => tourTick("lesson"), 900); // Z-118 bublina 💡, až nápověda poprvé uvidí
     const inp = el.querySelector("textarea"),
       cs = el.querySelector(".crow"),
       stt = { done: false, peek: false, wrong: false };

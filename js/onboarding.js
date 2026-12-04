@@ -74,42 +74,22 @@ function onbAdvance() {
     save();
   }
 }
-// Z-118 (2) prohlídka prostředí: jedna bublina se šipkou, tlačítko „Rozumím“
-const TOUR = [
-  {
-    sel: ['#cityBody svg.map [data-act="main"]', '#cityBody .mico[data-act="main"]'],
-    t: "🏛️ <b>Hlavní budova</b> – tady se učíš gramatiku. Je rozdělená na kapitoly, každá má pár levelů a na konci krátký test.",
-  },
-  {
-    sel: ["#hudcoin", '#cityBody [data-act="eco"]'],
-    t: "🪙 <b>Mince</b> dostáváš za lekce a stavíš za ně město. 👥 <b>Obyvatelé</b> přibývají s každou budovou.",
-  },
-  {
-    sel: [],
-    t: "💡 V každé lekci je <b>Nápověda</b>. A když <b>podržíš český text</b>, ukáže se správná odpověď (to kolo se pak zopakuje).",
-  },
-  {
-    sel: ['#cityBody [data-act="guide"]'],
-    t: "📖 <b>Průvodce</b> – tady si kdykoli přečteš, jak hra funguje.",
-  },
-  {
-    sel: ['#cityBody [data-act="daily"]'],
-    t: "🎁 <b>Truhla a úkoly dne</b> – každý den 3 malé úkoly. Když je splníš, otevřeš truhlu.",
-  },
-  {
-    sel: ['#cityBody [data-act="srs"]'],
-    t: "🔁 <b>Opakování</b> – hra si pamatuje, co umíš, a tady ti každý den nabídne slova k zopakování.",
-  },
-  {
-    sel: ['#cityBody svg.map [data-act="house"]', '#cityBody .mico[data-act="house"]'],
-    t: "🏠 <b>Dům</b> a další budovy – v nich se učíš slovíčka. Otevírají se postupně po kapitolách.",
-  },
-];
-function onbTour() {
-  if (view !== "map" || !tourDue() || document.querySelector(".tourbg")) return;
-  if (!$("#cmodal").hidden || document.querySelector("#lvl")) return setTimeout(onbTour, 1200);
-  const c = C();
-  let i = Math.min(c.tourStep || 0, TOUR.length - 1);
+// Z-118 (2) prohlídka prostředí: data v content/tour.js, jeden přehrávač.
+// Kroky „start“ běží hned po startovních slovech za sebou; ostatní se ukážou, až se jejich cíl poprvé objeví.
+const tourEl = (S) =>
+  S.sel
+    .map((s) => document.querySelector(s))
+    .find((e) => {
+      if (!e) return false;
+      const r = e.getBoundingClientRect();
+      return (
+        r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+      );
+    });
+const tourSeen = () => C().tips || (C().tips = {});
+// přehraje kroky za sebou (bublina se šipkou + „Rozumím“), klepnutí jinam blokuje
+function tourPlay(steps, done) {
+  if (!steps.length || document.querySelector(".tourbg")) return;
   document.querySelectorAll(".tip1,.onbtip").forEach((x) => x.remove());
   const bg = document.createElement("div"),
     hole = document.createElement("div"),
@@ -118,13 +98,11 @@ function onbTour() {
   hole.className = "tourhole";
   b.className = "tourb";
   document.body.append(bg, hole, b);
-  const close = () => [bg, hole, b].forEach((x) => x.remove());
+  let i = 0;
   const show = () => {
-    const S = TOUR[i];
-    const el = S.sel
-      .map((s) => document.querySelector(s))
-      .find((e) => e && e.getBoundingClientRect().width);
-    b.innerHTML = `<p>${S.t}</p><div class="tourf"><small>${i + 1} / ${TOUR.length}</small><button class="btn" id="tourok">Rozumím</button></div>`;
+    const S = steps[i],
+      el = tourEl(S);
+    b.innerHTML = `<p>${S.t}</p><div class="tourf"><small>${steps.length > 1 ? `${i + 1} / ${steps.length}` : ""}</small><button class="btn" id="tourok">Rozumím</button></div>`;
     const bw = b.offsetWidth,
       bh = b.offsetHeight;
     if (el) {
@@ -142,8 +120,9 @@ function onbTour() {
       b.classList.remove("mid");
       const x = Math.max(10, Math.min(innerWidth - bw - 10, r.left + r.width / 2 - bw / 2));
       b.style.left = x + "px";
-      b.style.top = (below ? r.bottom + 16 : r.top - bh - 16) + "px";
-      b.style.setProperty("--ax", r.left + r.width / 2 - x + "px");
+      b.style.top =
+        Math.max(6, Math.min(innerHeight - bh - 6, below ? r.bottom + 16 : r.top - bh - 16)) + "px";
+      b.style.setProperty("--ax", Math.max(16, Math.min(bw - 16, r.left + r.width / 2 - x)) + "px");
     } else {
       hole.style.display = "none";
       b.classList.add("mid");
@@ -152,20 +131,47 @@ function onbTour() {
     }
     b.querySelector("#tourok").onclick = () => {
       SND.play("tap", 0.2);
-      i++;
-      c.tourStep = i;
-      if (i >= TOUR.length) {
-        c.tour = 1;
-        delete c.tourStep;
-        save();
-        close();
-        return render();
-      }
+      tourSeen()[S.id] = 1;
       save();
-      show();
+      i++;
+      if (i < steps.length) return show();
+      [bg, hole, b].forEach((x) => x.remove());
+      done && done();
     };
   };
   show();
+}
+function onbTour() {
+  if (view !== "map" || !tourDue() || document.querySelector(".tourbg")) return;
+  if (!$("#cmodal").hidden || document.querySelector("#lvl")) return setTimeout(onbTour, 1200);
+  const seen = tourSeen(),
+    steps = TOUR.filter((S) => S.at === "start" && !seen[S.id] && tourEl(S));
+  const fin = () => {
+    C().tour = 1;
+    save();
+    render();
+  };
+  if (!steps.length) return fin();
+  tourPlay(steps, fin);
+}
+// Z-118 další kroky prohlídky: až když se cíl poprvé objeví (jen po úvodní prohlídce, jedna bublina naráz)
+let TOURQ = 0;
+function tourTick(where = "map") {
+  const c = C();
+  if (!c.tour || tourDue() || (where === "map" && view !== "map")) return;
+  if (
+    document.querySelector(".tourbg,#lvl,.tip1") ||
+    !$("#cmodal").hidden ||
+    pendingPick?.() ||
+    pending?.()
+  ) {
+    clearTimeout(TOURQ);
+    TOURQ = setTimeout(() => tourTick(where), 1500);
+    return;
+  }
+  const seen = tourSeen(),
+    S = TOUR.find((S) => S.at === where && !seen[S.id] && (!S.when || S.when()) && tourEl(S));
+  if (S) tourPlay([S]);
 }
 let ONBP = 0;
 function onbPointer() {
@@ -189,33 +195,53 @@ function onbPointer() {
         document.querySelector('#cityBody svg.map [data-act="main"]')
       : document.querySelector('#cityBody svg.map [data-act="me"]') ||
         document.querySelector('#cityBody .mico[data-act="me"]');
+  // Z-106 c: bublina vždy se šipkou na cíl; když by zakryla mince, posune se do strany nebo pod cíl
+  tip.classList.add("pos");
   const place = () => {
     if (!tip.isConnected) return;
     const el = target();
-    let r = el && el.getBoundingClientRect();
-    // nad bublinou s mincemi, ať se nepřekrývají (Z-106 d)
-    const co = el && el.querySelector && el.querySelector(".micoin");
-    if (r && co) {
-      const q = co.getBoundingClientRect();
-      r = { left: r.left, width: r.width, top: Math.min(r.top, q.top), bottom: r.bottom };
-    }
+    const r = el && el.getBoundingClientRect();
     const ok = r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
     const vis = ok ? "visible" : "hidden";
     if (tip.style.visibility !== vis) tip.style.visibility = vis;
     if (ok) {
       const w = tip.offsetWidth,
         h = tip.offsetHeight,
-        x = Math.max(w / 2 + 6, Math.min(innerWidth - w / 2 - 6, r.left + r.width / 2));
-      let y = r.top - 8;
-      // nepřekrýt mince u jiných budov – bublina se posune výš
-      document.querySelectorAll("#cityBody .micoin").forEach((m) => {
-        const q = m.getBoundingClientRect();
-        if (q.left < x + w / 2 && q.right > x - w / 2 && q.top < y && q.bottom > y - h - 14)
-          y = Math.min(y, q.top - 4);
-      });
-      y = Math.max(h + 8, y);
+        cx = r.left + r.width / 2,
+        cy = r.top + r.height / 2,
+        g = 14,
+        clampX = (x) => Math.max(6, Math.min(innerWidth - w - 6, x));
+      const coins = [...document.querySelectorAll("#cityBody .micoin")].map((m) =>
+        m.getBoundingClientRect(),
+      );
+      const cand = [
+        ["a", clampX(cx - w / 2), r.top - g - h],
+        ["r", r.right + g, cy - h / 2],
+        ["l", r.left - g - w, cy - h / 2],
+        ["b", clampX(cx - w / 2), r.bottom + g],
+      ];
+      const free = ([, x, y]) =>
+        x >= 4 &&
+        y >= 4 &&
+        x + w <= innerWidth - 4 &&
+        y + h <= innerHeight - 4 &&
+        !coins.some((q) => q.left < x + w && q.right > x && q.top < y + h && q.bottom > y);
+      const [s, x, y] =
+        cand.find(free) ||
+        cand.find(([, x, y]) => x >= 4 && x + w <= innerWidth - 4 && y >= 4) ||
+        cand[0];
+      if (tip.dataset.side !== s) {
+        tip.dataset.side = s;
+        tip.classList.remove("sa", "sr", "sl", "sb");
+        tip.classList.add("s" + s);
+      }
+      const ax = s === "a" || s === "b" ? cx - x : cy - y;
+      tip.style.setProperty(
+        "--ax",
+        Math.round(Math.max(14, Math.min((s === "a" || s === "b" ? w : h) - 14, ax))) + "px",
+      );
       const L = Math.round(x) + "px",
-        T = Math.round(y) + "px";
+        T = Math.round(Math.max(4, y)) + "px";
       if (tip.style.left !== L) tip.style.left = L;
       if (tip.style.top !== T) tip.style.top = T;
     }
@@ -266,7 +292,7 @@ function showTip(el, html, ms = 2800, hl = false) {
 let TIPQ = 0;
 function onbTips() {
   if (
-    ONB() < 3 ||
+    !C().tour ||
     view !== "map" ||
     pendingPick() ||
     document.querySelector(".buildhint") ||
@@ -279,14 +305,7 @@ function onbTips() {
     TIPQ = setTimeout(onbTips, 1500);
     return;
   }
-  const q = (s) => document.querySelector(s);
-  const co = q("#cityBody .micoin");
-  if (co) return tipOnce("coin", co, "🪙 Tady čekají tvoje mince. Klepni a přiletí do počítadla.");
-  const ch = q('#cityBody [data-act="daily"]');
-  if (ch && dDoneN(daily()) > 0)
-    return tipOnce("chest", ch, "🎁 Denní truhla: splň 3 malé úkoly a otevři ji.");
-  const sr = q('#cityBody [data-act="srs"]:not(.dim)');
-  if (sr) return tipOnce("srs", sr, "🔁 Chytré opakování: slova, která máš dnes zopakovat.");
+  tourTick("map");
 }
 function meIntro() {
   const c = C();

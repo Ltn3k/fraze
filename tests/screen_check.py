@@ -105,6 +105,13 @@ async def main():
                     t2 = await pg.evaluate("()=>document.querySelector('.onbtip')?.textContent||''")
                     ok(me and o2 == 2 and "Tohle jsi ty" in t2 and "oblečení" in t2,
                        f"[{dev}] seznámení 2: po 1. levelu kapitoly 1 se objeví postava (onb {o2}) s bublinou „{t2.strip()[:40]}…“")
+                    # Z-106 c: bublina u postavy (šipka na ni), nezakrývá mince
+                    g = await pg.evaluate("""()=>{const a=document.querySelector('#cityBody svg [data-act=me]').getBoundingClientRect(),
+                      b=document.querySelector('.onbtip').getBoundingClientRect(),
+                      gap=Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom,0),
+                      cov=[...document.querySelectorAll('#cityBody .micoin')].some(q=>{q=q.getBoundingClientRect();return q.left<b.right&&q.right>b.left&&q.top<b.bottom&&q.bottom>b.top});
+                      return {gap:Math.round(gap),cov}}""")
+                    ok(g["gap"] <= 40 and not g["cov"], f"[{dev}] seznámení 2: bublina u postavy (mezera {g['gap']} px, mince {'zakryté' if g['cov'] else 'volné'})")
                 c = await center(pg, "#cityBody .micoin")
                 if c:
                     before = await pg.evaluate("()=>C().coins")
@@ -119,6 +126,12 @@ async def main():
                     ok(c[2] >= 48 and c[3] >= 48, f"[{dev}] seznámení {o}: ukazatel {round(c[2])}×{round(c[3])} px")
                     await pg.touchscreen.tap(c[0], c[1])
                     await pg.wait_for_timeout(1200)
+                    if o == 1:  # Z-118 (3) okno kapitoly 1 až teď, „Začít“ spustí lekci
+                        mo = await pg.evaluate("()=>!document.querySelector('#cmodal').hidden && document.querySelector('#cmodal h2').textContent")
+                        ok(mo and "1" in mo, f"[{dev}] seznámení 1: otevře se okno „{mo}“")
+                        if mo:
+                            await pg.click("#iok")
+                            await pg.wait_for_timeout(900)
                     v = await pg.evaluate("()=>CityDebug.view()")
                     ok(v in want, f"[{dev}] seznámení {o}: klepnutí na ukazatel otevře {v}")
                     await pg.evaluate("()=>CityDebug.go('map')")
@@ -147,11 +160,37 @@ async def main():
                 await pg.touchscreen.tap(c[0], c[1])
                 await pg.wait_for_timeout(350)
             tour = await pg.evaluate("()=>C().tour")
-            ok(n == 7 and tour == 1 and not bad, f"[{dev}] prohlídka: {n} bublin „Rozumím“, celé na obrazovce{' – mimo: ' + ', '.join(bad) if bad else ''}")
+            ok(n == 2 and tour == 1 and not bad, f"[{dev}] úvodní prohlídka jen z toho, co na mapě je: {n} bubliny „Rozumím“, celé na obrazovce{' – mimo: ' + ', '.join(bad) if bad else ''}")
             await pg.wait_for_timeout(500)
             t1 = await pg.evaluate("()=>document.querySelector('.onbtip')?.textContent||''")
             ok("Kapitola 1" in t1, f"[{dev}] po prohlídce ukazatel „{t1.strip()}“")
             await ctx.close()
+        # Z-129 postava s puntíkem: klepnutí (tap) na střed postavy i na puntík otevře postavu
+        for dev in ("pixel5", "small"):
+            for where in ("svg [data-act=me]", ".mico[data-act=me]"):
+                ctx, pg = await page(b, dev, st(**{**NEW, "lv": 2, "onb": 1}))
+                await pg.evaluate("()=>{C().onbSeen={1:1,2:1,c1:1};render()}")
+                await pg.wait_for_timeout(700)
+                c = await center(pg, "#cityBody " + where)
+                if not c:
+                    ok(where.startswith(".mico"), f"[{dev}] postava: {where} chybí")
+                else:
+                    hit = await pg.evaluate("""()=>{const r=document.querySelector('#cityBody .mhit[data-act=me]')?.getBoundingClientRect();return r?[r.width,r.height]:[0,0]}""")
+                    await pg.touchscreen.tap(c[0], c[1])
+                    await pg.wait_for_timeout(900)
+                    v = await pg.evaluate("()=>CityDebug.view()")
+                    ok(v == "me" and hit[0] >= 88, f"[{dev}] klepnutí na {'postavu' if 'svg' in where else 'puntík'} otevře {v} (plocha {round(hit[0])}×{round(hit[1])} px)")
+                await ctx.close()
+        # Z-118 (1) po zadání jména žádné okno kapitoly – nejdřív startovní slova
+        s0 = st(lv=1, onb=1, stSkip=0)
+        s0["cityP"]["name"] = ""
+        ctx, pg = await page(b, "pixel5", s0)
+        await pg.fill("#avName", "Test")
+        await pg.click("#avGo")
+        await pg.wait_for_timeout(1000)
+        mo = await pg.evaluate("()=>!document.querySelector('#cmodal').hidden && document.querySelector('#cmodal').textContent")
+        ok(not mo, f"[pixel5] po zadání jména žádné okno kapitoly{' – ' + mo[:40] if mo else ''}")
+        await ctx.close()
         # Z-116 c: dokončit L1 domu → hned Zpět a zavřít hru (časovače se ztratí) → znovu vstoupit = L2
         ctx, pg = await page(b, "pixel5", st(ch=1, lv=4, quiz={}, qs={}))
         await pg.evaluate("()=>{const c=C();c.qs={living:{step:5}};TOPIC.living[0].sents.forEach(x=>st(x.id).c=NEED-1);save();CityDebug.go('house')}")

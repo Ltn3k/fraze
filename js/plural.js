@@ -66,6 +66,49 @@ const EN_IRR = {
     "pantalones",
     "gafas",
   ]);
+// Z-123 číslovky a barvy nejsou podstatná jména: do „Jeden → víc“ nepatří (tres ≠ tre+s, naranja = barva)
+const PL_NOUN_NO = () =>
+  PLNN ||
+  (PLNN = new Set(
+    [
+      ...Object.values(NUMW).flat(),
+      ...[
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "siete",
+        "ocho",
+        "nueve",
+        "diez",
+        "many",
+        "muchos",
+        "muchas",
+      ],
+      ...Object.values(WD)
+        .filter((w) => /á$|ý$/.test(w[0]) || /^(jeden|dva|tři|čtyři|pět)$/.test(w[0]))
+        .flatMap((w) => [w[1], w[2]]),
+      "negra",
+      "blanca",
+      "roja",
+      "amarilla",
+      "morada",
+      "yellow",
+      "amarillo",
+      "purple",
+      "morado",
+      "grey",
+      "gris",
+    ]
+      .filter(Boolean)
+      .flatMap((w) => [w, enPl(w), esPl(w)]),
+  ));
+let PLNN = null;
+// Z-123 rámeček „Jeden → víc“ až po levelu, kde se množné číslo učí (kap. 3 „Jeden a víc“)
+const plTaught = () => {
+  const i = LV.findIndex((l) => l.t.en === "One and many");
+  return i >= 0 && C().lv > i + 1;
+};
 const enPl = (n) =>
   EN_IRR[n] ||
   (EN_SAME.has(n)
@@ -168,6 +211,7 @@ function plMap(Lg) {
     pl = strip(pl);
     sg = strip(sg);
     if (!pl || !sg || /\s/.test(sg) || PL_STOP.has(sg) || PL_STOP.has(pl) || sg.length < 3) return;
+    if (PL_NOUN_NO().has(sg) || PL_NOUN_NO().has(pl)) return;
     if (pl === sg && !EN_SAME.has(sg)) return;
     if (!m[pl] || ex) m[pl] = { sg, pl, cs, csP: csP || CSPL[cs] || "" };
   };
@@ -247,7 +291,7 @@ function levelPlurals(T, Lg = L()) {
         .match(/[a-záéíóúñü]+/g) || [];
     w.forEach((x, i) => {
       const e = m[x];
-      if (!e) return;
+      if (!e || PL_NOUN_NO().has(x)) return;
       if (
         e.pl === e.sg &&
         !(

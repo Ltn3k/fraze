@@ -237,6 +237,16 @@ function mapChips(picking) {
       `data-act="why" data-why="${esc(w)}"`,
     );
   });
+  // Z-129 velká klepací plocha (88×88 px) přes postavu a mazlíčka, nad vším ostatním na mapě
+  const walking = c.walkNow;
+  if (P().g && ONB() >= 2 && !walking)
+    out.push(
+      `<button class="mhit" data-act="me" style="${pc(258, 192)}" aria-label="Já – postava"></button>`,
+    );
+  if (c.pet && !walking)
+    out.push(
+      `<button class="mhit" data-act="pet" style="${pc(148, 186)}" aria-label="Mazlíček"></button>`,
+    );
   return `<div class="mchips">${out.join("")}</div>`;
 }
 function layoutIcons() {
