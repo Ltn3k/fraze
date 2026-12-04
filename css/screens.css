@@ -1063,3 +1063,6 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .gbtn .gw{font-style:normal}
 @media(max-width:520px){.thead .gbtn.gold .gw{display:none}.thead .gbtn.gold{padding:0 8px}}
 .furn{filter:drop-shadow(0 3px 2px rgba(60,30,10,.25))}
+/* postava a mazlíček na mapě výraznější (4. 12.) */
+.mebig{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+

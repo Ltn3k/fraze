@@ -240,12 +240,12 @@ function mapSVG(pick, walkTo) {
   else {
     if (p.g && meOn)
       out.push(
-        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}"><rect x="-40" y="-60" width="80" height="86" fill="transparent"/><image href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-28" y="-54" width="56" height="56"/></g></g>`,
+        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}"><rect x="-48" y="-86" width="96" height="112" fill="transparent"/><image class="mebig" href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-40" y="-78" width="80" height="80"/></g></g>`,
       );
     if (c.pet) {
       const h = hunger();
       out.push(
-        `<g class="tap" data-act="pet" transform="translate(126,166) scale(.5)"><image href="img/map/${c.pet.kind === "cat" ? "cat" : "dog"}.webp?v=${MAPV}" x="-4" y="-8" width="96" height="96"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
+        `<g class="tap" data-act="pet" transform="translate(115,144) scale(.75)"><image class="mebig" href="img/map/${c.pet.kind === "cat" ? "cat" : "dog"}.webp?v=${MAPV}" x="-4" y="-8" width="96" height="96"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
       );
     }
   }
