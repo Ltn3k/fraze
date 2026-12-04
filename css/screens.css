@@ -604,7 +604,7 @@ body.kbd img.we{width:40px;height:40px}
 body.kbd .ktask{display:flex;align-items:center;gap:12px;margin:0 0 8px}
 body.kbd .ktask .kpic{width:80px;height:80px;border-radius:14px}body.kbd .ktask span.kpic{font-size:56px;width:auto;height:auto}
 body.kbd .ktask b{font-size:24px;line-height:1.2}
-body.kbd .stepbar,body.kbd .scene:has(~.wbox),body.kbd .scene:has(~#sl),body.kbd .wbox>p:not(.gap):not(.amsg):not(.qq),body.kbd .wbox .peekb,body.kbd .thead,body.kbd .gbtns,body.kbd .hud,body.kbd #sl~*,body.kbd .scene~p.small,body.kbd .scene~p.pokyn{display:none!important}
+body.kbd .stepbar,body.kbd .scene:has(~.wbox),body.kbd .scene:has(~#sl),body.kbd .wbox>p:not(.gap):not(.amsg):not(.qq):not(.hintv),body.kbd .wbox .peekb,body.kbd .thead,body.kbd .gbtns,body.kbd .hud,body.kbd #sl~*,body.kbd .scene~p.small,body.kbd .scene~p.pokyn{display:none!important}
 body.kbd .wbox{margin-top:0;padding-top:4px}
 body.kbd .wbox .gap{font-size:20px;margin:4px 0}
 body.kbd #game,body.kbd #cityBody{padding-top:4px}

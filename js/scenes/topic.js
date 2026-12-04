@@ -405,6 +405,8 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
       hinted = true;
       wb.classList.add("hinted");
     });
+    // klepnutí na 💡 nesmí vzít fokus políčku (klávesnice zůstane otevřená, obrazovka neposkočí)
+    wb.querySelector("#wHint").addEventListener("pointerdown", (e) => e.preventDefault());
     wb.querySelector("#wHint").onclick = () => {
       hinted = true;
       wb.classList.add("hinted");

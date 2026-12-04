@@ -325,6 +325,7 @@ function drillWrite(root, top, items, onDone) {
       msg = root.querySelector(".amsg");
     let tries = 0,
       hn = 0;
+    root.querySelector("#dHint").addEventListener("pointerdown", (e) => e.preventDefault());
     root.querySelector("#dHint").onclick = () => {
       hn++;
       const a = String(it.w[0]),

@@ -54,6 +54,7 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
         } catch (e) {}
         inp.focus();
       };
+      hb.addEventListener("pointerdown", (e) => e.preventDefault());
       hb.onclick = showHint;
       const go = () => {
         const r = check(inp.value, answers, strip);
