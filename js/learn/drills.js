@@ -73,10 +73,10 @@ function drillRecog(root, top, items, older, onDone, opt = {}) {
         q.m === "b"
           ? `${dPic(it, "dqpic")}<b class="dqcs">${esc(it.cs)}</b>`
           : q.m === "a"
-            ? `<button class="btn ghost dqs dqs2" id="dqs" aria-label="Přehrát znovu">${A.SPK}</button><b class="dqcs dqen">${esc(it.w[0])}</b>` // Z-126 a: slovo v zeleném štítku
+            ? `<button class="btn ghost dqs dqs2" id="dqs" aria-label="Přehrát znovu">${uic("sound-on", "dqsi")}</button><b class="dqcs dqen">${esc(it.w[0])}</b>` // Z-126 a: slovo v zeleném štítku
             : opt.soft
-              ? `<button class="btn ghost dqs dqs2" id="dqs" aria-label="Přehrát znovu">${A.SPK}</button><b class="dqword">${esc(it.w[0])}</b>` // Z-121 první setkání: slovo vidět
-              : `<button class="btn ghost dqs" id="dqs" aria-label="Přehrát znovu">${A.SPK}</button>`
+              ? `<button class="btn ghost dqs dqs2" id="dqs" aria-label="Přehrát znovu">${uic("sound-on", "dqsi")}</button><b class="dqword">${esc(it.w[0])}</b>` // Z-121 první setkání: slovo vidět
+              : `<button class="btn ghost dqs" id="dqs" aria-label="Přehrát znovu">${uic("sound-on", "dqsi")}</button>`
       }${expBadge(it)}</div>
 <p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p><div class="dopts ${q.m === "b" ? "b" : "a"}">${o.map((x, j) => `<button class="dopt" data-j="${j}">${q.m !== "b" ? dPic(x, "dopic") : `<b>${esc(x.w[0])}</b>`}</button>`).join("")}</div>`;
     if (q.m !== "b") {
