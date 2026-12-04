@@ -10,7 +10,8 @@ function pexPool() {
     c = C();
   const add = (w) => {
     if (!w.a || !w.a[0]) return;
-    const pc = wordPic(w);
+    // bez jednoznačného obrázku: dvojice cizí slovo ↔ české slovo (Z-51, 5. 12.)
+    const pc = wordPic(w) || (w.cs ? { txt: w.cs, key: w.a[0] } : null);
     if (!pc) return;
     const k = SR.key(w.a[0]);
     if (seen.has(k)) return;
@@ -43,11 +44,11 @@ function pexStart(pool0, meta) {
   PXMETA = meta || null;
   if (pool.length < 6)
     return A.toast(
-      "Na pexeso potřebuješ aspoň 6 naučených slov s obrázkem. Dokonči pár levelů v zoo nebo na farmě.",
+      "Na pexeso potřebuješ aspoň 6 naučených slov. Dokonči pár levelů v zoo nebo na farmě.",
     );
   const rec = A.S.pexRec || {};
   openModal(
-    `<h2>🃏 Pexeso</h2><p>Najdi dvojice: obrázek a ${L() === "es" ? "španělské" : "anglické"} slovo. Slabá slova mají přednost.</p>
+    `<h2>🃏 Pexeso</h2><p>Najdi dvojice: obrázek nebo české slovo a ${L() === "es" ? "španělské" : "anglické"} slovo. Slabá slova mají přednost.</p>
  <div class="pxsz">${[6, 8, 12].map((n) => `<button class="btn${pool.length < n ? " ghost" : ""}" data-px="${n}" ${pool.length < n ? "disabled" : ""}>${n} dvojic${rec[n] ? `<small>rekord ${rec[n]} s</small>` : ""}</button>`).join("")}</div>
  <label class="pxkid"><input type="checkbox" id="pxk"${A.S.pexKid ? " checked" : ""}> Pro nejmenší: obrázek ↔ obrázek (slovo se ukáže po otočení)</label><button class="btn ghost wide" data-close>Zavřít</button>`,
     (b) =>
@@ -99,7 +100,7 @@ function renderPexeso() {
     const w = P_.ws[c.p],
       up = P_.open.includes(i) || P_.found.has(c.p);
     const inner = c.pic
-      ? `${w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe${/^\d+$/.test(w.pic.e) ? " pnum" : ""}">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
+      ? `${w.pic.txt ? `<small class="pxlab">česky</small><b class="pxcs" style="--n:${Math.max(4, ...String(w.pic.txt).split(" ").map((x) => x.length))}">${esc(w.pic.txt)}</b>` : w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe${/^\d+$/.test(w.pic.e) ? " pnum" : ""}">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
       : `<b style="--n:${Math.max(
           4,
           Math.max(
@@ -108,7 +109,7 @@ function renderPexeso() {
               .map((x) => x.length),
           ),
         )}">${esc(w.a[0])}</b>`;
-    return `<button class="pxc${up ? " up" : ""}${P_.found.has(c.p) ? " ok" : ""}${P_.pop === c.p ? " pop" : ""}" data-pc="${i}" aria-label="Karta"><span class="bk"></span><span class="fr">${inner}</span></button>`;
+    return `<button class="pxc${c.pic && w.pic.txt ? " cz" : ""}${up ? " up" : ""}${P_.found.has(c.p) ? " ok" : ""}${P_.pop === c.p ? " pop" : ""}" data-pc="${i}" aria-label="Karta"><span class="bk"></span><span class="fr">${inner}</span></button>`;
   };
   const cols = P_.cards.length > 24 ? 5 : P_.cards.length > 12 ? 4 : 3; // Z-136 15 dvojic = 5 sloupců (karty ≥ 56 px)
   body().innerHTML = `${topHead("🃏 Pexeso", `${P_.found.size}/${P_.n} dvojic · tahy ${P_.moves}`)}<div class="pxg c${cols}" style="--cols:${cols}">${P_.cards.map(face).join("")}</div>`;

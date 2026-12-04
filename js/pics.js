@@ -100,8 +100,26 @@ function picFor(w) {
   en = en.replace(/^one /, "");
   const src = cardSrc(en);
   if (src) return { src, key: en };
-  const noun = /^(el|la|los|las|un|una) /i.test(String(w.es || "")) || (w.e && !w.es);
-  return noun && (w.emo || w.e) ? { e: w.emo || w.e, key: en } : null;
+  // emoji jen u konkrétních věcí ze zoo, farmy a témat budov (zvíře, plodina, předmět), nikdy u slov z gramatiky
+  // (to → 📦, my → 👥, kdy → 🕐 matou). Jinak bez obrázku = jen slovo. (5. 12., Jakub)
+  return CONCRETE().has(en) && !TIMEWORD.test(en) && (w.emo || w.e) ? { e: w.emo || w.e, key: en } : null;
+}
+// dny, měsíce, roční období a časy: emoji (🗓️ 🕐 🌸) jsou nejednoznačné → jen slovo
+const TIMEWORD =
+  /o'clock|half past|quarter|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|fall|winter)$/;
+let CONC = null;
+function CONCRETE() {
+  if (CONC) return CONC;
+  CONC = new Set();
+  const put = (x) => x && CONC.add(String(x).split("|")[0].toLowerCase().replace(/^(the|a|an) /, "").trim());
+  ZA.forEach((a) => put(a.en1));
+  CROPS.forEach((c) => (put(c.en1), put(c.en)));
+  Object.entries(ECO.FARM.ANIM).forEach(([k, a]) => (put(k), put(a.p && a.p.en)));
+  Object.values(TOPIC).forEach((arr) =>
+    (arr || []).forEach((T) => (typeof T.targets === "function" ? [] : T.targets || []).forEach((t) => put(t.en))),
+  );
+  [...CONC].forEach((k) => ABSTRACT.test(k) && CONC.delete(k));
+  return CONC;
 }
 const swatch = (hex, cls = "") => `<span class="cswatch ${cls}" style="--c:${hex}"></span>`;
 const picHTML = (pc, cls = "") =>

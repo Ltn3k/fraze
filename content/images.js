@@ -88,7 +88,7 @@ const CS_COLOR = [
 ];
 
 const ABSTRACT =
-  /^(big|small|little|long|short|tall|hot|cold|warm|fast|slow|quick|happy|sad|old|new|young|good|bad|nice|beautiful|pretty|ugly|heavy|light|strong|weak|clean|dirty|full|empty|hungry|thirsty|tired|funny|kind|clever|lazy|busy|rich|poor|cheap|expensive|easy|difficult|right|wrong|many|much|some|very|too|here|there|today|tomorrow|yesterday|now|always|never|yes|no|please|thank you|thanks|hello|goodbye|hi|bye)$/;
+  /^(big|small|little|long|short|tall|hot|cold|warm|fast|slow|quick|happy|sad|old|new|young|good|bad|nice|beautiful|pretty|ugly|heavy|light|strong|weak|clean|dirty|full|empty|hungry|thirsty|tired|funny|kind|clever|lazy|busy|rich|poor|cheap|expensive|easy|difficult|right|wrong|many|much|some|very|too|here|there|today|tomorrow|yesterday|now|always|never|yes|no|please|thank you|thanks|hello|goodbye|hi|bye|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|this|that|these|those|what|who|when|where|why|how|which|whose|and|but|or|because|with|without|in|on|under|at|to|from|of|for|is|are|am|be|have|has|do|does|can|not|day|week|month|year|time|hour|minute|morning|evening|night|weekend)$/;
 
 const NUMWORD =
   /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|\d+)\b/;

@@ -241,3 +241,6 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 - Cílová skupina 8–16 let, hrají i dospělí. Doporučení odborníků: dětem 5–17 let max. 2 h zábavy u obrazovky denně celkem.
 - Závěrečná hra dne (Z-136): poslední krok porce, hráč si sám vybere velikost (malá 2 min / střední 4 / velká 7), hlavně dnešní slova, občas nová minihra. Dá se přeskočit.
 
+## Obrázky slov (pevné pravidlo, 5. 12.)
+- Obrázek jen tam, kde jednoznačně ukazuje slovo (karta z img/cards, barevný puntík, konkrétní zvíře nebo věc). Zájmena, tázací slova, časy, dny, měsíce a jiná abstraktní slova nikdy s emoji ani obrázkem, jen jako slovo. V pexesu pak dvojice cizí slovo ↔ české slovo se štítkem ČESKY.
+
