@@ -437,14 +437,29 @@ function dayCardSoon(n = 0) {
     dayEndCard();
   }, 1200);
 }
-// 5. 12. (Jakub): po dnešní porci na mapě pořád nápis „Pro dnešek hotovo“ – co jde dělat a co čeká ráno
+// 5. 12. (Jakub): po dnešní porci na mapě pořád nápis „Pro dnešek hotovo“: co ještě dnes (nakrmit hladového
+// mazlíčka) a výrazně, o co se musí postarat ráno (mazlíček, zvířata v zoo, farma, stavby) – háček na zítřek
 function dayBanner() {
-  if (!C().pet || !dayLocked()) return "";
-  const p = C().pet,
-    hungry = petHungry();
-  return `<button class="dayban" data-act="dayend" type="button"><b>🌙 Pro dnešek hotovo</b><span>${
-    hungry
-      ? `${p.kind === "cat" ? "🐱" : "🐶"} ${esc(p.name)} má hlad – nakrm ${p.kind === "cat" ? "ji" : "ho"} opakováním`
-      : `Ráno nezapomeň nakrmit: ${p.kind === "cat" ? "🐱" : "🐶"} ${esc(p.name)}`
-  }</span><span>Nové levely zítra · teď můžeš 🎮 hry a 🔁 opakovat</span></button>`;
+  const c = C();
+  if (!c.pet || !dayLocked()) return "";
+  const p = c.pet,
+    pe = p.kind === "cat" ? "🐱" : "🐶",
+    am = [`${pe} ${esc(p.name)}: krmení`];
+  try {
+    if (slots().zoo != null && owned().length) am.push("🦁 Zoo: nakrmit zvířata");
+  } catch (e) {}
+  try {
+    const f = farmState();
+    if (f.built)
+      am.push(
+        f.f.fields.some((x) => x && x.crop) ? "🌾 Farma: sklizeň a setí" : "🌱 Farma: zasít pole",
+      );
+  } catch (e) {}
+  overnight()
+    .filter((o) => o.e === "🏗️" || o.e === "🚚")
+    .forEach((o) => am.push(`${o.e} ${esc(o.t.replace(/ – hotovo zítra ráno/, ""))}`));
+  const now = petHungry()
+    ? `<em>${pe} ${esc(p.name)} má hlad – nakrm ${p.kind === "cat" ? "ji" : "ho"} ještě dnes</em>`
+    : "";
+  return `<button class="dayban" data-act="dayend" type="button"><b>🌙 Pro dnešek hotovo</b>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování</small></button>`;
 }

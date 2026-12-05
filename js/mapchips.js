@@ -131,6 +131,8 @@ function mapChips(picking) {
     tp = testPending(),
     E_ = ecoTick();
   ordersTick();
+  // 5. 12. (Jakub): konec dne – na mapě jen péče (mazlíček, zvířata v zoo, sklizeň), jiskry jen u jedné věci, bez 🎮
+  const dayEnd = !!c.pet && dayLocked();
   const items = [],
     pd = c.pend || {},
     coin = (id) => {
@@ -164,7 +166,7 @@ function mapChips(picking) {
   }
   if (c.pet) {
     const ps = bStatus("pet"),
-      hun = hunger() < 40;
+      hun = hunger() < 40 || (dayEnd && petHungry());
     if (hun || ps.todo)
       items.push({
         x: innerWidth >= 860 ? 126 : 118,
@@ -228,6 +230,14 @@ function mapChips(picking) {
     }
     return "";
   };
+  if (dayEnd)
+    items.forEach((i) => {
+      const care =
+        (i.act === "pet" && /hlad/.test(i.what)) ||
+        (i.act === "zoo" && zooHungry() && owned().length > 0) ||
+        (i.act === "farm" && !!farmState().ready);
+      if (!care) i.pri = 9;
+    });
   const todo = items.filter((i) => i.pri < 9).sort((a, b) => a.pri - b.pri),
     top = todo[0];
   // Z-99 c: šedý zámek jen u stavby, kterou jde ještě odemknout (klepnutí řekne proč)
@@ -248,7 +258,7 @@ function mapChips(picking) {
   const out = items.map((i) => {
     if (i.pri < 9 || (i.coin && i.pri < 9)) {
       // 5. 12. (Jakub): místo oranžového puntíku jiskry po obrysu budovy / postavy / mazlíčka
-      const sk = spkFor(i.act);
+      const sk = !dayEnd || i === top ? spkFor(i.act) : "";
       return (
         mico(i.x, i.y, i.act, (i === top ? "todo" : "todo2") + (sk ? " spkd" : ""), i.what, i.go, i.coin || "") + sk
       );
@@ -271,7 +281,7 @@ function mapChips(picking) {
   if (S_.shop != null && c.b.shop && bReady("shop"))
     gpos.shop = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_.shop));
   // 5. 12. (Jakub): 🎮 až po seznámení (konec kap. 1) – tehdy se ukáže i bublina, co odznak znamená
-  if (ONB() >= 3)
+  if (ONB() >= 3 && !dayEnd)
     Object.entries(gpos).forEach(([bid, [x, y]]) => {
       if ((bid === "me" && !(P().g && ONB() >= 2)) || (bid === "pet" && !c.pet)) return;
       if (gBadge(bid))
