@@ -244,3 +244,4 @@ OK
 
 - 5. 12. (brainstorm): Počítač (≥860 px) – mapa se vejde celá (contain, bez ořezu vpravo na 2K), stránka na mapě neroluje, mazlíček o 30 % menší, mince větší, odznak 🎮 blíž k budově, značka „!“ u mazlíčka posunutá.
 - 5. 12. (brainstorm): Počítač – postava a mazlíček se přepočítají při změně velikosti okna (dřív zůstaly v původní velikosti); ovládání (horní/dolní lišta, mince, ikony na mapě) se s menším oknem mírně zmenší (--ui 0.8–1, Full HD a větší = 1).
+- 5. 12. (brainstorm): Úkol u budovy / postavy / mazlíčka = jiskry po obrysu + zlatý pulzující obrys místo oranžového puntíku (js/sparkle.js, body obrysu spočítané z obrázků; hlavní dům je v pozadí mapy → obrys ručně, jen jiskry). Klepací plocha a mince zůstávají. Náhled docs/nahled-trpyt.html (varianta C).

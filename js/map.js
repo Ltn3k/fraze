@@ -338,6 +338,7 @@ function renderMap() {
   }
   requestAnimationFrame(layoutChips);
   setTimeout(liveInit, 60); // Z-145
+  setTimeout(spkRun, 80); // 5. 12. jiskry u úkolů
   if (isPort()) ambSchedule(true);
   document.body.dataset.onb = ONB();
   setTimeout(arrivals, 700); // Z-132 ráno přivítat, co dorazilo přes noc

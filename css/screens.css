@@ -1298,3 +1298,14 @@ body.kbd .ktask{display:flex}
  #city[data-v=map] #cityBody .hud{zoom:var(--ui,1)}
  #city[data-v=map] #cityBody .mico{scale:var(--ui,1)}
 }
+/* 5. 12. (Jakub): úkol = jiskry po obrysu + zlatý obrys místo oranžového puntíku (js/sparkle.js) */
+.mchips .spk{position:absolute;inset:0;pointer-events:none;z-index:3}
+.spk .sp{position:absolute;width:var(--s,10px);height:var(--s,10px);translate:-50% -50%;opacity:0;animation:spkTw 1.6s ease-in-out both;filter:drop-shadow(0 0 3px #fff3a0) drop-shadow(0 0 5px rgba(242,201,76,.9))}
+.spk .sp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 22%,#FFE680 45%,#E8B92A 100%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.spk .sp.still{animation:none;opacity:.9}
+@keyframes spkTw{0%{opacity:0;scale:.2;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}100%{opacity:0;scale:.3;rotate:90deg}}
+.mico.spkd>span{opacity:0}
+svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
+.mlive.spkon i{animation:spkRim 2.2s ease-in-out infinite}
+@keyframes spkRim{0%,100%{filter:drop-shadow(0 0 1.5px #FFE680) drop-shadow(0 0 3px #F2D675)}50%{filter:drop-shadow(0 0 2.5px #fff6c0) drop-shadow(0 0 9px #F2C94C)}}
+@media(prefers-reduced-motion:reduce){svg.map g.spkon image,.mlive.spkon i{animation:none;filter:drop-shadow(0 0 2px #FFE680) drop-shadow(0 0 5px #F2C94C)}}

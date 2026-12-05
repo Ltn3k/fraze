@@ -211,6 +211,23 @@ function mapChips(picking) {
       coin: coin(id),
     });
   });
+  const spkFor = (act) => {
+    if (act === "main" || act === "house") return spkBox("main");
+    if (act === "me") {
+      const g = P().g === "f" ? "girl" : "boy";
+      return spkBox(g, { x: 258, y: 220, hu: 80, fw: g === "girl" ? 128 : 109 });
+    }
+    if (act === "pet") {
+      if (!c.pet) return "";
+      const k = c.pet.kind === "cat" ? "cat" : "dog";
+      return spkBox(k, { x: 148, y: 210, hu: innerWidth >= 860 ? 46 : 66, fw: k === "cat" ? 162 : 183 });
+    }
+    if (SPKIMG[act] && S_[act] != null && bReady(act)) {
+      const [x, y] = sp(S_[act]);
+      return spkBox(act, { x, y });
+    }
+    return "";
+  };
   const todo = items.filter((i) => i.pri < 9).sort((a, b) => a.pri - b.pri),
     top = todo[0];
   // Z-99 c: šedý zámek jen u stavby, kterou jde ještě odemknout (klepnutí řekne proč)
@@ -229,8 +246,13 @@ function mapChips(picking) {
       : "";
   };
   const out = items.map((i) => {
-    if (i.pri < 9 || (i.coin && i.pri < 9))
-      return mico(i.x, i.y, i.act, i === top ? "todo" : "todo2", i.what, i.go, i.coin || "");
+    if (i.pri < 9 || (i.coin && i.pri < 9)) {
+      // 5. 12. (Jakub): místo oranžového puntíku jiskry po obrysu budovy / postavy / mazlíčka
+      const sk = spkFor(i.act);
+      return (
+        mico(i.x, i.y, i.act, (i === top ? "todo" : "todo2") + (sk ? " spkd" : ""), i.what, i.go, i.coin || "") + sk
+      );
+    }
     const w = i.noLock ? "" : why(i);
     if (!w) return i.coin ? mico(i.x, i.y, i.act, "cn", i.what, i.go, i.coin) : "";
     return mico(i.x, i.y, "why", `idle`, w, null, i.coin || "").replace(
