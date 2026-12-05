@@ -24,11 +24,23 @@ function renderLearn() {
           ["✏️", "Napiš"],
         ],
     step = LS.learn;
+  if (step > S3.length - 1) {
+    LS.learn = 1;
+    return renderLearn();
+  }
+  if (!LS.practice) {
+    const ls = c.lstep || (c.lstep = {});
+    if (ls[k] !== step) {
+      ls[k] = step;
+      save();
+    }
+  }
   const bar = `<div class="stepbar"><div class="segs">${S3.map((_, i) => `<i class="${i < step - 1 ? "ok" : i === step - 1 ? "on" : ""}"></i>`).join("")}</div><span><b>${step}/${S3.length}</b> ${S3[step - 1][0]} ${S3[step - 1][1]}</span></div>`;
   const head = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) || xFor(lv) || xTopics().length ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
   const done = () => {
     c.learned = c.learned || {};
     c.learned[k] = 1;
+    if (c.lstep) delete c.lstep[k];
     save();
     LS.learn = 0;
     render();

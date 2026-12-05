@@ -15,6 +15,12 @@ function weighted(pool, n) {
   }
   return out;
 }
+// 5. 12. (Jakub): rozpracovaný krok učení (1/5 … 4/5) se ukládá hned, po odchodu na mapu a návratu
+// hra pokračuje tam, kde hráč skončil (c.lstep[klíč levelu] = krok)
+const lstepGet = (key) => {
+  const s = C().lstep;
+  return (s && +s[key]) || 1;
+};
 function startBLesson(src, learn) {
   clearTimeout(nextT);
   LS = {
@@ -23,7 +29,7 @@ function startBLesson(src, learn) {
     src,
     // Z-114 v jedné lekci nic zaměnitelného a nikdy lidé spolu s rodinou
     items: shuffle(peopleFamilyApart(noConf(src.lv.w.concat(weighted(src.older, REVIEW))))),
-    learn: learn ? 1 : 0,
+    learn: learn ? lstepGet(src.key) : 0,
   };
   view = "lesson";
   render();
@@ -123,7 +129,7 @@ function startLesson(practice) {
     practice,
     lang: L(),
     items: roundItems(practice),
-    learn: !practice && needLearn() ? 1 : 0,
+    learn: !practice && needLearn() ? lstepGet(C().lv + C().part) : 0,
   };
   view = "lesson";
   render();

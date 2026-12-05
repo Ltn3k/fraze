@@ -25,6 +25,8 @@ function normalizeState(s, c) {
     "tips",
     "zoo2",
     "farm2",
+    "lstep",
+    "cwStep",
   ];
   O.forEach((k) => {
     if (c[k] != null && !isObj(c[k])) c[k] = {};

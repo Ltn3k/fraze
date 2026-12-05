@@ -80,19 +80,25 @@ function chWordsRun(ch) {
   };
   // málo slov (1–2 pomocná) → do Poznej a Spoj se přimíchají 2 známá slova z dřívějška, ať je z čeho vybírat
   const older = dOlderLV(chFirst(ch));
-  drillCards(root, head + bar(0), items, () =>
-    drillRecog(
-      root,
-      head + bar(1),
-      items,
-      older,
-      () =>
-        drillMatch(root, head + bar(2), items.length < 3 ? items.concat(older) : items, () =>
-          drillTwoSide(root, head + bar(3), items, () =>
-            drillWrite(root, head + bar(4), items, fin),
-          ),
-        ),
-      { modes: ["a", "b"] },
-    ),
-  );
+  // 5. 12. (Jakub): rozpracovaný krok se ukládá (c.cwStep[ch]), po návratu z mapy se pokračuje od něj
+  const steps = [
+    (nx) => drillCards(root, head + bar(0), items, nx),
+    (nx) => drillRecog(root, head + bar(1), items, older, nx, { modes: ["a", "b"] }),
+    (nx) => drillMatch(root, head + bar(2), items.length < 3 ? items.concat(older) : items, nx),
+    (nx) => drillTwoSide(root, head + bar(3), items, nx),
+    (nx) => drillWrite(root, head + bar(4), items, nx),
+  ];
+  const go = (i) => {
+    if (i >= steps.length) {
+      if (c.cwStep) delete c.cwStep[ch];
+      return fin();
+    }
+    const cs = c.cwStep || (c.cwStep = {});
+    if (cs[ch] !== i) {
+      cs[ch] = i;
+      save();
+    }
+    steps[i](() => go(i + 1));
+  };
+  go(Math.min(+((c.cwStep || {})[ch]) || 0, steps.length - 1));
 }
