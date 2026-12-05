@@ -1276,3 +1276,5 @@ body.kbd .dqpic,body.kbd .gspp .gimg,body.kbd .ktask .kpic,body.kbd .tq .tqcz .c
 body.kbd .tq .tqcz .cpic.sm>span,body.kbd .tq .tqcz .cpic.sm .cemo{line-height:var(--pic-kbd);font-size:56px}
 body.kbd .dqpic>span,body.kbd .dqpic .cemo,body.kbd .ktask span.kpic{font-size:56px}
 body.kbd .ktask{display:flex}
+/* žárovka přesně na střed: textarea jako blok (bez mezery pod řádkem) */
+.ainw>textarea{display:block;width:100%;box-sizing:border-box}
