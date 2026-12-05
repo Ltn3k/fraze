@@ -1240,3 +1240,7 @@ body.kbd #cmodal h2{padding-right:0;padding-left:46px;min-height:36px;display:fl
  .bscene.mk~.learnfs .lfh{display:none}
  .bscene.mk .slab{display:none}
 }
+/* 5. 12. jemný krok: malé pohoupnutí místo chůze */
+.mlive.step i{animation:lstep .7s ease-in-out}
+@keyframes lstep{0%,100%{translate:0 0}50%{translate:0 -3px}}
+

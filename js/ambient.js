@@ -133,32 +133,22 @@ function liveInit() {
             return later(1800 + Math.random() * 3000, step);
           }
           frame(seq[k++]);
-          later(380, play);
+          later(650, play);
         };
         return play();
       }
-      if (r < 0.8) {
-        // popojít sem a tam (nikdy dál než 30 px od místa)
-        const to = Math.max(
-            -30,
-            Math.min(30, x + (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 18)),
-          ),
-          dur = Math.abs(to - x) * 45 + 300;
+      if (r < 0.75) {
+        // 5. 12. (Jakub): žádná chůze se snímky – jen jemný krok stranou (max. 10 px), plynule, v klidové póze
+        const to = Math.max(-10, Math.min(10, x + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5)));
         el.classList.toggle("left", to < x);
-        el.style.transition = `transform ${dur}ms linear`;
+        el.classList.add("step");
+        el.style.transition = "transform 700ms ease-in-out";
         el.style.transform = `translate(calc(-50% + ${to}px), -100%)`;
         x = to;
-        let f = 0;
-        const t0 = Date.now();
-        const walk = () => {
-          if (Date.now() - t0 >= dur) {
-            frame(L_.idle);
-            return later(1500 + Math.random() * 3000, step);
-          }
-          frame(f++ % 6);
-          later(110, walk);
-        };
-        return walk();
+        return later(750, () => {
+          el.classList.remove("step");
+          later(1500 + Math.random() * 3000, step);
+        });
       }
       frame(L_.idle); // pauza
       later(2000 + Math.random() * 3000, step);
