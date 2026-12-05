@@ -154,12 +154,14 @@ function mapChips(picking) {
   });
   if (P().g) {
     const bs = bStatus("body");
-    if (ONB() >= 2 && (bs.todo || ONB() === 2))
+    // 6. 12. (Jakub): průvodce „jdi za postavou“ (onb 2) jen dokud level 1 postavy není hotový – jinak jiskry svítily bez úkolu
+    const meGuide = ONB() === 2 && !tDone("body", 0);
+    if (ONB() >= 2 && (bs.todo || meGuide))
       items.push({
         x: 284,
         y: 170,
         act: "me",
-        pri: ONB() === 2 ? 0 : 4,
+        pri: meGuide ? 0 : 4,
         what: "Já – nový level",
         noLock: 1,
       });

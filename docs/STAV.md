@@ -258,3 +258,4 @@ OK
 - 5. 12. (brainstorm): Jiskry u hlavního domu na mobilu (mapa na výšku) byly posunuté dolů – pozadí na výšku má dům jinak, doplněn vlastní obrys SPKP_MAINP.
 - 5. 12. (brainstorm): Nový herní den začíná ve 4:00 místního času zařízení místo o půlnoci (CLOCK.DAY_H = 4; today/dayStr/nextDay/skip). Hraní do 3:59 se počítá do předchozího dne, „přes noc / ráno“ tak opravdu platí. Hra si změny dne všimne i otevřená (návrat do okna + každou minutu) a překreslí mapu/domov – ne během učení, minihry ani s otevřeným oknem.
 - 5. 12. (brainstorm): Nakrmit = vlastní velký zlatý pruh pod hlavičkou mazlíčka (.feedbar, „🍖 Nakrmit · {jméno} má hlad · zopakuj 5 slov“), v hlavičce se překrýval se jménem. Zapsáno Z-157 ranní okno + průvodce dnem.
+- 6. 12. (brainstorm): Jiskry u postavy svítily bez úkolu – průvodce „jdi za postavou“ (onb 2) teď jen dokud level 1 postavy není hotový (stav se dal vyrobit hlavně dev skoky).
