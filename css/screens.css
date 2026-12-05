@@ -1427,3 +1427,47 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 5. 12.: mezera mezi slovy při skládání krátké fráze po písmenkách */
 .spsl .spw{display:flex;gap:6px}.spsl:has(.spw){column-gap:18px}
 .spsl.many .slot{width:34px;height:46px;font-size:26px}
+/* 5. 12. (Jakub): Jak se to tvoří na telefonu – karta se vejde na obrazovku bez posouvání.
+   1) kompaktní rozměry na telefonu, 2) když se karta i tak nevejde, JS (xFit v explain.js) přidá .xs1 / .xs2 */
+.xclose{white-space:nowrap;flex:none}
+@media (max-width:600px),(max-height:820px){
+ .xtop{padding:10px 12px 2px;gap:8px}
+ .xtop .tt{min-width:0}.xtop .tt b{font-size:18px}.xtop .tt small{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .xback{width:40px;height:40px;font-size:20px}
+ .xclose{height:40px;font-size:15px;padding:0 10px}
+ .xdots{padding:4px 0 6px}
+ .xstage{padding:0 10px 6px}
+ .xcard{padding:12px 12px 14px;border-radius:18px}
+ .xkick{font-size:11px;padding:3px 8px}
+ .xcard h2{font-size:23px;margin:6px 0 6px}
+ .xlead{font-size:16px;line-height:1.35;margin:0 0 8px}
+ .xrule{padding:9px 10px;margin:6px 0 8px;border-radius:14px}
+ .xrule .f{font-size:clamp(20px,5.6vw,26px)}.xrule small{font-size:14px;margin-top:2px}
+ .xex{gap:8px;padding:6px 8px;margin:6px 0;border-radius:14px}
+ .xp{min-width:46px}.xp img{width:46px;height:46px}.xp.many img{width:28px;height:28px}.xp.emo{font-size:30px;line-height:46px}
+ .xex .w{font-size:21px}.xex .cz{font-size:15px}
+ .xsay{width:40px;height:40px;font-size:17px;border-radius:10px}
+ .xwhy{font-size:15px;padding:8px 10px;margin-top:8px}
+ .xlet span{font-size:22px;min-width:46px}
+ .xsum{font-size:15px;border-spacing:0 4px}.xsum td{padding:6px 8px}.xsum td:last-child{font-size:19px}
+ .xtr{margin:8px 0 2px}.xtrr{font-size:16px}.xtr .xex .w{font-size:19px;line-height:1.4}.xtr .xex .w .cz{font-size:14px}
+ .xq{--pic-q:120px}.xqcz{font-size:17px;margin:6px 0 4px}.xqw{font-size:clamp(24px,7vw,34px);margin-bottom:10px}
+ .xchips button{min-height:46px;font-size:20px}.xchips button.lg{font-size:16px}
+ .xfb{margin-top:6px;font-size:16px}.xprog{font-size:19px;margin-top:4px}
+ .xnav{padding:8px 10px 10px;gap:8px}.xnav button{min-height:50px;font-size:17px;border-radius:14px}
+}
+/* ještě těsněji, jen když se karta nevejde */
+.xpl.xs1 .xcard h2{font-size:20px;margin:4px 0 4px}
+.xpl.xs1 .xlead{font-size:15px;margin-bottom:6px}
+.xpl.xs1 .xrule{padding:7px 8px;margin:4px 0 6px}.xpl.xs1 .xrule .f{font-size:clamp(18px,5vw,22px)}.xpl.xs1 .xrule small{font-size:13px}
+.xpl.xs1 .xex{padding:4px 8px;margin:4px 0}.xpl.xs1 .xp{min-width:38px}.xpl.xs1 .xp img{width:38px;height:38px}.xpl.xs1 .xp.many img{width:24px;height:24px}.xpl.xs1 .xp.emo{font-size:26px;line-height:38px}
+.xpl.xs1 .xex .w{font-size:18px}.xpl.xs1 .xex .cz{font-size:14px}.xpl.xs1 .xsay{width:36px;height:36px;font-size:15px}
+.xpl.xs1 .xwhy{font-size:14px;padding:6px 8px;margin-top:6px}
+.xpl.xs1 .xsum td{padding:4px 8px}.xpl.xs1 .xsum td:last-child{font-size:17px}
+.xpl.xs1 .xtr{margin:6px 0 0}.xpl.xs1 .xtrr{font-size:15px}.xpl.xs1 .xtr .xex .w{font-size:17px}
+.xpl.xs1 .xq{--pic-q:96px}
+.xpl.xs2 .xcard{padding:10px 10px 10px}.xpl.xs2 .xkick{display:none}.xpl.xs2 .xcard h2{font-size:19px;margin-top:0}
+.xpl.xs2 .xlead{font-size:14px}.xpl.xs2 .xex .w{font-size:16px}.xpl.xs2 .xex .cz{font-size:13px}
+.xpl.xs2 .xp{min-width:32px}.xpl.xs2 .xp img{width:32px;height:32px}.xpl.xs2 .xp.emo{font-size:22px;line-height:32px}.xpl.xs2 .xsay{width:32px;height:32px}
+.xpl.xs2 .xwhy{font-size:13px}.xpl.xs2 .xsum{font-size:14px}.xpl.xs2 .xq{--pic-q:76px}
+.xpl.xs2 .xtr .xex .w{font-size:15px}.xpl.xs2 .xtrr{font-size:14px}

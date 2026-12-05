@@ -39,6 +39,16 @@ function xStep(s, k) {
   return `${kick}<h2>${esc(s.h)}</h2>${(s.p || []).map((p) => `<p class="xlead">${p}</p>`).join("")}${s.letters ? `<div class="xlet">${s.letters.map((l) => `<span>${esc(l)}</span>`).join("")}</div>` : ""}${s.f ? `<div class="xrule"><div class="f">${xMk(s.f)}</div>${s.fs ? `<small>${esc(s.fs)}</small>` : ""}</div>` : ""}${(s.ex || []).map(xEx).join("")}${s.tip ? `<div class="xwhy">${s.tip}</div>` : ""}`;
 }
 
+// 5. 12. (Jakub): karta se má vejít na obrazovku – když přetéká, zmenší se o stupeň (.xs1, pak .xs2)
+function xFit(root) {
+  const pl = root.querySelector(".xpl"),
+    st = root.querySelector(".xstage");
+  if (!pl || !st) return;
+  pl.classList.remove("xs1", "xs2");
+  const over = () => st.scrollHeight - st.clientHeight > 2;
+  if (over()) pl.classList.add("xs1");
+  if (over()) pl.classList.add("xs2");
+}
 // root: kam kreslit (body() v levelu, jinak vlastní překryv). auto = před první lekcí (přeskočit až od Shrnutí)
 function explainShow(root, id, { auto = false, onDone, sub = "", onBack } = {}) {
   const T = EXPLAIN[id],
@@ -90,6 +100,7 @@ function explainShow(root, id, { auto = false, onDone, sub = "", onBack } = {}) 
     if (last) bindPrac();
     const st = root.querySelector(".xstage");
     if (st) st.scrollTop = 0;
+    xFit(root);
     root._bind && root._bind();
   };
   const P = D.prac;
@@ -221,6 +232,7 @@ function explainTip(root, lv, { onDone, onBack, sub = "" } = {}) {
 <div class="xnav"><button class="xnext" id="xnext">Rozumím, jdu na to ✓</button></div></div>`;
   root.querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => A.say(b.dataset.say)));
   root.querySelector("#xnext").onclick = () => onDone && onDone();
+  xFit(root);
   const bk = root.querySelector("#xbk");
   if (bk) bk.onclick = onBack;
   root._bind && root._bind();
