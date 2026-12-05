@@ -270,7 +270,8 @@ function mapChips(picking) {
   );
   if (S_.shop != null && c.b.shop && bReady("shop"))
     gpos.shop = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_.shop));
-  if (ONB() >= 3 || C().tour)
+  // 5. 12. (Jakub): 🎮 až po seznámení (konec kap. 1) – tehdy se ukáže i bublina, co odznak znamená
+  if (ONB() >= 3)
     Object.entries(gpos).forEach(([bid, [x, y]]) => {
       if ((bid === "me" && !(P().g && ONB() >= 2)) || (bid === "pet" && !c.pet)) return;
       if (gBadge(bid))

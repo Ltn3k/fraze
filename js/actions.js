@@ -117,6 +117,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "eco") return ecoPanel();
   if (a === "road") return roadModal(); // Z-132
+  if (a === "dayend") return dayEndCard(); // 5. 12. nápis „Pro dnešek hotovo“ na mapě
   if (a === "lvgrid") return lvGrid(); // Z-139
   if (a.startsWith("collect-")) return collect(a.slice(8), t);
   if (a.startsWith("orders-")) return ordersModal(a.slice(7));

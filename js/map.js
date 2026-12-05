@@ -303,7 +303,7 @@ function renderMap() {
       bh[pk.id] = (bh[pk.id] || 0) + 1;
     }
   }
-  body().innerHTML = `${hint}<div class="citylay"><div><div class="mapbox${isPort() ? " port" : ""}">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div></div>`;
+  body().innerHTML = `${hint}<div class="citylay"><div><div class="mapbox${isPort() ? " port" : ""}">${hudHTML()}${dayBanner()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div></div>`;
   const ms = $("#cityBody .mapscroll");
   if (ms) {
     const m0 = ms.scrollWidth - ms.clientWidth;
@@ -333,8 +333,7 @@ function renderMap() {
   document.body.dataset.onb = ONB();
   setTimeout(arrivals, 700); // Z-132 ráno přivítat, co dorazilo přes noc
   // Z-132 karta konce dne, jakmile je dnešní porce hotová
-  if (C().pet && dayLocked() && !dayS().card)
-    setTimeout(() => view === "map" && $("#cmodal").hidden && !dayS().card && dayEndCard(), 1200);
+  if (C().pet && dayLocked() && !dayS().card) dayCardSoon();
   if (ONB() < 3) {
     onbPointer();
     if (tourDue()) setTimeout(onbTour, 500);

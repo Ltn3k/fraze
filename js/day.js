@@ -421,3 +421,27 @@ function afterGames() {
   }
   gStart(g, null, false, ws.slice(0, 10), end);
 }
+// 5. 12. (Jakub): karta konce dne se ukáže, až se zavřou ostatní okna a oslavy (dřív se při otevřeném okně přeskočila)
+let DAYQ = 0;
+function dayCardSoon(n = 0) {
+  clearTimeout(DAYQ);
+  DAYQ = setTimeout(() => {
+    if (view !== "map" || dayS().card || !dayLocked()) return;
+    if (!$("#cmodal").hidden || document.querySelector("#lvl,.tourbg")) {
+      if (n < 60) dayCardSoon(n + 1);
+      return;
+    }
+    dayEndCard();
+  }, 1200);
+}
+// 5. 12. (Jakub): po dnešní porci na mapě pořád nápis „Pro dnešek hotovo“ – co jde dělat a co čeká ráno
+function dayBanner() {
+  if (!C().pet || !dayLocked()) return "";
+  const p = C().pet,
+    hungry = petHungry();
+  return `<button class="dayban" data-act="dayend" type="button"><b>🌙 Pro dnešek hotovo</b><span>${
+    hungry
+      ? `${p.kind === "cat" ? "🐱" : "🐶"} ${esc(p.name)} má hlad – nakrm ${p.kind === "cat" ? "ji" : "ho"} opakováním`
+      : `Ráno nezapomeň nakrmit: ${p.kind === "cat" ? "🐱" : "🐶"} ${esc(p.name)}`
+  }</span><span>Nové levely zítra · teď můžeš 🎮 hry a 🔁 opakovat</span></button>`;
+}
