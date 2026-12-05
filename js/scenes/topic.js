@@ -406,25 +406,15 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
       wb.classList.add("hinted");
     });
     // klepnutí na 💡 nesmí vzít fokus políčku (klávesnice zůstane otevřená, obrazovka neposkočí)
-    wb.querySelector("#wHint").addEventListener("pointerdown", (e) => e.preventDefault());
-    wb.querySelector(".hbi").onclick = () => wb.querySelector("#wHint").click();
-    setTimeout(() => hintTip(wb.querySelector(".hbi")), 400);
-    wb.querySelector("#wHint").onclick = () => {
+    const whb = wb.querySelector("#wHint");
+    whb.innerHTML = "💡 Podrž";
+    holdBulb([whb, wb.querySelector(".hbi")], wb.querySelector(".gap span") ? wb : el, String(answers[0]), (lv) => {
       hinted = true;
       wb.classList.add("hinted");
-      hl++;
-      const a = String(answers[0]),
-        n = hintN(a),
-        hv = wb.querySelector(".hintv");
-      // 5. 12.: nápověda v zadání (místo „?“ v mezeře, jinak pod českým textem), políčko zůstává volné
-      void hv;
-      showHintIn(wb.querySelector(".gap span") ? wb : el, hl >= 2 ? a : a.slice(0, n) + "…");
-      const hb = wb.querySelector("#wHint");
-      if (hl >= 2) hb.disabled = true;
-      else hb.innerHTML = "💡 Celé slovo";
-      const i2 = wb.querySelector(".ain");
-      setTimeout(() => (i2.focus({ preventScroll: true }), kbKeep()), 30);
-    };
+      hl = lv;
+      whb.innerHTML = "💡 Podrž";
+    });
+    setTimeout(() => hintTip(wb.querySelector(".hbi")), 400);
     const inp = el.querySelector(".wbox .ain"),
       msg = el.querySelector(".wbox .amsg");
     const ok = () => {

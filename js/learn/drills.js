@@ -325,21 +325,13 @@ function drillWrite(root, top, items, onDone) {
       msg = root.querySelector(".amsg");
     let tries = 0,
       hn = 0;
-    root.querySelector("#dHint").addEventListener("pointerdown", (e) => e.preventDefault());
-    root.querySelector(".hbi").onclick = () => root.querySelector("#dHint").click();
+    const dhb = root.querySelector("#dHint");
+    dhb.innerHTML = "💡 Podrž";
+    holdBulb([dhb, root.querySelector(".hbi")], root, String(it.w[0]), (lv) => {
+      hn = lv;
+      dhb.innerHTML = "💡 Podrž";
+    });
     setTimeout(() => hintTip(root.querySelector(".hbi")), 400);
-    root.querySelector("#dHint").onclick = () => {
-      hn++;
-      const a = String(it.w[0]),
-        n = hintN(a),
-        hv = root.querySelector(".hintv");
-      showHintIn(root, hn >= 2 ? a : a.slice(0, n) + "…");
-      const hb = root.querySelector("#dHint");
-      if (hn >= 2) hb.disabled = true;
-      else hb.innerHTML = "💡 Celé slovo";
-      inp.focus({ preventScroll: true });
-      kbKeep();
-    };
     const sub = () => {
       const r = check(inp.value, it.w, true);
       if (r.s === "empty") return;

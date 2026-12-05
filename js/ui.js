@@ -52,9 +52,57 @@ function showHintIn(scope, txt) {
   }
   h.textContent = txt;
 }
+// 5. 12. (4), Jakub: nápověda jen po dobu, kdy hráč DRŽÍ prst na 💡. Zadání (české slovo / „?“ v mezeře)
+// se dočasně nahradí nápovědou: 1. podržení = první 2 písmena, 2. a další = celé slovo. Po puštění se zadání vrátí.
+// Nic se neposouvá a fokus zůstává v políčku (klávesnice).
+function swapPrompt(scope, txt) {
+  if (!scope) return;
+  const t = scope.querySelector(".gap span") || scope.querySelector(".qtext,.dqcs,.ask,.ktask");
+  if (!t) return;
+  if (txt) {
+    if (t.dataset.orig === undefined) {
+      t.dataset.orig = t.innerHTML;
+      t.style.minWidth = t.offsetWidth + "px";
+      t.style.minHeight = t.offsetHeight + "px";
+    }
+    t.innerHTML = `<span class="hshow">${esc(txt)}</span>`;
+  } else if (t.dataset.orig !== undefined) {
+    t.innerHTML = t.dataset.orig;
+    delete t.dataset.orig;
+    t.style.minWidth = t.style.minHeight = "";
+  }
+}
+function holdBulb(btns, scope, word, onLevel) {
+  const st = { lv: 0, on: false };
+  const w = String(word);
+  const show = (e) => {
+    e.preventDefault();
+    if (st.on) return;
+    st.on = true;
+    st.lv = Math.min(st.lv + 1, 2);
+    swapPrompt(scope, st.lv >= 2 ? w : w.slice(0, hintN(w)) + "…");
+    onLevel && onLevel(st.lv);
+    if (st.lv >= 2)
+      try {
+        A.say(w);
+      } catch (x) {}
+  };
+  const hide = () => {
+    if (!st.on) return;
+    st.on = false;
+    swapPrompt(scope, null);
+  };
+  btns.filter(Boolean).forEach((b) => {
+    b.addEventListener("pointerdown", show);
+    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((t) => b.addEventListener(t, hide));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    b.onclick = (e) => e.preventDefault();
+  });
+  return st;
+}
 function hintTip(el) {
   if (el && typeof tipOnce === "function")
-    tipOnce("hintbulb", el, "💡 Nevíš? Klepni na žárovku: <b>1×</b> = první 2 písmena, <b>2×</b> = celé slovo.");
+    tipOnce("hintbulb2", el, "💡 Nevíš? <b>Podrž</b> žárovku: poprvé uvidíš první 2 písmena, podruhé celé slovo. Pustíš = zmizí.");
 }
 function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff }) {
   // tries = chybné pokusy; hl = úroveň nápovědy (0 nic, 1 začátek slova, 2 celé slovo);
@@ -73,45 +121,15 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
         hp = b.querySelector(".hintv"),
         hw = b.querySelector(".ainw"),
         a0 = answers[0];
-      const showW = (txt) => showHintIn(b, txt);
-      const step = () => {
-        if (hl >= 2) return;
-        hl++;
-        if (hl === 1) {
-          showW(a0.slice(0, hintN(a0)) + "…");
-          hb.innerHTML = "💡 Celé slovo";
-          msg.className = "amsg ok";
-          msg.textContent = "Začátek slova je nahoře. Další 💡 = celé slovo.";
-        } else {
-          showW(a0);
-          hb.hidden = true;
-          b.querySelector(".hbi").disabled = true;
-          msg.className = "amsg ok";
-          msg.textContent = "Opiš slovo.";
-          try {
-            A.say(a0);
-          } catch (e) {}
-        }
-        inp.focus({ preventScroll: true });
-        kbKeep();
-      };
-      hb.onclick = step;
-      b.querySelector(".hbi").onclick = step;
+      hb.innerHTML = "💡 Podrž";
+      holdBulb([hb, b.querySelector(".hbi")], b, a0, (lv) => {
+        hl = lv;
+        hb.innerHTML = "💡 Podrž";
+      });
       setTimeout(() => hintTip(b.querySelector(".hbi")), 400);
       const go = () => {
         const r = check(inp.value, answers, strip);
         if (r.s === "ok" || r.s === "accent") {
-          if (hl >= 2 && !again) {
-            // opsáno podle celého slova → teď ještě jednou zpaměti
-            again = true;
-            showW("");
-            msg.className = "amsg ok";
-            msg.textContent = "Výborně! A teď ještě jednou zpaměti.";
-            inp.value = "";
-            window.SND && SND.correct && SND.correct("answer");
-            inp.focus({ preventScroll: true });
-            return;
-          }
           r.bad = tries > 0 || hl > 0;
           r.hint = hl > 0;
           if (!srsOff) SR.res(cs, answers, !r.bad);
@@ -122,11 +140,7 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
           void inp.offsetWidth;
           (inp.classList.add("shake"), SND.play("wrong"));
           msg.className = "amsg";
-          if (again) {
-            again = false;
-            showW(a0);
-            msg.textContent = "Podívej se ještě jednou a opiš.";
-          } else msg.innerHTML = tries >= 2 && hl < 2 ? "Zkus 💡 nápovědu." : "Zkus to znovu.";
+          msg.innerHTML = tries >= 2 ? "Podrž 💡 pro nápovědu." : "Zkus to znovu.";
         }
       };
       b.querySelector("#aok").onclick = go;
