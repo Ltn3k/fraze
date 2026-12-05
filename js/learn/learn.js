@@ -94,6 +94,25 @@ function renderLearn() {
         .replace(/[¿¡?.!,]/g, "")
         .split(/\s+/)
         .filter(Boolean);
+    // 5. 12. (Jakub): věta z 1–2 slov se neskládá ze dvou dlaždic, ale po písmenkách (Poskládej)
+    if (toks.length <= 2) {
+      const nx = () => {
+        q.i++;
+        if (q.i >= nw.length) {
+          LS.cq = null;
+          done();
+        } else render();
+      };
+      drillSpell(body(), head + bar, [{ w: [toks.join(" ")], cs: tx(it, "cs"), say: full }], nx);
+      const lb = $("#lBack");
+      if (lb)
+        lb.onclick = () => {
+          view = LS && LS.src ? LS.src.back : "map";
+          LS = null;
+          render();
+        };
+      return;
+    }
     if (!q.pool || q.for !== q.i) {
       q.for = q.i;
       q.pool = shuffle(toks.map((t, j) => ({ t, j })));

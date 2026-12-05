@@ -1424,3 +1424,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .xtr .xex{grid-template-columns:1fr auto;margin-top:4px}.xtr .xex .w{font-size:22px;line-height:1.5}.xtr .xex .w .cz{display:inline;font-size:16px}
 .xtr .xex .w .s{white-space:normal}
 .xtr .xex .w .s{display:inline-block}
+/* 5. 12.: mezera mezi slovy při skládání krátké fráze po písmenkách */
+.spsl .spw{display:flex;gap:6px}.spsl:has(.spw){column-gap:18px}
+.spsl.many .slot{width:34px;height:46px;font-size:26px}

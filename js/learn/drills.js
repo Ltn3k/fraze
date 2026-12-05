@@ -413,7 +413,12 @@ function needLearn() {
 const VOW = "aeiouyáéíóúüàèìòù";
 function spellParts(w) {
   w = String(w).trim();
-  if (/\s/.test(w)) return w.split(/\s+/); // fráze: po slovech
+  if (/\s/.test(w)) {
+    const ws = w.split(/\s+/);
+    // 5. 12. (Jakub): krátká fráze (1–2 slova, např. „la mujer“) se skládá po písmenkách, mezera je pevná
+    if (ws.length <= 2) return ws.flatMap((x, i) => (i ? [" ", ...spellParts(x)] : spellParts(x)));
+    return ws; // delší fráze: po slovech
+  }
   if (w.length <= SPELL_MAXCH) return [...w];
   const re = new RegExp(`[^${VOW}]*[${VOW}]+(?:[^${VOW}](?![${VOW}]))*`, "gi"),
     syl = w.match(re) || [];
@@ -435,14 +440,14 @@ function drillSpell(root, top, items, done) {
     if (!it) return done();
     const word = it.w[0],
       parts = spellParts(word),
-      phrase = /\s/.test(word),
-      tiles = shuffle(parts.map((p, i) => ({ p, i })));
+      phrase = parts.length > 1 && parts.every((p) => p !== " ") && /\s/.test(word),
+      tiles = shuffle(parts.map((p, i) => ({ p, i })).filter((t) => t.p !== " "));
     let pos = 0,
       err = 0;
     root.innerHTML =
       top +
-      `<p class="pokyn dhint">Poskládej ${phrase ? "větu" : "slovo"} ${Lg === "es" ? "španělsky" : "anglicky"}. <b>${k + 1}/${items.length}</b></p><div class="dq">${it.pic ? dPic(it, "dqpic") : ""}<b class="qtext">${esc(it.cs)}${csTag(it.cs)}</b></div>
-<div class="slots spsl${phrase ? " ph" : ""}">${parts.map((p, i) => `<span class="slot${p.length > 1 ? " wide" : ""}" data-s="${i}"></span>`).join("")}</div>
+      `<p class="pokyn dhint">Poskládej ${phrase ? "větu" : /\s/.test(word) ? "výraz" : "slovo"} ${Lg === "es" ? "španělsky" : "anglicky"}. <b>${k + 1}/${items.length}</b></p><div class="dq">${it.pic ? dPic(it, "dqpic") : ""}<b class="qtext">${esc(it.cs)}${csTag(it.cs)}</b></div>
+<div class="slots spsl${phrase ? " ph" : ""}${parts.filter((p) => p !== " ").length > 7 ? " many" : ""}">${parts.includes(" ") ? `<span class="spw">${parts.map((p, i) => (p === " " ? `</span><span class="spw">` : `<span class="slot${p.length > 1 ? " wide" : ""}" data-s="${i}"></span>`)).join("")}</span>` : parts.map((p, i) => `<span class="slot${p.length > 1 ? " wide" : ""}" data-s="${i}"></span>`).join("")}</div>
 <div class="tiles">${tiles.map((t, i) => `<button class="tile${t.p.length > 1 ? " wide" : ""}" data-t="${i}" type="button">${esc(t.p)}</button>`).join("")}</div>`;
     const glow = () => {
       root.querySelectorAll(".tile.glow").forEach((b) => b.classList.remove("glow"));
@@ -462,6 +467,7 @@ function drillSpell(root, top, items, done) {
             b.classList.remove("glow");
             SND.play("tap", 0.25);
             pos++;
+            while (parts[pos] === " ") pos++; // mezeru mezi slovy přeskočit
             if (err >= 2) glow();
             if (pos === parts.length) {
               const sl = root.querySelector(".slots");

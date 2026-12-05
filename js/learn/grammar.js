@@ -218,6 +218,8 @@ function gramCard(root, lv, { practice, onDone, top = "" }) {
             .split(/\s+/)
             .filter(Boolean),
           pool = shuffle(toks.map((t, j) => ({ t, j })));
+        // 5. 12. (Jakub): 1–2 slova = Poskládej po písmenkách místo dvou dlaždic
+        if (toks.length <= 2) return drillSpell(root, head(), [{ w: [toks.join(" ")], cs: x.cs, say: x.t }], nextQ);
         let built = [];
         const pb = () => {
           root.innerHTML =
