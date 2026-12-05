@@ -1125,4 +1125,8 @@ textarea::placeholder,input::placeholder{color:var(--mute);opacity:1}
 :where(.frame.ok,.frame.no,.slide .pv,.mchip.todo,.zrow.todo,.hb.on,mark,.rwi,.pxc .bk,.pxc .fr,.plbox,.plbox .plp,.zcard2 .zbig,.mico span,.whereq,.gq,.gopt,.bin,.tipbig li,.bchip.dim,.bchip.cn,.dcpic,.dtxt,.dqpic,.d2r.ok>div,.gpat td,.gex li,.gico,.gnote,.gbad,.stg.ok,.hintb2:hover,.hintb3:hover,.rstep.ok i,.rstep.cur i,.arrimg,.pxc.cz .fr,.ainw>.hintv){color:#1b2a22}
 :where(.rwi,.whereq,.gq,.gnote,.gex li,.tipbig li,.plbox) :where(small,span:not([class*=pic]):not(.cemo)){color:#374151}
 .rwi b{color:#1F4D3A}
+/* 5. 12. tlačítko zpět na mapu s ikonou mapy (místo 🏛️) */
+.lbmap{display:inline-flex;align-items:center;justify-content:center;gap:8px}.lbmap .lbi{width:30px;height:30px}
+.lockban .lbmap{flex:none!important;min-height:44px;padding:4px 12px}
 
+.lockban>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}.lockban .lbmap{font-size:15px}.lockban .lbmap .lbi{width:26px;height:26px}

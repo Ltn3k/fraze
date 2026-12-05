@@ -22,7 +22,7 @@ function lockCard(k) {
   }
   if (tOpen(k, i)) return false;
   $("#game").innerHTML =
-    `<div class="ccard lockc big"><div><b>🔒 ${bi({ en: "Not yet", es: "Todavía no", cs: "Zatím zamčeno" })}</b><span>${unlockTxt(TGATE[k][i])} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn" data-go="tomap">← ${bi({ en: "Map", es: "Mapa", cs: "Mapa" })}</button></div>`;
+    `<div class="ccard lockc big"><div><b>🔒 ${bi({ en: "Not yet", es: "Todavía no", cs: "Zatím zamčeno" })}</b><span>${unlockTxt(TGATE[k][i])} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn lbmap" data-go="tomap">${uic("map", "lbi")}${bi({ en: "Map", es: "Mapa", cs: "Mapa" })}</button></div>`;
   return true;
 }
 function tCur(k) {
@@ -131,7 +131,7 @@ function lvNav(k) {
     })
     .join("");
   LVGRID = nums;
-  return `<div class="lvnav"><button class="ib" ${cur > 0 ? `data-act="tsel-${k}-${cur - 1}"` : "disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b></div><div class="lvt2"><small>${esc(T.t.cs)}</small><button class="lvdots" data-act="lvgrid" aria-label="Všechny levely">${dots}</button></div></div><button class="ib${cur >= lim && cur + 1 < N ? " lkb" : ""}" ${right} aria-label="Další level">${cur < lim || cur + 1 >= N ? "›" : "🔒"}</button></div>${d && cur === lim && nx ? `<div class="lockban"><span>🔒 <b>Level ${cur + 2}</b> · ${unlockTxt(TGATE[k][cur + 1])}</span><button class="btn sm" data-go="tomap">🏛️</button></div>` : ""}`;
+  return `<div class="lvnav"><button class="ib" ${cur > 0 ? `data-act="tsel-${k}-${cur - 1}"` : "disabled"} aria-label="Předchozí level">‹</button><div class="lvc"><div class="lvt"><span class="lvn">${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}<i>/${N}</i></span><b>${esc(T.t[Lg])}</b></div><div class="lvt2"><small>${esc(T.t.cs)}</small><button class="lvdots" data-act="lvgrid" aria-label="Všechny levely">${dots}</button></div></div><button class="ib${cur >= lim && cur + 1 < N ? " lkb" : ""}" ${right} aria-label="Další level">${cur < lim || cur + 1 >= N ? "›" : "🔒"}</button></div>${d && cur === lim && nx ? `<div class="lockban"><span>🔒 <b>Level ${cur + 2}</b> · ${unlockTxt(TGATE[k][cur + 1])}</span><button class="btn sm ghost lbmap" data-go="tomap" aria-label="Zpět na mapu">${uic("map", "lbi")}<span>Mapa</span></button></div>` : ""}`;
 }
 
 // Z-138 c: velké zlaté tlačítko her s počtem a hvězdami („🎮 Hry 3 · ⭐ 4/9“)
