@@ -19,14 +19,14 @@ p.i{margin:0 20px 16px;font-size:16px}
 .dot{position:absolute;left:calc(72% + 30px);top:calc(14% + 4px);width:22px;height:22px;border-radius:50%;background:#ff7a00;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:3;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{scale:1.2}}
 /* jiskry */
-.sp{position:absolute;width:var(--s,10px);height:var(--s,10px);translate:-50% -50%;z-index:2;pointer-events:none;animation:tw 1.4s ease-in-out both;opacity:0}
+.sp{position:absolute;width:var(--s,10px);height:var(--s,10px);translate:-50% -50%;z-index:2;pointer-events:none;animation:tw 1.6s ease-in-out both;opacity:0}
 .sp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 22%,#FFE680 45%,#E8B92A 100%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
-.sp{filter:drop-shadow(0 0 3px rgba(255,236,140,.95))}
+.sp{filter:drop-shadow(0 0 3px #fff3a0) drop-shadow(0 0 5px rgba(242,201,76,.9))}
 @keyframes tw{0%{opacity:0;scale:.2;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}100%{opacity:0;scale:.3;rotate:90deg}}
 /* C: záře */
 .glow::before{content:"";position:absolute;inset:-14% -14% -6%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,170,.95),rgba(255,214,90,.55) 50%,transparent);z-index:-1;animation:gl 2.4s ease-in-out infinite}
 .rim img{animation:rim 2.2s ease-in-out infinite}
-@keyframes rim{0%,100%{filter:drop-shadow(0 0 1px #FFE680) drop-shadow(0 0 2px #F2D675) drop-shadow(0 4px 4px rgba(0,0,0,.25))}50%{filter:drop-shadow(0 0 2px #fff6c0) drop-shadow(0 0 6px #F2C94C) drop-shadow(0 4px 4px rgba(0,0,0,.25))}}
+@keyframes rim{0%,100%{filter:drop-shadow(0 0 1.5px #FFE680) drop-shadow(0 0 3px #F2D675) drop-shadow(0 4px 4px rgba(0,0,0,.25))}50%{filter:drop-shadow(0 0 2.5px #fff6c0) drop-shadow(0 0 9px #F2C94C) drop-shadow(0 4px 4px rgba(0,0,0,.25))}}
 @keyframes gl{50%{opacity:.55;scale:1.06}}
 @media(prefers-reduced-motion:reduce){.sp,.dot,.rim img{animation:none;opacity:1}}
 </style></head><body>
@@ -45,7 +45,7 @@ const E=[[87.5,54.5],[26,42],[93.4,62.9],[14.8,50.6],[69.9,81.8],[18.9,45.5],[11
 // jiskry na obrysu: každou chvíli se rozsvítí 1–2 na náhodném bodě hrany
 for(const id of["b","c"]){const h=document.querySelector("#"+id+" .house");
  const spark=()=>{const [x,y]=E[Math.floor(Math.random()*E.length)];const e=document.createElement("i");e.className="sp";
-  e.style.cssText=`left:${x}%;top:${y}%;--s:${8+Math.random()*8}px`;h.appendChild(e);setTimeout(()=>e.remove(),1500)};
- setInterval(()=>{spark();Math.random()<.4&&setTimeout(spark,200)},420)}
+  e.style.cssText=`left:${x}%;top:${y}%;--s:${8+Math.random()*8}px`;h.appendChild(e);setTimeout(()=>e.remove(),1700)};
+ setInterval(()=>{spark();Math.random()<.5&&setTimeout(spark,90)},170)}
 </script>
 </body></html>
