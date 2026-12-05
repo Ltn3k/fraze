@@ -1278,3 +1278,5 @@ body.kbd .dqpic>span,body.kbd .dqpic .cemo,body.kbd .ktask span.kpic{font-size:5
 body.kbd .ktask{display:flex}
 /* žárovka přesně na střed: textarea jako blok (bez mezery pod řádkem) */
 .ainw>textarea{display:block;width:100%;box-sizing:border-box}
+/* opticky na střed: stín dlaždice je jen dole, proto o 2 px výš */
+.ainw>.hbi{top:-2px;bottom:2px}
