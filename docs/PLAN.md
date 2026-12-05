@@ -247,4 +247,5 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
 ## Test kapitoly bez nápovědy (5. 12.)
 - V testu kapitoly žárovka 💡 záměrně není. Test měří, co hráč umí. Pomoc je v lekcích a opravném kole.
+- (5. 12.) Obrázek slova v jednotném čísle ukazuje vždy **jen jednu věc** (jedno vejce, jedna jahoda). Množné číslo = obrázek opakovaný víckrát.
 
