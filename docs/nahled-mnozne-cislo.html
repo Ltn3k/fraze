@@ -48,12 +48,12 @@ td .s{color:#fff;background:var(--gold1);border-radius:6px;padding:0 5px}
 .prev{background:#2b4a3c;color:#e6f3ec}
 .next{background:linear-gradient(180deg,var(--gold2),var(--gold1));color:var(--g1);box-shadow:0 4px 0 #8e7016}
 .qpic{font-size:58px;text-align:center;letter-spacing:4px;margin:4px 0 0;line-height:1.1}
-.qw{text-align:center;font:800 40px "Baloo 2";color:var(--ink);line-height:1.1;margin-bottom:18px}
+.qw{text-align:center;font:800 40px "Baloo 2";color:var(--ink);line-height:1.1;margin-bottom:14px}
 .qw .gap{display:inline-block;min-width:64px;margin-left:2px;border-bottom:4px dashed var(--gold1);color:var(--gold1)}
 .qw .gap.ok{color:#fff;background:#2f8f5b;border:0;border-radius:10px;padding:0 8px}
-.qcz{text-align:center;font-weight:800;color:var(--g2);font-size:18px;margin:4px 0 14px}
+.qcz{text-align:center;font-weight:800;color:var(--g2);font-size:18px;margin:12px 0 14px}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.chips button{min-height:58px;border-radius:14px;border:2px solid var(--gold1);background:#fff;font:800 24px "Baloo 2";color:var(--g1)}
+.chips button{min-height:46px;border-radius:12px;border:2px solid var(--gold1);background:#fff;font:800 22px "Baloo 2";padding:2px 4px;color:var(--g1)}
 .chips button.ok{background:#2f8f5b;color:#fff;border-color:#2f8f5b}.chips button.no{background:#f6d4d4;border-color:#c0392b;animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .qfb{min-height:26px;text-align:center;font-weight:800;margin-top:10px;color:var(--g1)}
@@ -153,7 +153,7 @@ document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{try{const u=ne
 const Q=[{p:"🦊🦊🦊",w:"fox",cz:"lišky",a:"es",why:"x na konci → -es"},{p:"🐶🐶🐶",w:"dog",cz:"psi",a:"s",why:"obyčejně jen -s"},{p:"👶👶👶",w:"baby",cz:"miminka",a:"ies",why:"b + y → -ies"},{p:"👦👦👦",w:"boy",cz:"kluci",a:"s",why:"o + y → jen -s"},{p:"🐟🐟🐟",w:"fish",cz:"ryby",a:"—",why:"fish se nemění"}];
 let qi=0,res=[];
 function q(){const x=Q[qi];document.getElementById("qpic").textContent=x.p;document.getElementById("qw").innerHTML=(x.a==="ies"?x.w.slice(0,-1):x.w)+'<span class="gap">?</span>';document.getElementById("qcz").textContent=x.cz;document.getElementById("qfb").textContent="";
-const c=document.getElementById("chips");c.innerHTML="";["s","es","ies","—"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="—"?"beze změny":o;if(o==="—")b.style.fontSize="15px";b.onclick=()=>{if(o===x.a){b.classList.add("ok");const g=document.querySelector("#qw .gap");g.textContent=o==="—"?"":o;g.classList.add("ok");document.getElementById("qfb").textContent="✓ "+x.why;res[qi]=res[qi]===undefined?1:res[qi];try{const u=new SpeechSynthesisUtterance(x.a==="—"?x.w:x.a==="ies"?x.w.slice(0,-1)+"ies":x.w+x.a);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}setTimeout(()=>{if(qi<Q.length-1){qi++;q()}else{document.getElementById("qfb").textContent="🎉 Hotovo! Teď to umíš – jdeme na level."}},1300)}else{b.classList.add("no");res[qi]=0;document.getElementById("qfb").textContent="Zkus to znovu 🙂"}};c.appendChild(b)});
+const c=document.getElementById("chips");c.innerHTML="";["s","es","ies","—"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="—"?"beze změny":o;if(o==="—")b.style.fontSize="13px";b.onclick=()=>{if(o===x.a){b.classList.add("ok");const g=document.querySelector("#qw .gap");g.textContent=o==="—"?"":o;g.classList.add("ok");document.getElementById("qfb").textContent="✓ "+x.why;res[qi]=res[qi]===undefined?1:res[qi];try{const u=new SpeechSynthesisUtterance(x.a==="—"?x.w:x.a==="ies"?x.w.slice(0,-1)+"ies":x.w+x.a);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}setTimeout(()=>{if(qi<Q.length-1){qi++;q()}else{document.getElementById("qfb").textContent="🎉 Hotovo! Teď to umíš – jdeme na level."}},1300)}else{b.classList.add("no");res[qi]=0;document.getElementById("qfb").textContent="Zkus to znovu 🙂"}};c.appendChild(b)});
 document.getElementById("qprog").textContent=Q.map((_,k)=>k<qi?(res[k]?"⭐":"✔️"):k===qi?"🔸":"▫️").join("")}
 q();
 show();
