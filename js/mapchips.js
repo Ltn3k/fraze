@@ -6,15 +6,16 @@ function bTodo() {
   const c = C(),
     out = [],
     ks = ["living", "body"];
-  if (slots().zoo != null) ks.push("zoo");
-  if (slots().farm != null) ks.push("farm");
-  if (slots().market != null) ks.push("market");
+  // Z-132 budova ve stavbě (do zítřka) ještě nic nežádá
+  if (slots().zoo != null && bReady("zoo")) ks.push("zoo");
+  if (slots().farm != null && bReady("farm")) ks.push("farm");
+  if (slots().market != null && bReady("market")) ks.push("market");
   if (c.pet) ks.push("pet");
   ks.forEach((k) => {
     const i = TOPIC[k].findIndex((_, j) => !tDone(k, j));
     if (i >= 0 && tOpen(k, i)) out.push({ k, i, n: TOPIC[k].length });
   });
-  if (c.b.shop && slots().shop != null) {
+  if (c.b.shop && slots().shop != null && bReady("shop")) {
     const n = shopLv();
     if (n < SHOPB.length && shopOpen(n)) out.push({ k: "shop", i: n, n: SHOPB.length });
   }
@@ -238,7 +239,7 @@ function mapChips(picking) {
     );
   });
   // Z-138 a: odznak 🎮 u budovy, kde je dnes co hrát
-  const gpos = { house: [196, 150], me: [292, 214], pet: [104, 214] };
+  const gpos = { house: [236, 128], me: [290, 150], pet: [182, 150] }; // Z-138: u štítku domu, u hlavy postavy / mazlíčka
   ["zoo", "market", "farm"].forEach(
     (id) =>
       S_[id] != null && bReady(id) && (gpos[id] = ((x, y) => [x - 34, y - 52])(...sp(S_[id]))),
@@ -254,7 +255,16 @@ function mapChips(picking) {
         );
     });
   // Z-129 velká klepací plocha (88×88 px) přes postavu a mazlíčka, nad vším ostatním na mapě
-  const walking = c.walkNow;
+  // Z-145 postava a mazlíček: živé animace ze snímků img/map/anim-*.webp (9 snímků), na místě (±30 px)
+  if (P().g && ONB() >= 2)
+    out.push(
+      `<div class="mlive${ONB() === 2 && !(c.onbSeen || {})["2"] ? " avin" : ""}" data-live="${P().g === "f" ? "girl" : "boy"}" style="${pc(258, 220)};--hu:80"><i></i></div>`,
+    );
+  if (c.pet)
+    out.push(
+      `<div class="mlive" data-live="${c.pet.kind === "cat" ? "cat" : "dog"}" style="${pc(148, 210)};--hu:66"><i></i></div>`,
+    );
+  const walking = false;
   if (P().g && ONB() >= 2 && !walking)
     out.push(
       `<button class="mhit" data-act="me" style="${pc(258, 192)}" aria-label="Já – postava"></button>`,

@@ -10,7 +10,7 @@ const BONUSW = [
     w: [
       ["koala", "el koala", "koala", "🐨"],
       ["panda", "el panda", "panda", "🐼"],
-      ["ostrich", "el avestruz", "pštros", "🪶"],
+      ["ostrich", "el avestruz", "pštros", ""],
       ["peacock", "el pavo real", "páv", "🦚"],
       ["jellyfish", "la medusa", "medúza", "🪼"],
     ],
@@ -21,11 +21,11 @@ const BONUSW = [
     t: "Ovoce a zelenina",
     e: "🍉",
     w: [
-      ["watermelon", "la sandía", "meloun", "🍉"],
+      ["watermelon", "la sandía", "vodní meloun", "🍉"],
       ["peach", "el melocotón", "broskev", "🍑"],
       ["mango", "el mango", "mango", "🥭"],
       ["lettuce", "la lechuga", "salát", "🥬"],
-      ["spinach", "las espinacas", "špenát", "🥬"],
+      ["radish", "el rábano", "ředkvička", ""], // Z-133: bez obrázku jen slovo
     ],
   },
   {
@@ -64,7 +64,7 @@ const BONUSW = [
       ["pot", "la olla", "hrnec", "🍲"],
       ["kettle", "el hervidor", "konvice", "🫖"],
       ["apron", "el delantal", "zástěra", "🧑‍🍳"],
-      ["umbrella", "el paraguas", "deštník", "☂️"],
+      ["spoon", "la cuchara", "lžíce", "🥄"],
     ],
   },
   {
@@ -75,9 +75,9 @@ const BONUSW = [
     w: [
       ["scarf", "la bufanda", "šála", "🧣"],
       ["gloves", "los guantes", "rukavice", "🧤"],
-      ["boots", "las botas", "holínky", "👢"],
+      ["boots", "las botas", "kozačky", "👢"],
       ["socks", "los calcetines", "ponožky", "🧦"],
-      ["belt", "el cinturón", "pásek", "🪢"],
+      ["belt", "el cinturón", "pásek", ""],
     ],
   },
   {

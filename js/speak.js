@@ -14,7 +14,15 @@ function speakWant(key, ch, answer) {
   const r = speakRule(ch),
     q = SPQ[key] || (SPQ[key] = { used: 0 });
   if (q.used >= r.max) return false;
-  if (String(answer).trim().split(/\s+/).length > r.words) return false;
+  const ws = String(answer).trim().split(/\s+/);
+  if (ws.length > r.words) return false;
+  // Z-143 c: v kap. 1–2 jen víceslabičná slova nebo krátké fráze (jednoslabičné „we“ telefon splete s „wee“ / „V“)
+  if (
+    r.words <= 2 &&
+    ws.length === 1 &&
+    (ws[0].toLowerCase().match(/[aeiouyáéíóú]+/g) || []).length < 2
+  )
+    return false;
   if (!window.__speakForce && Math.random() < 0.45) return false; // rozprostřít po levelu (testy: __speakForce)
   q.used++;
   return true;

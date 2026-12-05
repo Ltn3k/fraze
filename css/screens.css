@@ -1032,7 +1032,7 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .rstep.cur i{background:#fff4cc;border:3px solid var(--gold1,#e2b23a);box-shadow:0 0 0 4px rgba(226,178,58,.25)}
 .rline{flex:1 0 14px;height:3px;background:light-dark(#c9d2cc,#44514a);border-radius:2px;margin-bottom:16px}
 /* Z-138 minihry vidět: odznak na mapě, zlaté tlačítko v budově */
-.mgame{position:absolute;translate:-50% -50%;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#ffd75e,#e2a41c);box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:20px;display:grid;place-items:center;padding:0;pointer-events:auto;z-index:4;cursor:pointer}
+.mgame{position:absolute;translate:-50% -50%;width:30px;height:30px;font-size:16px!important;border-radius:50%;border:2px solid #fff;background:linear-gradient(#ffd75e,#e2a41c);box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:20px;display:grid;place-items:center;padding:0;pointer-events:auto;z-index:4;cursor:pointer}
 .gbtn.gold{background:linear-gradient(#ffd75e,#e2a41c);color:#3b2a00;border:2px solid #fff3c4;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .gbtn.gold span{color:#3b2a00}
 .btn.gold{background:linear-gradient(#ffd75e,#e2a41c);color:#3b2a00}
@@ -1207,3 +1207,36 @@ body.kbd #cmodal h2{padding-right:0;padding-left:46px;min-height:36px;display:fl
 #cmodal .sheet:has(.ainw) .amsg:empty{display:none}
 #cmodal .sheet:has(.ainw) .ainw{margin-bottom:10px}
 #cmodal .sheet:has(.ainw) .mback{top:12px}
+/* Z-145 postava a mazlíček na místě (pás 9 snímků, výška 192) */
+.mlive{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:2}
+.mlive i{display:block;width:var(--w,40px);height:var(--h,60px);background-repeat:no-repeat;background-size:calc(var(--w,40px) * 9) var(--h,60px)}
+.mlive.left i{transform:scaleX(-1)}
+.mlive.avin i{animation:avin .9s cubic-bezier(.3,1.6,.5,1) both;transform-origin:50% 100%}
+.amb9{width:var(--w);height:64px}
+.amb9 i{width:var(--w);height:64px;background-size:calc(var(--w) * 9) 64px;animation:amb9 .66s steps(6) infinite}
+.amb-bird{width:calc(var(--w) * .75);height:48px}.amb-bird i{transform-origin:0 0;scale:.75}
+.amb9.look i{animation:amb9l 1.5s steps(3) 1 forwards}
+.amb9.gone{opacity:0;transition:opacity .4s}
+@keyframes amb9{from{background-position-x:0}to{background-position-x:calc(var(--w) * -6)}}
+@keyframes amb9l{from{background-position-x:calc(var(--w) * -6)}to{background-position-x:calc(var(--w) * -8.999)}}
+.mlive i{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.cstag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#FFF8EC;color:#1F4D3A;border:1px solid var(--gold1,#e2b23a);font:700 11px/1.5 var(--fb,system-ui);vertical-align:middle}
+/* Z-142 b: horní lišta na telefonu – příjem za hodinu jen od 420 px, užší mezery */
+@media(max-width:420px){#hudcoin small{display:none}#cityBody .hud{gap:5px}}
+.buildhint img.e.btile{background:none;border:0;box-shadow:none;object-fit:contain}
+.buildhint.mini{padding:6px 10px;font-size:13px}.buildhint.mini>div{font-size:0}.buildhint.mini>div b{font-size:14px}.buildhint.mini img.e{width:36px;height:36px}
+/* Z-142 e: karta konce dne – Cesta jako řádek, tlačítka připnutá dole */
+.rline1{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;border-radius:12px;border:1px solid light-dark(#d6dcd8,#44514a);background:light-dark(#f4f7f5,#1f2622);color:light-dark(#1F4D3A,#d8efe2);font:600 15px var(--fb,system-ui)}
+.mfoot{position:sticky;bottom:-1px;display:flex;gap:8px;justify-content:center;padding:10px 0 4px;margin-top:6px;background:var(--card,#fff);box-shadow:0 -8px 12px -10px rgba(0,0,0,.3)}
+.mfoot .btn{flex:1}
+#cmodal .ovl li{padding:5px 10px}
+/* Z-142 f: trh na monitoru – scéna se vejde na výšku, štítek levelu s „Učit se“ je vidět */
+@media(min-width:760px){
+ .bscene.mk{max-height:calc(100dvh - 96px);overflow:hidden}
+ .bscene.mk .bldhead{max-height:calc(100dvh - 96px);object-fit:cover;object-position:50% 70%}
+}
+@media(min-width:760px){
+ .bscene.mk~.learnfs,.bscene.mk~.learnfs[hidden]{display:block;position:static;inset:auto;padding:0;background:none;overflow:visible;z-index:auto}
+ .bscene.mk~.learnfs .lfh{display:none}
+ .bscene.mk .slab{display:none}
+}

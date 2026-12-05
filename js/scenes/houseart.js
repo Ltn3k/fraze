@@ -176,7 +176,12 @@ const furnPic = (id, x, y, w, wall) => {
   const h = w * r;
   return `<image href="img/furn/${id}.webp?v=${window.VER || 1}" x="${x - w / 2}" y="${wall ? y - h / 2 : y - h}" width="${w}" height="${h}" class="furn"/>`;
 };
-const LIV_WALL = ["0,28 300,28 300,203 0,203"];
+// Z-144 zeď podle img/scenes/living.webp: zadní stěna mezi lištou u stropu a soklem + dvě boční stěny
+const LIV_WALL = [
+  "8,79 292,79 292,209 8,209",
+  "0,64 8,79 8,209 0,219",
+  "292,79 300,64 300,219 292,209",
+];
 function roomSVG(own, ghost, wall, li = 0) {
   const o = [sceneImg("living")];
   if (wall && wall !== "#f6efe3")
@@ -191,7 +196,7 @@ function roomSVG(own, ghost, wall, li = 0) {
     // kytka a koberec už ve scéně jsou: nepřidávat druhé, jen je zvýraznit
     if (k === "plant")
       o.push(
-        `<ellipse class="furnhi" cx="36" cy="178" rx="26" ry="32" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>`,
+        `<ellipse class="furnhi" cx="23" cy="196" rx="24" ry="34" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>`,
       );
     else if (k === "rug")
       o.push(

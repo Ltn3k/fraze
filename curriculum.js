@@ -288,7 +288,7 @@ window.A1 = [
           [
             "Jsme kluci? Ano, jsme.",
             "Are we boys? Yes, we are.",
-            "¿Somos niños? Sí, somos.|¿Somos niños? Sí.",
+            "¿Somos niños? Sí, lo somos.|¿Somos niños? Sí, somos.|¿Somos niños? Sí.",
             "👦",
           ],
           [
@@ -486,7 +486,7 @@ window.A1 = [
           ["Kde je dívka?", "Where is the girl?", "¿Dónde está la niña?", "👧"],
           [
             "Je vedle domu.",
-            "She is next to the house.|It is next to the house.",
+            "She is next to the house.",
             "Está al lado de la casa.",
             "house",
           ],
@@ -547,10 +547,11 @@ window.A1 = [
           ],
           [
             "Je to dobrý kamarád.",
-            "He is a good friend.|She is a good friend.",
+            "He is a good friend.",
             "Es un buen amigo.",
             "🤝",
           ],
+          ["Je to dobrá kamarádka.", "She is a good friend.", "Es una buena amiga.", "🤝"], // Z-143 b
         ],
       },
       {

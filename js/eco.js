@@ -59,7 +59,7 @@ function eco() {
   return e;
 }
 const ecoBuilt = () =>
-  Object.keys(ECO.BASE).filter((id) => slots()[id] != null && (id !== "shop" || C().b.shop));
+  Object.keys(ECO.BASE).filter((id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id)); // Z-142 c: lešení zatím nevydělává
 const starBuilt = () => [...ecoBuilt(), ...(slots().farm != null ? ["farm"] : [])];
 const stars = (id) => {
   const e = eco();

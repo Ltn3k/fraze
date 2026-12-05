@@ -123,9 +123,22 @@ async def open_view(pg, act):
     await close_modals(pg)
 
 
+VIEWS = {"living": "house", "body": "me", "pet": "petv", "zoo": "zoo", "farm": "farm", "market": "market", "shop": "shopb"}
+
+
 async def do_building(pg, k):
     act = {"living": "house", "body": "me", "pet": "pet"}.get(k, k)
     await open_view(pg, act)
+    # Z-141 a: budova se musí opravdu otevřít, jinak problém (a dál přes CityDebug.go, ať se netlačí › na mapě)
+    want = VIEWS.get(k, k)
+    got = await pg.evaluate("()=>window.CityDebug.view()")
+    if got != want:
+        problems.append(f"Budova {k}: klepnutí na mapě ji neotevřelo (obrazovka {got})")
+        await pg.evaluate(f"()=>window.CityDebug.go('{want}')")
+        await pg.wait_for_timeout(400)
+        if await pg.evaluate("()=>window.CityDebug.view()") != want:
+            problems.append(f"Budova {k}: neotevřela se ani přes CityDebug")
+            return
     if k == "shop":
         # obchod: klikni na aktuální level a projdi ho
         b = pg.locator('#cityBody [data-act^="shopl-"]:not(.ghost)')
@@ -138,6 +151,9 @@ async def do_building(pg, k):
         todo = await pg.evaluate("()=>window.CityDebug.todo().map(t=>t.k+':'+t.i)")
         before = [t for t in todo if t.startswith(k + ":")]
         if not before:
+            break
+        if await pg.evaluate("()=>window.CityDebug.view()") == "map":
+            problems.append(f"Budova {k}: během levelů se vrátil na mapu, › by přeskakoval")
             break
         await dev_next(pg)
         await snap(pg, f"budova {k} krok")
@@ -196,10 +212,38 @@ async def run(args):
         await snap(pg, "mapa start", force=True)
 
         counts = {}
-        for step in range(600):
+        tests_run = set()
+        days = 0
+        fed_checked = False
+        for step in range(900):
+            # Z-141 c: stavba přes noc → posunout den (dev ☀️), ověřit ranní přivítání a krmení mazlíčka
+            if await pg.evaluate("()=>window.CityDebug.view()==='map' && Object.keys(C().bt||{}).some(id=>!bReady(id))"):
+                await pg.click('#devbar [data-dev="day"]', force=True)
+                days += 1
+                await pg.wait_for_timeout(1400)
+                note(f"- ☀️ další den ({days})")
+                await snap(pg, f"ráno den {days}", force=True)
+                await wait_party(pg)
+                await close_modals(pg, "ráno")
+                still = await pg.evaluate("()=>Object.keys(C().bt||{}).filter(id=>!bReady(id))")
+                if still:
+                    problems.append(f"Po ☀️ zůstalo lešení: {', '.join(still)}")
+                if not fed_checked and await pg.evaluate("()=>petHungry()"):
+                    fed_checked = True
+                    await pg.evaluate("()=>petFeed()")
+                    await pg.wait_for_timeout(500)
+                    for _ in range(12):
+                        if await pg.evaluate("()=>window.CityDebug.view()==='map' && document.querySelector('#cmodal').hidden"):
+                            break
+                        await dev_next(pg)
+                    if await pg.evaluate("()=>petHungry()"):
+                        problems.append("Krmení mazlíčka (opakování 5 slov) ho nenakrmilo")
+                    else:
+                        note("- mazlíček nakrmen opakováním")
+                continue
             st = await pg.evaluate("""()=>{const D=window.CityDebug,c=D.state();return {ch:c.ch||0,lv:c.lv,todo:D.todo().map(t=>t.k),pick:D.pick(),test:D.test(),pend:D.pending(),view:D.view(),g:!!(JSON.parse(localStorage.getItem('frazovy-trener-v1')).cityP||{}).g}}""")
             if st["ch"] >= args.chapters:
-                note(f"Hotovo: dokončeno {st['ch']} kapitol.")
+                note(f"Hotovo: dokončeno {st['ch']} kapitol, proběhlo {len(tests_run)} testů, dní: {days + 1}.")
                 break
             sig = json.dumps(st)
             counts[sig] = counts.get(sig, 0) + 1
@@ -244,6 +288,7 @@ async def run(args):
                 continue
             if st["test"]:
                 note(f"- Test kapitoly {st['test']}")
+                tch = st["test"]
                 await pg.evaluate("()=>document.querySelector('#cityBody [data-act=main]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
                 await pg.wait_for_timeout(300)
                 await pg.evaluate("()=>document.querySelector('#cmodal #tgo')?.click()")
@@ -255,6 +300,8 @@ async def run(args):
                         break
                     await dev_next(pg)
                 await snap(pg, f"po testu {st['test']}", force=True)
+                if (await pg.evaluate("()=>window.CityDebug.state().ch||0")) >= tch:
+                    tests_run.add(tch)
                 continue
             # hlavní level: první level kapitoly projdi celý po krocích, ostatní dokonči ›
             lvinfo = await pg.evaluate("()=>{const D=window.CityDebug,c=D.state(),l=D.LV[c.lv-1];return l?{ch:l.ch,li:l.li,t:l.t.cs}:null}")
@@ -274,6 +321,16 @@ async def run(args):
                 note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']}")
                 await dev_next(pg)
             await snap(pg, "mapa")
+
+        # Z-141 b: opravdu odehráno – kapitoly, testy a dny
+        fin = await pg.evaluate("()=>window.CityDebug.state().ch||0")
+        if fin < args.chapters:
+            problems.append(f"Průchod skončil po {fin} z {args.chapters} kapitol")
+        miss = [n for n in range(2, args.chapters + 1) if n not in tests_run]
+        if miss:
+            problems.append(f"Testy kapitol, které neproběhly: {', '.join(map(str, miss))}")
+        if args.chapters >= 3 and days == 0:
+            problems.append("Průchod neposunul ani jeden den, stavby přes noc neotestované")
 
         # obrazovky na monitoru
         note("## Monitor 1280×800")

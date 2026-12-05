@@ -163,6 +163,9 @@ const AMB = [
   { id: "deer", en: "deer", es: "ciervo", cs: "jelen", d: [5, 7] },
   { id: "rabbit", en: "rabbit", es: "conejo", cs: "zajíc", d: [4, 6] },
   { id: "butterfly", en: "butterfly", es: "mariposa", cs: "motýl", d: [6, 8], fly: 1 },
+  // Z-145 nové: pás 9 snímků (n9 = šířka snímku v px při výšce 192)
+  { id: "bird", en: "bird", es: "pájaro", cs: "pták", d: [5, 7], fly: 1, n9: 179, top: 1 },
+  { id: "squirrel", en: "squirrel", es: "ardilla", cs: "veverka", d: [2.2, 3], n9: 183, sq: 1 },
 ];
 
 const UNLOCK = {

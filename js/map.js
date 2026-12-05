@@ -194,7 +194,7 @@ function mapSVG(pick, walkTo) {
     // Z-132 stavba přes noc: lešení a štítek „Hotovo zítra ráno“
     if (!bReady(pl.id))
       return out.push(
-        `<g class="tap" data-act="building-${pl.id}" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/><g transform="translate(0,6)">${siteArt()}</g>${banner("Hotovo zítra ráno", 26)}</g>`,
+        `<g class="tap" data-act="building-${pl.id}" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/><g transform="translate(0,6)">${siteArt()}</g>${banner("Hotovo zítra ráno", 44)}</g>`,
       );
     if (pl.id === "zoo") {
       const n = TOPIC.zoo.filter((_, i) => tDone("zoo", i)).length;
@@ -218,7 +218,6 @@ function mapSVG(pick, walkTo) {
         `<g class="tap" data-act="build-${pl.id}" ${T}><g transform="translate(0,6)">${siteArt()}</g><g class="pulse" transform="translate(0,-14)">${badge("+", "g", 13)}</g>${banner(pl[Lg], 26)}</g>`,
       );
   });
-  const walking = !pick && !walkTo && c.walkNow && p.g;
   out.push(
     `<g class="tap" data-act="main" transform="translate(200,168)"><rect x="-46" y="-54" width="92" height="88" fill="transparent"/></g>`,
   );
@@ -235,17 +234,17 @@ function mapSVG(pick, walkTo) {
   // Z-117 postava je na mapě až od kroku seznámení, kdy se představuje (onb 2); poprvé se „vynoří“
   const meOn = ONB() >= 2,
     meNew = ONB() === 2 && !(c.onbSeen || {})["2"];
+  // Z-145 postava a mazlíček stojí na svém místě a „žijí“ (animace v mapchips / ambient.js), nechodí po mapě
   if (walkTo) out.push(walkersSVG(walkTo));
-  else if (walking && meOn) out.push(walkSVG(p, c));
   else {
     if (p.g && meOn)
       out.push(
-        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}"><rect x="-48" y="-86" width="96" height="112" fill="transparent"/><image class="mebig" href="img/map/${p.g === "f" ? "girl" : "boy"}.webp?v=${MAPV}" x="-40" y="-78" width="80" height="80"/></g></g>`,
+        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}"><rect x="-48" y="-86" width="96" height="112" fill="transparent"/></g></g>`,
       );
     if (c.pet) {
       const h = hunger();
       out.push(
-        `<g class="tap" data-act="pet" transform="translate(115,144) scale(.75)"><image class="mebig" href="img/map/${c.pet.kind === "cat" ? "cat" : "dog"}.webp?v=${MAPV}" x="-4" y="-8" width="96" height="96"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
+        `<g class="tap" data-act="pet" transform="translate(115,144) scale(.75)"><rect x="-4" y="-8" width="96" height="96" fill="transparent"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
       );
     }
   }
@@ -282,12 +281,9 @@ function renderMap() {
     c.unfog = false;
     save();
   }
-  if (c.walkPend) {
-    delete c.walkPend;
-    c.walkNow = Math.random() < 0.6;
-    save();
-  } else if (c.walkNow) {
-    c.walkNow = false;
+  if (c.walkPend || c.walkNow) {
+    delete c.walkPend; // Z-145 bez procházek po mapě
+    delete c.walkNow;
     save();
   }
   if (pend === "avatar")
@@ -307,8 +303,16 @@ function renderMap() {
       `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn" data-go="pet">Nakrmit</button></div>`,
     );
   const hint = picking
-    ? `<div class="buildhint"><span class="e btile ready" data-bdrag="${pk.id}">${PIC[pk.id]}</span><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z rozzářené ikonky vpravo dole na volné místo na mapě, nebo na volné místo klepni.</div></div>`
+    ? `<div class="buildhint${(C().bhint || {})[pk.id] > 1 ? " mini" : ""}"><img class="e btile ready" data-bdrag="${pk.id}" src="img/map/${pk.id}.webp?v=${MAPV}" alt="${esc(PIC[pk.id])}" draggable="false"><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z rozzářené ikonky vpravo dole na volné místo na mapě, nebo na volné místo klepni.</div></div>`
     : "";
+  if (picking) {
+    // Z-142 d: když hráč stavbu odkládá, banner se zmenší
+    const bh = C().bhint || (C().bhint = {});
+    if (bh["_" + pk.id] !== CLOCK.today()) {
+      bh["_" + pk.id] = CLOCK.today(); // počítá dny, kdy se banner ukázal
+      bh[pk.id] = (bh[pk.id] || 0) + 1;
+    }
+  }
   body().innerHTML = `${hint}<div class="citylay"><div><div class="mapbox${isPort() ? " port" : ""}">${hudHTML()}<div class="mapscroll"><div class="mapwrap">${mapSVG(picking)}${mapChips(picking)}</div></div><button class="mapnav l" data-mnav="-1" aria-label="Posunout mapu doleva">‹</button><button class="mapnav r" data-mnav="1" aria-label="Posunout mapu doprava">›</button></div><div class="cards">${cards.join("")}</div></div></div>`;
   const ms = $("#cityBody .mapscroll");
   if (ms) {
@@ -333,11 +337,13 @@ function renderMap() {
       );
   }
   requestAnimationFrame(layoutChips);
+  setTimeout(liveInit, 60); // Z-145
   if (isPort()) ambSchedule(true);
   document.body.dataset.onb = ONB();
   setTimeout(arrivals, 700); // Z-132 ráno přivítat, co dorazilo přes noc
   // Z-132 karta konce dne, jakmile je dnešní porce hotová
-  if (C().pet && dayLocked() && !dayS().card) setTimeout(() => view === "map" && $("#cmodal").hidden && !dayS().card && dayEndCard(), 1200);
+  if (C().pet && dayLocked() && !dayS().card)
+    setTimeout(() => view === "map" && $("#cmodal").hidden && !dayS().card && dayEndCard(), 1200);
   if (ONB() < 3) {
     onbPointer();
     if (tourDue()) setTimeout(onbTour, 500);

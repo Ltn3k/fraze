@@ -1,3 +1,30 @@
+// Z-143 d: české slovo, které existuje i v učeném jazyce (my, to…), dostane štítek „česky“
+const CSAMB = {};
+function csTag(cs) {
+  const Lg = L();
+  if (!CSAMB[Lg]) {
+    const s = new Set();
+    ALL.forEach((i) =>
+      (i[Lg] || []).forEach((w) =>
+        String(w)
+          .toLowerCase()
+          .split(/[\s,.?!¿¡]+/)
+          .forEach((x) => x && s.add(x)),
+      ),
+    );
+    STARTER.forEach((g) =>
+      g.w.forEach((r) =>
+        String(Lg === "es" ? r[1] : r[0])
+          .toLowerCase()
+          .split(/\s+/)
+          .forEach((x) => s.add(x)),
+      ),
+    );
+    CSAMB[Lg] = s;
+  }
+  const k = String(cs).toLowerCase().trim();
+  return !/\s/.test(k) && CSAMB[Lg].has(k) ? ` <small class="cstag">česky</small>` : "";
+}
 // Cvičení nových slov: kartičky, poznej, doplň druhou stranu, spoj, napiš.
 
 function drillCards(root, top, items, onDone) {
@@ -9,7 +36,7 @@ function drillCards(root, top, items, onDone) {
     root.innerHTML =
       top +
       `<p class="small dhint">Prohlédni si slova. Listuj šipkou nebo tahem prstem – nic nepíšeš. <b>${i + 1}/${N}</b></p>
-<div class="dcard" id="dcard">${expBadge(it)}${it.pic ? dPic(it, "dcpic") + `<b class="dcw">${esc(it.w[0])}</b>` : `<span class="dcpic dtxt txcard"><b class="dcw">${esc(it.w[0])}</b></span>`}<span class="dccs">${esc(it.cs)}</span>${it.note ? `<span class="dnote">💡 ${esc(it.note)}</span>` : ""}<button class="say dsay" aria-label="Přehrát">${A.SPK}</button></div>
+<div class="dcard" id="dcard">${expBadge(it)}${it.pic ? dPic(it, "dcpic") + `<b class="dcw">${esc(it.w[0])}</b>` : `<span class="dcpic dtxt txcard"><b class="dcw">${esc(it.w[0])}</b></span>`}<span class="dccs">${esc(it.cs)}${csTag(it.cs)}</span>${it.note ? `<span class="dnote">💡 ${esc(it.note)}</span>` : ""}<button class="say dsay" aria-label="Přehrát">${A.SPK}</button></div>
 <div class="dnav"><button class="btn ghost" id="dprev" ${i ? "" : "disabled"} aria-label="Předchozí">←</button><span class="ddots">${items.map((_, k) => `<i class="${k === i ? "on" : k < i ? "ok" : ""}"></i>`).join("")}</span>${i < N - 1 ? `<button class="btn" id="dnext" aria-label="Další">→</button>` : `<button class="btn" id="dgo">${bi({ en: "Next", es: "Siguiente", cs: "Dál" })} →</button>`}</div>`;
     A.say(it.say || it.w[0]);
     root.querySelector(".dsay").onclick = () => A.say(it.say || it.w[0]);
@@ -48,7 +75,10 @@ function drillCards(root, top, items, onDone) {
 function recogOpts(it, pool) {
   const o = [it];
   shuffle(pool.filter((x) => x !== it && x.w[0] !== it.w[0])).forEach((x) => {
-    if (o.length < 4 && !o.some((y) => (y.pic && y.pic === x.pic) || y.cs === x.cs || confuses(y, x)))
+    if (
+      o.length < 4 &&
+      !o.some((y) => (y.pic && y.pic === x.pic) || y.cs === x.cs || confuses(y, x))
+    )
       o.push(x);
   });
   return shuffle(o);
@@ -247,7 +277,7 @@ function drillMatch(root, top, items, onDone) {
   const paint = () => {
     root.innerHTML =
       top +
-      `<p class="small dhint">Klepni na ${L() === "es" ? "španělské" : "anglické"} slovo a pak na jeho český překlad.</p><div class="dlist">${items.map((it, i) => `<div class="drow drop${solved.has(i) ? " ok" : ""}" data-i="${i}">${it.pic ? `<div class="cpic sm">${it.pic}</div>` : ""}<span class="cz">${esc(it.cs)}</span><span class="slot">${solved.has(i) ? esc(it.w[0]) : ""}</span></div>`).join("")}</div>
+      `<p class="small dhint">Klepni na ${L() === "es" ? "španělské" : "anglické"} slovo a pak na jeho český překlad.</p><div class="dlist">${items.map((it, i) => `<div class="drow drop${solved.has(i) ? " ok" : ""}" data-i="${i}">${it.pic ? `<div class="cpic sm">${it.pic}</div>` : ""}<span class="cz">${esc(it.cs)}${csTag(it.cs)}</span><span class="slot">${solved.has(i) ? esc(it.w[0]) : ""}</span></div>`).join("")}</div>
 ${solved.size < items.length ? `<p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p>` : ""}<div class="dtray">${
         order
           .filter((i) => !solved.has(i))

@@ -500,3 +500,25 @@ const CLKP = [
   [80, 318],
   [220, 318],
 ];
+
+// Z-145 ptáček: horní část mapy nad stromy (zleva doprava i naopak); veverka: krátký úsek u stromů na louce
+const AMBB = [
+  [
+    [-0.12, 0.1],
+    [1.12, 0.16],
+  ],
+  [
+    [1.12, 0.14],
+    [-0.12, 0.08],
+  ],
+];
+const AMBS = [
+  [
+    [0.06, 0.78],
+    [0.24, 0.775],
+  ],
+  [
+    [0.94, 0.79],
+    [0.76, 0.785],
+  ],
+];

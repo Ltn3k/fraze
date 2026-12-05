@@ -191,7 +191,7 @@ function renderPetV() {
   }
   const i = tCur("pet"),
     T = TOPIC.pet[i];
-  body().innerHTML = `${topHead(p.name, "", (tDone("pet", 0) ? coinPill() : "") + `<button class="ib wide" data-act="feed">Krmit</button>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
+  body().innerHTML = `${topHead(p.name, "", `<div class="bchips">${tDone("pet", 0) ? coinPill() : ""}${petHungry() ? `<button class="ib wide" data-act="feed">Nakrmit</button>` : ""}</div>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
   if (lockCard("pet")) return;
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {

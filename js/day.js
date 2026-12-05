@@ -99,6 +99,19 @@ function roadHTML() {
       '<b class="rline"></b>',
     )}${dayS().fin ? '<b class="rline"></b><span class="rstep ok day"><i>⭐</i><small>Den dokončen</small></span>' : ""}</div>`;
 }
+// Z-142 e: Cesta městem na kartě konce dne jen jako řádek: kde hráč je a co je dál
+function roadLine() {
+  const done = (m) =>
+    m.id === "pet"
+      ? !!C().pet
+      : PROG.open(m.id) && (m.kind !== "build" || (slots()[m.id] != null && bReady(m.id)));
+  const ms = STORY.filter((m) => m.kind !== "goods"),
+    i = ms.findIndex((m) => !done(m));
+  if (i < 0) return `<p class="rline1">🛤️ Cesta městem: všechno postavené ⭐</p>`;
+  const now = ms[i],
+    nx = ms[i + 1];
+  return `<button class="rline1" type="button">🛤️ Teď: <b>${esc(now.cs)}</b>${nx ? ` · pak ${esc(nx.cs)}` : ""} ›</button>`;
+}
 // ── karta konce dne ──
 function dayEndCard() {
   const d0 = dayS();
@@ -110,18 +123,19 @@ function dayEndCard() {
   save();
   openModal(
     `<h2>🌙 Pro dnešek hotovo</h2>
-<p class="pokyn">Zítra pokračujeme. Dnes ses naučil <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Dnes jsi nahlas řekl <b>${d.spoke} ${d.spoke === 1 ? "větu" : d.spoke < 5 ? "věty" : "vět"}</b> 🎤.` : ""}</p>
+<p class="pokyn">Zítra pokračujeme. Dnes ses ${P().g === "f" ? "naučila" : "naučil"} <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Dnes jsi nahlas ${P().g === "f" ? "řekla" : "řekl"} <b>${d.spoke} ${d.spoke === 1 ? "větu" : d.spoke < 5 ? "věty" : "vět"}</b> 🎤.` : ""}</p>
 ${ov.length ? `<h3>Přes noc</h3><ul class="ovl">${ov.map((o) => `<li><i>${o.e}</i>${esc(o.t)}</li>`).join("")}</ul>` : ""}
-<h3>Cesta městem</h3>${roadHTML()}
+${roadLine()}
 <h3>Chceš ještě?</h3>
 <div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen slova, která znáš · +3 🪙</small></button>${
       bonusNext()
         ? `<button class="fgb" data-go="bonus"><i>⭐</i><b>Bonusová slova</b><small>${esc(bonusNext().t)} · 5 slov navíc · ${BONUS_DAY - (dayS().bn || 0)}× dnes</small></button>`
         : ""
     }</div>
-<p class="pokyn">Příběh, stavby a nové levely se otevřou zítra ráno.</p>
-<div class="gbtns"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Hotovo</button></div>`,
-    (b) =>
+<div class="mfoot"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Hotovo</button></div>`,
+    (b) => {
+      const rl = b.querySelector("button.rline1");
+      if (rl) rl.onclick = (e) => (e.stopPropagation(), closeModal(), roadModal());
       b.querySelectorAll("[data-go]").forEach(
         (x) =>
           (x.onclick = () => {
@@ -132,7 +146,8 @@ ${ov.length ? `<h3>Přes noc</h3><ul class="ovl">${ov.map((o) => `<li><i>${o.e}<
             const P = bonusNext();
             if (P) bonusPack(P);
           }),
-      ),
+      );
+    },
   );
 }
 // zámek nového levelu (hlavní budova i budovy)
@@ -319,9 +334,13 @@ function finalOffer() {
 
 // ── Z-133 po denní porci: minihry a bonusová slova (příběh a nové levely zůstávají zamčené) ──
 const BONUS_DAY = 2;
+// Z-133 jen pro budovy, které hráč už otevřel (první level hotový)
 const bonusOpen = (P) =>
-  P.b === "house" ||
-  (P.b === "me" ? ONB() >= 2 : slots()[P.b] != null && bReady(P.b) && tDone(P.b, 0));
+  P.b === "house"
+    ? tDone("living", 0)
+    : P.b === "me"
+      ? ONB() >= 2 && tDone("body", 0)
+      : slots()[P.b] != null && bReady(P.b) && tDone(P.b, 0);
 const bonusDone = () => C().bonus || (C().bonus = {});
 // další balíček pro dnešek (nebo nic: všechno hotové / dnes už 2)
 function bonusNext() {

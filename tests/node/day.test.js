@@ -98,6 +98,8 @@ test("Z-136 závěrečná hra: nová hra poprvé, jinak hlavně pexeso; slova je
 
 test("Z-133 bonusová slova: jen otevřená témata, max. 2 balíčky denně, pak v minihrách", () => {
   const G = fresh({ ch: 3, lv: 13, pet: { kind: "cat", name: "Micka" }, slots: {}, quiz: {} });
+  assert.equal(G.bonusNext(), null, "dům ještě neotevřený = žádný balíček");
+  G.C().quiz = { living: true };
   const P = G.bonusNext();
   assert.equal(P.b, "house", "bez budov jen dům");
   assert.ok(G.BONUSW.every((x) => x.w.length === 5));
