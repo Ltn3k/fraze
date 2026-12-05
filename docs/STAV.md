@@ -186,6 +186,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 5. 12. odpoledne – Z-152 velký výklad „Jak se to tvoří“ (17 témat EN/ES + Vyzkoušej si), Z-151 jeden rám hry 16:9 na počítači, Z-153 (Jakub v chatu) tipy levelů ve stylu výkladu všude.
 - 5. 12. – Z-146 až Z-150: jednotné velikosti obrázků slov, věci pro mazlíčka v Obchodě, mince jen při nákupu, nový krok „Poskládej“ v učení slov, úvod testu s průřezem s nápovědou.
 - 5. 12. – Z-132 g, Z-133, Z-138 (vrácené), Z-141 až Z-145: průchod hrou opravdu odehraje 10 kapitol i testy a posouvá dny, simulace tempa s levely budov (srovnání porcí v STAV), postava a mazlíček žijí na místě ze snímků, ptáček a veverka, opravy rozložení (mazlíček, lišta, lešení, banner, karta konce dne, trh na monitoru), obsah a štítek „česky“, obývák (zeď, kytka).
 - 4. 12. v noci – Z-140: mluvicí krok „🎤 Řekni to“ v levelech, budovách a rozhovorech (tempo podle kapitoly v content/speak.js), vždy jde přeskočit nebo napsat, bez podpory automaticky psaní, karta o soukromí, „řečeno nahlas“ na kartě konce dne, test s podvrženým rozpoznáváním řeči.

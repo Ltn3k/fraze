@@ -27,7 +27,10 @@ document.addEventListener("click", (e) => {
     save();
     document.querySelectorAll(".onbtip").forEach((x) => x.remove());
   }
-  if (a === "why") return t.classList.contains("bic") ? showTip(t, "🔒 " + esc(t.dataset.why)) : A.toast("🔒 " + t.dataset.why);
+  if (a === "why")
+    return t.classList.contains("bic")
+      ? showTip(t, "🔒 " + esc(t.dataset.why))
+      : A.toast("🔒 " + t.dataset.why);
   if (a === "stgo") {
     if (stLock()) return A.toast("🔒 " + stLockTxt() + " – pak se otevře kapitola 1.");
     if (tourDue()) {
@@ -58,7 +61,13 @@ document.addEventListener("click", (e) => {
   if (a === "daily") return dailyModal();
   if (a === "devtoggle") return devToggle();
   if (a === "settings") return settingsModal();
-  if (a === "gram" && LS) return gramOpen(SRC().lv);
+  if (a === "gram" && LS) {
+    const lv = SRC().lv,
+      x = xFor(lv); // Z-152 velký výklad, jinak karta Z-81, jinak nabídka témat
+    return x ? explainOpen(x) : gData(lv) ? gramOpen(lv) : explainMenu();
+  }
+  if (a === "xpl") return explainMenu();
+  if (a.startsWith("xpl-")) return explainOpen(a.slice(4));
   if (a === "lesson") return startLesson(false);
   if (a === "test") return testInfo();
   if (a === "practice") return startLesson(true);

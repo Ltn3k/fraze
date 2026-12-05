@@ -16,7 +16,7 @@ class FakeSR { constructor(){ this.lang=''; this.maxAlternatives=1; }
     this.onresult && this.onresult({results:[alts]}); this.onend && this.onend(); }, 60); }
   abort(){} stop(){} }
 window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;"""
-NOSR = "window.__speakForce = 1; delete window.SpeechRecognition; delete window.webkitSpeechRecognition;"
+NOSR = "window.__speakForce = 1; delete window.SpeechRecognition; delete window.webkitSpeechRecognition; try { Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }) } catch (e) {}"  # bez SR i bez mikrofonu pro Whisper
 res = []
 
 

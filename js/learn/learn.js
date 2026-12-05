@@ -25,7 +25,7 @@ function renderLearn() {
         ],
     step = LS.learn;
   const bar = `<div class="stepbar"><div class="segs">${S3.map((_, i) => `<i class="${i < step - 1 ? "ok" : i === step - 1 ? "on" : ""}"></i>`).join("")}</div><span><b>${step}/${S3.length}</b> ${S3[step - 1][0]} ${S3[step - 1][1]}</span></div>`;
-  const head = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
+  const head = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) || xFor(lv) || xTopics().length ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
   const done = () => {
     c.learned = c.learned || {};
     c.learned[k] = 1;
@@ -42,6 +42,23 @@ function renderLearn() {
         render();
       };
   };
+  // Z-152 velký výklad „Jak se to tvoří“ před první lekcí tématu (pak už se karta Z-81 neukazuje)
+  const xid = xFor(lv);
+  if (step === 1 && !LS.tipOk && xid && !xSeen(xid))
+    return explainShow(body(), xid, {
+      auto: true,
+      sub: lv.ch ? `Kapitola ${lv.ch} · ${lv.t.cs}` : lv.t.cs,
+      onBack: () => {
+        view = LS && LS.src ? LS.src.back : "map";
+        LS = null;
+        render();
+      },
+      onDone: () => {
+        LS.tipOk = 1;
+        render();
+        toTop();
+      },
+    });
   if (step === 1 && !LS.tipOk && gData(lv)) {
     return gramCard(body(), lv, {
       practice: true,
@@ -160,33 +177,22 @@ function renderLearn() {
       },
     });
   }
+  // Z-153 tip levelu ve stylu velkého výkladu (místo malého rámečku)
   if (step === 1 && lv.tip && lv.tip[Lg] && !LS.tipOk) {
-    const sen = lv.tip[Lg].split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/)
-      .map((x) => x.trim())
-      .filter(Boolean);
-    const fmtT = (t) =>
-      esc(t).replace(
-        /([A-Za-z¿¡][A-Za-z'’¿¡ñáéíóú]*(?:\s+(?:\/\s+)?[A-Za-z'’ñáéíóú?!]+)*[?!.]?)(?=\s*\()/g,
-        "<b>$1</b>",
-      );
-    body().innerHTML =
-      head +
-      bar +
-      `<div class="tipbig"><div class="tiph"><span>💡</span><div><b>Jak se to tvoří</b><small>Přečti si to, v levelu to budeš potřebovat.</small></div></div><ul>${sen.map((x) => `<li>${fmtT(x)}</li>`).join("")}</ul><label class="tipok"><input type="checkbox" id="tipchk"> Přečetl${P().g === "f" ? "a" : ""} jsem si to a rozumím</label><button class="btn wide" id="tipgo" disabled>${bi({ en: "Next →", es: "Siguiente →", cs: "Dál →" })}</button></div>`;
-    $("#lBack").onclick = () => {
-      view = LS && LS.src ? LS.src.back : "map";
-      LS = null;
-      render();
-    };
-    $("#tipchk").onchange = (e) => {
-      $("#tipgo").disabled = !e.target.checked;
-    };
-    $("#tipgo").onclick = () => {
+    const ok = () => {
       LS.tipOk = 1;
       render();
       toTop();
     };
-    return;
+    return explainTip(body(), lv, {
+      sub: lv.ch ? `Kapitola ${lv.ch} · ${lv.t.cs}` : lv.t.cs,
+      onBack: () => {
+        view = LS && LS.src ? LS.src.back : "map";
+        LS = null;
+        render();
+      },
+      onDone: ok,
+    });
   }
   if (step === 1) {
     body().innerHTML =

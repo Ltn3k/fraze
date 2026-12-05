@@ -234,6 +234,14 @@ async def main():
           await new Promise(r=>setTimeout(r,1100));
           return {inp,glow,first:parts[0],syl:syl.length,fin}}""")
         ok(r["inp"] == 0 and r["glow"] == r["first"] and r["syl"] == 5 and r["fin"] == 1, f"[pixel5] Poskládej: bez klávesnice, po 2 chybách svítí „{r['glow']}“, dlouhé slovo {r['syl']} slabik, dokončeno {r['fin']}")
+        # Z-152 velký výklad před první lekcí tématu (kap. 3 „Jeden a víc“): přeskočit až od Shrnutí, pak lekce
+        rx = await pg.evaluate("""async()=>{const c=C();c.ch=3;c.lv=LV.findIndex(l=>gKey(l)==='3_2')+1;c.learned={};c.xpl={};save();
+          startLesson(false);await new Promise(r=>setTimeout(r,400));const B=document.getElementById('cityBody');
+          const has=!!B.querySelector('.xpl'),skip0=!!B.querySelector('#xx');let n=0;
+          while(!B.querySelector('#xx')&&n<10){B.querySelector('#xnext').click();n++;await new Promise(r=>setTimeout(r,60))}
+          const sumK=B.querySelector('.xkick').textContent;B.querySelector('#xx').click();await new Promise(r=>setTimeout(r,300));
+          return {has,skip0,sumK,gone:!B.querySelector('.xpl'),seen:!!C().xpl.plural,bulb:!!B.querySelector('.gbulb')}}""")
+        ok(rx["has"] and not rx["skip0"] and "Shrnutí" in rx["sumK"] and rx["gone"] and rx["seen"] and rx["bulb"], f"[pixel5] výklad „Jak se to tvoří“ před 1. lekcí množného čísla: {rx}")
         await ctx.close()
         # Z-139 přepínač levelů v každé budově nejvýš 64 px (Pixel 5, en i es)
         for lang in ("en", "es"):
@@ -280,6 +288,29 @@ async def main():
         cur = await pg.evaluate("()=>tCur('living')+1")
         ok(n > 0 and cur == 2, f"[pixel5] dům: L1 dokončený ({n} vět), hned Zpět a zavření hry → po návratu level {cur}")
         await ctx.close()
+        # Z-151 počítač: na všech obrazovkách stejný rám (±2 px) a stránka bez svislého posuvníku
+        SCR = [("mapa", "()=>CityDebug.go('map')"), ("zoo", "()=>CityDebug.go('zoo')"), ("farma", "()=>CityDebug.go('farm')"), ("dům", "()=>CityDebug.go('house')"),
+               ("trh", "()=>CityDebug.go('market')"), ("postava", "()=>CityDebug.go('me')"), ("mazlíček", "()=>CityDebug.go('petv')"), ("obchod", "()=>CityDebug.go('shopb')"),
+               ("lekce", "()=>{view='map';render();startLesson(true)}"), ("výklad", "()=>{CityDebug.go('map');explainOpen('plural')}")]
+        for W, H in ((1366, 768), (1920, 1080)):
+            ctx = await b.new_context(viewport={"width": W, "height": H})
+            pg = await ctx.new_page()
+            await pg.goto("file://" + os.path.join(ROOT, "index.html"))
+            await pg.evaluate("s=>{localStorage.clear();localStorage.setItem('frazovy-trener-v1',s)}", json.dumps(st(ch=6, lv=24, b={"zoo": 1, "farm": 1, "market": 1, "shop": 1}, onb=3)))
+            await pg.reload()
+            await pg.wait_for_timeout(300)
+            await pg.evaluate("()=>document.querySelector('#hPlay').click()")
+            await pg.wait_for_timeout(1200)
+            rs = {}
+            for nm, js in SCR:
+                await pg.evaluate("()=>{closeModal();const x=document.getElementById('xov');if(x){x.hidden=true;x.innerHTML=''}}")
+                await pg.evaluate(js)
+                await pg.wait_for_timeout(500)
+                rs[nm] = await pg.evaluate("()=>{const r=document.getElementById('city').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),document.documentElement.scrollHeight>innerHeight+1]}")
+            w0, h0 = rs["mapa"][0], rs["mapa"][1]
+            badr = {k: v for k, v in rs.items() if abs(v[0] - w0) > 2 or abs(v[1] - h0) > 2 or v[2]}
+            ok(not badr and abs(w0 / h0 - 16 / 9) < 0.01, f"[{W}×{H}] rám hry {w0}×{h0} na všech obrazovkách, bez posuvníku stránky{': ' + str(badr) if badr else ''}")
+            await ctx.close()
         await b.close()
     os.makedirs(OUT, exist_ok=True)
     bad = [x for x in res if x.startswith("❌")]

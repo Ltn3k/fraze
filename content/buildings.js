@@ -98,6 +98,7 @@ const SHOPB = [
   },
   {
     t: { en: "What is it like?", es: "¿Cómo es?", cs: "Jaké to je?" },
+    xp: "adj", // Z-153 před levelem velký výklad „Velký, malý: popis“ (content/explain.js)
     tip: {
       en: "Vlastnost stojí před věcí: a big sofa, a new lamp. Nebo po slovese být: The sofa is big. Very = velmi: very nice. U víc věcí se vlastnost nemění: big shoes.",
       es: "Vlastnost stojí za věcí a mění se podle rodu: un sofá grande, una lámpara nueva, los zapatos nuevos. Muy = velmi: muy bonito.",

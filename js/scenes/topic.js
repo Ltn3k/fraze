@@ -252,14 +252,19 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     el.innerHTML =
       bar() +
       scene(done, (t) => ["ok", `${lab(t)} <span class="spk">🔊</span>`]) +
-      (pls.length
-        ? `<div class="plbox"><b>👥 ${bi({ en: "One → many", es: "Uno → muchos", cs: "Jeden → víc" })}</b>${pls.map((e) => `<button class="plp" data-pl="${esc(e.pl)}"><b>${esc(e.sg)} → ${esc(e.pl)}</b><small>${esc(e.cs)}${e.csP ? ` → ${esc(e.csP)}` : ""}</small></button>`).join("")}<p class="small">${Lg === "es" ? "Víc věcí: -s, po souhlásce -es, z → ces (pez → peces)." : "Víc věcí: -s; po s, x, ch, sh -es (fox → foxes); souhláska + y → -ies (fly → flies); fish, sheep, deer se nemění."}</p></div>`
-        : "") +
+      // Z-152 místo malého rámečku „Jeden → víc“ tlačítko na velký výklad (jinak nabídka témat)
+      (pls.length && xT("plural")
+        ? `<button class="btn ghost xbtn" data-xp="plural">💡 ${esc(EXPLAIN.plural.btn)}</button>`
+        : xTopics().length
+          ? `<button class="btn ghost xbtn" data-xp="">💡 Jak se to tvoří</button>`
+          : "") +
       `<p class="pokyn" style="text-align:center">${done ? `Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).` : "Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done ? btn("gP", "ghost", `🙈 ${ui("practice")}`) : btn("gN", "", `${ui("next")} →`)}</div>`;
     el.querySelectorAll(".frame").forEach(
       (f) => (f.onclick = () => A.say(targets[+f.dataset.i].label)),
     );
-    el.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = () => A.say(b.dataset.pl)));
+    el.querySelectorAll("[data-xp]").forEach(
+      (b) => (b.onclick = () => (b.dataset.xp ? explainOpen(b.dataset.xp) : explainMenu())),
+    );
     {
       const sv = el.querySelector(".scene svg"),
         img = IMG();

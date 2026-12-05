@@ -60,7 +60,7 @@ window.A1 = [
         id: 4,
         t: ["Yes or no?", "¿Sí o no?", "Ano, nebo ne?"],
         tip: {
-          en: "Otázku uděláš prohozením: You are → Are you? It is → Is it? Na konci je otazník. Odpověď: yes = ano, no = ne – Yes, it is. No, it is not. Zápor: not – It is not a dog.",
+          en: "Otázka prohozením: You are → Are you? Odpověď: Yes, it is. / No, it is not. Víc pod 💡 Jak se to tvoří.",
           es: "Otázka má otazníky na začátku i na konci: ¿Eres un niño? Slovosled se nemění. Odpověď: sí = ano, no = ne. Zápor: no před sloveso – No es un perro.",
         },
         it: [
@@ -224,17 +224,12 @@ window.A1 = [
       {
         t: ["We are, they are", "Somos, son", "Jsme, jsou"],
         tip: {
-          en: "Pro víc lidí: we are (my jsme), you are (vy jste), they are (oni jsou). Víc věcí: přidej -s: dog → dogs, house → houses. Pozor na výjimky: man → men, woman → women, child → children. Zvláštní množné číslo: po s, x, ch, sh přidej -es (fox → foxes, box → boxes, octopus → octopuses); souhláska + y → -ies (fly → flies, baby → babies); stejný tvar zůstává u fish, sheep, deer (two sheep). V množném čísle se nepíše a: They are dogs.",
-          es: "Pro víc lidí: somos (my jsme), sois (vy jste), son (oni jsou). Víc věcí: přidej -s, po souhlásce -es: perro → perros, mujer → mujeres. Slova na -z mění z na c: pez → peces, lápiz → lápices. Člen se mění: el → los, la → las. Kde něco je: están – Las casas están allí.",
+          en: "Pro víc lidí: we are, you are, they are. Víc věcí: přidej -s (dog → dogs). Výjimky a -es / -ies najdeš pod 💡 Jak se to tvoří.",
+          es: "Pro víc lidí: somos, sois, son. Víc věcí: -s, po souhlásce -es (perro → perros, mujer → mujeres), člen el → los, la → las. Víc pod 💡 Jak se to tvoří.",
         },
         it: [
           ["My jsme kluci.", "We are boys.", "Somos niños.|Nosotros somos niños.", "👦"],
-          [
-            "Ony jsou holky.",
-            "They are girls.",
-            "Son niñas.|Ellas son niñas.",
-            "👧",
-          ],
+          ["Ony jsou holky.", "They are girls.", "Son niñas.|Ellas son niñas.", "👧"],
           [
             "To jsou psi.",
             "They are dogs.|These are dogs.|Those are dogs.",
@@ -272,7 +267,7 @@ window.A1 = [
       {
         t: ["Not", "No", "Zápor"],
         tip: {
-          en: "Zápor uděláš slovem not za slovesem být: I am not, he is not, they are not. Zkráceně: I'm not, isn't, aren't. Otázka: Are they here? Krátká odpověď: Yes, they are. / No, they aren't.",
+          en: "Zápor: not za am / is / are – I am not, he is not. Víc pod 💡 Jak se to tvoří.",
           es: "Zápor: no před sloveso – No soy, no es, no son. Otázka má otazníky na začátku i na konci: ¿Están aquí? Odpověď: Sí. / No, no están.",
         },
         it: [
@@ -304,8 +299,8 @@ window.A1 = [
         // Z-120 členy jako pravidlo (určitý / neurčitý) až v kap. 3; v kap. 1–2 jen hotová spojení bez výkladu
         t: ["A and the", "Un, una, el, la", "Členy"],
         tip: {
-          en: "Čeština členy nemá, angličtina je dává skoro vždy před podstatné jméno. A (před samohláskou an) = nějaký, jeden – věc, o které mluvíš poprvé: a dog. The = ten konkrétní, o kterém už oba víte: the dog. Příklad: I have a dog. The dog is black.",
-          es: "Každé podstatné jméno má ve španělštině rod – mužský nebo ženský – a člen se učí spolu se slovem. Mužský: un perro (nějaký pes), el perro (ten pes). Ženský: una casa (nějaký dům), la casa (ten dům). Slova na -o bývají mužská, na -a ženská. Un / una = nějaký, el / la = ten konkrétní.",
+          en: "A (před samohláskou an) = nějaký: a dog. The = ten, o kterém už víte: the dog. Víc pod 💡 Jak se to tvoří.",
+          es: "Un / una = nějaký, el / la = ten: un perro, la casa. Rod a množné číslo pod 💡 Jak se to tvoří.",
         },
         it: [
           ["pes (nějaký)", "a dog", "un perro", "🐶"],
@@ -484,12 +479,7 @@ window.A1 = [
         },
         it: [
           ["Kde je dívka?", "Where is the girl?", "¿Dónde está la niña?", "👧"],
-          [
-            "Je vedle domu.",
-            "She is next to the house.",
-            "Está al lado de la casa.",
-            "house",
-          ],
+          ["Je vedle domu.", "She is next to the house.", "Está al lado de la casa.", "house"],
           ["Je tam pes?", "Is there a dog?", "¿Hay un perro?", "🐶"],
           ["Ano, je tam pes.", "Yes, there is a dog.", "Sí, hay un perro.", "🐶"],
           ["Kolik psů je tam?", "How many dogs are there?", "¿Cuántos perros hay?", "🔢"],
@@ -545,12 +535,7 @@ window.A1 = [
             "Mi hermana está muy contenta.|Mi hermana es muy feliz.|Mi hermana está muy feliz.",
             "😊",
           ],
-          [
-            "Je to dobrý kamarád.",
-            "He is a good friend.",
-            "Es un buen amigo.",
-            "🤝",
-          ],
+          ["Je to dobrý kamarád.", "He is a good friend.", "Es un buen amigo.", "🤝"],
           ["Je to dobrá kamarádka.", "She is a good friend.", "Es una buena amiga.", "🤝"], // Z-143 b
         ],
       },

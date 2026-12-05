@@ -844,7 +844,7 @@ body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not
 .hrow2{display:flex;gap:8px;margin-top:8px}.hrow2>.btn:first-child{flex:1}.hintb{white-space:nowrap}
 .hintv{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fff8e1;border:1.5px dashed var(--gold1);color:var(--qink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hintv b{font:800 22px var(--fh);color:var(--g1)}.hintv small{color:#6b7280;font-size:12.5px;flex-basis:100%}.hintv .hpic{width:44px;height:44px;border-radius:10px;object-fit:cover}
-.hintb2,.hintb3{border:0;background:none;color:#6b7280;font:700 13px "Nunito",sans-serif;cursor:pointer;padding:4px 8px;border-radius:999px}.hintb2{margin-left:auto}.hintb2:hover,.hintb3:hover{background:#fff4d6}
+.hintb2,.hintb3{border:0;background:none;color:#4b5563;font:700 13px "Nunito",sans-serif;cursor:pointer;padding:4px 8px;border-radius:999px}.hintb2{margin-left:auto}.hintb2:hover,.hintb3:hover{background:#fff4d6}
 .dhrow{text-align:right;margin:0 0 6px}
 .drop.hint,.dchip.hint,.dopt.hint{box-shadow:0 0 0 3px var(--gold2);border-color:var(--gold1)!important}
 .hbub .hs{display:block;font-size:13px;font-weight:600;color:#e5e7eb;margin-top:4px}
@@ -1309,3 +1309,118 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .mlive.spkon i{animation:spkRim 2.2s ease-in-out infinite}
 @keyframes spkRim{0%,100%{filter:drop-shadow(0 0 1.5px #FFE680) drop-shadow(0 0 3px #F2D675)}50%{filter:drop-shadow(0 0 2.5px #fff6c0) drop-shadow(0 0 9px #F2C94C)}}
 @media(prefers-reduced-motion:reduce){svg.map g.spkon image,.mlive.spkon i{animation:none;filter:drop-shadow(0 0 2px #FFE680) drop-shadow(0 0 5px #F2C94C)}}
+/* Z-152 Jak se to tvoří – velký výklad (vzor docs/nahled-mnozne-cislo.html); karta je krémová i v tmavém režimu */
+#xov{position:fixed;inset:0;z-index:40;background:rgba(10,25,18,.6);display:grid;place-items:center;padding:10px}
+#xov[hidden]{display:none}
+.xpl{--xi:#16231c;width:100%;max-width:640px;margin:0 auto;height:min(100%,calc(var(--vvh,100vh) - 20px));min-height:520px;display:flex;flex-direction:column;background:linear-gradient(180deg,#173a2b,#0f2a1f);border-radius:24px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--xi)}
+#cityBody>.xpl{height:calc(var(--vvh,100vh) - 40px)}
+#xov .xpl{height:min(820px,calc(var(--vvh,100vh) - 20px))}
+.xtop{display:flex;align-items:center;gap:10px;padding:14px 16px 6px;color:#fff}
+.xtop .tt b{font:800 21px/1.1 var(--fh);display:block;color:#fff}.xtop .tt small{color:#cfe6d8;font-weight:700;font-size:14px}
+.xclose{order:2;margin-left:auto;min-width:44px;height:44px;border-radius:22px;border:2px solid var(--gold1);background:var(--g1);color:var(--cream);font:800 17px var(--fh);padding:0 12px;cursor:pointer}
+.xdots{display:flex;gap:6px;justify-content:center;padding:4px 0 10px}
+.xdots i{width:9px;height:9px;border-radius:50%;background:#3f6b57}.xdots i.ok{background:#8fbf9f}.xdots i.on{background:var(--gold2);width:22px;border-radius:6px}
+.xstage{flex:1;overflow:auto;padding:0 14px 12px;overscroll-behavior:contain}
+.xcard{background:var(--cream);color:var(--xi);border-radius:22px;padding:18px 16px 20px;border:3px solid var(--gold1);box-shadow:0 6px 0 #9c7d1c}
+.xkick{display:inline-block;background:var(--g1);color:var(--gold2);font:800 13px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.xcard h2{font:800 28px/1.1 var(--fh);color:var(--g1);margin:10px 0 8px}
+.xlead{font-size:18px;line-height:1.4;font-weight:700;margin:0 0 12px;color:var(--xi)}.xlead b{color:var(--g1)}
+.xrule{background:var(--g1);color:#fff;border-radius:16px;padding:14px;margin:10px 0 14px;text-align:center}
+.xrule .f{font:800 clamp(22px,6vw,30px)/1.25 var(--fh);letter-spacing:.3px}.xrule .f .s{color:var(--gold2)}
+.xrule small{display:block;color:#d7efe2;font-size:16px;font-weight:700;margin-top:4px}
+.xex{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#fff;border:2px solid #eadcb2;border-radius:16px;padding:10px 12px;margin:8px 0}
+.xp{display:flex;gap:2px;min-width:56px;justify-content:center}.xp img{width:56px;height:56px;object-fit:contain;border-radius:10px}
+.xp.many img{width:34px;height:34px}.xp.emo{font-size:36px;line-height:56px}
+.xex .w{font:800 24px/1.15 var(--fh);color:var(--xi)}
+.xex .w .s,.xsum .s{color:#fff;background:#7a5f0a;border-radius:8px;padding:0 6px;margin:0 1px}
+.xex .w .old{color:#8a948e;text-decoration:line-through;text-decoration-thickness:3px}
+.xex .cz{display:block;font:700 17px Nunito,sans-serif;color:var(--g2)}
+.xsay{width:46px;height:46px;border-radius:12px;border:0;background:var(--g1);color:#fff;font-size:20px;cursor:pointer}
+.xwhy{background:#fff3c4;border-left:6px solid var(--gold1);border-radius:12px;padding:10px 12px;font-size:17px;font-weight:700;margin-top:12px;color:var(--xi)}.xwhy b{color:var(--g1)}
+.xlet{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
+.xlet span{font:800 26px var(--fh);min-width:54px;padding:4px 10px;text-align:center;border-radius:12px;background:var(--gold2);color:var(--g1);border:2px solid var(--gold1)}
+.xsum{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:17px}
+.xsum td{background:#fff;padding:8px 10px;font-weight:800;color:var(--xi)}
+.xsum td:first-child{border-radius:10px 0 0 10px;color:var(--g1)}.xsum td:last-child{border-radius:0 10px 10px 0;font:800 22px var(--fh)}
+.xnav{display:flex;gap:10px;padding:10px 14px 14px}
+.xnav button{flex:1;min-height:56px;border-radius:16px;font:800 18px var(--fh);border:0;cursor:pointer}
+.xprev{background:#2b4a3c;color:#e6f3ec}
+.xnext{background:linear-gradient(180deg,var(--gold2),var(--gold1));color:var(--g1);box-shadow:0 4px 0 #8e7016}
+.xqpic{display:flex;justify-content:center;margin:4px 0 0}
+.xq{display:flex;gap:4px;justify-content:center}.xq img{width:var(--pic-q,160px);height:var(--pic-q,160px);object-fit:contain;border-radius:18px}
+.xq.many img{width:calc(var(--pic-q,160px) * .55);height:calc(var(--pic-q,160px) * .55)}.xq.emo{font-size:72px}
+.xqcz{text-align:center;font-weight:800;color:var(--g2);font-size:19px;margin:10px 0 6px}
+.xqw{text-align:center;font:800 clamp(28px,8vw,40px)/1.2 var(--fh);color:var(--xi);margin-bottom:14px}
+.xqw .gap{display:inline-block;min-width:64px;margin:0 2px;border-bottom:4px dashed var(--gold1);color:#7a5f0a}
+.xqw .gap.ok{color:#fff;background:#2f8f5b;border:0;border-radius:10px;padding:0 8px;min-width:24px}
+.xchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
+.xchips.wide{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.xchips button{min-height:52px;border-radius:12px;border:2px solid var(--gold1);background:#fff;font:800 22px var(--fh);padding:2px 6px;color:var(--g1);cursor:pointer}
+.xchips button.ok{background:#2f8f5b;color:#fff;border-color:#2f8f5b}.xchips button.no{background:#f6d4d4;border-color:#c0392b;color:#7a1f16;animation:shake .3s}
+.xfb{min-height:26px;text-align:center;font-weight:800;margin-top:10px;color:var(--g1);font-size:17px}
+.xprog{text-align:center;font-size:22px;letter-spacing:4px;margin-top:6px}
+.xmenu{display:grid;gap:8px}.xbtn{display:block;margin:10px auto}
+@media(prefers-reduced-motion:reduce){.xchips button.no{animation:none}}
+.xchips button.lg{font-size:17px;line-height:1.15}
+.xsum td:first-child{width:40%}.xsum .s{white-space:nowrap}
+/* ── Z-151 počítač (okno ≥ 900 px na šířku): jeden „rám hry“ 16:9 pro všechny obrazovky, mění se jen obsah ── */
+@media(min-width:900px) and (orientation:landscape){
+ :root{--fw:min(calc(100vw - 32px),calc((100dvh - 28px) * 16 / 9));--fhh:calc(var(--fw) * 9 / 16)}
+ html:has(body[data-screen=city]),body[data-screen=city]{overflow:hidden;height:100dvh}
+ body[data-screen=city] #city{position:fixed;left:calc((100vw - var(--fw)) / 2);top:calc((100dvh - var(--fhh)) / 2);width:var(--fw);height:var(--fhh);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px -18px rgba(0,0,0,.5);background:var(--bg)}
+ body[data-screen=city] #city::before{content:"";position:absolute;inset:-30px;background:url(../img/map.webp) center/cover;filter:blur(18px) saturate(.9);opacity:.35;pointer-events:none;z-index:0}
+ #city>.chead{flex:none;position:relative;z-index:2}
+ body[data-screen=city] #city #cityBody{flex:1;min-height:0;width:100%;max-width:none;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;padding:10px 16px 16px;position:static;z-index:1;scrollbar-width:thin}
+ :where(body[data-screen=city] #city #cityBody)>*{position:relative;z-index:1}
+ /* hlavička vždy nahoře v rámu, stejně vysoká */
+ #city #cityBody>.thead{margin-top:0;min-height:46px}
+ /* (d) lekce, testy, gramatika, minihry: sloupec max. 640 px uprostřed, posouvá se jen uvnitř rámu */
+ #city:is([data-v=lesson],[data-v=test],[data-v=games],[data-v=game],[data-v=chw],[data-v=srs]) #cityBody>*{max-width:640px;margin-left:auto;margin-right:auto}
+ #city #cityBody>.xpl{height:100%;min-height:0;max-width:640px}
+ #city>#xov{position:absolute;inset:0;z-index:30}
+ #city>#xov .xpl{height:calc(100% - 4px);min-height:0}
+ #city #cityBody>.learnfs:not([hidden]){position:absolute;inset:0;z-index:20}
+ /* (a) mapa vyplní celý rám */
+ #city[data-v=map] #cityBody{padding:0;overflow:hidden}
+ #city[data-v=map] #cityBody .mapbox:not(.port){width:100%!important;height:100%;margin:0;border-radius:0;overflow:hidden}
+ #city[data-v=map] #cityBody .mapbox:not(.port) .mapscroll{height:100%!important;overflow:hidden!important}
+ #city[data-v=map] #cityBody .mapbox:not(.port) .mapwrap{width:100%!important;height:auto!important;min-height:100%}
+ #city[data-v=map] #cityBody .mapbox:not(.port) .mapwrap svg.map{width:100%!important;height:auto!important;display:block;border-radius:0}
+ /* (b) scény na šířku: scéna na celý rám, hlavička přes ni nahoře */
+ #city:is([data-v=zoo],[data-v=farm],[data-v=market],[data-v=shopb],[data-v=cafe]) #cityBody{padding:0;overflow:hidden;position:relative}
+ #city:is([data-v=zoo],[data-v=farm],[data-v=market],[data-v=shopb],[data-v=cafe]) #cityBody>.thead{position:absolute;left:0;right:0;top:0;z-index:5;padding:10px 16px 14px;margin:0;background:linear-gradient(180deg,rgba(12,30,22,.55),rgba(12,30,22,0))}
+ #city:is([data-v=zoo],[data-v=farm],[data-v=market],[data-v=shopb],[data-v=cafe]) #cityBody>.thead .tt b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+ #city:is([data-v=zoo],[data-v=farm]) #cityBody>.bscene{width:100%!important;max-width:none!important;margin:0!important;border-radius:0}
+ #city:is([data-v=zoo],[data-v=farm]) #cityBody>.bscene>svg{width:100%;height:auto;display:block;border-radius:0}
+ #city:is([data-v=zoo],[data-v=farm]) #cityBody>.bscene .slab{left:calc(var(--x) * 100%);top:calc(var(--y) * 100%)}
+ /* trh, obchod, kavárna: obrázek scény na celý rám, úkol přes něj dole */
+ #city:is([data-v=market],[data-v=shopb],[data-v=cafe]) #cityBody .bldhead{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;max-width:none;margin:0;border-radius:0;object-fit:cover;object-position:50% 60%;z-index:0}
+ #city[data-v=market] #cityBody>.bscene.mk{position:absolute;inset:0;max-height:none;margin:0;z-index:1}
+ #city[data-v=market] .bscene.mk .slab{display:grid;left:50%;top:auto;bottom:18px;translate:-50% 0}
+ #city[data-v=market] .bscene.mk~.learnfs[hidden]{display:none}
+ #city[data-v=market] .bscene.mk~.learnfs:not([hidden]){display:block;position:absolute;inset:0;padding:0 16px 24px;background:var(--bg);overflow:auto;z-index:20}
+ #city[data-v=market] .bscene.mk~.learnfs .lfh{display:flex}
+ #city:is([data-v=shopb],[data-v=cafe]) #cityBody>:not(.thead):not(.bldhead):not(.learnfs){margin-left:auto;margin-right:16px;max-width:440px;width:440px}
+ #city:is([data-v=shopb],[data-v=cafe]) #cityBody>.thead+*{margin-top:70px}
+ #city:is([data-v=shopb],[data-v=cafe]) #cityBody{overflow-y:auto}
+ #city:is([data-v=shopb],[data-v=cafe]) #cityBody>:not(.thead):not(.bldhead):not(.learnfs){background:color-mix(in srgb,var(--bg) 92%,transparent);border-radius:16px;padding:8px 10px;box-sizing:border-box}
+ /* (c) scény na výšku (dům, postava, mazlíček): vlevo scéna na celou výšku, vpravo panel */
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto repeat(14,max-content) 1fr;column-gap:20px;align-content:start}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>*{grid-column:2;min-width:0}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.thead{grid-column:1 / -1}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game{display:contents}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>*{grid-column:2;min-width:0;max-width:none}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.scene,#city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.scene{grid-column:1;grid-row:2 / -1;width:calc((var(--fhh) - 86px) * 3 / 4)!important;max-width:none!important;margin:0;align-self:start}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.scene svg{height:auto}
+}
+/* Z-153 tip levelu ve stylu výkladu */
+.xback{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold1);background:var(--g1);color:var(--cream);font:800 22px var(--fh);cursor:pointer;flex:none}
+.xtr{margin:12px 0 4px}.xtrr{display:block;font:800 18px/1.3 Nunito,sans-serif;color:var(--g1);margin-bottom:2px}
+.xtr .xex{grid-template-columns:1fr auto;margin-top:4px}.xtr .xex .w{font-size:22px;line-height:1.5}.xtr .xex .w .cz{display:inline;font-size:16px}
+.xtr .xex .w .s{white-space:normal}
+/* Z-153 tip levelu ve stylu výkladu */
+.xback{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold1);background:var(--g1);color:var(--cream);font:800 22px var(--fh);cursor:pointer;flex:none}
+.xtr{margin:12px 0 4px}.xtrr{display:block;font:800 18px/1.3 Nunito,sans-serif;color:var(--g1);margin-bottom:2px}
+.xtr .xex{grid-template-columns:1fr auto;margin-top:4px}.xtr .xex .w{font-size:22px;line-height:1.5}.xtr .xex .w .cz{display:inline;font-size:16px}
+.xtr .xex .w .s{white-space:normal}
+.xtr .xex .w .s{display:inline-block}

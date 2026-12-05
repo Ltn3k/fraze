@@ -17,6 +17,10 @@ EXTRA = [
     ("gram_tvar", V.state(c=V.city(ch=1, lv=3)), ["()=>gramOpen(LV[2])", "()=>document.querySelector('#gnx')?.click()"]),
     ("gram_dlazdice", V.state(c=V.city(ch=1, lv=3)), ["()=>gramOpen(LV[2])", "()=>document.querySelector('#gnx')?.click()", "()=>document.querySelector('#gnx')?.click()"]),
     ("test_kapitoly", V.state(c=V.city(ch=1, lv=5)), ["()=>startTest(true)"]),
+    # Z-152 velký výklad: pravidlo, shrnutí, vyzkoušej si
+    ("vyklad_pravidlo", V.state(c=V.city(ch=3, lv=10)), ["()=>explainOpen('plural')", "()=>document.querySelector('#xnext')?.click()"]),
+    ("vyklad_shrnuti", V.state(c=V.city(ch=3, lv=10)), ["()=>explainOpen('plural')"] + ["()=>document.querySelector('#xnext')?.click()"] * 5),
+    ("vyklad_vyzkousej", V.state(c=V.city(ch=3, lv=10)), ["()=>explainOpen('plural')"] + ["()=>document.querySelector('#xnext')?.click()"] * 6),
 ]
 
 
