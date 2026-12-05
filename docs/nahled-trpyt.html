@@ -19,28 +19,33 @@ p.i{margin:0 20px 16px;font-size:16px}
 .dot{position:absolute;left:calc(72% + 30px);top:calc(14% + 4px);width:22px;height:22px;border-radius:50%;background:#ff7a00;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:3;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{scale:1.2}}
 /* jiskry */
-.sp{position:absolute;width:var(--s,18px);height:var(--s,18px);z-index:2;pointer-events:none;animation:tw var(--d,1.8s) ease-in-out var(--t,0s) infinite;opacity:0}
+.sp{position:absolute;width:var(--s,10px);height:var(--s,10px);translate:-50% -50%;z-index:2;pointer-events:none;animation:tw 1.4s ease-in-out both;opacity:0}
 .sp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 22%,#FFE680 45%,#E8B92A 100%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
-.sp{filter:drop-shadow(0 0 6px rgba(255,230,120,.95)) drop-shadow(0 1px 1px rgba(120,80,0,.5))}
-@keyframes tw{0%,100%{opacity:0;scale:.3;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}70%{opacity:.8;scale:.8}}
+.sp{filter:drop-shadow(0 0 3px rgba(255,236,140,.95))}
+@keyframes tw{0%{opacity:0;scale:.2;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}100%{opacity:0;scale:.3;rotate:90deg}}
 /* C: záře */
 .glow::before{content:"";position:absolute;inset:-14% -14% -6%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,170,.95),rgba(255,214,90,.55) 50%,transparent);z-index:-1;animation:gl 2.4s ease-in-out infinite}
-.glow{isolation:isolate}
+.rim img{animation:rim 2.2s ease-in-out infinite}
+@keyframes rim{0%,100%{filter:drop-shadow(0 0 1px #FFE680) drop-shadow(0 0 2px #F2D675) drop-shadow(0 4px 4px rgba(0,0,0,.25))}50%{filter:drop-shadow(0 0 2px #fff6c0) drop-shadow(0 0 6px #F2C94C) drop-shadow(0 4px 4px rgba(0,0,0,.25))}}
 @keyframes gl{50%{opacity:.55;scale:1.06}}
-@media(prefers-reduced-motion:reduce){.sp,.dot,.glow::before{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sp,.dot,.rim img{animation:none;opacity:1}}
 </style></head><body>
 <h1>Úkol v budově – 3 varianty</h1>
 <p class="i">🎮 = dnes je tu minihra. Varianty ukazují, jak by se zobrazilo „v budově na tebe čeká úkol“.</p>
 <div class="row">
  <div class="card"><h2>A · Puntík u odznaku</h2><p>Větší oranžový puntík hned vedle 🎮, jemně pulzuje.</p>
   <div class="scene"><div class="house"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div><div class="dot"></div></div></div>
- <div class="card"><h2>B · Třpytky kolem budovy</h2><p>Místo puntíku zlaté jiskry, které se střídavě rozsvěcují kolem domu.</p>
+ <div class="card"><h2>B · Jemné jiskry po hranách</h2><p>Drobné jiskry naskakují přímo na obrysu domu, pokaždé jinde.</p>
   <div class="scene" id="b"><div class="house"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div></div></div>
- <div class="card"><h2>C · Třpytky + záře</h2><p>Jiskry a k tomu jemná zlatá záře pod budovou – nejvýraznější.</p>
-  <div class="scene" id="c"><div class="house glow"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div></div></div>
+ <div class="card"><h2>C · Zlatý obrys + jiskry</h2><p>Obrys domu jemně zlatě pulzuje a po hranách naskakují drobné jiskry.</p>
+  <div class="scene" id="c"><div class="house rim"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div></div></div>
 </div>
 <script>
-const P=[[24,30,30,0],[76,28,24,.5],[16,62,22,1.1],[84,60,30,.3],[30,86,24,.8],[70,88,26,1.4],[50,14,22,1.7],[10,44,18,.6],[90,42,20,1.2],[40,22,16,.9],[62,80,18,.2]];
-for(const id of["b","c"]){const s=document.getElementById(id);P.forEach(([x,y,z,t],k)=>{const e=document.createElement("i");e.className="sp";e.style.cssText=`left:calc(${x}% - ${z/2}px);top:calc(${y}% - ${z/2}px);--s:${z}px;--t:${t}s;--d:${1.6+(k%3)*.4}s`;s.appendChild(e)})}
+const E=[[87.5,54.5],[26,42],[93.4,62.9],[14.8,50.6],[69.9,81.8],[18.9,45.5],[11.7,68.2],[51.4,23],[16.8,55.9],[35.9,31.8],[21.7,58.6],[63.1,85.7],[86.1,42.2],[42.4,84.4],[65.4,14.1],[75.2,78.9],[79.5,35],[26.8,76.8],[90.4,49.8],[80.9,76],[70.5,21.3],[19.1,72.5],[79.9,41.4],[51.6,89.3],[40.4,27.5],[57.8,88.5],[86.9,72.5],[56.4,20.9],[93.9,68.8],[61.9,18.4],[14.6,62.5],[33.2,79.7],[45.7,25.2],[75.6,28.9],[29.9,37.5],[71.1,15.8]];
+// jiskry na obrysu: každou chvíli se rozsvítí 1–2 na náhodném bodě hrany
+for(const id of["b","c"]){const h=document.querySelector("#"+id+" .house");
+ const spark=()=>{const [x,y]=E[Math.floor(Math.random()*E.length)];const e=document.createElement("i");e.className="sp";
+  e.style.cssText=`left:${x}%;top:${y}%;--s:${8+Math.random()*8}px`;h.appendChild(e);setTimeout(()=>e.remove(),1500)};
+ setInterval(()=>{spark();Math.random()<.4&&setTimeout(spark,200)},420)}
 </script>
 </body></html>
