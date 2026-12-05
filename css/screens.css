@@ -1280,3 +1280,16 @@ body.kbd .ktask{display:flex}
 .ainw>textarea{display:block;width:100%;box-sizing:border-box}
 /* opticky na střed: stín dlaždice je jen dole, proto o 2 px výš */
 .ainw>.hbi{top:-2px;bottom:2px}
+/* 5. 12. počítač: celá mapa vždy vidět (žádné ořezání vpravo), stránka se neposouvá; větší mince */
+@media(min-width:860px){
+ body[data-screen=city]:has(#city[data-v=map]){overflow:hidden;height:100dvh}
+ #city[data-v=map] .wrap{max-width:none}
+ #city[data-v=map] #cityBody{padding:14px 16px 0}
+ #city[data-v=map] #cityBody .mapbox:not(.port){width:min(100%,calc((100dvh - 28px) * 1344 / 760));margin:0 auto}
+ #city[data-v=map] #cityBody .mapbox:not(.port) .mapscroll{height:auto;overflow:hidden}
+ #city[data-v=map] #cityBody .mapbox:not(.port) .mapwrap{width:100%;height:auto}
+ #city[data-v=map] #cityBody .mapbox:not(.port) .mapwrap svg.map{width:100%;height:auto;display:block}
+ .micoin{font-size:18px;padding:5px 12px}.micoin .uic{width:24px;height:24px}
+}
+
+@media(min-width:860px){html:has(#city[data-v=map]){overflow:hidden}}

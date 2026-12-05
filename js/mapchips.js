@@ -167,8 +167,8 @@ function mapChips(picking) {
       hun = hunger() < 40;
     if (hun || ps.todo)
       items.push({
-        x: 118,
-        y: 172,
+        x: innerWidth >= 860 ? 126 : 118,
+        y: innerWidth >= 860 ? 186 : 172,
         act: "pet",
         pri: hun ? 1 : 4,
         what: hun ? "Mazlíček má hlad" : "Mazlíček – nový level",
@@ -240,12 +240,14 @@ function mapChips(picking) {
   });
   // Z-138 a: odznak 🎮 u budovy, kde je dnes co hrát
   const gpos = { house: [236, 128], me: [290, 150], pet: [182, 150] }; // Z-138: u štítku domu, u hlavy postavy / mazlíčka
+  // 5. 12.: na počítači odznak blíž k budově
+  const gd = innerWidth >= 860 ? [-20, -34] : [-34, -52];
   ["zoo", "market", "farm"].forEach(
     (id) =>
-      S_[id] != null && bReady(id) && (gpos[id] = ((x, y) => [x - 34, y - 52])(...sp(S_[id]))),
+      S_[id] != null && bReady(id) && (gpos[id] = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_[id]))),
   );
   if (S_.shop != null && c.b.shop && bReady("shop"))
-    gpos.shop = ((x, y) => [x - 34, y - 52])(...sp(S_.shop));
+    gpos.shop = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_.shop));
   if (ONB() >= 3 || C().tour)
     Object.entries(gpos).forEach(([bid, [x, y]]) => {
       if ((bid === "me" && !(P().g && ONB() >= 2)) || (bid === "pet" && !c.pet)) return;
@@ -262,7 +264,7 @@ function mapChips(picking) {
     );
   if (c.pet)
     out.push(
-      `<div class="mlive" data-live="${c.pet.kind === "cat" ? "cat" : "dog"}" style="${pc(148, 210)};--hu:66"><i></i></div>`,
+      `<div class="mlive" data-live="${c.pet.kind === "cat" ? "cat" : "dog"}" style="${pc(148, 210)};--hu:${innerWidth >= 860 ? 46 : 66}"><i></i></div>`,
     );
   const walking = false;
   if (P().g && ONB() >= 2 && !walking)
