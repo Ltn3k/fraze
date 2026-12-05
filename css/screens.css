@@ -1482,8 +1482,12 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .dayban .dbl{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .dayban .dbl i{font-style:normal;font-weight:800;font-size:14px;color:#fff;background:#2f5b47;border:1px solid #5d8f76;border-radius:999px;padding:3px 10px}
 .dayban small{font-size:12px;color:#b9d6c7;font-weight:700;margin-top:4px}
-/* 5. 12. (Jakub): Nakrmit v hlavičce mazlíčka – větší a zlaté, jemně svítí */
-.ib.feedb{width:auto!important;display:inline-flex;align-items:center;gap:6px;height:48px;min-width:0;padding:0 18px;border-radius:24px;font:800 19px/1 'Baloo 2',Nunito,sans-serif;color:#1F4D3A;background:linear-gradient(#F2D675,#C9A227);border:2px solid #fff;box-shadow:0 3px 0 #9c7a14,0 0 0 0 rgba(242,214,117,.8);white-space:nowrap;animation:feedGlow 1.8s ease-in-out infinite}
-.ib.feedb:active{translate:0 2px;box-shadow:0 1px 0 #9c7a14}
+/* 5. 12. (Jakub): Nakrmit – vlastní velký zlatý pruh pod hlavičkou mazlíčka (v hlavičce se překrýval se jménem) */
+.feedbar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0 0 10px;padding:8px 16px;border:2px solid #fff;border-radius:18px;background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A;font-family:Nunito,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9c7a14,0 0 0 0 rgba(242,214,117,.8);animation:feedGlow 1.8s ease-in-out infinite}
+.feedbar .fbi{font-size:28px;line-height:1}
+.feedbar b{font:800 22px/1 'Baloo 2',Nunito,sans-serif}
+.feedbar .fbt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.feedbar small{font-size:14px;font-weight:700;color:#1F4D3A}
+.feedbar:active{translate:0 2px;box-shadow:0 1px 0 #9c7a14}
 @keyframes feedGlow{50%{box-shadow:0 3px 0 #9c7a14,0 0 14px 4px rgba(242,214,117,.85)}}
-@media(prefers-reduced-motion:reduce){.ib.feedb{animation:none}}
+@media(prefers-reduced-motion:reduce){.feedbar{animation:none}}
