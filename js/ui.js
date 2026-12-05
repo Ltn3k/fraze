@@ -28,48 +28,66 @@ new MutationObserver(() => {
   if (modal.classList.contains("lock"))
     mbody.querySelectorAll("[data-close]").forEach((b) => b.remove());
 }).observe(mbody, { childList: true, subtree: true });
+// 💡 nápověda při psaní (5. 12., Jakub): 1. klepnutí = první 2 písmena, 2. klepnutí = celé slovo.
+// Žárovka je přímo v políčku vpravo, takže je vidět i s otevřenou klávesnicí.
+const hintN = (a) => (String(a).length <= 2 ? 1 : 2);
+function hintTip(el) {
+  if (el && typeof tipOnce === "function")
+    tipOnce("hintbulb", el, "💡 Nevíš? Klepni na žárovku: <b>1×</b> = první 2 písmena, <b>2×</b> = celé slovo.");
+}
 function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff }) {
-  // tries = chybné pokusy; hint = použitá nápověda 💡 (slovo se ukáže a pak se musí napsat ještě jednou zpaměti)
+  // tries = chybné pokusy; hl = úroveň nápovědy (0 nic, 1 začátek slova, 2 celé slovo);
+  // po celém slově se musí napsat ještě jednou zpaměti (again)
   let tries = 0,
-    hint = 0;
+    hl = 0,
+    again = false;
   openModal(
     `${top}<h2>${title}</h2><p class="pokyn">${bi(writeIn())}</p><b class="qtext ask">${esc(cs)}</b>
-<div class="ainw"><textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p></div>
+<div class="ainw"><textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p><button type="button" class="hbi" aria-label="Nápověda">💡</button></div>
 <p class="amsg"></p><div class="row3"><button class="btn ghost" data-close>${ui("close")}</button><button class="btn ghost" id="ahb">💡 Nápověda</button><button class="btn" id="aok">${okHtml || ui("ok")}</button></div>`,
     (b) => {
       const inp = b.querySelector(".ain"),
         msg = b.querySelector(".amsg"),
         hb = b.querySelector("#ahb"),
         hp = b.querySelector(".hintv"),
-        hw = b.querySelector(".ainw");
-      // 5. 12.: slovo k opsání přímo v políčku vpravo (nic neposkočí), pokyny pod políčkem
-      const showW = (on) => {
-        hp.hidden = !on;
-        hw.classList.toggle("hon", on);
-        if (on) hp.innerHTML = `<b>${esc(answers[0])}</b>`;
+        hw = b.querySelector(".ainw"),
+        a0 = answers[0];
+      const showW = (txt) => {
+        hp.hidden = !txt;
+        hw.classList.toggle("hon", !!txt);
+        if (txt) hp.innerHTML = `<b>${esc(txt)}</b>`;
       };
-      const showHint = () => {
-        hint = 1;
-        showW(true);
-        hb.hidden = true;
-        msg.className = "amsg ok";
-        msg.textContent = "Opiš slovo z políčka.";
-        inp.value = "";
-        try {
-          A.say(answers[0]);
-        } catch (e) {}
+      const step = () => {
+        if (hl >= 2) return;
+        hl++;
+        if (hl === 1) {
+          showW(a0.slice(0, hintN(a0)) + "…");
+          hb.innerHTML = "💡 Celé slovo";
+          msg.className = "amsg ok";
+          msg.textContent = "Začátek slova je v políčku. Další 💡 = celé slovo.";
+        } else {
+          showW(a0);
+          hb.hidden = true;
+          b.querySelector(".hbi").disabled = true;
+          msg.className = "amsg ok";
+          msg.textContent = "Opiš slovo z políčka.";
+          try {
+            A.say(a0);
+          } catch (e) {}
+        }
         inp.focus({ preventScroll: true });
         kbKeep();
       };
-      hb.addEventListener("pointerdown", (e) => e.preventDefault());
-      hb.onclick = showHint;
+      hb.onclick = step;
+      b.querySelector(".hbi").onclick = step;
+      setTimeout(() => hintTip(b.querySelector(".hbi")), 400);
       const go = () => {
         const r = check(inp.value, answers, strip);
         if (r.s === "ok" || r.s === "accent") {
-          if (hint === 1) {
-            // opsáno podle nápovědy → teď ještě jednou bez nápovědy
-            hint = 2;
-            showW(false);
+          if (hl >= 2 && !again) {
+            // opsáno podle celého slova → teď ještě jednou zpaměti
+            again = true;
+            showW("");
             msg.className = "amsg ok";
             msg.textContent = "Výborně! A teď ještě jednou zpaměti.";
             inp.value = "";
@@ -77,8 +95,8 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
             inp.focus({ preventScroll: true });
             return;
           }
-          r.bad = tries > 0 || hint > 0;
-          r.hint = hint > 0;
+          r.bad = tries > 0 || hl > 0;
+          r.hint = hl > 0;
           if (!srsOff) SR.res(cs, answers, !r.bad);
           onOk(r);
         } else if (r.s !== "empty") {
@@ -87,11 +105,11 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
           void inp.offsetWidth;
           (inp.classList.add("shake"), SND.play("wrong"));
           msg.className = "amsg";
-          if (hint === 2) {
-            showW(true);
-            hint = 1;
+          if (again) {
+            again = false;
+            showW(a0);
             msg.textContent = "Podívej se ještě jednou a opiš.";
-          } else msg.innerHTML = tries >= 2 && !hint ? "Zkus 💡 Nápovědu." : "Zkus to znovu.";
+          } else msg.innerHTML = tries >= 2 && hl < 2 ? "Zkus 💡 nápovědu v políčku." : "Zkus to znovu.";
         }
       };
       b.querySelector("#aok").onclick = go;
@@ -250,7 +268,7 @@ if (window.visualViewport) {
 document.addEventListener(
   "pointerdown",
   (e) => {
-    if (e.target.closest(".hintb,.hintb2,.hintb3,#ahb,#wHint,#dHint")) e.preventDefault();
+    if (e.target.closest(".hintb,.hintb2,.hintb3,.hbi,#ahb,#wHint,#dHint")) e.preventDefault();
   },
   true,
 );

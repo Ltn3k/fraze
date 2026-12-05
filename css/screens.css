@@ -1130,3 +1130,19 @@ textarea::placeholder,input::placeholder{color:var(--mute);opacity:1}
 .lockban .lbmap{flex:none!important;min-height:44px;padding:4px 12px}
 
 .lockban>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}.lockban .lbmap{font-size:15px}.lockban .lbmap .lbi{width:26px;height:26px}
+/* 5. 12. žárovka 💡 přímo v políčku vpravo – vidět i s klávesnicí */
+.ainw>.hbi{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;border:2px solid var(--gold1);background:#FFF3C4;font-size:22px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 0 #c9a227}
+.ainw>.hbi:disabled{opacity:.45}
+.ainw>textarea{padding-right:58px}
+.ainw>.hintv{right:56px}
+.ainw.hon>textarea{padding-right:calc(40% + 64px)}
+/* průvodce: ukázka nápovědy 💡 ve třech krocích */
+.hdemo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+.hdemo>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.hdemo small{font-size:12px;font-weight:700;line-height:1.2}
+.hdf{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%;height:40px;border-radius:10px;border:2px solid #6fd49a;background:var(--field);padding:0 4px}
+.hdf i{position:absolute;left:8px;top:9px;width:2px;height:18px;background:var(--ink);animation:blink 1s steps(1) infinite}
+.hdf b{font:800 15px var(--fh);color:#1F4D3A;background:#fff8e1;border:1.5px dashed var(--gold1);border-radius:7px;padding:0 5px}
+.hdf em{font-style:normal;width:28px;height:28px;border-radius:8px;border:2px solid var(--gold1);background:#FFF3C4;display:grid;place-items:center;font-size:15px}
+@keyframes blink{50%{opacity:0}}
+

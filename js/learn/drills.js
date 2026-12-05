@@ -319,17 +319,19 @@ function drillWrite(root, top, items, onDone) {
     const it = queue[k];
     root.innerHTML =
       top +
-      `<p class="small dhint">Napiš ${Lg === "es" ? "španělsky" : "anglicky"} – každé slovo 2× správně. <b>${k + 1}/${queue.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><div class="ainw"><textarea class="tin gin" rows="1" lang="${Lg}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p></div><div class="hrow2"><button class="btn" id="dwok">${ui("ok")}</button><button class="btn ghost hintb" type="button" id="dHint">💡 Nápověda</button></div><p class="amsg"></p>`;
+      `<p class="small dhint">Napiš ${Lg === "es" ? "španělsky" : "anglicky"} – každé slovo 2× správně. <b>${k + 1}/${queue.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><div class="ainw"><textarea class="tin gin" rows="1" lang="${Lg}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p><button type="button" class="hbi" aria-label="Nápověda">💡</button></div><div class="hrow2"><button class="btn" id="dwok">${ui("ok")}</button><button class="btn ghost hintb" type="button" id="dHint">💡 Nápověda</button></div><p class="amsg"></p>`;
     root._bind && root._bind();
     const inp = root.querySelector(".gin"),
       msg = root.querySelector(".amsg");
     let tries = 0,
       hn = 0;
     root.querySelector("#dHint").addEventListener("pointerdown", (e) => e.preventDefault());
+    root.querySelector(".hbi").onclick = () => root.querySelector("#dHint").click();
+    setTimeout(() => hintTip(root.querySelector(".hbi")), 400);
     root.querySelector("#dHint").onclick = () => {
       hn++;
       const a = String(it.w[0]),
-        n = Math.max(1, Math.ceil(a.length / 3)),
+        n = hintN(a),
         hv = root.querySelector(".hintv");
       hv.hidden = false;
       hv.innerHTML = `<b>${esc(hn >= 2 ? a : a.slice(0, n) + "…")}</b>`;
