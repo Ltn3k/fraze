@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Náhled – úkol v budově</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Nunito,system-ui;background:#FFF8EC;color:#1F4D3A}
+h1{font:800 28px 'Baloo 2';margin:20px 20px 4px}
+p.i{margin:0 20px 16px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:18px;padding:0 20px 30px}
+.card{background:#fff;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden;width:340px}
+.card h2{font:800 20px 'Baloo 2';margin:12px 16px 2px}
+.card p{margin:0 16px 14px;font-size:15px;color:#1F4D3A}
+.scene{position:relative;height:300px;background:radial-gradient(circle at 50% 60%,#e9d9a8 0 34%,#8cc15a 35%,#6fa944 100%)}
+.house{position:absolute;left:50%;top:52%;width:220px;translate:-50% -50%}
+.house img{width:100%;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+/* odznak hry */
+.mgame{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#ffd75e,#e2a41c);box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font-size:18px;left:72%;top:14%;z-index:3}
+/* A: puntík vedle odznaku */
+.dot{position:absolute;left:calc(72% + 30px);top:calc(14% + 4px);width:22px;height:22px;border-radius:50%;background:#ff7a00;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:3;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.2}}
+/* jiskry */
+.sp{position:absolute;width:var(--s,18px);height:var(--s,18px);z-index:2;pointer-events:none;animation:tw var(--d,1.8s) ease-in-out var(--t,0s) infinite;opacity:0}
+.sp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 22%,#FFE680 45%,#E8B92A 100%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
+.sp{filter:drop-shadow(0 0 6px rgba(255,230,120,.95)) drop-shadow(0 1px 1px rgba(120,80,0,.5))}
+@keyframes tw{0%,100%{opacity:0;scale:.3;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}70%{opacity:.8;scale:.8}}
+/* C: záře */
+.glow::before{content:"";position:absolute;inset:-14% -14% -6%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,170,.95),rgba(255,214,90,.55) 50%,transparent);z-index:-1;animation:gl 2.4s ease-in-out infinite}
+.glow{isolation:isolate}
+@keyframes gl{50%{opacity:.55;scale:1.06}}
+@media(prefers-reduced-motion:reduce){.sp,.dot,.glow::before{animation:none;opacity:1}}
+</style></head><body>
+<h1>Úkol v budově – 3 varianty</h1>
+<p class="i">🎮 = dnes je tu minihra. Varianty ukazují, jak by se zobrazilo „v budově na tebe čeká úkol“.</p>
+<div class="row">
+ <div class="card"><h2>A · Puntík u odznaku</h2><p>Větší oranžový puntík hned vedle 🎮, jemně pulzuje.</p>
+  <div class="scene"><div class="house"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div><div class="dot"></div></div></div>
+ <div class="card"><h2>B · Třpytky kolem budovy</h2><p>Místo puntíku zlaté jiskry, které se střídavě rozsvěcují kolem domu.</p>
+  <div class="scene" id="b"><div class="house"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div></div></div>
+ <div class="card"><h2>C · Třpytky + záře</h2><p>Jiskry a k tomu jemná zlatá záře pod budovou – nejvýraznější.</p>
+  <div class="scene" id="c"><div class="house glow"><img src="../img/map/house.webp" alt=""></div><div class="mgame">🎮</div></div></div>
+</div>
+<script>
+const P=[[24,30,30,0],[76,28,24,.5],[16,62,22,1.1],[84,60,30,.3],[30,86,24,.8],[70,88,26,1.4],[50,14,22,1.7],[10,44,18,.6],[90,42,20,1.2],[40,22,16,.9],[62,80,18,.2]];
+for(const id of["b","c"]){const s=document.getElementById(id);P.forEach(([x,y,z,t],k)=>{const e=document.createElement("i");e.className="sp";e.style.cssText=`left:calc(${x}% - ${z/2}px);top:calc(${y}% - ${z/2}px);--s:${z}px;--t:${t}s;--d:${1.6+(k%3)*.4}s`;s.appendChild(e)})}
+</script>
+</body></html>
