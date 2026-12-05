@@ -1251,3 +1251,7 @@ body.kbd #cmodal h2{padding-right:0;padding-left:46px;min-height:36px;display:fl
 .tq .tqcz .cpic.sm .cemo,.tq .tqcz .cpic.sm>span{font-size:96px;line-height:min(44vw,180px)}
 .tq .tqcz b{display:block}
 body.kbd .tq .tqcz .cpic.sm{width:90px;height:90px}
+/* postava a mazlíček se nehýbou z místa (5. 12.) */
+.mlive.step i{animation:none}
+.mlive.left i{transform:none}
+

@@ -138,19 +138,7 @@ function liveInit() {
         };
         return play();
       }
-      if (r < 0.85) {
-        // 5. 12. (Jakub): žádná chůze se snímky – jen jemný krok stranou (max. 10 px), plynule, v klidové póze
-        const to = Math.max(-10, Math.min(10, x + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5)));
-        el.classList.toggle("left", to < x);
-        el.classList.add("step");
-        el.style.transition = "transform 700ms ease-in-out";
-        el.style.transform = `translate(calc(-50% + ${to}px), -100%)`;
-        x = to;
-        return later(750, () => {
-          el.classList.remove("step");
-          later(1500 + Math.random() * 3000, step);
-        });
-      }
+      // 5. 12. (Jakub): žádné kroky ani poskakování – postava i mazlíček stojí pořád na stejném místě
       frame(L_.idle); // pauza
       later(2000 + Math.random() * 3000, step);
     };
