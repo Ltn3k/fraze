@@ -236,7 +236,7 @@ function devBar() {
         if (v === "step") return devStep();
         if (v === "day") {
           CLOCK.skip(1);
-          A.toast(`☀️ Další den: ${CLOCK.date().toLocaleDateString("cs")}`);
+          A.toast(`☀️ Další den – ${CLOCK.date().toLocaleString("cs", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}`);
           return render();
         }
         devMove(+v);
