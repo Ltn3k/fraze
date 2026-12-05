@@ -56,15 +56,63 @@ const SR = {
     save();
   },
   isDue: (w) => w.wk || w.d <= CLOCK.now(),
+  // 5. 12. (Jakub): opakovat jen slova, která hráč opravdu probral – dokončené levely hlavní budovy
+  // (a slova rozdělaného levelu, která už jednou napsal), Slova kapitoly, dokončené levely budov,
+  // bonusová slova a zvířata v zoo. Ostatní záznamy (staré, z dev režimu, z rozdělaného levelu budovy) se neukazují.
+  known() {
+    const t = Date.now(),
+      Lg = L();
+    if (SR._kc && SR._kl === Lg && t - SR._kt < 1500) return SR._kc;
+    const set = new Set(),
+      c = C(),
+      add = (a) =>
+        []
+          .concat(a)
+          .flatMap((x) => String(x || "").split("|"))
+          .forEach((x) => {
+            const k = SR.key(x);
+            if (k) set.add(k);
+          });
+    try {
+      LV.forEach((l, i) =>
+        l.w.forEach((it) => {
+          if (i + 1 < c.lv || ((c.st || {})[it.id] || {}).c > 0) add(tx(it, Lg));
+        }),
+      );
+    } catch (e) {}
+    try {
+      Object.keys(c.cw || {}).forEach((ch) => c.cw[ch] && chWords(+ch).forEach((x) => add(x.w)));
+    } catch (e) {}
+    try {
+      Object.keys(GB).forEach((b) => gWords(b).forEach((w) => add(w.a)));
+    } catch (e) {}
+    try {
+      BONUSW.filter((P) => (c.bonus || {})[P.id]).forEach((P) =>
+        P.w.forEach((r) => add(Lg === "es" ? r[1] : r[0])),
+      );
+    } catch (e) {}
+    try {
+      const z = c.zoo2 && c.zoo2.own;
+      if (z) ZA.forEach((a) => z[a.id] && add(Lg === "es" ? a.es1 : a.en1));
+    } catch (e) {}
+    SR._kc = set;
+    SR._kt = t;
+    SR._kl = Lg;
+    return set;
+  },
+  entries() {
+    const K = SR.known();
+    return Object.entries(SR.db()).filter(([k]) => K.has(k));
+  },
   dueList() {
-    return Object.entries(SR.db())
+    return SR.entries()
       .filter(([, w]) => SR.isDue(w))
       .map(([k, w]) => ({ k, ...w }));
   },
   // přednost: slabá → splatná (nejstarší) → nová/neznámá → ostatní; pool = [{cs,a:[...]}] nebo nic (všechna naučená slova)
   pick(n, pool) {
     const db = SR.db();
-    const items = (pool || Object.values(db)).map((x) => {
+    const items = (pool || SR.entries().map(([, w]) => w)).map((x) => {
       const a = Array.isArray(x.a) ? x.a : [x.a];
       const w = db[SR.key(a[0])];
       const r = !w ? 2 : w.wk ? 0 : w.d <= CLOCK.now() ? 1 : 3;

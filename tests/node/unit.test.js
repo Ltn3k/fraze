@@ -118,6 +118,9 @@ test("chytré opakování: pořadí výběru – slabá, splatná, nová, ostatn
     { cs: "medvěd", a: ["bear"] },
   ];
   assert.deepEqual(plain(G.pickWords(4, pool).map((x) => x.a[0])), ["bear", "fox", "new", "cat"]);
+  // 5. 12.: opakuje se jen probrané (SR.known); „floor“ z neprobraného levelu se neukáže
+  db.floor = { cs: "podlaha", a: ["floor"], b: 0, d: now - DAY, wk: 0 };
+  G.SR.known = () => new Set(["bear", "fox", "cat"]);
   assert.deepEqual(
     plain(
       G.SR.dueList()
@@ -224,4 +227,15 @@ test("startovní slova povinně celá před kapitolou 1 (Z-108)", () => {
   // kdo už kapitolu 1 začal, nemá nic zamčené
   assert.equal(fresh("en", city({ ch: 0, lv: 1, stSkip: 1, starter: {} })).stLock(), false);
   assert.equal(fresh("en", city({ ch: 1, lv: 3, starter: {} })).stLock(), false);
+});
+
+test("chytré opakování: jen probraná slova (5. 12.)", () => {
+  const G = fresh("en", { ...city(), lv: 1, ch: 0, st: {}, quiz: {}, cw: {} });
+  G.SR.res("muž", ["man"], false); // slabé → splatné hned
+  G.SR.res("podlaha", ["floor"], false); // dům L1 neprobraný
+  G.SR._kc = null;
+  assert.deepEqual(plain(G.SR.dueList().map((x) => x.k)), [], "nic z neprobraných levelů");
+  G.C().lv = 2; // level 1 „Lidé a věci“ hotový
+  G.SR._kc = null;
+  assert.deepEqual(plain(G.SR.dueList().map((x) => x.k)), ["man"]);
 });

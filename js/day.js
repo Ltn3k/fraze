@@ -10,7 +10,10 @@ function dayS() {
   if (!isObj(c.day) || c.day.d !== t) c.day = { d: t, nl: 0, w0: wordsTotal() };
   return c.day;
 }
-const wordsTotal = () => Object.keys(SR.db()).length;
+const wordsTotal = () => SR.entries().length;
+// 5. 12. (Jakub): kolik slov se hráč dnes naučil = probraná slova, která dnes poprvé potkal (t0), ne rozdíl od rána
+const wordsToday = () =>
+  SR.entries().filter(([, w]) => w.t0 && CLOCK.today(w.t0) === CLOCK.today()).length;
 const day1 = () => !C().pet;
 function dayLocked() {
   if (daySkip()) return false;
@@ -117,7 +120,7 @@ function dayEndCard() {
   const d0 = dayS();
   if (!d0.fg && !d0.lock && !daySkip()) return finalOffer(); // Z-136 nejdřív závěrečná hra (jde přeskočit)
   const d = dayS(),
-    nw = Math.max(0, wordsTotal() - (d.w0 || 0)),
+    nw = wordsToday(),
     ov = overnight();
   d.card = 1;
   save();

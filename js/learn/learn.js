@@ -15,12 +15,14 @@ function renderLearn() {
           ["👂", "Poznej"],
           ["🔀", "Spoj"],
           ["↔️", "Doplň"],
+          ["🎤", "Řekni"],
           ["✏️", "Napiš"],
         ]
       : [
           ["📖", "Uč se"],
           ["🔀", "Spoj"],
           ["🧩", "Slož"],
+          ["🎤", "Řekni"],
           ["✏️", "Napiš"],
         ],
     step = LS.learn;
@@ -37,7 +39,13 @@ function renderLearn() {
   }
   const bar = `<div class="stepbar"><div class="segs">${S3.map((_, i) => `<i class="${i < step - 1 ? "ok" : i === step - 1 ? "on" : ""}"></i>`).join("")}</div><span><b>${step}/${S3.length}</b> ${S3[step - 1][0]} ${S3[step - 1][1]}</span></div>`;
   const head = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) || xFor(lv) || xTopics().length ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
+  // 5. 12. (Jakub): před psaním vždy krok jen na mluvení (🎤 Řekni), předposlední krok učení
+  const SPK = S3.length - 1;
   const done = () => {
+    if (step < SPK) {
+      LS.learn = SPK;
+      return render();
+    }
     c.learned = c.learned || {};
     c.learned[k] = 1;
     if (c.lstep) delete c.lstep[k];
@@ -54,6 +62,7 @@ function renderLearn() {
         render();
       };
   };
+  if (step === SPK) return drillSpeak(body(), head + bar, nw.map(dItemLV), isW, done);
   // Z-152 velký výklad „Jak se to tvoří“ před první lekcí tématu (pak už se karta Z-81 neukazuje)
   const xid = xFor(lv);
   if (step === 1 && !LS.tipOk && xid && !xSeen(xid))

@@ -493,3 +493,40 @@ function drillSpell(root, top, items, done) {
   };
   one();
 }
+
+// ── 5. 12. (Jakub): 🎤 Řekni – krok učení jen na mluvení (před psaním). Česky zadání, hráč řekne cizí slovo / větu.
+// Bez mikrofonu nebo s „🙊 Teď nemůžu mluvit“ se krok přeskočí; po 3 chybách u položky jde na další.
+function drillSpeak(root, top, items, strip, onDone) {
+  if (typeof speakCan !== "function" || !speakCan()) return onDone();
+  const Lg = L(),
+    syl = (s) => (String(s).toLowerCase().match(/[aeiouyáéíóú]+/g) || []).length;
+  // jednoslabičná slova („I“, „he“) rozpoznávání plete – když je z čeho vybírat, bere delší
+  let cand = items.filter((it) => !strip || /\s/.test(it.w[0]) || syl(it.w[0]) >= 2);
+  if (cand.length < 3) cand = cand.concat(shuffle(items.filter((x) => !cand.includes(x)))).slice(0, 3);
+  const list = shuffle(cand.slice()).slice(0, 4);
+  let k = 0;
+  const next = () => {
+    k++;
+    if (k >= list.length) return onDone();
+    paint();
+  };
+  const paint = () => {
+    const it = list[k];
+    root.innerHTML =
+      top +
+      `<p class="small dhint">🎤 Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"} – klepni na mikrofon. <b>${k + 1}/${list.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><div class="dspk"></div><p style="text-align:center;margin-top:8px"><button class="btn ghost sm" type="button" id="dsay">🔊 Poslechnout si to</button></p>`;
+    root._bind && root._bind();
+    root.querySelector("#dsay").onclick = () => A.say(it.say || it.w[0]);
+    speakBox(
+      root.querySelector(".dspk"),
+      { answers: it.w, strip },
+      () => {
+        expSee(it);
+        okFlash();
+        setTimeout(next, 800);
+      },
+      () => (speakCan() ? next() : onDone()),
+    );
+  };
+  paint();
+}

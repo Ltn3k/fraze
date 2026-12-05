@@ -167,7 +167,7 @@ function devStep() {
   if (view === "lesson" && LS) {
     if (LS.learn) {
       const isS = SRC().lv.w[0].t === "s";
-      if (LS.learn < (isS ? 3 : 4)) {
+      if (LS.learn < (isS ? 4 : 5)) { // 5. 12.: + krok 🎤 Řekni
         LS.learn++;
         LS.solved = null;
         LS.order = null;
