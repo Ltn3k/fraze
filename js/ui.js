@@ -287,7 +287,8 @@ if (window.visualViewport) {
       baseH = 0;
     }
     if (!typing() || vv.height > baseH) baseH = Math.max(baseH, vv.height);
-    const kb = typing() && baseH - vv.height > 120;
+    // 5. 12.: záloha pro telefony, kde se výchozí výška změří špatně – viditelná výška pod 70 % displeje při psaní = klávesnice
+    const kb = typing() && (baseH - vv.height > 120 || vv.height < (screen.height || 800) * 0.7);
     const was = document.body.classList.contains("kbd");
     document.body.classList.toggle("kbd", kb);
     document.documentElement.style.setProperty("--vvh", vv.height + "px");
