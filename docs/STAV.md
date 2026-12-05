@@ -186,6 +186,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 5. 12. 21:00 (Jakub v chatu): **Slova kapitoly už neopakují slova slovních levelů.** Dřív se po „Kapitola 1: slova“ hned učila stejná slova znovu v levelu 1 „Lidé a věci“. Teď `chWords` (js/learn/chwords.js) bere jen pomocná slova CHW a slova, která věta kapitoly použije dřív, než je naučí její slovní level (dnes žádná). Kapitoly mají 1–4 slova; Poznej a Spoj přimíchají 2 známá slova z dřívějška. Prázdná Slova kapitoly se přeskočí. Osnova 0 nálezů.
 - 5. 12. 20:50 (Jakub v chatu): **správná odpověď se potvrdí sama** hned při psaní, bez OK / Enteru, všude ve hře. Pomocník `autoOk(inp, isOk, go)` v js/check.js, doplněn do psaní slov v levelech (drillWrite), gramatického procvičení (grammar.js), okna „Napiš“ (askWord v ui.js), otázek v rozhovoru (topic.js qaRun) a nákupu (converse.js). Lekce, test, štítky a slovník to uměly už dřív. Chyba jen v diakritice se dál potvrzuje tlačítkem, ať jde čárka dopsat.
 - 5. 12. odpoledne – Z-152 velký výklad „Jak se to tvoří“ (17 témat EN/ES + Vyzkoušej si), Z-151 jeden rám hry 16:9 na počítači, Z-153 (Jakub v chatu) tipy levelů ve stylu výkladu všude.
 - 5. 12. – Z-146 až Z-150: jednotné velikosti obrázků slov, věci pro mazlíčka v Obchodě, mince jen při nákupu, nový krok „Poskládej“ v učení slov, úvod testu s průřezem s nápovědou.
