@@ -151,6 +151,7 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
         }
       };
       b.querySelector("#aok").onclick = go;
+      autoOk(inp, (v) => check(v, answers, strip).s === "ok", go);
       inp.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();

@@ -778,6 +778,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         save();
       };
       el.querySelector("#qOk").onclick = ok;
+      autoOk(inp, (v) => check(v, ans, false).s === "ok", ok);
       inp.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();

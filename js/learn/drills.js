@@ -390,6 +390,7 @@ function drillWrite(root, top, items, onDone) {
       }
     };
     root.querySelector("#dwok").onclick = sub;
+    autoOk(inp, (v) => check(v, it.w, true).s === "ok", sub);
     inp.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();

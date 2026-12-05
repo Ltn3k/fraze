@@ -214,6 +214,7 @@ function converse(item, onBought, practice) {
             else bad(ta);
           };
           ok.onclick = go;
+          autoOk(ta, (v) => !!v.trim() && (stage === 2 ? u.blank(v) : u.test(v)), go);
           ta.addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
               e.preventDefault();
