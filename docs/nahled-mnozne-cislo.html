@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Náhled – Jak se tvoří: množné číslo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/baloo-2@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+:root{--g1:#1F4D3A;--g2:#2E6B50;--gold1:#C9A227;--gold2:#F2D675;--cream:#FFF8EC;--ink:#16231c;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f2219;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
+.phone{width:min(100vw,400px);height:min(100vh,820px);background:linear-gradient(180deg,#173a2b,#0f2a1f);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;color:#fff}
+.back{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold1);background:var(--g1);color:var(--cream);font-size:22px;display:grid;place-items:center}
+.top .tt b{font:800 20px "Baloo 2";display:block;line-height:1.1}.top .tt small{color:#cfe6d8;font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;padding:4px 0 10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#3f6b57}.dots i.on{background:var(--gold2);width:22px;border-radius:6px}
+.stage{flex:1;overflow:auto;padding:0 16px 16px}
+.card{background:var(--cream);border-radius:22px;padding:18px 16px 20px;border:3px solid var(--gold1);box-shadow:0 6px 0 #9c7d1c}
+.kick{display:inline-block;background:var(--g1);color:var(--gold2);font:800 13px Nunito;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+h2{font:800 28px/1.1 "Baloo 2";color:var(--g1);margin:10px 0 6px}
+.lead{font-size:18px;line-height:1.4;font-weight:700;margin:0 0 14px}
+.lead b{color:var(--g1)}
+.rule{background:var(--g1);color:#fff;border-radius:16px;padding:14px;margin:10px 0 14px;text-align:center}
+.rule .f{font:800 30px "Baloo 2";letter-spacing:.5px}
+.rule .f .p{color:var(--gold2)}
+.rule small{display:block;color:#d7efe2;font-size:15px;font-weight:700;margin-top:2px}
+.ex{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#fff;border:2px solid #eadcb2;border-radius:16px;padding:10px 12px;margin:8px 0}
+.ex .pic{font-size:34px;width:46px;text-align:center}
+.ex .w{font:800 24px "Baloo 2";color:var(--ink);line-height:1.1}
+.ex .w .s{color:#fff;background:var(--gold1);border-radius:8px;padding:0 6px;margin-left:1px}
+.ex .w .old{color:#9aa39d;text-decoration:line-through;text-decoration-thickness:3px}
+.ex .cz{display:block;font:700 15px Nunito;color:var(--g2)}
+.ex .arrow{color:var(--gold1);font-weight:800;margin:0 4px}
+.say{width:44px;height:44px;border-radius:12px;border:2px solid var(--g1);background:var(--g1);color:#fff;font-size:20px}
+.why{background:#fff3c4;border-left:6px solid var(--gold1);border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;margin-top:12px}
+.why b{color:var(--g1)}
+.letters{display:flex;gap:8px;justify-content:center;margin:8px 0 4px}
+.letters span{font:800 26px "Baloo 2";min-width:54px;padding:4px 10px;text-align:center;border-radius:12px;background:var(--gold2);color:var(--g1);border:2px solid var(--gold1)}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:17px}
+td{background:#fff;padding:8px 10px;font-weight:800}
+td:first-child{border-radius:10px 0 0 10px;color:var(--g1)}td:last-child{border-radius:0 10px 10px 0;font:800 20px "Baloo 2"}
+td .s{color:#fff;background:var(--gold1);border-radius:6px;padding:0 5px}
+.nav{display:flex;gap:10px;padding:12px 16px 16px}
+.nav button{flex:1;min-height:56px;border-radius:16px;font:800 18px "Baloo 2";border:0}
+.prev{background:#2b4a3c;color:#e6f3ec}
+.next{background:linear-gradient(180deg,var(--gold2),var(--gold1));color:var(--g1);box-shadow:0 4px 0 #8e7016}
+.qpic{font-size:58px;text-align:center;letter-spacing:4px;margin:6px 0}
+.qw{text-align:center;font:800 40px "Baloo 2";color:var(--ink)}
+.qw .gap{display:inline-block;min-width:64px;margin-left:2px;border-bottom:4px dashed var(--gold1);color:var(--gold1)}
+.qw .gap.ok{color:#fff;background:#2f8f5b;border:0;border-radius:10px;padding:0 8px}
+.qcz{text-align:center;font-weight:800;color:var(--g2);font-size:18px;margin-bottom:10px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips button{min-height:58px;border-radius:14px;border:2px solid var(--gold1);background:#fff;font:800 24px "Baloo 2";color:var(--g1)}
+.chips button.ok{background:#2f8f5b;color:#fff;border-color:#2f8f5b}.chips button.no{background:#f6d4d4;border-color:#c0392b;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qfb{min-height:26px;text-align:center;font-weight:800;margin-top:10px;color:var(--g1)}
+.qprog{text-align:center;font-size:22px;letter-spacing:4px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top"><div class="back">←</div><div class="tt"><b>Jak se to tvoří</b><small>Kapitola 3 · Jeden a víc</small></div></div>
+  <div class="dots" id="dots"></div>
+  <div class="stage">
+
+    <section class="card">
+      <span class="kick">1 · Proč</span>
+      <h2>Jeden pes, nebo víc psů?</h2>
+      <p class="lead">Když mluvíme o <b>víc věcech</b>, slovo se změní. V češtině to znáš: <b>pes → psi</b>, <b>dům → domy</b>.</p>
+      <p class="lead">V angličtině je to <b>mnohem jednodušší</b>: většinou stačí přidat jedno písmenko na konec.</p>
+      <div class="ex"><span class="pic">🐶</span><span class="w">dog<span class="cz">jeden pes</span></span><button class="say" data-say="dog">🔊</button></div>
+      <div class="ex"><span class="pic">🐶🐶🐶</span><span class="w">dog<span class="s">s</span><span class="cz">víc psů</span></span><button class="say" data-say="dogs">🔊</button></div>
+    </section>
+
+    <section class="card hide">
+      <span class="kick">2 · Hlavní pravidlo</span>
+      <h2>Přidej -s</h2>
+      <div class="rule"><div class="f">slovo + <span class="p">s</span></div><small>platí skoro vždycky</small></div>
+      <div class="ex"><span class="pic">🏠</span><span class="w">house<span class="s">s</span><span class="cz">domy</span></span><button class="say" data-say="houses">🔊</button></div>
+      <div class="ex"><span class="pic">👦</span><span class="w">boy<span class="s">s</span><span class="cz">kluci</span></span><button class="say" data-say="boys">🔊</button></div>
+      <div class="ex"><span class="pic">👧</span><span class="w">girl<span class="s">s</span><span class="cz">holky</span></span><button class="say" data-say="girls">🔊</button></div>
+      <div class="why">💡 Poslouchej: na konci zazní <b>„s“</b> nebo <b>„z“</b> – <b>dogs</b> se čte „dogz“.</div>
+    </section>
+
+    <section class="card hide">
+      <span class="kick">3 · Syčivý konec</span>
+      <h2>Po s, x, ch, sh přidej -es</h2>
+      <div class="letters"><span>s</span><span>x</span><span>ch</span><span>sh</span></div>
+      <div class="rule"><div class="f">fox + <span class="p">es</span></div><small>samotné „s“ by se nedalo vyslovit</small></div>
+      <div class="ex"><span class="pic">🦊</span><span class="w">fox<span class="s">es</span><span class="cz">lišky</span></span><button class="say" data-say="foxes">🔊</button></div>
+      <div class="why">💡 <b>Proč?</b> Zkus říct „foxs“ – nejde to. Proto se přidá <b>-es</b> a čte se „foksiz“.</div>
+    </section>
+
+    <section class="card hide">
+      <span class="kick">4 · Konec na -y</span>
+      <h2>Souhláska + y → -ies</h2>
+      <div class="rule"><div class="f">bab<span class="p">y</span> → bab<span class="p">ies</span></div><small>y se změní na i a přidá se -es</small></div>
+      <div class="ex"><span class="pic">👶</span><span class="w">bab<span class="old">y</span><span class="s">ies</span><span class="cz">miminka</span></span><button class="say" data-say="babies">🔊</button></div>
+      <div class="ex"><span class="pic">👦</span><span class="w">boy<span class="s">s</span><span class="cz">kluci – před y je samohláska o, takže jen -s</span></span><button class="say" data-say="boys">🔊</button></div>
+      <div class="why">💡 Rozhoduje písmeno <b>před y</b>: souhláska (b) → <b>-ies</b>, samohláska (o) → jen <b>-s</b>.</div>
+    </section>
+
+    <section class="card hide">
+      <span class="kick">5 · Výjimky</span>
+      <h2>Tyhle si zapamatuj</h2>
+      <p class="lead">Několik slov se mění úplně jinak. Je jich málo, ale používají se často.</p>
+      <div class="ex"><span class="pic">👨</span><span class="w">man → <span class="s">men</span><span class="cz">muž → muži</span></span><button class="say" data-say="men">🔊</button></div>
+      <div class="ex"><span class="pic">👩</span><span class="w">woman → wo<span class="s">men</span><span class="cz">žena → ženy</span></span><button class="say" data-say="women">🔊</button></div>
+      <div class="ex"><span class="pic">🐟</span><span class="w">fish → <span class="s">fish</span><span class="cz">ryba → ryby (stejné!)</span></span><button class="say" data-say="fish">🔊</button></div>
+      <div class="why">💡 <b>fish</b> zůstává stejné. Později potkáš i <b>sheep</b> a <b>deer</b> – fungují stejně.</div>
+    </section>
+
+    <section class="card hide">
+      <span class="kick">6 · Shrnutí</span>
+      <h2>Všechno na jednom místě</h2>
+      <table>
+        <tr><td>skoro vždy</td><td>dog<span class="s">s</span></td></tr>
+        <tr><td>po s, x, ch, sh</td><td>fox<span class="s">es</span></td></tr>
+        <tr><td>souhláska + y</td><td>bab<span class="s">ies</span></td></tr>
+        <tr><td>výjimky</td><td>men, women</td></tr>
+        <tr><td>beze změny</td><td>fish</td></tr>
+      </table>
+      <div class="why">✅ Teď si to rychle vyzkoušíš – 5 obrázků, žádný stres.</div>
+    </section>
+
+    <section class="card hide" id="prac">
+      <span class="kick">7 · Vyzkoušej si</span>
+      <h2>Jakou koncovku?</h2>
+      <p class="lead">Podívej se na obrázek a klepni na správný konec slova.</p>
+      <div class="qpic" id="qpic">🐶🐶🐶</div>
+      <div class="qw" id="qw">dog<span class="gap">?</span></div>
+      <div class="qcz" id="qcz">psi</div>
+      <div class="chips" id="chips"></div>
+      <div class="qfb" id="qfb"></div>
+      <div class="qprog" id="qprog"></div>
+    </section>
+
+  </div>
+  <div class="nav"><button class="prev" id="prev">← Zpět</button><button class="next" id="next">Dál →</button></div>
+</div>
+<script>
+const S=[...document.querySelectorAll("section")],D=document.getElementById("dots");let i=0;
+S.forEach(()=>D.appendChild(document.createElement("i")));
+function show(){S.forEach((s,k)=>s.classList.toggle("hide",k!==i));[...D.children].forEach((d,k)=>d.classList.toggle("on",k===i));
+document.getElementById("prev").style.visibility=i?"visible":"hidden";document.getElementById("next").textContent=i===S.length-1?"Rozumím, jdu na to ✓":"Dál →";document.querySelector(".stage").scrollTop=0}
+document.getElementById("next").onclick=()=>{if(i<S.length-1){i++;show()}};document.getElementById("prev").onclick=()=>{if(i){i--;show()}};
+document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}});
+
+const Q=[{p:"🦊🦊🦊",w:"fox",cz:"lišky",a:"es",why:"x na konci → -es"},{p:"🐶🐶🐶",w:"dog",cz:"psi",a:"s",why:"obyčejně jen -s"},{p:"👶👶👶",w:"baby",cz:"miminka",a:"ies",why:"b + y → -ies"},{p:"👦👦👦",w:"boy",cz:"kluci",a:"s",why:"o + y → jen -s"},{p:"🐟🐟🐟",w:"fish",cz:"ryby",a:"—",why:"fish se nemění"}];
+let qi=0,res=[];
+function q(){const x=Q[qi];document.getElementById("qpic").textContent=x.p;document.getElementById("qw").innerHTML=(x.a==="ies"?x.w.slice(0,-1):x.w)+'<span class="gap">?</span>';document.getElementById("qcz").textContent=x.cz;document.getElementById("qfb").textContent="";
+const c=document.getElementById("chips");c.innerHTML="";["s","es","ies","—"].forEach(o=>{const b=document.createElement("button");b.textContent=o==="—"?"beze změny":o;if(o==="—")b.style.fontSize="15px";b.onclick=()=>{if(o===x.a){b.classList.add("ok");const g=document.querySelector("#qw .gap");g.textContent=o==="—"?"":o;g.classList.add("ok");document.getElementById("qfb").textContent="✓ "+x.why;res[qi]=res[qi]===undefined?1:res[qi];try{const u=new SpeechSynthesisUtterance(x.a==="—"?x.w:x.a==="ies"?x.w.slice(0,-1)+"ies":x.w+x.a);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}setTimeout(()=>{if(qi<Q.length-1){qi++;q()}else{document.getElementById("qfb").textContent="🎉 Hotovo! Teď to umíš – jdeme na level."}},1300)}else{b.classList.add("no");res[qi]=0;document.getElementById("qfb").textContent="Zkus to znovu 🙂"}};c.appendChild(b)});
+document.getElementById("qprog").textContent=Q.map((_,k)=>k<qi?(res[k]?"⭐":"✔️"):k===qi?"🔸":"▫️").join("")}
+q();
+show();
+</script>
+</body>
+</html>
