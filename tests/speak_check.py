@@ -34,8 +34,13 @@ async def lesson(b, init):
     await pg.wait_for_timeout(400)
     await pg.evaluate("()=>{const b=document.querySelector('#hPlay');if(b)b.click()}")
     await pg.wait_for_timeout(700)
-    await pg.evaluate("()=>{A.S.speakPriv=1;save();startLesson(false);LS.learn=0;render()}")
-    await pg.wait_for_timeout(700)
+    # kolo je náhodné: v kap. 1–2 smí mluvit jen víceslabičné slovo, tak kolo případně zopakovat
+    for _ in range(8):
+        await pg.evaluate("()=>{A.S.speakPriv=1;save();startLesson(false);LS.learn=0;render()}")
+        await pg.wait_for_timeout(500)
+        if init == NOSR or await pg.evaluate("()=>!!document.querySelector('.spkp')"):
+            break
+        await pg.evaluate("()=>{view='map';render()}")
     return ctx, pg
 
 
