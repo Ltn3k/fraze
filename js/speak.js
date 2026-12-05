@@ -3,8 +3,13 @@
 // bez podpory nebo bez povolení mikrofonu se krok sám změní na psaní. Tempo v content/speak.js.
 const SR_API = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const speakOn = () => A.S.speakOn !== false;
+// 5. 12.: mluvení funguje i bez vestavěného rozpoznávání (Firefox) přes Whisper v prohlížeči (js/whisper.js).
+// Zamítnutý mikrofon už mluvení nevypne natrvalo – zkusí se znovu za 24 h (nebo hned po zapnutí v Nastavení).
+const sttCan = () => !!SR_API() || (typeof whisperCan === "function" && whisperCan());
 function speakCan() {
-  return !!SR_API() && speakOn() && !A.S.speakDenied && !((A.S.speakMute || 0) > CLOCK.now());
+  const den = A.S.speakDenied;
+  if (den && den !== 1 && CLOCK.now() - den > 864e5) A.S.speakDenied = 0;
+  return sttCan() && speakOn() && !(A.S.speakDenied === 1 ? false : A.S.speakDenied) && !((A.S.speakMute || 0) > CLOCK.now());
 }
 const speakRule = (ch) => SPEAK.find((r) => (ch || 1) <= r.to) || SPEAK[SPEAK.length - 1];
 // kvóta na jeden průchod levelem
@@ -39,7 +44,7 @@ function speakCount() {
 function speakPrivacy(go) {
   if (A.S.speakPriv) return go();
   openModal(
-    `<h2>🎤 Mluvení</h2><p class="pokyn">Mluvení vyhodnocuje tvůj prohlížeč. Zvuk zpracuje Google nebo Apple, hra nic nenahrává ani neukládá.</p><p class="pokyn">Prohlížeč se teď zeptá na povolení mikrofonu.</p><button class="btn wide" data-ok>Rozumím, mluvit</button><button class="btn ghost wide" data-no>Teď ne</button>`,
+    `<h2>🎤 Mluvení</h2><p class="pokyn">${SR_API() ? "Mluvení vyhodnocuje tvůj prohlížeč. Zvuk zpracuje Google nebo Apple, hra nic nenahrává ani neukládá." : "Mluvení se vyhodnotí přímo v tomhle počítači (poprvé se stáhne asi 40 MB). Zvuk nikam neodchází a hra nic neukládá."}</p><p class="pokyn">Prohlížeč se teď zeptá na povolení mikrofonu.</p><button class="btn wide" data-ok>Rozumím, mluvit</button><button class="btn ghost wide" data-no>Teď ne</button>`,
     (b) => {
       b.querySelector("[data-ok]").onclick = () => {
         A.S.speakPriv = 1;
@@ -98,9 +103,44 @@ function speakBox(host, o, onOk, onType) {
       p.querySelector("[data-x=type]").onclick = () => toType();
     }
   };
+  const handle = (alts) => {
+    for (const t of alts) {
+      const r = check(t, o.answers, o.strip, false);
+      if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
+        done = true;
+        mic.classList.remove("on");
+        host.classList.add("spkok");
+        msg.innerHTML = `✅ <b>${esc(r.a || o.answers[0])}</b>`;
+        SND.correct();
+        speakCount();
+        return onOk({ ...r, s: "ok", a: r.a || o.answers[0] });
+      }
+    }
+    fail(alts[0]);
+  };
+  let useWh = false;
+  const listenWh = () => {
+    mic.classList.add("on");
+    whisperListen(Lg, { msg: (t) => (msg.textContent = t) })
+      .then((t) => {
+        mic.classList.remove("on");
+        if (done) return;
+        if (!t) return fail("");
+        handle([t.replace(/[.!?¡¿,]+$/g, "")]);
+      })
+      .catch((e) => {
+        mic.classList.remove("on");
+        if (e && (e.name === "NotAllowedError" || e.name === "NotFoundError" || e.name === "SecurityError")) {
+          A.S.speakDenied = CLOCK.now();
+          save();
+          return toType("🎤 Mikrofon není povolený – píšeš. Povol ho v prohlížeči (ikona zámku vedle adresy) a zapni mluvení v ⚙️.");
+        }
+        toType("🎤 Rozpoznávání řeči se nepodařilo načíst – píšeš.");
+      });
+  };
   const listen = () => {
     const API = SR_API();
-    if (!API) return toType();
+    if (!API || useWh) return whisperCan() ? listenWh() : toType();
     try {
       rec = new API();
     } catch (e) {
@@ -113,27 +153,21 @@ function speakBox(host, o, onOk, onType) {
     let got = false;
     rec.onresult = (e) => {
       got = true;
-      const alts = [...(e.results[0] || [])].map((a) => a.transcript);
-      for (const t of alts) {
-        const r = check(t, o.answers, o.strip, false);
-        if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
-          done = true;
-          mic.classList.remove("on");
-          host.classList.add("spkok");
-          msg.innerHTML = `✅ <b>${esc(r.a || o.answers[0])}</b>`;
-          SND.correct();
-          speakCount();
-          return onOk({ ...r, s: "ok", a: r.a || o.answers[0] });
-        }
-      }
-      fail(alts[0]);
+      handle([...(e.results[0] || [])].map((a) => a.transcript));
     };
     rec.onerror = (e) => {
       mic.classList.remove("on");
+      // Safari bez Siri / Chrome bez služby: zkusit Whisper v prohlížeči
+      if (e.error === "service-not-allowed" || e.error === "network" || e.error === "language-not-supported") {
+        if (whisperCan()) {
+          useWh = true;
+          return listenWh();
+        }
+      }
       if (["not-allowed", "service-not-allowed", "audio-capture"].includes(e.error)) {
-        A.S.speakDenied = 1; // bez mikrofonu / bez povolení: mluvicí kroky se mění na psaní
+        A.S.speakDenied = CLOCK.now(); // zkusí se znovu za 24 h nebo po zapnutí v Nastavení
         save();
-        return toType("🎤 Mikrofon není k dispozici – píšeš.");
+        return toType("🎤 Mikrofon není povolený – píšeš. Povol ho v prohlížeči (ikona zámku vedle adresy) a zapni mluvení v ⚙️.");
       }
       if (e.error === "no-speech") fail("");
     };
@@ -156,4 +190,4 @@ function speakBox(host, o, onOk, onType) {
 }
 // nastavení: přepínač „🎤 Mluvicí úkoly“
 const speakLbl = () =>
-  `🎤 Mluvicí úkoly: ${speakOn() ? "zapnuté" : "vypnuté"}${speakOn() && !SR_API() ? " (tenhle prohlížeč mluvení neumí – píšeš)" : ""}`;
+  `🎤 Mluvicí úkoly: ${speakOn() ? "zapnuté" : "vypnuté"}${speakOn() && !sttCan() ? " (tenhle prohlížeč mluvení neumí – píšeš)" : ""}`;

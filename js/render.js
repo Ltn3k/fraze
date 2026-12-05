@@ -122,7 +122,7 @@ function settingsModal() {
   openModal(
     `<h2>${uic("settings", "hico")} Nastavení</h2><p class="small">Učím se</p><div class="lpick big"><button data-sl="en" class="${l === "en" ? "on" : ""}"><span>🇬🇧</span><b>Angličtina</b></button><button data-sl="es" class="${l === "es" ? "on" : ""}"><span>🇪🇸</span><b>Španělština</b></button></div>
 <p class="small">Postup v každém jazyce zůstává uložený. Teď: <b>${N[l]}</b>, přepnout na ${N[o]}.</p>
-<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div><button class="btn ghost wide" id="stSpk" style="margin-top:8px">${speakLbl()}</button>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn wide" data-close>Hotovo</button>`,
+<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div><button class="btn ghost wide" id="stSpk" style="margin-top:8px">${speakLbl()}</button><button class="btn ghost wide" id="stMic">🎙️ Vyzkoušet mikrofon</button>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn wide" data-close>Hotovo</button>`,
     (b) => {
       b.querySelectorAll("[data-sl]").forEach(
         (x) =>
@@ -142,6 +142,22 @@ function settingsModal() {
         A.S.speakDenied = 0; // znovu zkusit mikrofon
         save();
         e.target.textContent = speakLbl();
+      };
+      b.querySelector("#stMic").onclick = () => {
+        A.S.speakDenied = 0;
+        A.S.speakMute = 0;
+        save();
+        const w = A.S.lang === "es" ? "hola" : "hello";
+        openModal(
+          `<h2>🎙️ Zkouška mikrofonu</h2><p class="pokyn">Klepni na 🎤 a řekni <b>${w}</b>.</p><div class="ccard" id="micT"></div>`,
+          (m) =>
+            speakBox(
+              m.querySelector("#micT"),
+              { answers: [w], strip: true, cs: w },
+              () => setTimeout(() => (A.toast("✅ Mikrofon funguje!"), closeModal()), 900),
+              () => A.toast("🎤 Mluvení teď nejde – v prohlížeči povol mikrofon (ikona zámku vedle adresy)."),
+            ),
+        );
       };
       b.querySelector("#stDev").onclick = () => {
         closeModal();
