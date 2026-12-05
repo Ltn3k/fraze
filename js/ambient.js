@@ -108,13 +108,20 @@ function liveInit() {
     const L_ = LIVE[el.dataset.live];
     if (!L_ || el.dataset.on) return;
     el.dataset.on = 1;
-    const h = (+getComputedStyle(el).getPropertyValue("--hu") || 72) * px * 0.9,
-      fw = (h * L_.fw) / 192,
-      i = el.querySelector("i");
-    el.style.setProperty("--w", fw + "px");
-    el.style.setProperty("--h", h + "px");
+    const i = el.querySelector("i");
+    let fw = 0,
+      cur = L_.idle;
+    // 5. 12.: velikost se přepočítá i při změně velikosti okna (liveFit)
+    el._fit = (px) => {
+      const h = (+getComputedStyle(el).getPropertyValue("--hu") || 72) * px * 0.9;
+      fw = (h * L_.fw) / 192;
+      el.style.setProperty("--w", fw + "px");
+      el.style.setProperty("--h", h + "px");
+      i.style.backgroundPosition = `${-cur * fw}px 0`;
+    };
+    el._fit(px);
     i.style.backgroundImage = `url(img/map/${L_.src || "anim"}-${el.dataset.live}.webp?v=${MAPV})`;
-    const frame = (f) => (i.style.backgroundPosition = `${-f * fw}px 0`);
+    const frame = (f) => ((cur = f), (i.style.backgroundPosition = `${-f * fw}px 0`));
     frame(L_.idle);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let x = 0,
@@ -145,3 +152,25 @@ function liveInit() {
     later(800 + Math.random() * 2000, step);
   });
 }
+
+// 5. 12. (Jakub): postava a mazlíček se při zmenšení/zvětšení okna přizpůsobí mapě
+let liveRaf = 0;
+addEventListener("resize", () => {
+  cancelAnimationFrame(liveRaf);
+  liveRaf = requestAnimationFrame(() => {
+    const w = document.querySelector("#cityBody .mapwrap");
+    if (!w) return;
+    const px = (w.clientWidth / VB.w) * MS;
+    w.querySelectorAll(".mlive").forEach((el) => {
+      if (el.dataset.live === "dog" || el.dataset.live === "cat") el.style.setProperty("--hu", innerWidth >= 860 ? 46 : 66);
+      el._fit && el._fit(px);
+    });
+  });
+});
+// 5. 12.: měřítko ovládání na počítači podle šířky mapy (Full HD = 1, menší okno až 0.8)
+function uiScale() {
+  const mw = Math.min(innerWidth - 32, ((innerHeight - 28) * 1344) / 760);
+  document.documentElement.style.setProperty("--ui", innerWidth >= 860 ? Math.max(0.8, Math.min(1, mw / 1625)).toFixed(3) : 1);
+}
+uiScale();
+addEventListener("resize", uiScale);

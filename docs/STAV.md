@@ -243,3 +243,4 @@ OK
 - 5. 12. 12:40 (brainstorm): karty slov v jednotném čísle ukazují **jednu věc**: egg (bylo hnízdo se 3 vejci), banana (trs), carrot (2), potato (3), strawberry (3), beans (víc lusků → jeden lusk, slovo bean), coins (hromádka → jedna mince, slovo coin). grapes zůstává jeden hrozen (česky „hrozen“ = jednotné číslo), corn je jeden klas. Víc kusů ukazuje hra opakováním obrázku.
 
 - 5. 12. (brainstorm): Počítač (≥860 px) – mapa se vejde celá (contain, bez ořezu vpravo na 2K), stránka na mapě neroluje, mazlíček o 30 % menší, mince větší, odznak 🎮 blíž k budově, značka „!“ u mazlíčka posunutá.
+- 5. 12. (brainstorm): Počítač – postava a mazlíček se přepočítají při změně velikosti okna (dřív zůstaly v původní velikosti); ovládání (horní/dolní lišta, mince, ikony na mapě) se s menším oknem mírně zmenší (--ui 0.8–1, Full HD a větší = 1).

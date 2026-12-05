@@ -1293,3 +1293,8 @@ body.kbd .ktask{display:flex}
 }
 
 @media(min-width:860px){html:has(#city[data-v=map]){overflow:hidden}}
+/* 5. 12. (Jakub): na počítači se ovládání a značky na mapě mírně zmenší s menším oknem (--ui 0.8–1, nastavuje ambient.js) */
+@media(min-width:860px){
+ #city[data-v=map] #cityBody .hud{zoom:var(--ui,1)}
+ #city[data-v=map] #cityBody .mico{scale:var(--ui,1)}
+}
