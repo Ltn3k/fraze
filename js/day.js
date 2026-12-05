@@ -1,5 +1,5 @@
 // Z-132 denní porce a háček „přes noc“.
-// Den = kalendářní den zařízení (CLOCK.today). Po DAY_NEW nových levelech (hlavní budova i budovy) jsou další nové
+// Den = herní den zařízení (CLOCK.today, začíná ve 4:00 místního času). Po DAY_NEW nových levelech (hlavní budova i budovy) jsou další nové
 // levely do zítřka zamčené; opakování, minihry a staré levely jdou dál. Den 1 (před mazlíčkem) je bez limitu
 // a končí pojmenováním mazlíčka. Velké věci (stavba budovy, zvíře do zoo, pole) jsou hotové až další den.
 const DAY_NEW = 2;
