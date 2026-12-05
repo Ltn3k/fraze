@@ -1169,4 +1169,23 @@ body.kbd .amsg.ok{display:none}
 .gap .hshow{display:inline;line-height:inherit}
 /* 5. 12. (5): jen žárovka v políčku – spodní tlačítka „💡 Podrž“ skrytá všude */
 #wHint,#dHint,#ahb{display:none!important}
+/* 5. 12. (6) okno psaní s klávesnicí: menší hlavička a nadpis, aby se vešlo i s lištou klávesnice */
+#cmodal h2{font-size:20px}
+body.kbd #cmodal .sheet{padding-top:8px}
+body.kbd #cmodal h2{font-size:16px;margin:2px 0 4px}
+body.kbd #cmodal .backb,body.kbd #cmodal .ib.backb{width:36px;height:36px;min-height:36px}
+body.kbd #cmodal .backb .uic{width:30px;height:30px}
+body.kbd #cmodal .pokyn{margin:0 0 4px;font-size:13px}
+body.kbd #cmodal .pokyn small,body.kbd #cmodal .pokyn .bi small{display:none}
+body.kbd .qtext{padding-top:6px;padding-bottom:6px;font-size:22px}
+.ainw>.hbi{width:34px;height:34px;font-size:16px}
 
+body.kbd #cmodal .mback{float:left;margin:0 8px 0 0}
+body.kbd #cmodal .mback+*{margin-top:0}
+body.kbd #cmodal .mback{float:none;position:absolute;top:8px;right:12px;margin:0;z-index:3}
+body.kbd #cmodal .sheet{position:relative}
+body.kbd #cmodal h2{padding-right:48px;margin-top:0}
+body.kbd #cmodal .ainw{margin:6px 0 4px}
+body.kbd #cmodal .row3{margin-top:4px}
+body.kbd #cmodal .row3 .btn{min-height:42px}
+body.kbd #cmodal .qtext{margin:4px 0}

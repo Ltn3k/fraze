@@ -75,8 +75,14 @@ function swapPrompt(scope, txt) {
 function holdBulb(btns, scope, word, onLevel) {
   const st = { lv: 0, on: false };
   const w = String(word);
-  const show = (e) => {
+  // zpoždění podržení (5. 12.): nápověda až po 450 ms držení, krátké klepnutí ani dvojklik nic nespustí
+  let tm = 0;
+  const down = (e) => {
     e.preventDefault();
+    clearTimeout(tm);
+    tm = setTimeout(() => show(e), 450);
+  };
+  const show = (e) => {
     if (st.on) return;
     st.on = true;
     st.lv = Math.min(st.lv + 1, 2);
@@ -88,12 +94,13 @@ function holdBulb(btns, scope, word, onLevel) {
       } catch (x) {}
   };
   const hide = () => {
+    clearTimeout(tm);
     if (!st.on) return;
     st.on = false;
     swapPrompt(scope, null);
   };
   btns.filter(Boolean).forEach((b) => {
-    b.addEventListener("pointerdown", show);
+    b.addEventListener("pointerdown", down);
     ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((t) => b.addEventListener(t, hide));
     b.addEventListener("contextmenu", (e) => e.preventDefault());
     b.onclick = (e) => e.preventDefault();
@@ -329,7 +336,7 @@ function kbKeep() {
     fr = f.getBoundingClientRect(),
     want = row ? Math.max(fr.bottom, row.getBoundingClientRect().bottom) : fr.bottom,
     sc = f.closest(".sheet") || null;
-  let d = want - (vh - 8);
+  let d = want - (vh - 56); // rezerva pro lištu klávesnice (návrhy slov) a okraj
   if (d <= 0) return;
   d = Math.min(d, fr.top - 8); // políčko nesmí odjet nahoru mimo obrazovku
   if (d <= 0) return;
