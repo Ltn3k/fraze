@@ -93,11 +93,12 @@ function ambSpawn() {
 }
 
 // ── Z-145 postava a mazlíček „žijí“ na místě: náhodné krátké činnosti s pauzami, nikdy dál než ~30 px ──
+// 5. 12.: klidové animace (img/map/idle-*.webp, 9 snímků 192 px): 0 klid, ostatní jemné činnosti
 const LIVE = {
-  boy: { fw: 117, idle: 0, acts: [6, 7, 8] },
-  girl: { fw: 150, idle: 0, acts: [6, 7, 8] },
-  dog: { fw: 200, idle: 6, acts: [7, 7, 8] },
-  cat: { fw: 210, idle: 6, acts: [7, 8, 7] },
+  boy: { fw: 109, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
+  girl: { fw: 128, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
+  dog: { fw: 183, src: "idle", idle: 0, seqs: [[1, 2, 1, 2, 0], [3, 0, 4, 0], [5, 0], [6, 7, 6, 7, 0], [8, 0]] },
+  cat: { fw: 162, src: "idle", idle: 0, seqs: [[1, 2, 1, 0], [3, 0, 4, 0], [5, 0], [6, 7, 6, 7, 0], [8, 0]] },
 };
 function liveInit() {
   const w = document.querySelector("#cityBody .mapwrap");
@@ -112,7 +113,7 @@ function liveInit() {
       i = el.querySelector("i");
     el.style.setProperty("--w", fw + "px");
     el.style.setProperty("--h", h + "px");
-    i.style.backgroundImage = `url(img/map/anim-${el.dataset.live}.webp?v=${MAPV})`;
+    i.style.backgroundImage = `url(img/map/${L_.src || "anim"}-${el.dataset.live}.webp?v=${MAPV})`;
     const frame = (f) => (i.style.backgroundPosition = `${-f * fw}px 0`);
     frame(L_.idle);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -123,21 +124,21 @@ function liveInit() {
       (T = setTimeout(() => (alive() ? fn() : el.isConnected && later(2000, fn)), ms));
     const step = () => {
       const r = Math.random();
-      if (r < 0.45) {
+      if (r < 0.7) {
         // činnost (zamávání, vrtění ocasem, protažení…)
         let k = 0;
-        const seq = L_.acts.concat(Math.random() < 0.5 ? L_.acts : []);
+        const seq = L_.seqs ? L_.seqs[Math.floor(Math.random() * L_.seqs.length)] : L_.acts;
         const play = () => {
           if (k >= seq.length) {
             frame(L_.idle);
             return later(1800 + Math.random() * 3000, step);
           }
           frame(seq[k++]);
-          later(650, play);
+          later(420, play);
         };
         return play();
       }
-      if (r < 0.75) {
+      if (r < 0.85) {
         // 5. 12. (Jakub): žádná chůze se snímky – jen jemný krok stranou (max. 10 px), plynule, v klidové póze
         const to = Math.max(-10, Math.min(10, x + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5)));
         el.classList.toggle("left", to < x);
