@@ -1189,3 +1189,6 @@ body.kbd #cmodal .ainw{margin:6px 0 4px}
 body.kbd #cmodal .row3{margin-top:4px}
 body.kbd #cmodal .row3 .btn{min-height:42px}
 body.kbd #cmodal .qtext{margin:4px 0}
+/* Zpět vždy vlevo (jednotné, Z-109): s klávesnicí na stejném řádku jako nadpis */
+body.kbd #cmodal .mback{right:auto;left:12px}
+body.kbd #cmodal h2{padding-right:0;padding-left:46px;min-height:36px;display:flex;align-items:center}
