@@ -1255,3 +1255,24 @@ body.kbd .tq .tqcz .cpic.sm{width:90px;height:90px}
 .mlive.step i{animation:none}
 .mlive.left i{transform:none}
 
+.have{margin:4px 0 10px;font-weight:700;color:light-dark(#1F4D3A,#d8efe2)}
+.tbtns{display:grid;gap:10px;margin-top:12px}
+/* Z-149 Poskládej */
+.spsl .slot.wide{width:auto;min-width:64px;padding:0 6px}
+.spsl.ph{gap:12px}
+.tiles .tile.wide{width:auto;min-width:64px;padding:0 12px;font-size:20px}
+.tile.glow{box-shadow:0 0 0 4px rgba(47,158,106,.45),0 0 14px rgba(47,158,106,.6);animation:tglow 1.2s ease-in-out infinite}
+@keyframes tglow{50%{box-shadow:0 0 0 7px rgba(47,158,106,.25),0 0 18px rgba(47,158,106,.5)}}
+@media(prefers-reduced-motion:reduce){.tile.glow{animation:none}}
+/* Z-146 jednotné velikosti obrázků slov (proměnné v theme.css) */
+.dqpic,.gspp .gimg,.gspp .cswatch.gimg,.ktask .kpic,.tq .tqcz .cpic.sm{width:var(--pic-q);height:var(--pic-q)}
+.tq .tqcz .cpic.sm .cemo,.tq .tqcz .cpic.sm>span{line-height:var(--pic-q)}
+.dqpic>span,.dqpic .cemo,.gspp span.gimg,.ktask span.kpic{font-size:calc(var(--pic-q) * .55)}
+.ktask{display:grid;justify-items:center;gap:8px}.ktask .kpic{border-radius:18px;overflow:hidden}
+.dopts.a .dopt{aspect-ratio:auto;display:grid;place-items:center;min-height:calc(var(--pic-opt) + 12px)}
+.dopts.a .dopic:not(.dtxt){width:var(--pic-opt);height:var(--pic-opt)}.dopts.a .dopic>span,.dopts.a .dopic .cemo{font-size:calc(var(--pic-opt) * .62)}
+.cpic.sm{width:var(--pic-in);height:var(--pic-in)}
+body.kbd .dqpic,body.kbd .gspp .gimg,body.kbd .ktask .kpic,body.kbd .tq .tqcz .cpic.sm{width:var(--pic-kbd);height:var(--pic-kbd)}
+body.kbd .tq .tqcz .cpic.sm>span,body.kbd .tq .tqcz .cpic.sm .cemo{line-height:var(--pic-kbd);font-size:56px}
+body.kbd .dqpic>span,body.kbd .dqpic .cemo,body.kbd .ktask span.kpic{font-size:56px}
+body.kbd .ktask{display:flex}

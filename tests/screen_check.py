@@ -198,6 +198,43 @@ async def main():
         mo = await pg.evaluate("()=>!document.querySelector('#cmodal').hidden && document.querySelector('#cmodal').textContent")
         ok(not mo, f"[pixel5] po zadání jména žádné okno kapitoly{' – ' + mo[:40] if mo else ''}")
         await ctx.close()
+        # Z-148 v levelu, testu a opakování žádné mince
+        ctx, pg = await page(b, "pixel5", st(ch=1, lv=5, onb=3))
+        for nm, js in (("level domu", "()=>CityDebug.go('house')"), ("test kapitoly", "()=>startTest(true)"), ("lekce", "()=>{view='map';render();startLesson(true)}")):
+            await pg.evaluate(js)
+            await pg.wait_for_timeout(600)
+            n = await pg.evaluate("()=>document.querySelectorAll('#cityBody .coin, #hudcoin').length")
+            ok(n == 0, f"[pixel5] {nm}: žádný čip mincí ({n})")
+        # Z-146 obrázek v zadání aspoň 120 px (test kapitoly, Poznej, Poskládej)
+        sz = []
+        for _ in range(6):
+            await pg.evaluate("()=>startTest(true)")
+            await pg.wait_for_timeout(400)
+            s = await pg.evaluate("()=>{const e=document.querySelector('#cityBody .tqcz .cpic.sm, #cityBody .dqpic');return e?Math.round(e.getBoundingClientRect().width):0}")
+            if s:
+                sz.append(s)
+        await pg.evaluate("""()=>{view='map';render();const it=stItems(STARTER[0]).slice(0,4);
+          const el=document.getElementById('cityBody');drillRecog(el,'',it,[],()=>{}, {modes:['b']})}""")
+        await pg.wait_for_timeout(400)
+        s = await pg.evaluate("()=>{const e=document.querySelector('#cityBody .dqpic');return e?Math.round(e.getBoundingClientRect().width):0}")
+        if s:
+            sz.append(s)
+        ok(sz and min(sz) >= 120, f"[pixel5] obrázek v zadání ≥ 120 px: {sz}")
+        # Z-149 Poskládej: dlaždice, bez klávesnice, po 2 chybách svítí správná, dokončení → done
+        r = await pg.evaluate("""async()=>{view='map';render();const el=document.getElementById('cityBody');let fin=0;
+          const it=[{cs:'pes',w:['dog'],pic:null},{cs:'hroch',w:['hippopotamus']}];
+          drillSpell(el,'',it,()=>fin=1);const inp=el.querySelectorAll('input,textarea').length;
+          const parts=spellParts('dog'),T=[...el.querySelectorAll('.tile')];
+          const wrong=T.find(b=>b.textContent!==parts[0]);wrong.click();wrong.click();
+          const glow=el.querySelector('.tile.glow')?.textContent;
+          for(const p of parts){[...el.querySelectorAll('.tile:not(.used)')].find(b=>b.textContent===p).click()}
+          await new Promise(r=>setTimeout(r,1100));
+          const syl=[...el.querySelectorAll('.tile')].map(b=>b.textContent);
+          for(const p of spellParts('hippopotamus')){[...el.querySelectorAll('.tile:not(.used)')].find(b=>b.textContent===p).click()}
+          await new Promise(r=>setTimeout(r,1100));
+          return {inp,glow,first:parts[0],syl:syl.length,fin}}""")
+        ok(r["inp"] == 0 and r["glow"] == r["first"] and r["syl"] == 5 and r["fin"] == 1, f"[pixel5] Poskládej: bez klávesnice, po 2 chybách svítí „{r['glow']}“, dlouhé slovo {r['syl']} slabik, dokončeno {r['fin']}")
+        await ctx.close()
         # Z-139 přepínač levelů v každé budově nejvýš 64 px (Pixel 5, en i es)
         for lang in ("en", "es"):
             ctx, pg = await page(b, "pixel5", st(lang, ch=10, lv=60, coins=3000))

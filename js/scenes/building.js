@@ -44,7 +44,9 @@ function tChips(k) {
     })
     .join("")}</div>`;
 }
+// Z-148 mince jen tam, kde se nakupuje (obchod, stavba, nákup zvířete): čip a „Máš: 🪙 N“
 const coinPill = () => `<span class="coin">🪙 ${C().coins}</span>`;
+const haveCoins = () => `<p class="have">Máš: 🪙 <b>${Math.floor(C().coins)}</b></p>`;
 const VIEW_GB = {
   zoo: "zoo",
   farm: "farm",

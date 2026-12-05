@@ -81,9 +81,7 @@ function harvestField(i) {
       save();
       closeModal();
       render();
-      A.toast(
-        `🧺 +${inf.y} porcí${inf.spoiled ? " (polovina se zkazila)" : ""} · ${msg}`,
-      );
+      A.toast(`🧺 +${inf.y} porcí${inf.spoiled ? " (polovina se zkazila)" : ""} · ${msg}`);
     });
   if (!f.seen[cr.id])
     return openModal(

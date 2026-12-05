@@ -447,7 +447,13 @@ function starterGroup(g) {
       top.replace("jen poznávání, nic nepíšeš", "Poslouchej a ukaž"),
       items,
       [],
-      pexStep,
+      () =>
+        drillSpell(
+          root(),
+          top.replace("jen poznávání, nic nepíšeš", "Poskládej"),
+          spellSel(items, 1),
+          pexStep,
+        ), // Z-149
       { soft: true, modes: ["a", "c"] },
     ),
   );

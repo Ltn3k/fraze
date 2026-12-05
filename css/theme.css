@@ -22,5 +22,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sa
 /* ── 3D dlaždice: stíny a odlesky ── */
 :root{--sh:light-dark(rgba(40,50,80,.10),rgba(0,0,0,.45));--rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07));--edge:light-dark(rgba(30,40,70,.13),rgba(0,0,0,.55))}
 /* ── Z-74 jednotný design: tokeny, písmo, tipy ── */
-:root{--g1:#1F4D3A;--g2:#2E6B4F;--gold1:#C9A227;--gold2:#F2D675;--cream:#FFF8EC;--orange:#F59E0B;--qink:#1F2937;
+:root{--pic-q:clamp(160px,44vw,180px);--pic-opt:clamp(80px,24vw,100px);--pic-in:34px;--pic-kbd:90px; /* Z-146 tři velikosti obrázků slov: zadání · možnost · v textu */
+ --g1:#1F4D3A;--g2:#2E6B4F;--gold1:#C9A227;--gold2:#F2D675;--cream:#FFF8EC;--orange:#F59E0B;--qink:#1F2937;
  --mute:light-dark(#4b5563,#c9ccd2);--fh:"Baloo 2","Fredoka","Nunito",sans-serif}

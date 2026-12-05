@@ -37,13 +37,24 @@ function testInfo() {
           .querySelectorAll("[data-go]")
           .forEach((x) => x.addEventListener("click", () => closeModal())),
     );
+  const R = C().tret,
+    cont = R && R.ch === ch && R.left && R.left.length;
+  // Z-150 úvod testu: co test je, bez nápovědy, a možnost nejdřív průřezu s nápovědou
   openModal(
-    `<h2>${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Test kapitoly ${ch}` })}</h2><p>${esc(CHS[ch - 1].t.cs)}: ${((R) => (R && R.ch === ch && R.left.length ? `máš už ${R.ok} z ${R.N} správně, zbývají jen ${R.left.length} – ty, ve kterých se to minule spletlo.` : `${testCount(ch)} otázek, nejdřív výběr, pak psaní. Na postup potřebuješ ${Math.round(g.pass * 100)} %.`))(C().tret)}</p><p class="pokyn">V testu není nápověda a každá odpověď se píše jen jednou, rovnou přesně${L() === "es" ? " (i s diakritikou)" : ""}. Když to nevyjde, ukážu ti chyby a můžeš to zkusit znovu.</p><button class="btn wide" id="tgo">${bi(C().tret && C().tret.ch === ch ? { en: "Continue", es: "Continuar", cs: "Pokračovat" } : { en: "Start the test", es: "Empezar", cs: "Začít test" })}</button>`,
-    (b) =>
-      (b.querySelector("#tgo").onclick = () => {
+    `<h2>🎓 ${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Závěrečný test kapitoly ${ch}` })}</h2>
+<p class="pokyn">Ukáže, jestli už umíš všechno z této kapitoly. ${cont ? `Máš už ${R.ok} z ${R.N} správně, zbývají jen ${R.left.length} – ty, ve kterých se to minule spletlo.` : `Čeká tě ${testCount(ch)} otázek: vybereš překlad nebo napíšeš větu. Na postup potřebuješ ${Math.round(g.pass * 100)} %.`}</p>
+<p class="pokyn"><b>Bez nápovědy</b> – teď už to máš umět ${P().g === "f" ? "sama" : "sám"}. Když něco spleteš, nevadí: po testu si zopakuješ jen chyby a zkusíš je znovu. Za úspěšný test se otevře další kapitola a nové budovy.</p>
+<div class="tbtns"><button class="btn wide gold" id="tgo">✍️ ${cont ? "Pokračovat v testu" : "Spustit test"}</button><button class="fgb" id="tprac"><i>🔁</i><b>Nejdřív průřez s nápovědou</b><small>Nejsi si ${P().g === "f" ? "jistá" : "jistý"}? Zopakuj si všechno z kapitol 1–${ch}.</small></button></div>`,
+    (b) => {
+      b.querySelector("#tgo").onclick = () => {
         closeModal();
         startTest();
-      }),
+      };
+      b.querySelector("#tprac").onclick = () => {
+        closeModal();
+        startPrurez(ch);
+      };
+    },
   );
 }
 // Z-82 opakovaný pokus: jen položky s chybou, správné zůstávají splněné (c.tret ukládá rozpracovaný test)
@@ -122,13 +133,46 @@ function startTest(fresh) {
   render();
   toTop();
 }
+// Z-150 průřez s nápovědou: ~15 otázek ze všeho do kapitoly N (výběr i psaní), váha na chyby, nic neovlivní
+function startPrurez(ch) {
+  const db = SR.db(),
+    w = (x) => {
+      const r = db[SR.key(tx(x, L())[0])];
+      return (r && r.wk ? 3 : 0) + (r && SR.isDue(r) ? 1 : 0) + Math.random();
+    };
+  const pool = LV.filter((l) => l.ch <= ch)
+    .flatMap((l) => l.w)
+    .filter(notSame)
+    .sort((a, b) => w(b) - w(a))
+    .slice(0, 15);
+  const words = shuffle(pool.filter((i) => i.t !== "s")),
+    sents = shuffle(pool.filter((i) => i.t === "s"));
+  const qs = words.concat(sents).map((it, k) => ({ it, mode: k < 6 ? "c" : "t" }));
+  qs.forEach((q) => {
+    if (q.mode !== "c") return;
+    const pl = ALL.filter(
+      (x) => x.t === q.it.t && x.lv < C().lv && tx(x, L())[0] !== tx(q.it, L())[0],
+    );
+    q.opts = shuffle(
+      [tx(q.it, L())[0]].concat(
+        noConf([q.it, ...shuffle(pl.slice())])
+          .slice(1, 4)
+          .map((x) => tx(x, L())[0]),
+      ),
+    );
+  });
+  TS = { ch, qs, i: 0, ok: 0, wrong: [], ans: null, prac: 1 };
+  view = "test";
+  render();
+  toTop();
+}
 function renderTest() {
   const q = TS.qs[TS.i],
     Lg = L(),
     it = q.it,
     N = TS.qs.length,
     ans = tx(it, Lg);
-  const head = `<div class="thead">${backBtn('id="tBack"', "Mapa")}<div class="tt"><b>${bi({ en: `Test ${TS.ch}`, es: `Examen ${TS.ch}`, cs: `Test ${TS.ch}` })}</b><small>${esc(CHS[TS.ch - 1].t.cs)}</small></div></div>
+  const head = `<div class="thead">${backBtn('id="tBack"', "Mapa")}<div class="tt"><b>${TS.prac ? "🔁 Průřez s nápovědou" : bi({ en: `Test ${TS.ch}`, es: `Examen ${TS.ch}`, cs: `Test ${TS.ch}` })}</b><small>${esc(CHS[TS.ch - 1].t.cs)}</small></div></div>
  <div class="stepbar"><div class="tprog"><i style="width:${(TS.i / N) * 100}%"></i></div><span>${TS.retry ? `Zbývají <b>${N - TS.i}</b> z ${TS.retry.N}` : `<b>${TS.i + 1}/${N}</b> ✓ ${TS.ok}`}</span></div>`;
   // Z-82 po 2. neúspěchu u stejné položky nejdřív kartička (učení), pak otázka
   if (q.learn && !q.seen) {
@@ -155,10 +199,11 @@ function renderTest() {
   if (q.mode === "c")
     main = `<p class="pokyn">${bi({ en: "Choose the translation.", es: "Elige la traducción.", cs: "Vyber překlad." })}</p><div class="topts">${q.opts.map((o, k) => `<button class="topt${TS.ans ? (o === ans[0] ? " ok" : TS.ans.pick === k ? " no" : "") : ""}" data-o="${k}" ${TS.ans ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   else
-    main = `<p class="pokyn">${bi({ en: "Write it.", es: "Escríbelo.", cs: "Napiš překlad." })} <span class="tag st">${Lg === "es" ? "přesně, s diakritikou" : "přesně"}</span></p><textarea class="tin tta" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" ${TS.ans ? "readonly" : ""}>${TS.ans ? esc(TS.ans.val) : ""}</textarea>${TS.ans ? "" : `<button class="btn wide" id="tok" style="margin-top:8px">${bi({ en: "Check", es: "Comprobar", cs: "Zkontrolovat" })}</button>`}`;
+    main = `<p class="pokyn">${bi({ en: "Write it.", es: "Escríbelo.", cs: "Napiš překlad." })} ${TS.prac ? "" : `<span class="tag st">${Lg === "es" ? "přesně, s diakritikou" : "přesně"}</span>`}</p><textarea class="tin tta" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" ${TS.ans ? "readonly" : ""}>${TS.ans ? esc(TS.ans.val) : ""}</textarea>${TS.ans ? "" : `<button class="btn wide" id="tok" style="margin-top:8px">${bi({ en: "Check", es: "Comprobar", cs: "Zkontrolovat" })}</button>`}`;
   body().innerHTML =
     head +
-    `<div class="ccard tq"><div class="tqcz">${it.t === "w" && it.pic ? `<span class="cpic sm">${pic(it.pic, tx(it, "en")[0], it.t === "w" ? tx(it, "cs") : "")}</span>` : ""}<b>${esc(tx(it, "cs"))}</b></div>${main}${fb}</div>`;
+    `<div class="ccard tq"><div class="tqcz">${it.t === "w" && it.pic ? `<span class="cpic sm">${pic(it.pic, tx(it, "en")[0], it.t === "w" ? tx(it, "cs") : "")}</span>` : ""}<b class="${TS.prac ? "hold" : ""}">${esc(tx(it, "cs"))}</b></div>${TS.prac && !TS.ans ? `<p class="holdl">💡 Podrž českou větu pro nápovědu</p>` : ""}${main}${fb}</div>`;
+  if (TS.prac && !TS.ans) holdPeek(body().querySelector(".tq"), ans[0]); // Z-150 v průřezu nápověda jde
   $("#tBack").onclick = () => {
     view = "map";
     TS = null;
@@ -194,7 +239,10 @@ function renderTest() {
       );
   if (q.mode === "t" && !TS.ans) {
     const inp = body().querySelector(".tta");
-    const strict = (v) => check(v, ans, it.t === "w", true).s === "ok";
+    const strict = (v) => {
+      const s = check(v, ans, it.t === "w", !TS.prac).s;
+      return s === "ok" || (TS.prac && s === "accent"); // průřez je tolerantní jako lekce
+    };
     inp.addEventListener("input", () => {
       inp.value = inp.value.replace(/\s*\n\s*/g, " ");
       if (strict(inp.value)) answer(true, { val: inp.value });
@@ -214,6 +262,22 @@ function renderTest() {
   }
 }
 function testFinish() {
+  if (TS.prac) {
+    // Z-150 průřez nic neovlivní; nabídne rovnou test
+    const ch = TS.ch,
+      ok = TS.ok,
+      N = TS.qs.length;
+    TS = null;
+    view = "map";
+    render();
+    return openModal(
+      `<h2>🔁 Průřez hotový</h2><p class="pokyn">Správně <b>${ok} z ${N}</b>. ${ok >= N * 0.7 ? "Výborně! Teď zkus test." : "Ještě jednou průřez, nebo rovnou test – jak chceš."}</p><div class="tbtns"><button class="btn wide gold" id="tgo">✍️ Spustit test</button><button class="btn ghost wide" id="tprac">🔁 Ještě jednou průřez</button></div>`,
+      (b) => {
+        b.querySelector("#tgo").onclick = () => (closeModal(), startTest());
+        b.querySelector("#tprac").onclick = () => (closeModal(), startPrurez(ch));
+      },
+    );
+  }
   const g = TCFG(TS.ch),
     c = C(),
     N0 = TS.retry ? TS.retry.N : TS.qs.length,

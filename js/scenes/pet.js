@@ -191,7 +191,7 @@ function renderPetV() {
   }
   const i = tCur("pet"),
     T = TOPIC.pet[i];
-  body().innerHTML = `${topHead(p.name, "", `<div class="bchips">${tDone("pet", 0) ? coinPill() : ""}${petHungry() ? `<button class="ib wide" data-act="feed">Nakrmit</button>` : ""}</div>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
+  body().innerHTML = `${topHead(p.name, "", `<div class="bchips">${petHungry() ? `<button class="ib wide" data-act="feed">Nakrmit</button>` : ""}</div>`)}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
   if (lockCard("pet")) return;
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {
@@ -212,10 +212,10 @@ function renderPetV() {
         bi(
           [
             {
-              en: `Now you can buy things for ${p.name}!`,
-              es: `¡Ya puedes comprar cosas para ${p.name}!`,
-              cs: `Teď můžeš kupovat věci pro ${p.name}!`,
-            },
+              en: `Well done! ${p.name} is happy.`,
+              es: `¡Muy bien! ${p.name} está contento.`,
+              cs: `Výborně! ${p.name} má radost.`,
+            }, // Z-147 věci pro mazlíčka jsou v Obchodě
             {
               en: `Now you can choose ${p.name}'s color!`,
               es: `¡Ya puedes elegir el color de ${p.name}!`,
@@ -236,11 +236,12 @@ function renderPetV() {
         `<img src="img/map/${p.kind === "cat" ? "cat" : "dog"}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`,
       ),
   });
-  const items = ["collar", "home"].map(petItem),
-    cards = [];
-  if (tDone("pet", 0))
+  // Z-147 nákup věcí pro mazlíčka je v Obchodě (polička „Pro mazlíčka“); tady se jen ukazují
+  const cards = [];
+  const got = ["collar", "home"].filter((id) => own[id]).map(petItem);
+  if (got.length)
     cards.push(
-      `<div class="ccard slim"><div><b>${bi({ en: `Things for ${p.name}`, es: `Cosas para ${p.name}`, cs: `Věci pro ${p.name}` })}</b><div class="pre strip">${items.map((f) => `<button class="pchip fbtn" ${own[f.id] ? "disabled" : `data-act="pbuy-${f.id}"`}><b>${esc(f[Lg][0])}</b><i>${own[f.id] ? "✓" : f.price + " 🪙"}</i></button>`).join("")}</div></div></div>`,
+      `<div class="ccard slim"><div><b>${bi({ en: `${p.name}'s things`, es: `Cosas de ${p.name}`, cs: `Věci, které ${p.name} má` })}</b><span>${got.map((f) => esc(f.cs)).join(", ")}</span></div></div>`,
     );
   $("#pinfo").innerHTML = cards.join("");
 }

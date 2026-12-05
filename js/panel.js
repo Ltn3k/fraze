@@ -17,7 +17,9 @@ function bIconsHTML() {
       .slice(0, Math.max(0, 2 - ready.length));
   if (!ready.length && !lock.length) return "";
   const img = (pl) =>
-    MAPIMG.has(pl.id) ? `<img src="img/map/${pl.id}.webp?v=${MAPV}" alt="" draggable="false">` : `<span>${PIC[pl.id]}</span>`;
+    MAPIMG.has(pl.id)
+      ? `<img src="img/map/${pl.id}.webp?v=${MAPV}" alt="" draggable="false">`
+      : `<span>${PIC[pl.id]}</span>`;
   const nm = (pl) => (BNAME[pl.id] ? BNAME[pl.id].cs : pl.cs || pl.id);
   return `<div class="hud bb">${ready
     .map(
@@ -49,7 +51,11 @@ function placeBuilding(id, k) {
   party(
     bi({ en: "BUILDING STARTED", es: "OBRA EMPEZADA", cs: "STAVBA ZAČALA" }),
     PIC[id],
-    bi({ en: "Ready tomorrow morning!", es: "¡Lista mañana por la mañana!", cs: "Přes noc se postaví – hotovo zítra ráno!" }),
+    bi({
+      en: "Ready tomorrow morning!",
+      es: "¡Lista mañana por la mañana!",
+      cs: "Přes noc se postaví – hotovo zítra ráno!",
+    }),
     A.CRIT[1],
     2600,
   );
@@ -157,7 +163,7 @@ function build() {
     );
   askWord({
     title: `${ui("build")}: ${COST.shop} 🪙`,
-    top: `<div class="petpick"><svg viewBox="${VB_S}">${DEFS}${SHOP(shopLbl())}</svg></div><p class="pokyn">Řekni stavitelům, co mají postavit.</p>`,
+    top: `<div class="petpick"><svg viewBox="${VB_S}">${DEFS}${SHOP(shopLbl())}</svg></div><p class="pokyn">Řekni stavitelům, co mají postavit.</p>${haveCoins()}`, // Z-148
     cs: "obchod",
     answers: BYID.shop[L()],
     okHtml: ui("build"),

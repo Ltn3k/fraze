@@ -39,7 +39,7 @@ function renderHouse() {
     i = tCur("living"),
     T = TOPIC.living[i];
   const RM = T.room || T.hdr || ROOMS[0];
-  body().innerHTML = `${topHead(RM[Lg], RM.cs, tDone("living", 0) ? coinPill() : "")}${lvNav("living")}<div id="game"></div><div class="cards" id="hinfo"></div>`;
+  body().innerHTML = `${topHead(RM[Lg], RM.cs)}${lvNav("living")}<div id="game"></div><div class="cards" id="hinfo"></div>`;
   if (lockCard("living")) return;
   topicGame($("#game"), {
     key: tKey("living", i),

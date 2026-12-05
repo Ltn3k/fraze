@@ -40,7 +40,15 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     .join("");
   // Z-124 b: štítky blízko pod sebou (čísla 1–10) = jednořádkové, ať se nepřekrývají
   const ly = targets.map((t) => t.ly).sort((a, b) => a - b),
-    dense = ly.length > 4 && Math.min(...ly.slice(1).map((v, i) => v - ly[i]).filter((d) => d > 0)) < h * 0.11;
+    dense =
+      ly.length > 4 &&
+      Math.min(
+        ...ly
+          .slice(1)
+          .map((v, i) => v - ly[i])
+          .filter((d) => d > 0),
+      ) <
+        h * 0.11;
   const scene = (ghost, frame, noLines) =>
     `<div class="scene${dense ? " dense" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
       .map((t, i) => {
@@ -287,7 +295,11 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     if (n)
       n.onclick = () => {
         const it = dItems();
-        drillCards(el, bar(), it, () => drillRecog(el, bar(), it, dOlder(), () => go(2)));
+        drillCards(el, bar(), it, () =>
+          drillRecog(el, bar(), it, dOlder(), () =>
+            drillSpell(el, bar(), spellSel(it, C().ch || 1), () => go(2)),
+          ),
+        ); // Z-149 kartičky → Poznej → Poskládej → (dál) Napiš
       };
     const p = el.querySelector("#gP");
     if (p)
@@ -408,12 +420,17 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     // klepnutí na 💡 nesmí vzít fokus políčku (klávesnice zůstane otevřená, obrazovka neposkočí)
     const whb = wb.querySelector("#wHint");
     whb.innerHTML = "💡 Podrž";
-    holdBulb([whb, wb.querySelector(".hbi")], wb.querySelector(".gap span") ? wb : el, String(answers[0]), (lv) => {
-      hinted = true;
-      wb.classList.add("hinted");
-      hl = lv;
-      whb.innerHTML = "💡 Podrž";
-    });
+    holdBulb(
+      [whb, wb.querySelector(".hbi")],
+      wb.querySelector(".gap span") ? wb : el,
+      String(answers[0]),
+      (lv) => {
+        hinted = true;
+        wb.classList.add("hinted");
+        hl = lv;
+        whb.innerHTML = "💡 Podrž";
+      },
+    );
     setTimeout(() => hintTip(wb.querySelector(".hbi")), 400);
     const inp = el.querySelector(".wbox .ain"),
       msg = el.querySelector(".wbox .amsg");

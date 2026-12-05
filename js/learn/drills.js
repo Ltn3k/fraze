@@ -408,3 +408,81 @@ function needLearn() {
   c.learned = c.learned || {};
   return !c.learned[k];
 }
+
+// ── Z-149 Poskládej: dlaždice v náhodném pořadí, klepat ve správném pořadí; most mezi Poznej a Napiš ──
+const VOW = "aeiouyáéíóúüàèìòù";
+function spellParts(w) {
+  w = String(w).trim();
+  if (/\s/.test(w)) return w.split(/\s+/); // fráze: po slovech
+  if (w.length <= SPELL_MAXCH) return [...w];
+  const re = new RegExp(`[^${VOW}]*[${VOW}]+(?:[^${VOW}](?![${VOW}]))*`, "gi"),
+    syl = w.match(re) || [];
+  if (syl.join("") === w && syl.length > 1) return syl;
+  return w.match(/.{1,3}/g); // nouzově po trojicích
+}
+// kolik nových slov skládat (content/spell.js)
+function spellSel(items, ch) {
+  const r = SPELL.find((x) => (ch || 1) <= x.to) || SPELL[SPELL.length - 1];
+  if (r.part >= 1) return items.slice();
+  return items.filter((_, i) => i % Math.round(1 / r.part) === 0);
+}
+function drillSpell(root, top, items, done) {
+  const Lg = L();
+  if (!items.length) return done();
+  let k = 0;
+  const one = () => {
+    const it = items[k];
+    if (!it) return done();
+    const word = it.w[0],
+      parts = spellParts(word),
+      phrase = /\s/.test(word),
+      tiles = shuffle(parts.map((p, i) => ({ p, i })));
+    let pos = 0,
+      err = 0;
+    root.innerHTML =
+      top +
+      `<p class="pokyn dhint">Poskládej ${phrase ? "větu" : "slovo"} ${Lg === "es" ? "španělsky" : "anglicky"}. <b>${k + 1}/${items.length}</b></p><div class="dq">${it.pic ? dPic(it, "dqpic") : ""}<b class="qtext">${esc(it.cs)}${csTag(it.cs)}</b></div>
+<div class="slots spsl${phrase ? " ph" : ""}">${parts.map((p, i) => `<span class="slot${p.length > 1 ? " wide" : ""}" data-s="${i}"></span>`).join("")}</div>
+<div class="tiles">${tiles.map((t, i) => `<button class="tile${t.p.length > 1 ? " wide" : ""}" data-t="${i}" type="button">${esc(t.p)}</button>`).join("")}</div>`;
+    const glow = () => {
+      root.querySelectorAll(".tile.glow").forEach((b) => b.classList.remove("glow"));
+      const b = [...root.querySelectorAll(".tile:not(.used)")].find(
+        (b) => tiles[+b.dataset.t].p === parts[pos],
+      );
+      if (b) b.classList.add("glow");
+    };
+    root.querySelectorAll("[data-t]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const t = tiles[+b.dataset.t];
+          if (t.p === parts[pos]) {
+            root.querySelector(`[data-s="${pos}"]`).textContent = t.p;
+            b.disabled = true;
+            b.classList.add("used");
+            b.classList.remove("glow");
+            SND.play("tap", 0.25);
+            pos++;
+            if (err >= 2) glow();
+            if (pos === parts.length) {
+              const sl = root.querySelector(".slots");
+              sl.classList.add("ok");
+              sparkle(sl);
+              SND.correct();
+              A.say(it.say || word);
+              setTimeout(() => {
+                k++;
+                one();
+              }, 900);
+            }
+          } else {
+            err++;
+            b.classList.remove("no");
+            void b.offsetWidth;
+            b.classList.add("no");
+            if (err >= 2) glow(); // po 2 chybách se správná dlaždice jemně rozsvítí
+          }
+        }),
+    );
+  };
+  one();
+}

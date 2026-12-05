@@ -50,7 +50,7 @@ function enclTap(i) {
     return A.toast(`🔒 Výběh ${ENCL[i].cs} se otevře s ${ECO.ZOO.ENCL_NEED[i]}. levelem zoo.`);
   const an = ZA.filter((a) => a.encl === i);
   openModal(
-    `<h2>${cpic(an[0].en1, an[0].e, "hico")} ${esc(ENCL[i][Lg] || ENCL[i].en)} <small>${esc(ENCL[i].cs)}</small></h2>${an
+    `<h2>${cpic(an[0].en1, an[0].e, "hico")} ${esc(ENCL[i][Lg] || ENCL[i].en)} <small>${esc(ENCL[i].cs)}</small></h2>${haveCoins()}${an
       .map((a) => {
         const o = zoo2().own[a.id],
           S = ECO.ZOO.SIZE[a.sz],
