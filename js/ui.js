@@ -31,6 +31,27 @@ new MutationObserver(() => {
 // 💡 nápověda při psaní (5. 12., Jakub): 1. klepnutí = první 2 písmena, 2. klepnutí = celé slovo.
 // Žárovka je přímo v políčku vpravo, takže je vidět i s otevřenou klávesnicí.
 const hintN = (a) => (String(a).length <= 2 ? 1 : 2);
+// nápověda se ukáže v zadání (místo „?“ v mezeře věty, jinak pod českým slovem v rámečku), ne v políčku (5. 12.)
+function showHintIn(scope, txt) {
+  if (!scope) return;
+  const g = scope.querySelector(".gap span");
+  if (g) {
+    if (g.dataset.q === undefined) g.dataset.q = g.textContent;
+    g.textContent = txt || g.dataset.q;
+    g.classList.toggle("gaph", !!txt);
+    return;
+  }
+  const box = scope.querySelector(".qtext,.dqcs,.ask,.ktask");
+  if (!box) return;
+  let h = box.querySelector(".qhint");
+  if (!txt) return h && h.remove();
+  if (!h) {
+    h = document.createElement("span");
+    h.className = "qhint";
+    box.appendChild(h);
+  }
+  h.textContent = txt;
+}
 function hintTip(el) {
   if (el && typeof tipOnce === "function")
     tipOnce("hintbulb", el, "💡 Nevíš? Klepni na žárovku: <b>1×</b> = první 2 písmena, <b>2×</b> = celé slovo.");
@@ -52,11 +73,7 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
         hp = b.querySelector(".hintv"),
         hw = b.querySelector(".ainw"),
         a0 = answers[0];
-      const showW = (txt) => {
-        hp.hidden = !txt;
-        hw.classList.toggle("hon", !!txt);
-        if (txt) hp.innerHTML = `<b>${esc(txt)}</b>`;
-      };
+      const showW = (txt) => showHintIn(b, txt);
       const step = () => {
         if (hl >= 2) return;
         hl++;
@@ -64,13 +81,13 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
           showW(a0.slice(0, hintN(a0)) + "…");
           hb.innerHTML = "💡 Celé slovo";
           msg.className = "amsg ok";
-          msg.textContent = "Začátek slova je v políčku. Další 💡 = celé slovo.";
+          msg.textContent = "Začátek slova je nahoře. Další 💡 = celé slovo.";
         } else {
           showW(a0);
           hb.hidden = true;
           b.querySelector(".hbi").disabled = true;
           msg.className = "amsg ok";
-          msg.textContent = "Opiš slovo z políčka.";
+          msg.textContent = "Opiš slovo.";
           try {
             A.say(a0);
           } catch (e) {}
@@ -109,7 +126,7 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
             again = false;
             showW(a0);
             msg.textContent = "Podívej se ještě jednou a opiš.";
-          } else msg.innerHTML = tries >= 2 && hl < 2 ? "Zkus 💡 nápovědu v políčku." : "Zkus to znovu.";
+          } else msg.innerHTML = tries >= 2 && hl < 2 ? "Zkus 💡 nápovědu." : "Zkus to znovu.";
         }
       };
       b.querySelector("#aok").onclick = go;

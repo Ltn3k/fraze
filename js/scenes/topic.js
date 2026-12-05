@@ -416,10 +416,9 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
       const a = String(answers[0]),
         n = hintN(a),
         hv = wb.querySelector(".hintv");
-      hv.hidden = false;
-      // 5. 12.: nápověda přímo v políčku vpravo (nic neposkočí), tlačítko pak nabídne celé slovo
-      hv.innerHTML = `<b>${esc(hl >= 2 ? a : a.slice(0, n) + "…")}</b>`;
-      wb.querySelector(".ainw").classList.add("hon");
+      // 5. 12.: nápověda v zadání (místo „?“ v mezeře, jinak pod českým textem), políčko zůstává volné
+      void hv;
+      showHintIn(wb.querySelector(".gap span") ? wb : el, hl >= 2 ? a : a.slice(0, n) + "…");
       const hb = wb.querySelector("#wHint");
       if (hl >= 2) hb.disabled = true;
       else hb.innerHTML = "💡 Celé slovo";

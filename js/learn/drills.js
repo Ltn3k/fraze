@@ -333,9 +333,7 @@ function drillWrite(root, top, items, onDone) {
       const a = String(it.w[0]),
         n = hintN(a),
         hv = root.querySelector(".hintv");
-      hv.hidden = false;
-      hv.innerHTML = `<b>${esc(hn >= 2 ? a : a.slice(0, n) + "…")}</b>`;
-      root.querySelector(".ainw").classList.add("hon");
+      showHintIn(root, hn >= 2 ? a : a.slice(0, n) + "…");
       const hb = root.querySelector("#dHint");
       if (hn >= 2) hb.disabled = true;
       else hb.innerHTML = "💡 Celé slovo";
