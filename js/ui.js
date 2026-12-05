@@ -34,25 +34,32 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
     hint = 0;
   openModal(
     `${top}<h2>${title}</h2><p class="pokyn">${bi(writeIn())}</p><b class="qtext ask">${esc(cs)}</b>
-<p class="ahint" hidden></p>
-<textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
+<div class="ainw"><textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p></div>
 <p class="amsg"></p><div class="row3"><button class="btn ghost" data-close>${ui("close")}</button><button class="btn ghost" id="ahb">💡 Nápověda</button><button class="btn" id="aok">${okHtml || ui("ok")}</button></div>`,
     (b) => {
       const inp = b.querySelector(".ain"),
         msg = b.querySelector(".amsg"),
         hb = b.querySelector("#ahb"),
-        hp = b.querySelector(".ahint");
+        hp = b.querySelector(".hintv"),
+        hw = b.querySelector(".ainw");
+      // 5. 12.: slovo k opsání přímo v políčku vpravo (nic neposkočí), pokyny pod políčkem
+      const showW = (on) => {
+        hp.hidden = !on;
+        hw.classList.toggle("hon", on);
+        if (on) hp.innerHTML = `<b>${esc(answers[0])}</b>`;
+      };
       const showHint = () => {
         hint = 1;
-        hp.hidden = false;
-        hp.innerHTML = `<span>Opiš:</span> <b>${esc(answers[0])}</b>`;
+        showW(true);
         hb.hidden = true;
-        msg.textContent = "";
+        msg.className = "amsg ok";
+        msg.textContent = "Opiš slovo z políčka.";
         inp.value = "";
         try {
           A.say(answers[0]);
         } catch (e) {}
-        inp.focus();
+        inp.focus({ preventScroll: true });
+        kbKeep();
       };
       hb.addEventListener("pointerdown", (e) => e.preventDefault());
       hb.onclick = showHint;
@@ -62,10 +69,12 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
           if (hint === 1) {
             // opsáno podle nápovědy → teď ještě jednou bez nápovědy
             hint = 2;
-            hp.innerHTML = `<span>Výborně! A teď ještě jednou zpaměti.</span>`;
+            showW(false);
+            msg.className = "amsg ok";
+            msg.textContent = "Výborně! A teď ještě jednou zpaměti.";
             inp.value = "";
             window.SND && SND.correct && SND.correct("answer");
-            inp.focus();
+            inp.focus({ preventScroll: true });
             return;
           }
           r.bad = tries > 0 || hint > 0;
@@ -77,8 +86,9 @@ function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srs
           inp.classList.remove("shake");
           void inp.offsetWidth;
           (inp.classList.add("shake"), SND.play("wrong"));
+          msg.className = "amsg";
           if (hint === 2) {
-            hp.innerHTML = `<span>Opiš:</span> <b>${esc(answers[0])}</b>`;
+            showW(true);
             hint = 1;
             msg.textContent = "Podívej se ještě jednou a opiš.";
           } else msg.innerHTML = tries >= 2 && !hint ? "Zkus 💡 Nápovědu." : "Zkus to znovu.";
@@ -236,6 +246,14 @@ if (window.visualViewport) {
   baseH = vv.height;
   baseW = innerWidth;
 }
+// klepnutí na jakékoli tlačítko 💡 nesmí vzít fokus políčku → klávesnice zůstane, obrazovka neposkočí (5. 12.)
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (e.target.closest(".hintb,.hintb2,.hintb3,#ahb,#wHint,#dHint")) e.preventDefault();
+  },
+  true,
+);
 function kbScroll() {
   const f = document.activeElement;
   if (!f || !/INPUT|TEXTAREA/.test(f.tagName)) return;
@@ -244,14 +262,30 @@ function kbScroll() {
     const sh = f.closest(".sheet");
     if (sh) sh.scrollTop = 0;
     m.scrollTop = 0;
-    return;
+    return kbKeep();
   }
   // začátek bloku se zadáním (obrázek + české slovo), ne střed pole
   const box = f.closest(".wbox") || f.closest(".card") || f.closest(".ask") || f;
   box.scrollIntoView({ block: "start", behavior: "auto" });
-  const r = f.getBoundingClientRect(),
-    vh = window.visualViewport ? visualViewport.height : innerHeight;
-  if (r.bottom > vh - 8) scrollBy(0, r.bottom - vh + 60);
+  kbKeep();
+}
+// 5. 12.: s otevřenou klávesnicí musí být vidět políčko i tlačítka OK / 💡 pod ním.
+// Volá se po otevření klávesnice a po každé změně nad políčkem (nápověda, chyba), posun jen o rozdíl, nic neskáče.
+function kbKeep() {
+  const f = document.activeElement;
+  if (!f || !/INPUT|TEXTAREA/.test(f.tagName)) return;
+  const vh = window.visualViewport ? visualViewport.height : innerHeight,
+    box = f.closest(".wbox,.sheet,.card,.ask,.dwrap") || f.parentElement,
+    row = box && [...box.querySelectorAll(".hrow2,.row2,.row3,#aok,#dwok")].find((x) => x.offsetParent),
+    fr = f.getBoundingClientRect(),
+    want = row ? Math.max(fr.bottom, row.getBoundingClientRect().bottom) : fr.bottom,
+    sc = f.closest(".sheet") || null;
+  let d = want - (vh - 8);
+  if (d <= 0) return;
+  d = Math.min(d, fr.top - 8); // políčko nesmí odjet nahoru mimo obrazovku
+  if (d <= 0) return;
+  if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop += d;
+  else scrollBy(0, d);
 }
 function okFlash() {
   SND.correct("answer");

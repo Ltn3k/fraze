@@ -63,6 +63,17 @@
     const k = ratio(over(fg, bg), bg);
     if (k < 4.5) out.push(`kontrast ${k.toFixed(2)}:1 „${txt.slice(0, 40)}“ ${name(el)} (${cs.color} na rgb(${bg.slice(0, 3).map(Math.round).join(",")}))`);
   }
+  // 5. 12. políčka pro psaní: barva psaného textu vůči pozadí políčka (textový uzel tam není, proto zvlášť)
+  document.querySelectorAll("textarea,input[type=text],input:not([type])").forEach((el) => {
+    const r = el.getBoundingClientRect(),
+      cs = getComputedStyle(el);
+    if (!r.width || !r.height || cs.display === "none" || cs.visibility === "hidden" || el.closest("[hidden]")) return;
+    const fg = parse(cs.color),
+      bg = bgOf(el);
+    if (!fg || !bg) return;
+    const k = ratio(over(fg, bg), bg);
+    if (k < 4.5) out.push(`políčko: kontrast ${k.toFixed(2)}:1 ${name(el)} (${cs.color} na rgb(${bg.slice(0, 3).map(Math.round).join(",")}))`);
+  });
   document.querySelectorAll(".qtext,.gq2,.zq,.qq").forEach((el) => {
     const r = el.getBoundingClientRect();
     if (!r.width || getComputedStyle(el).display === "none") return;

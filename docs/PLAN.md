@@ -243,4 +243,5 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
 ## Obrázky slov (pevné pravidlo, 5. 12.)
 - Obrázek jen tam, kde jednoznačně ukazuje slovo (karta z img/cards, barevný puntík, konkrétní zvíře nebo věc). Zájmena, tázací slova, časy, dny, měsíce a jiná abstraktní slova nikdy s emoji ani obrázkem, jen jako slovo. V pexesu pak dvojice cizí slovo ↔ české slovo se štítkem ČESKY.
+- (5. 12.) Platí i pro **tmavý režim telefonu**: světlé pozadí natvrdo = vždy tmavé písmo. Políčka pro psaní mají písmo i pozadí ze stejné dvojice barev. Test kontrastu měří i psaný text v políčkách.
 

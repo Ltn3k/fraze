@@ -398,7 +398,7 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
     };
     el.insertAdjacentHTML(
       "beforeend",
-      `<div class="wbox">${html}<p class="hintv" hidden></p><textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p><div class="hrow2">${btn("wOk", "", ui("ok"))}<button class="btn ghost hintb" id="wHint" type="button">💡 Nápověda</button></div></div>`,
+      `<div class="wbox">${html}<div class="ainw"><textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p></div><p class="amsg"></p><div class="hrow2">${btn("wOk", "", ui("ok"))}<button class="btn ghost hintb" id="wHint" type="button">💡 Nápověda</button></div></div>`,
     );
     const wb = el.querySelector(".wbox");
     wb.addEventListener("peek", () => {
@@ -415,9 +415,14 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         n = Math.max(1, Math.ceil(a.length / 3)),
         hv = wb.querySelector(".hintv");
       hv.hidden = false;
-      hv.innerHTML = `${spic && cardSrc(spic) ? `<img class="hpic" src="${cardSrc(spic)}" alt="">` : ""}<b>${esc(hl >= 2 ? a : a.slice(0, n) + "…")}</b><small>${hl >= 2 ? "přijde znovu bez nápovědy" : "💡 znovu = celé slovo"}</small>`;
+      // 5. 12.: nápověda přímo v políčku vpravo (nic neposkočí), tlačítko pak nabídne celé slovo
+      hv.innerHTML = `<b>${esc(hl >= 2 ? a : a.slice(0, n) + "…")}</b>`;
+      wb.querySelector(".ainw").classList.add("hon");
+      const hb = wb.querySelector("#wHint");
+      if (hl >= 2) hb.disabled = true;
+      else hb.innerHTML = "💡 Celé slovo";
       const i2 = wb.querySelector(".ain");
-      setTimeout(() => i2.focus({ preventScroll: true }), 30);
+      setTimeout(() => (i2.focus({ preventScroll: true }), kbKeep()), 30);
     };
     const inp = el.querySelector(".wbox .ain"),
       msg = el.querySelector(".wbox .amsg");

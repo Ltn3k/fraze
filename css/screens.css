@@ -848,7 +848,7 @@ body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not
 .dhrow{text-align:right;margin:0 0 6px}
 .drop.hint,.dchip.hint,.dopt.hint{box-shadow:0 0 0 3px var(--gold2);border-color:var(--gold1)!important}
 .hbub .hs{display:block;font-size:13px;font-weight:600;color:#e5e7eb;margin-top:4px}
-.wbox.hinted .ain,.card.peeked textarea{background:#fffdf3}
+.wbox.hinted .ain,.card.peeked textarea{background:color-mix(in srgb,var(--gold1,#e2b23a) 10%,var(--field));color:var(--ink)}
 /* ── Z-88/Z-95 zvířátka na louce ── */
 .mapwrap{position:relative}
 .amb{position:absolute;left:0;top:0;width:64px;height:64px;margin:-48px 0 0 -32px;padding:0;border:0;background:none;z-index:2;cursor:pointer}
@@ -1080,7 +1080,7 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .newgame{background:#FFF8EC;color:#1F4D3A;border:2px solid var(--gold1,#e2b23a);border-radius:14px;padding:10px 12px;font-weight:700;font-size:17px}
 .aftr{display:grid;gap:8px;margin:6px 0 8px}
 /* Z-140 🎤 Řekni to */
-.spkon>.field,.spkon>textarea,.spkon>.hrow2,.spkon>.hintv,.spkon>#qOk{display:none!important}
+.spkon>.field,.spkon>textarea,.spkon>.ainw,.spkon>.hrow2,.spkon>.hintv,.spkon>#qOk{display:none!important}
 .spkp{display:grid;justify-items:center;gap:6px;padding:8px 6px 4px;text-align:center}
 .spkbtn{width:88px;height:88px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#4fc183,#1F6B47);color:#fff;font-size:40px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
 .spkbtn.on{animation:spkpulse 1s ease-in-out infinite;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0392b)}
@@ -1099,4 +1099,30 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
 .hintv{margin:6px 0 4px;padding:4px 10px;flex-wrap:nowrap;justify-content:center;gap:8px;min-height:0}
 .hintv b{font-size:24px;letter-spacing:1px}.hintv small{flex-basis:auto;font-size:12px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hintv .hpic{width:32px;height:32px}
+/* 5. 12. klávesnice: tlačítka hned pod políčkem, žádná prázdná mezera */
+.wbox .amsg,.amsg{margin:4px 0 0}
+body.kbd .amsg:empty{display:none}
+body.kbd .hrow2,body.kbd .row2,body.kbd .row3{margin-top:6px}
+body.kbd .hrow2 .btn,body.kbd .row2 .btn,body.kbd .row3 .btn{min-height:46px;padding-top:6px;padding-bottom:6px}
+body.kbd .hrow2 .btn small,body.kbd .row2 .btn small,body.kbd .row3 .btn small{display:none}
+/* 5. 12. nápověda přímo v políčku vpravo: žádný posun obsahu */
+.hintv[hidden]{display:none!important}
+.ainw{position:relative}
+.ainw>.hintv{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0;padding:2px 10px;max-width:60%;pointer-events:none;border-radius:10px;background:#fff8e1;border:1.5px dashed var(--gold1);display:flex;align-items:center}
+.ainw>.hintv b{font:800 22px var(--fh);color:var(--g1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ainw.hon>textarea{padding-right:calc(40% + 16px)}
+.amsg.ok{color:light-dark(#1F4D3A,#8fe0b3);font-weight:800}
+/* 5. 12. pevné pravidlo: políčko pro psaní má VŽDY barvu písma i pozadí ze stejné dvojice (světlý i tmavý režim).
+   Dřív: po nápovědě světlé pozadí #fffdf3 + světlé písmo tmavého režimu = bílé na bílém. */
+textarea,input[type=text],input:not([type]),.tin,.ain,.gin{color:var(--ink);background-color:var(--field);caret-color:var(--ink)}
+textarea::placeholder,input::placeholder{color:var(--mute);opacity:1}
+/* 5. 12. tmavý režim: hlavní tlačítko je světle zelené → tmavé písmo (bílé na světle zelené nešlo číst) */
+.btn:not(.ghost){color:light-dark(#fff,#0d2318)}
+.ainw{margin-bottom:12px}.ainw>textarea{margin-bottom:0}
+/* 5. 12. pevné pravidlo: prvek se SVĚTLÝM pozadím natvrdo má vždy tmavé písmo, i v tmavém režimu
+   (dřív dědil světlé písmo tmavého režimu → bílé na bílém: odměny v truhle, štítky, karty…).
+   :where() = nulová specifičnost, takže výslovně nastavené barvy (červená chyba apod.) zůstávají. */
+:where(.frame.ok,.frame.no,.slide .pv,.mchip.todo,.zrow.todo,.hb.on,mark,.rwi,.pxc .bk,.pxc .fr,.plbox,.plbox .plp,.zcard2 .zbig,.mico span,.whereq,.gq,.gopt,.bin,.tipbig li,.bchip.dim,.bchip.cn,.dcpic,.dtxt,.dqpic,.d2r.ok>div,.gpat td,.gex li,.gico,.gnote,.gbad,.stg.ok,.hintb2:hover,.hintb3:hover,.rstep.ok i,.rstep.cur i,.arrimg,.pxc.cz .fr,.ainw>.hintv){color:#1b2a22}
+:where(.rwi,.whereq,.gq,.gnote,.gex li,.tipbig li,.plbox) :where(small,span:not([class*=pic]):not(.cemo)){color:#374151}
+.rwi b{color:#1F4D3A}
 
