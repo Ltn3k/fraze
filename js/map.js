@@ -37,7 +37,7 @@ let MW = 1344,
   MOX = 280,
   MOY = -26,
   MS = 2,
-  MIMG = "img/map-vesnice.webp?v=11301257";
+  MIMG = "img/map-vesnice.webp?v=12051340";
 let VB = { x: 0, y: 0, w: MW, h: MH };
 // výška mapy na výšku = obrazovka bez horního okraje a panelu budov
 const PORT_FREE = 0; // Z-111 panel budov pod mapou nahradily ikonky na mapě
@@ -49,7 +49,7 @@ function mapVB() {
     MOX = 280;
     MOY = -26;
     MS = 2;
-    MIMG = "img/map-vesnice.webp?v=11301257";
+    MIMG = "img/map-vesnice.webp?v=12051340";
     return (VB = { x: 0, y: 0, w: MW, h: MH });
   }
   MW = 760;
@@ -57,7 +57,7 @@ function mapVB() {
   MS = 1.8;
   MOX = 380 - MS * 200;
   MOY = 643 - MS * 168;
-  MIMG = "img/map-vesnice-vyska.webp?v=11301257";
+  MIMG = "img/map-vesnice-vyska.webp?v=12051340";
   // Z-107 mapa přesně na výšku plochy hry (obrazovka se neposouvá; panel budov už není pod mapou)
   const bd = document.getElementById("cityBody"),
     W = Math.max(300, innerWidth),
@@ -156,21 +156,11 @@ function walkSVG(p, c) {
   return `<g class="tap" data-act="me">${dog}${av}</g>`;
 }
 function plotCover(k, sign) {
+  // 5. 12. (Jakub): parcely jsou z mapy pryč (tráva v podkladu) – na volném místě jen cedulka se zámkem
   const [x, y] = sp(k);
-  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="2" rx="56" ry="40" fill="#9ab42f" filter="url(#gblur2)"/><ellipse cx="0" cy="2" rx="47" ry="32" fill="#9cb532"/><ellipse cx="-14" cy="-6" rx="20" ry="9" fill="#a6bd38" opacity=".7"/><circle cx="30" cy="14" r="7" fill="#6f9a2c"/><circle cx="35" cy="11" r="5.5" fill="#82ab34"/><circle cx="-34" cy="12" r="6" fill="#6f9a2c"/><circle cx="-30" cy="9" r="4.5" fill="#82ab34"/>${[
-    [-24, -8],
-    [16, 12],
-    [26, -10],
-    [-12, 16],
-    [2, -14],
-  ]
-    .map(
-      ([a, b]) =>
-        `<path d="M${a} ${b}l1.5-4 1.5 4m1-1 1.5-3 1 3" stroke="#6f9a2c" stroke-width="1" fill="none"/>`,
-    )
-    .join(
-      "",
-    )}<circle cx="-18" cy="10" r="2" fill="#fff"/><circle cx="20" cy="-4" r="2" fill="#fff"/><circle cx="21" cy="-4" r=".9" fill="#ffd23f"/>${sign ? `<g class="tap" data-act="plotlock-${k}"><rect x="-44" y="-36" width="88" height="76" fill="transparent"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g>` : ""}</g>`;
+  return sign
+    ? `<g transform="translate(${x},${y})"><g class="tap" data-act="plotlock-${k}"><rect x="-44" y="-36" width="88" height="76" fill="transparent"/><ellipse cx="-4.5" cy="14" rx="9" ry="3" fill="rgba(40,60,20,.25)"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g></g>`
+    : "";
 }
 function mapSVG(pick, walkTo) {
   mapVB();
