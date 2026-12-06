@@ -66,8 +66,10 @@ function speakBox(host, o, onOk, onType) {
     rec = null,
     done = false;
   host.classList.add("spkon");
-  (o.at || host).insertAdjacentHTML(
-    o.at ? "beforebegin" : "afterbegin",
+  // 6. 12.: pole je zabalené v .ainw (žárovka) a to se v režimu mluvení skrývá – mikrofon vložit před obal, ne dovnitř
+  const at = o.at && o.at.closest ? o.at.closest(".ainw") || o.at : o.at;
+  (at || host).insertAdjacentHTML(
+    at ? "beforebegin" : "afterbegin",
     `<div class="spkp"><button class="spkbtn" type="button" aria-label="Mluvit">🎤</button><b class="spkt">Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"}</b><p class="spkmsg pokyn" aria-live="polite"></p><div class="spkalt"><button class="btn ghost sm" data-x="mute" type="button">🙊 Teď nemůžu mluvit</button></div></div>`,
   );
   const p = host.querySelector(".spkp"),

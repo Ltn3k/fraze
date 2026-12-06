@@ -1614,3 +1614,12 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.xbtn .xbl{display:none}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.gbtns{grid-row:4}
 }
+/* 6. 12. (Jakub): psaní u scény (Napiš – část těla / zvířete) na počítači bez posouvání:
+   scéna vlevo a úkol s polem vpravo vedle ní, obojí uprostřed rámu a celé vidět */
+@media(min-width:900px) and (orientation:landscape){
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox){display:grid;grid-template-columns:auto minmax(360px,460px);column-gap:24px;row-gap:6px;align-items:center;justify-content:center;width:100%}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.stepbar{grid-column:1 / -1}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.scene{grid-column:1;grid-row:2;width:calc((var(--fhh) - 130px) * 3 / 4)!important}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox{grid-column:2;grid-row:2;width:100%;margin:0;align-self:center}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>:not(.stepbar):not(.scene):not(.wbox){grid-column:2}
+}
