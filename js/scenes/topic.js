@@ -580,7 +580,8 @@ function topicGame(
   function sentences() {
     el.innerHTML =
       bar() +
-      scene(false, (t) => ["ok", lab(t)]) +
+      // 6. 12. (Jakub): při psaní vět jen čistý obrázek – popisky v cizím jazyce by šly opsat
+      scene(false, () => ["hid", ""], true) +
       `<p class="pokyn" style="text-align:center;margin-top:10px">${bi({ en: "Now write the whole sentence. Each one 2× correct.", es: "Ahora escribe la frase entera. Cada una 2× bien.", cs: "Teď napiš celou větu. Každou 2× správně." })}</p><div id="sl"></div>`;
     const list = el.querySelector("#sl"),
       cards = [];

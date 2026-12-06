@@ -1627,3 +1627,16 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox .ain{font-size:24px;min-height:56px}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>:not(.stepbar):not(.scene):not(.wbox){grid-column:2}
 }
+.scene .frame.hid{display:none}
+/* 6. 12. (Jakub): věty u scény na počítači – obrázek vlevo, věty k vyplnění vpravo (posouvají se jen ony), nic se neuřízne */
+@media(min-width:900px) and (orientation:landscape){
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>#sl){display:grid;grid-template-columns:auto minmax(380px,520px);grid-template-rows:auto auto 1fr;column-gap:24px;row-gap:6px;justify-content:center;width:100%;height:calc(var(--fhh) - 86px)}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>#sl)>.stepbar{grid-column:1 / -1;grid-row:1}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>#sl)>.scene{grid-column:1;grid-row:2 / 4;width:calc((var(--fhh) - 130px) * 3 / 4)!important;align-self:start}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>#sl)>.pokyn{grid-column:2;grid-row:2;margin:0!important;padding:0;text-align:left!important}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>#sl)>#sl{grid-column:2;grid-row:3;min-height:0;max-height:calc(var(--fhh) - 190px);overflow-y:auto;align-self:start;text-align:left;padding-right:4px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>#sl)>:not(.stepbar):not(.scene):not(.pokyn):not(#sl){grid-column:2}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody:has(>#game>#sl){overflow:hidden}
+}
+/* 6. 12.: „Podrž pro nápovědu“ v tmavém zeleném rámečku věty – světlý text (dřív šedá na tmavé) */
+.card.cc .cs.crow .holdl,.gsp .gcs .holdl,.dq .dqcs .holdl,.tq .tqcz .holdl{color:#FFF8EC;background:rgba(255,255,255,.14)}
