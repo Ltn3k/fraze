@@ -598,6 +598,7 @@ function topicGame(
         msg = cel.querySelector(".msg"),
         S2 = { done: false, peek: false, wrong: false };
       cards.push({ inp, S2 });
+      micField(cel.querySelector(".field"), inp, ans, false); // 6. 12. 🎤 vedle pole – větu jde i říct
       holdHint(
         cs,
         cs,

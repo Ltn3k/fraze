@@ -256,6 +256,7 @@ function renderLesson() {
       cs = el.querySelector(".crow"),
       stt = { done: false, peek: false, wrong: false };
     cards.push({ el, inp, stt });
+    if (it.t !== "w") micField(el.querySelector(".field"), inp, ans, false); // 6. 12. 🎤 vedle pole – větu jde i říct
     holdHint(
       cs,
       cs,

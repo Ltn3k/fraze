@@ -1640,3 +1640,12 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 }
 /* 6. 12.: „Podrž pro nápovědu“ v tmavém zeleném rámečku věty – světlý text (dřív šedá na tmavé) */
 .card.cc .cs.crow .holdl,.gsp .gcs .holdl,.dq .dqcs .holdl,.tq .tqcz .holdl{color:#FFF8EC;background:rgba(255,255,255,.14)}
+/* 6. 12. (Jakub): zelený čtvereček 🎤 vedle pole pro psaní věty */
+.fmic{display:flex;gap:8px;align-items:stretch}
+.fmic>.field{flex:1;min-width:0;margin:0}
+.micsq{flex:none;width:52px;min-height:48px;align-self:stretch;border:0;border-radius:12px;background:linear-gradient(#3aa56d,#2f8f5b);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 0 #1f6b47;cursor:pointer}
+.micsq:active{translate:0 2px;box-shadow:0 1px 0 #1f6b47}
+.micsq.on{background:linear-gradient(#e46060,#c94040);box-shadow:0 3px 0 #8f2a2a,0 0 0 6px rgba(226,74,74,.25);animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{50%{box-shadow:0 3px 0 #8f2a2a,0 0 0 12px rgba(226,74,74,.08)}}
+@media(prefers-reduced-motion:reduce){.micsq.on{animation:none}}
+.card.ok .micsq,.card.done .micsq{display:none}

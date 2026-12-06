@@ -193,3 +193,78 @@ function speakBox(host, o, onOk, onType) {
 // nastavení: přepínač „🎤 Mluvicí úkoly“
 const speakLbl = () =>
   `🎤 Mluvicí úkoly: ${speakOn() ? "zapnuté" : "vypnuté"}${speakOn() && !sttCan() ? " (tenhle prohlížeč mluvení neumí – píšeš)" : ""}`;
+// ── 6. 12. (Jakub): zelený čtvereček 🎤 vedle pole pro psaní (věty) – klepneš, řekneš, a když hra větu pozná,
+// doplní ji do pole a uzná stejně jako napsanou. Psaní zůstává, mikrofon je jen druhá možnost.
+function speakOnce(Lg) {
+  return new Promise((res, rej) => {
+    const API = SR_API();
+    if (!API) {
+      if (typeof whisperCan === "function" && whisperCan())
+        return whisperListen(Lg, {})
+          .then((t) => res(t ? [t.replace(/[.!?¡¿,]+$/g, "")] : []))
+          .catch(rej);
+      return rej({ name: "NoSR" });
+    }
+    let r;
+    try {
+      r = new API();
+    } catch (e) {
+      return rej(e);
+    }
+    r.lang = Lg === "es" ? "es-ES" : "en-US";
+    r.maxAlternatives = 5;
+    r.interimResults = false;
+    r.continuous = false;
+    let got = false;
+    r.onresult = (e) => {
+      got = true;
+      res([...(e.results[0] || [])].map((a) => a.transcript));
+    };
+    r.onerror = (e) => rej({ name: e.error });
+    r.onend = () => got || res([]);
+    try {
+      r.start();
+    } catch (e) {
+      rej(e);
+    }
+  });
+}
+function micField(field, inp, answers, strip) {
+  if (!field || !inp || field.parentElement.classList.contains("fmic")) return;
+  if (!speakOn() || !sttCan()) return;
+  const wrap = document.createElement("div");
+  wrap.className = "fmic";
+  field.parentElement.insertBefore(wrap, field);
+  wrap.appendChild(field);
+  wrap.insertAdjacentHTML("beforeend", `<button class="micsq" type="button" aria-label="Říct nahlas" title="Říct nahlas">🎤</button>`);
+  const b = wrap.querySelector(".micsq");
+  b.onclick = () => {
+    if (b.classList.contains("on") || inp.readOnly) return;
+    speakPrivacy((ok) => {
+      if (ok === false) return;
+      b.classList.add("on");
+      A.toast("🎤 Poslouchám… řekni větu nahlas");
+      speakOnce(L())
+        .then((alts) => {
+          b.classList.remove("on");
+          for (const t of alts) {
+            const r = check(t, answers, strip, false);
+            if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
+              speakCount();
+              inp.value = r.a || answers[0];
+              inp.dispatchEvent(new Event("input", { bubbles: true }));
+              return;
+            }
+          }
+          SND.play("wrong");
+          A.toast(alts[0] ? `🎤 Slyšel jsem: „${alts[0]}“ – zkus to znovu, nebo napiš.` : "🎤 Nic jsem neslyšel – zkus to znovu.");
+        })
+        .catch((e) => {
+          b.classList.remove("on");
+          if (e && ["not-allowed", "service-not-allowed", "audio-capture", "NotAllowedError", "SecurityError"].includes(e.name))
+            A.toast("🎤 Mikrofon není povolený – povol ho v prohlížeči (ikona zámku vedle adresy).");
+          else A.toast("🎤 Mluvení teď nejde – napiš větu.");
+        });
+    });
+  };
+}
