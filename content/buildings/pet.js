@@ -126,15 +126,15 @@ TOPIC.pet.push(
       SX(
         "p2_3",
         0,
-        (c) => (c.pet === "cat" ? "Kočka je oranžová a bílá." : "Pes je hnědý a bílý."),
-        (c) => E(`The ${c.pet || "dog"} is ${c.pet === "cat" ? "orange" : "brown"} and white.`),
+        (c) => (c.pet === "cat" ? "Kočka je oranžová." : "Pes je hnědý."),
+        (c) => E(`The ${c.pet || "dog"} is ${c.pet === "cat" ? "orange" : "brown"}.`),
         (c) =>
           c.pet === "cat"
-            ? ["El gato es naranja y blanco.", "La gata es naranja y blanca."]
-            : ["El perro es marrón y blanco."],
-        (c) => [`The ${c.pet || "dog"} is _ and white.`, [c.pet === "cat" ? "orange" : "brown"]],
+            ? ["El gato es naranja.", "La gata es naranja."]
+            : ["El perro es marrón."],
+        (c) => [`The ${c.pet || "dog"} is _.`, [c.pet === "cat" ? "orange" : "brown"]],
         (c) => [
-          c.pet === "cat" ? "El gato es _ y blanco." : "El perro es _ y blanco.",
+          c.pet === "cat" ? "El gato es _." : "El perro es _.",
           [c.pet === "cat" ? "naranja" : "marrón"],
         ],
       ),
