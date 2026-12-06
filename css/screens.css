@@ -1649,3 +1649,10 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @keyframes micPulse{50%{box-shadow:0 3px 0 #8f2a2a,0 0 0 12px rgba(226,74,74,.08)}}
 @media(prefers-reduced-motion:reduce){.micsq.on{animation:none}}
 .card.ok .micsq,.card.done .micsq{display:none}
+/* 6. 12. (Jakub): zamčený další level (lockban) u postavy / mazlíčka / domu na počítači – celý čitelný pod hlavičkou,
+   scéna se o jeho výšku zmenší, nic se nepřekrývá a nic se neuřízne nahoře */
+@media(min-width:900px) and (orientation:landscape){
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>*{flex-shrink:0}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.lockban{width:min(640px,60%);margin:4px auto 6px;box-sizing:border-box}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]):has(#cityBody>.lockban){--scH:calc(var(--fhh) - 330px)}
+}
