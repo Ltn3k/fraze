@@ -280,3 +280,4 @@ OK
 - 6. 12. (brainstorm): Výklad „Jak se to tvoří“ před levelem si pamatuje krok (c.xplPos) – po návratu pokračuje třeba rovnou ve „Vyzkoušej si“, šipka ← Zpět vede na předchozí kroky výkladu. Krok „Pozor“ u slovesa být: víc ukázek (be en/es, bepl en/es – 4–5 příkladů + pravidla: I'm/you're, hombre/mujer rod, množné -s, vynechané zájmeno); „a/the v kapitole 2“.
 - 6. 12. (brainstorm): Kód obrazovky dole uprostřed (jen ve vývojářském režimu, js/screenid.js): K kapitola · L level/počet · obrazovka (data-v) · krok · level budovy · výklad x/y · otevřené okno · verze; klepnutím se zkopíruje.
 - 6. 12. (brainstorm): Vývojářská lišta už neposouvá ani nezmenšuje hru – plovoucí poloprůhledný panel vlevo dole (při najetí myší plně viditelný), kód obrazovky vpravo dole.
+- 6. 12. (brainstorm): Plovoucí vývojářská lišta jen na počítači; telefon má lištu nahoře jako dřív (Jakub: změny pro počítač nedělat na telefonu bez zeptání).

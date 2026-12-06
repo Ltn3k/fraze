@@ -1658,14 +1658,14 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 }
 /* 6. 12. (Jakub): kód obrazovky dole (jen vývojářský režim) */
 #scode{position:fixed;left:50%;bottom:4px;translate:-50% 0;z-index:9999;max-width:calc(100vw - 16px);padding:3px 10px;border-radius:8px;background:rgba(15,25,20,.82);color:#F2D675;font:700 12px/1.3 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:copy;pointer-events:auto;user-select:all}
-/* 6. 12. (Jakub): vývojářská lišta nesmí posouvat ani zmenšovat hru – plovoucí poloprůhledný panel vlevo dole přes obraz */
-body.devon #city{padding-top:0}
-body.devon .learnfs{top:0}
-#devbar{top:auto;right:auto;left:6px;bottom:6px;gap:3px;padding:3px 4px;border-radius:12px;background:rgba(43,33,24,.55);box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.6;transition:opacity .15s,background .15s;max-width:calc(100vw - 12px);flex-wrap:nowrap;backdrop-filter:blur(2px)}
-#devbar:hover,#devbar:focus-within{opacity:1;background:rgba(43,33,24,.9)}
-#devbar span{flex:0 1 auto;max-width:120px;font-size:12px}
-#devbar button{min-width:28px;height:26px;font-size:14px;padding:0 4px}
-@media(hover:none){#devbar{opacity:.75}}
-/* kód obrazovky vpravo dole, ať se s lištou nepřekrývá */
-#scode{left:auto;right:6px;translate:none;max-width:calc(100vw - 360px);opacity:.8}
-@media(max-width:700px){#scode{bottom:40px;right:6px;max-width:calc(100vw - 12px)}}
+/* 6. 12. (Jakub): jen počítač – vývojářská lišta nesmí posouvat ani zmenšovat hru: plovoucí poloprůhledný panel vlevo dole
+   (telefon beze změny: lišta nahoře jako dřív) */
+@media(min-width:900px) and (orientation:landscape){
+ body.devon #city{padding-top:0}
+ body.devon .learnfs{top:0}
+ #devbar{top:auto;right:auto;left:6px;bottom:6px;gap:3px;padding:3px 4px;border-radius:12px;background:rgba(43,33,24,.55);box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.6;transition:opacity .15s,background .15s;max-width:calc(100vw - 12px);flex-wrap:nowrap;backdrop-filter:blur(2px)}
+ #devbar:hover,#devbar:focus-within{opacity:1;background:rgba(43,33,24,.9)}
+ #devbar span{flex:0 1 auto;max-width:120px;font-size:12px}
+ #devbar button{min-width:28px;height:26px;font-size:14px;padding:0 4px}
+ #scode{left:auto;right:6px;translate:none;max-width:calc(100vw - 360px);opacity:.8}
+}
