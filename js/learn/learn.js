@@ -21,6 +21,8 @@ function renderLearn() {
       : [
           ["📖", "Uč se"],
           ["🔀", "Spoj"],
+          ["👂", "Poznej"], // 6. 12. (Jakub): 2 mezikroky navíc (5 → 7)
+          ["↔️", "Doplň"],
           ["🧩", "Slož"],
           [MICI, "Řekni"],
           ["✏️", "Napiš"],
@@ -106,7 +108,18 @@ function renderLearn() {
       });
     if (step === 4) return drillTwoSide(body(), top, items, done);
   }
-  if (step === 3 && !isW) {
+  // 6. 12. (Jakub): věty – 3 Poznej větu, 4 Doplň slovo (js/learn/drills2.js)
+  if (!isW && step === 3)
+    return drillHearSent(body(), head + bar, nw.map(dItemLV), () => {
+      LS.learn = 4;
+      render();
+    });
+  if (!isW && step === 4)
+    return drillGap(body(), head + bar, nw.map(dItemLV), () => {
+      LS.learn = 5;
+      render();
+    });
+  if (step === 5 && !isW) {
     // skládání vět z dlaždic
     const q = LS.cq || (LS.cq = { i: 0, order: shuffle(nw.map((_, i) => i)) });
     const it = nw[q.order[q.i]],
@@ -281,7 +294,7 @@ function renderLearn() {
          `<button class="dchip${sel === i ? " sel" : ""}" data-i="${i}">${esc(tx(nw[i], Lg)[0])}</button>`,
      )
      .join("") ||
-   `<button class="btn" id="lgo">${isW ? "✏️ " + bi({ en: "Now write it", es: "Ahora escríbelo", cs: "Teď to napiš" }) : "🧩 " + bi({ en: "Now build the sentences", es: "Ahora forma las frases", cs: "Teď slož věty" })}</button>`
+   `<button class="btn" id="lgo">${isW ? "✏️ " + bi({ en: "Now write it", es: "Ahora escríbelo", cs: "Teď to napiš" }) : "👂 " + bi({ en: "Next: listen", es: "Siguiente: escucha", cs: "Dál → poznej větu" })}</button>`
  }</div>`;
       bindL();
       {

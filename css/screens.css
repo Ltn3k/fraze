@@ -1802,3 +1802,13 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .spkbtn img{width:50%;height:50%;display:block;pointer-events:none}
 .spkbtn.on{background:linear-gradient(#e46060,#c94040);box-shadow:0 5px 0 #8f2a2a,0 0 0 8px rgba(226,74,74,.25)}
 .spkok .spkbtn{background:linear-gradient(#3aa56d,#2f8f5b)}
+/* 6. 12. mezikroky vět: Poznej větu (věty pod sebou) a Doplň (mezera ve větě) */
+.dopts.sent{grid-template-columns:1fr;max-width:560px}
+.dopts.sent .dopt{min-height:54px;font-size:19px;text-align:left;padding:10px 16px}
+.dopts.gapo{grid-template-columns:repeat(4,1fr);max-width:560px}
+.dopts.gapo .dopt{min-height:54px;font-size:20px}
+.dopt.hint{border-color:var(--gold1);box-shadow:0 0 0 3px rgba(242,214,117,.6)}
+.dgap{margin:8px 0 14px}
+.dgap .gap{display:inline-block;min-width:64px;border-bottom:4px dashed var(--gold1);color:#7a5f0a;text-align:center}
+.dgap .gap.ok{color:#fff;background:#2f8f5b;border:0;border-radius:10px;padding:0 8px;min-width:24px}
+@media (max-width:600px){.dopts.gapo{grid-template-columns:1fr 1fr}}
