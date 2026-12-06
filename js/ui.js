@@ -191,8 +191,8 @@ function party(label, big, sub, art, ms = 4200) {
   }).join("");
   const o = document.createElement("div");
   o.id = "lvl";
-  // 6. 12. (Jakub, varianta A): nová oslava – zatím jen na počítači, telefon beze změny
-  const nx = typeof matchMedia === "function" && matchMedia("(min-width:900px) and (orientation:landscape)").matches;
+  // 6. 12. (Jakub, varianta A): nová oslava – počítač i telefon
+  const nx = true; // 6. 12. 21:39 Jakub: i na telefonu
   if (nx) {
     const g = (P() || {}).g,
       pk = (C().pet || {}).kind,
