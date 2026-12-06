@@ -1712,3 +1712,12 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  .mhit[data-act=me]{width:56px;height:76px;border-radius:40%}
 }
 .fmic>textarea,.fmic>.ainw{flex:1;min-width:0;margin:0}
+/* 6. 12. (Jakub): přeškrtnutý mikrofon = tady jen psát (2. kolo) */
+.nomic{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;border-radius:7px;background:#fde8e8;border:1.5px solid #d23b3b;font-size:13px;line-height:1;vertical-align:middle;filter:saturate(.6)}
+.nomic::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2.5px;background:#d23b3b;border-radius:2px;rotate:-45deg;box-shadow:0 0 0 1px #fde8e8}
+.meta .nomic{margin:0 4px 0 6px}
+.micexp{display:grid;gap:8px}
+.micexp .mxrow{display:grid;grid-template-columns:70px auto 1fr;gap:8px;align-items:center;font-size:14px;line-height:1.35}
+.micexp .mxf{height:34px;border:2px solid #b9d9c5;border-radius:10px;background:#fbfcfb}
+.micexp .micsq.mxm{width:36px;min-height:34px;height:34px;font-size:17px;border-radius:9px;box-shadow:0 2px 0 #1f6b47;pointer-events:none}
+.micexp .nomic.mxn{width:36px;height:34px;font-size:16px;margin:0}

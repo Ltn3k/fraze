@@ -579,7 +579,7 @@ function topicGame(
         s0 = st(it.id),
         cel = document.createElement("div");
       cel.className = "card cc";
-      cel.innerHTML = `<div class="cs crow">${esc(tx(it, "cs"))}${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < s0.c ? "on" : ""}"></i>`).join("")}</span>${s0.c >= 1 && (Lg === "es" || ans.some((a) => /[?？]/.test(a))) ? `<span class="tag st">${Lg === "es" ? "přesně s diakritikou" : "s otazníkem"}</span>` : ""}</div>
+      cel.innerHTML = `<div class="cs crow">${esc(tx(it, "cs"))}${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < s0.c ? "on" : ""}"></i>`).join("")}</span>${s0.c >= 1 ? NOMIC : ""}${s0.c >= 1 && (Lg === "es" || ans.some((a) => /[?？]/.test(a))) ? `<span class="tag st">${Lg === "es" ? "přesně s diakritikou" : "s otazníkem"}</span>` : ""}</div>
   <div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info"></div>`;
       list.appendChild(cel);
       const inp = cel.querySelector("textarea"),
