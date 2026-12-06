@@ -1711,3 +1711,4 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @media(min-width:900px) and (orientation:landscape){
  .mhit[data-act=me]{width:56px;height:76px;border-radius:40%}
 }
+.fmic>textarea,.fmic>.ainw{flex:1;min-width:0;margin:0}

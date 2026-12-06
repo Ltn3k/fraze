@@ -489,19 +489,8 @@ function topicGame(
       }
     });
     holdPeek(el.querySelector(".wbox"), peek || answers[0]);
-    // Z-140 🎤 Řekni to místo psaní (podle content/speak.js), vždy jde přepnout na psaní
-    if (speakWant(spk, C().ch || 1, answers[0])) {
-      speakBox(
-        wb,
-        { answers, strip: true, at: inp },
-        (r) => {
-          sr(r);
-          setTimeout(() => onOk(r, hinted), 500);
-        },
-        () => setTimeout(() => inp.focus({ preventScroll: true }), 30),
-      );
-      return;
-    }
+    // 6. 12. (Jakub): napiš NEBO řekni – zelený 🎤 vedle pole (jednotný vzhled místo velkého mikrofonu místo pole)
+    micField(el.querySelector(".wbox .ainw"), inp, answers, true);
     setTimeout(() => inp.focus({ preventScroll: true }), 50);
   }
   function write() {
@@ -598,7 +587,7 @@ function topicGame(
         msg = cel.querySelector(".msg"),
         S2 = { done: false, peek: false, wrong: false };
       cards.push({ inp, S2 });
-      micField(cel.querySelector(".field"), inp, ans, false); // 6. 12. 🎤 vedle pole – větu jde i říct
+      if (s0.c < 1) micField(cel.querySelector(".field"), inp, ans, false); // 6. 12. 1. kolo napiš nebo řekni, 2. kolo jen psát
       holdHint(
         cs,
         cs,
@@ -798,17 +787,8 @@ function topicGame(
           ok();
         }
       });
-      // Z-140 repliky v rozhovoru nahlas (podle content/speak.js)
-      if (speakWant(spk, C().ch || 1, ans[0]))
-        return speakBox(
-          el.querySelector(".wbox"),
-          { answers: ans, strip: false, at: inp },
-          (r) => {
-            inp.value = r.a;
-            setTimeout(ok, 400);
-          },
-          () => setTimeout(() => inp.focus({ preventScroll: true }), 30),
-        );
+      // 6. 12. (Jakub): repliky napiš NEBO řekni – zelený 🎤 vedle pole
+      micField(inp.closest(".ainw") || inp, inp, ans, false);
       setTimeout(() => inp.focus({ preventScroll: true }), 50);
     };
     paint();

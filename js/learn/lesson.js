@@ -256,7 +256,7 @@ function renderLesson() {
       cs = el.querySelector(".crow"),
       stt = { done: false, peek: false, wrong: false };
     cards.push({ el, inp, stt });
-    if (it.t !== "w") micField(el.querySelector(".field"), inp, ans, false); // 6. 12. 🎤 vedle pole – větu jde i říct
+
     holdHint(
       cs,
       cs,
@@ -365,14 +365,8 @@ function renderLesson() {
     });
     inp.addEventListener("blur", judge);
     el.querySelector(".say").onclick = () => A.say(ans[0]);
-    // Z-140 🎤 Řekni to (ne náhrada psaní – jen některé karty, podle content/speak.js)
-    if (!LS.practice && speakWant(spk, lv.ch, ans[0]))
-      speakBox(
-        el,
-        { answers: ans, strip: it.t === "w", at: el.querySelector(".field") },
-        (r) => win(r),
-        () => setTimeout(() => inp.focus({ preventScroll: true }), 30),
-      );
+    // 6. 12. (Jakub): 1. kolo = napiš NEBO řekni (zelený 🎤 vedle pole u každé karty), 2. kolo „přesně s diakritikou“ = jen psát
+    if (s0.c < 1) micField(el.querySelector(".field"), inp, ans, it.t === "w");
   });
 }
 function roundDone() {

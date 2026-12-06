@@ -290,3 +290,4 @@ OK
 - 6. 12. (brainstorm): Počítač – klikací plocha postavy na mapě zmenšená zhruba na velikost postavy (SVG rect 40×72, .mhit 56×76), aby nepřekrývala budovy.
 - 6. 12. (brainstorm): Klávesa X zapne/vypne vývojářský režim (bez potvrzení; ne při psaní do pole, ne s Ctrl/Alt).
 - 6. 12. (brainstorm): Kap. 1 L3 (Být – já, ty, on, ona) es: uznat i varianty bez členu (Soy niño, Eres niña, Él es hombre, Ella es mujer); „Soy el niño“ se neuznává (jiný význam).
+- 6. 12. (brainstorm): Psaní/mluvení sjednoceno – 1. kolo (lekce, věty v budovách, psaní slov v budovách, repliky) = pole + zelený čtvereček 🎤 (napiš NEBO řekni); 2. kolo „přesně s diakritikou“ = jen psát, bez mikrofonu. Velký mikrofon místo pole (speakWant/speakBox) v kartách zrušen; samostatný krok 🎤 Řekni v učení zůstává.
