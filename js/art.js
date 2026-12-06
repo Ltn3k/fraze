@@ -187,6 +187,8 @@ function rnd(seed) {
   };
 }
 const shopLbl = () => (L() === "es" ? "TIENDA" : "SHOP");
+// 6. 12. (Jakub): u abstraktních slov (ona, velký, jít…) jen emoji, jejichž obrázek je jednoznačný – ne slon pro „velký“
+const EMO_SAFE = new Set("👩 👨 👦 👧 🏫 🏪 🛣️ 🏘️ 🚉 🌳 🏥 🚌 🚗 🎵 🎬 🎉 🏊 🎤 🍳 😴 🌙 🥤 🚶 📕".split(" "));
 function pic(p, en, cs) {
   if (typeof p === "function") p = p(ctx());
   // Z-156 víc kusů („cat*3“): obrázek kartičky 2–3× vedle sebe – množné číslo je vidět
@@ -200,7 +202,7 @@ function pic(p, en, cs) {
     // 6. 12. (Jakub): emoji zadané autorem (👩, 🐘 …) dostane kartičku z galerie i u abstraktních slov (ona, velký)
     const src =
       (abs ? null : cardSrc(en)) ||
-        (typeof p === "string" && !/^[\x00-\x7f]*$/.test(p) ? cardSrc(emoCard(p)) : null) ||
+        (typeof p === "string" && !/^[\x00-\x7f]*$/.test(p) && (!abs || EMO_SAFE.has(p)) ? cardSrc(emoCard(p)) : null) ||
         (p === "dog" || p === "cat" ? cardSrc(p) : null);
     if (src) return `<img class="cimg pimg" src="${src}" alt="" loading="lazy" decoding="async">`;
   }

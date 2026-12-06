@@ -3,7 +3,7 @@
 
 // ── Z-44 obrázky kartiček (img/cards, 384×384, krémové pozadí) ──
 const CARDS = new Set(
-  "dad family grandma grandpa mum parents album ant apple baby bag ball banana basket bath beans bear bed bee bird blanket bone book bowl boy bread brother building butterfly cabbage camel cap card-back carrot cat chair chest chest-big chest-open clock coins collar corn cow crab crocodile cup cupboard deer dinosaur dog dolphin door dress duck eagle ear egg elephant euros eye father fingers fish flamingo floor fly fox fridge frog fur giraffe girl glasses gorilla grandfather grandmother grapes hair hand hat head hedgehog hen hippo house jacket jellyfish kangaroo kilo ladybird lamp leg lemon level lion lizard man map medal melon milk mirror money monkey mother mouth nose octopus old-man onion orange oven owl parrot paw pear penguin picture pig pillow pineapple plate polar-bear potato pumpkin rabbit rhino scale seahorse seal seeds shark sheep shoes shorts shower signpost sink sister snake soap sofa spider squirrel starfish strawberry t-shirt table tail task tiger toilet tomato tortoise towel trousers turtle tv wall wallet wardrobe whale window wolf woman wool zebra".split(
+  "dad family grandma grandpa mum parents album ant apple baby bag ball banana basket bath beans bear bed bee bird blanket bone book bowl boy bread brother building butterfly cabbage camel cap card-back carrot cat chair chest chest-big chest-open clock coins collar corn cow crab crocodile cup cupboard deer dinosaur dog dolphin door dress duck eagle ear egg elephant euros eye father fingers fish flamingo floor fly fox fridge frog fur giraffe girl glasses gorilla grandfather grandmother grapes hair hand hat head hedgehog hen hippo house jacket jellyfish kangaroo kilo ladybird lamp leg lemon level lion lizard man map medal melon milk mirror money monkey mother mouth nose octopus old-man onion orange oven owl parrot paw pear penguin picture pig pillow pineapple plate polar-bear potato pumpkin rabbit rhino scale seahorse seal seeds shark sheep shoes shorts shower signpost sink sister snake soap sofa spider squirrel starfish strawberry t-shirt table tail task tiger toilet tomato tortoise towel trousers turtle tv wall wallet wardrobe whale window wolf woman wool zebra school store street town station park hospital bus car music film party swim sing cook sleep night drink walk".split(
     " ",
   ),
 );
@@ -115,6 +115,27 @@ const EMOJI_CARD = {
   "👦": "boy",
   "👧": "girl",
   "👶": "baby",
+  // 6. 12. (Jakub): nové kartičky z galerie – jen jednoznačné obrázky (místa, doprava, činnosti)
+  "🏫": "school",
+  "🏪": "store",
+  "🛣️": "street",
+  "🏘️": "town",
+  "🚉": "station",
+  "🌳": "park",
+  "🏥": "hospital",
+  "🚌": "bus",
+  "🚗": "car",
+  "🎵": "music",
+  "🎬": "film",
+  "🎉": "party",
+  "🏊": "swim",
+  "🎤": "sing",
+  "🍳": "cook",
+  "😴": "sleep",
+  "🌙": "night",
+  "🥤": "drink",
+  "🚶": "walk",
+  "📕": "book",
   "👩": "woman", // 6. 12. (Jakub): ona / on = žena / muž z galerie
   "👨": "man",
   "🐰": "rabbit",
