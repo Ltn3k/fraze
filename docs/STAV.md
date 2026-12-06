@@ -263,4 +263,4 @@ OK
 - 6. 12. (brainstorm): Poznej (drillRecog) má nejvýš 12 kol (dřív 3 kola × všechna slova, u 8 slov 26). Každé slovo aspoň jednou, druhy úloh se střídají, zbytek doplní druhé setkání jiným druhem úlohy.
 - 6. 12. (brainstorm): Počítač – učební obrazovky (startovní slova, lekce, test, opakování, bonus, hry) se v rámu zvětší, aby obsah vyplnil plochu (js/deskfit.js, zoom 1–1.8 podle výšky i šířky rámu, nikdy nepřeteče). Startovní slova nastavují data-v=starter (dřív zůstalo map).
 - 6. 12. (brainstorm): „Jak se to tvoří“ – nadpisy všech 19 výkladů a jejich kroků v učebnicovém stylu (Osobní zájmena · Jednotné číslo · Množné číslo…, Sloveso být · Časování slovesa být…, procvičení „Doplň …“). Obsah výkladů beze změny.
-- 6. 12. (brainstorm): Přimíchaná známá slova (dOlderLV – Poznej/Spoj v nových slovech kapitoly a v levelech) jen jednotlivá slova, která hráč opravdu procvičil; žádné fráze typu „Mucho gusto.“ (po přesunu kapitol Z-158 mohl mít hráč nové levely kap. 1 přeskočené).
+- 6. 12. (brainstorm): Vráceno cecc329 – Jakub: přimíchané fráze z dřívějších levelů osnovy jsou v pořádku, i když je hráč přeskočil („Mucho gusto.“ je v kap. 1 L1, tedy před kap. 2).
