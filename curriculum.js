@@ -50,10 +50,10 @@ window.A1 = [
           es: "Yo soy, tú eres, él / ella es. Zájmeno se často vynechá: Soy = jsem. Víc pod 💡 Jak se to tvoří.",
         },
         it: [
-          ["Jsem kluk.", "I am a boy.", "Soy un niño.|Yo soy un niño.", "👦"],
-          ["Ty jsi holka.", "You are a girl.", "Tú eres una niña.|Eres una niña.", "👧"],
-          ["On je muž.", "He is a man.", "Él es un hombre.|Es un hombre.", "m"],
-          ["Ona je žena.", "She is a woman.", "Ella es una mujer.|Es una mujer.", "f"],
+          ["Jsem kluk.", "I am a boy.", "Soy un niño.|Yo soy un niño.|Soy niño.|Yo soy niño.", "👦"],
+          ["Ty jsi holka.", "You are a girl.", "Tú eres una niña.|Eres una niña.|Tú eres niña.|Eres niña.", "👧"],
+          ["On je muž.", "He is a man.", "Él es un hombre.|Es un hombre.|Él es hombre.", "m"],
+          ["Ona je žena.", "She is a woman.", "Ella es una mujer.|Es una mujer.|Ella es mujer.", "f"],
           [
             "To je pes.",
             "It is a dog.|This is a dog.|That is a dog.",

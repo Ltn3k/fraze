@@ -289,3 +289,4 @@ OK
 - 6. 12. (brainstorm): Počítač – kroky levelu v budovách odsazené 14 px pod přepínačem levelů (dřív se dotýkaly), scéna o to menší.
 - 6. 12. (brainstorm): Počítač – klikací plocha postavy na mapě zmenšená zhruba na velikost postavy (SVG rect 40×72, .mhit 56×76), aby nepřekrývala budovy.
 - 6. 12. (brainstorm): Klávesa X zapne/vypne vývojářský režim (bez potvrzení; ne při psaní do pole, ne s Ctrl/Alt).
+- 6. 12. (brainstorm): Kap. 1 L3 (Být – já, ty, on, ona) es: uznat i varianty bez členu (Soy niño, Eres niña, Él es hombre, Ella es mujer); „Soy el niño“ se neuznává (jiný význam).
