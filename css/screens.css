@@ -202,7 +202,7 @@ h2 .bi small,.lv-label .bi small,.lv-sub .bi small{font-size:.65em}
 .chip:active,.pchip:active,.sw2:active{transform:translateY(1px);box-shadow:inset 0 1px 0 var(--rim),0 1px 0 var(--edge)}
 .chip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 color-mix(in srgb,var(--acc) 60%,#000),0 4px 10px color-mix(in srgb,var(--acc) 30%,transparent)}
 .pchip{background:linear-gradient(180deg,#fff,#f1f3f8);border:1px solid rgba(0,0,0,.06)}
-@media(prefers-color-scheme:dark){.pchip{background:linear-gradient(180deg,#262a34,#1c1f27);border-color:#30343d}}
+:root[data-theme=dark] .pchip{background:linear-gradient(180deg,#262a34,#1c1f27);border-color:#30343d}
 .cpic{background:radial-gradient(circle at 35% 25%,#fff 0%,var(--soft) 70%);box-shadow:inset 0 -3px 6px rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.8),0 2px 4px var(--sh)}
 .chipl{background:linear-gradient(180deg,#fff,#eef1f8);color:#15181d;box-shadow:inset 0 1px 0 #fff,0 3px 0 color-mix(in srgb,var(--acc) 55%,#000),0 6px 12px var(--sh)}
 .chipl.sel{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc));color:#fff}
@@ -271,7 +271,7 @@ header,.chead{position:static}
 .drow .en{flex:1;text-align:right;font-weight:700;color:var(--acc);background:none;border:0;font:inherit;font-weight:700}
 .drow .en i{font-style:normal;font-size:12px;opacity:.6}
 .drow.ok{background:linear-gradient(180deg,#fff,#e6f6ec);box-shadow:inset 0 1px 0 #fff,0 2px 0 color-mix(in srgb,var(--ok) 45%,transparent)}
-@media(prefers-color-scheme:dark){.drow.ok{background:#1c3326}}
+:root[data-theme=dark] .drow.ok{background:#1c3326}
 .drow.ok .en,.drow.ok .slot{color:var(--ok)}
 .din{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .din.acc{border-color:#e0a23f}
@@ -790,7 +790,7 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 .d2r>div{padding:8px 10px;border-top:1px solid #e6d9b8;min-height:46px;display:flex;align-items:center;font-weight:700;font-size:17px}.d2r>div+div{border-left:1px solid #e6d9b8}
 .d2r.ok>div{background:#eef8f1}.d2new{color:var(--g1)}.d2o{display:flex;flex-wrap:wrap;gap:5px}.d2o .dchip{font-size:15px;padding:5px 9px}.d2o .dchip.no{opacity:.4}
 .xbadge{position:absolute;left:8px;top:8px;font-size:12px;background:#111;color:#fff;border-radius:9px;padding:1px 7px;z-index:2}
-@media(prefers-color-scheme:dark){.dopt{background:#1f2430;color:#f2f2f2}}
+:root[data-theme=dark] .dopt{background:#1f2430;color:#f2f2f2}
 /* ── Z-81 karta gramatiky ── */
 .gcard{background:var(--cream);color:var(--qink);border-radius:18px;border-left:6px solid var(--gold1);box-shadow:0 6px 18px -8px rgba(31,77,58,.4);padding:14px 14px 16px;max-width:620px;margin:0 auto}
 .gch{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;margin-bottom:10px}.gch span{grid-row:span 2;font-size:28px}.gch b{font:800 22px var(--fh);color:var(--g1)}.gch small{color:#4b5563;font-size:14px}
