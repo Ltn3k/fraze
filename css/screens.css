@@ -1607,10 +1607,10 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 
 /* 6. 12. (Jakub): pod scénou jen jeden řádek – pokyn uprostřed, 💡 malá žárovka vpravo; scéna o ten prostor větší */
 @media(min-width:900px) and (orientation:landscape){
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene){display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:6px;align-items:center}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene){display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:6px;align-items:center;width:calc(var(--scH) * 3 / 4)}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>*{grid-column:1 / -1}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.pokyn{grid-row:3;grid-column:1 / -1;margin:0;padding:0 56px;font-size:17px}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.xbtn{grid-row:3;grid-column:2;justify-self:end;width:46px!important;height:46px;min-height:0;padding:0;margin:0;font-size:22px;border-radius:50%;z-index:1}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.xbtn{grid-row:3;grid-column:2;justify-self:end;width:46px!important;height:46px;min-width:46px;min-height:0;padding:0;margin:0;font-size:22px;line-height:1;border-radius:12px;display:grid;place-items:center;aspect-ratio:1;z-index:1}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.xbtn .xbl{display:none}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.gbtns{grid-row:4}
 }
