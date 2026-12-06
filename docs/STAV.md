@@ -286,3 +286,4 @@ OK
 - 6. 12. (brainstorm): Počítač – přepínač levelu budovy na střed: LEVEL x/y + název, pod tím český název, pod tím proužky; šipky/zámek po stranách.
 - 6. 12. (brainstorm): Počítač – v přepínači levelu budovy skrytý nápis „LEVEL x/y“ (duplicitní s proužky levelů).
 - 6. 12. (brainstorm): Počítač – kroky levelu (stepbar) jako tečky, levely budovy proužky.
+- 6. 12. (brainstorm): Počítač – kroky levelu v budovách odsazené 14 px pod přepínačem levelů (dřív se dotýkaly), scéna o to menší.

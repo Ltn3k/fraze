@@ -1701,3 +1701,9 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  .stepbar .segs i{width:10px;height:10px;border-radius:50%}
  .stepbar .segs i.on{width:12px;height:12px}
 }
+/* 6. 12. (Jakub): jen počítač – kroky levelu odsazené od přepínače levelů nad nimi */
+@media(min-width:900px) and (orientation:landscape){
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.stepbar{margin-top:14px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]){--scH:calc(var(--fhh) - 264px)}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]):has(#cityBody>.lockban){--scH:calc(var(--fhh) - 344px)}
+}
