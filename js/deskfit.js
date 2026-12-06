@@ -1,6 +1,8 @@
 // 6. 12. (Jakub): na počítači jsou kartičky, Poznej, Poskládej… v rámu hry malé (navržené pro telefon).
 // Obsah učebních obrazovek se proto zvětší tak, aby co nejvíc vyplnil rám, ale nepřetekl (zoom 1–1.8).
 const FIT_V = new Set(["starter", "lesson", "test", "chw", "srs", "games", "game", "bonus"]);
+// 6. 12.: budovy na výšku (postava, mazlíček, dům) – zvětšit jen cvičení, ne obrazovku se scénou a štítky
+const FIT_SC = new Set(["me", "petv", "house"]);
 let fitRaf = 0,
   fitBusy = false;
 function deskFit() {
@@ -12,7 +14,7 @@ function deskFit() {
     const on =
       matchMedia("(min-width:900px) and (orientation:landscape)").matches &&
       document.body.dataset.screen === "city" &&
-      FIT_V.has(city.dataset.v) &&
+      (FIT_V.has(city.dataset.v) || (FIT_SC.has(city.dataset.v) && !cb.querySelector(".scene"))) &&
       !cb.querySelector(".xpl, .learnfs:not([hidden]), .gwrap, canvas");
     fitBusy = true;
     if (!on) {
@@ -23,7 +25,7 @@ function deskFit() {
     }
     cb.classList.add("dfit");
     cb.style.setProperty("--lz", 1);
-    const kids = [...cb.children].filter((e) => !e.classList.contains("thead"));
+    const kids = [...cb.children].filter((e) => !e.classList.contains("thead") && !e.classList.contains("lvnav") && e.offsetHeight > 0);
     const th = cb.querySelector(":scope>.thead");
     const cs = getComputedStyle(cb),
       pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom),

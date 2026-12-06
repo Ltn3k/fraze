@@ -1404,14 +1404,27 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=shopb],[data-v=cafe]) #cityBody>.thead+*{margin-top:70px}
  #city:is([data-v=shopb],[data-v=cafe]) #cityBody{overflow-y:auto}
  #city:is([data-v=shopb],[data-v=cafe]) #cityBody>:not(.thead):not(.bldhead):not(.learnfs){background:color-mix(in srgb,var(--bg) 92%,transparent);border-radius:16px;padding:8px 10px;box-sizing:border-box}
- /* (c) scény na výšku (dům, postava, mazlíček): vlevo scéna na celou výšku, vpravo panel */
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto repeat(14,max-content) 1fr;column-gap:20px;align-content:start}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>*{grid-column:2;min-width:0}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.thead{grid-column:1 / -1}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game{display:contents}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>*{grid-column:2;min-width:0;max-width:none}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.scene,#city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.scene{grid-column:1;grid-row:2 / -1;width:calc((var(--fhh) - 86px) * 3 / 4)!important;max-width:none!important;margin:0;align-self:start}
+ /* (c) scény na výšku (dům, postava, mazlíček) – 6. 12. (Jakub): vše vycentrované do jednoho sloupce,
+    přepínač levelů úzký nahoře v řádku s tlačítkem zpět, pod scénou krok, pokyn a tlačítka */
+ #city:is([data-v=house],[data-v=me],[data-v=petv]){--scH:calc(var(--fhh) - 310px)}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody{display:flex;flex-direction:column;align-items:center;position:relative}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.thead{align-self:stretch}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.lvnav{position:absolute;top:10px;left:50%;translate:-50% 0;width:min(460px,40%);margin:0;z-index:4}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game,#city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#minfo{width:calc(var(--scH) * 3 / 4 + 80px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>*{width:100%;max-width:none;margin-left:auto;margin-right:auto;text-align:center}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.scene{width:calc(var(--scH) * 3 / 4)!important;max-width:none!important;margin:0 auto}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.scene svg{height:auto}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.stepbar{justify-content:center}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.xbtn{width:auto}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.gbtns{justify-content:center}
+ /* štítky ve scéně větší: slovo, překlad i 🔊 */
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene .frame{min-width:96px;padding:5px 12px;border-radius:12px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene .frame b{font-size:22px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene .frame small{font-size:15px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene .frame .spk{font-size:20px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene.dense .frame{padding:3px 10px;gap:7px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene.dense .frame b{font-size:19px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) .scene.dense .frame small{font-size:14px}
 }
 /* Z-153 tip levelu ve stylu výkladu */
 .xback{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold1);background:var(--g1);color:var(--cream);font:800 22px var(--fh);cursor:pointer;flex:none}
@@ -1529,7 +1542,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .mplan li::before{background:light-dark(var(--g1),#2E6B4F);color:#fff}
 /* 6. 12. (Jakub): učební obrazovky na počítači větší – zoom spočítá js/deskfit.js, aby obsah vyplnil rám */
 @media(min-width:900px) and (orientation:landscape){
- #cityBody.dfit>:not(.thead){zoom:var(--lz,1)}
+ #cityBody.dfit>:not(.thead):not(.lvnav){zoom:var(--lz,1)}
 }
 /* 6. 12. (Jakub): výběr postavy (kluk / holka) – větší okno, obrázky i písmo, na počítači i mobilu */
 #cmodal .sheet:has(.avpick){width:min(94vw,760px);max-width:none;padding:20px 22px 22px}
@@ -1585,3 +1598,9 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .avneed{text-align:center;font-size:14px;font-weight:700;margin:6px 0 0;color:var(--ink)}
 #hok:disabled{opacity:.5;filter:grayscale(.4)}
 @media(max-width:420px){.avrow{grid-template-columns:1fr auto;}.avrow .btn{grid-column:1/-1;width:100%}}
+@media(min-width:900px) and (orientation:landscape){
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game{gap:4px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.pokyn{margin:2px auto}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.xbtn{margin:4px auto 0}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.gbtns{margin:0 auto}
+}
