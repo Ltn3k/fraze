@@ -236,7 +236,7 @@ function micField(field, inp, answers, strip) {
   wrap.className = "fmic";
   field.parentElement.insertBefore(wrap, field);
   wrap.appendChild(field);
-  wrap.insertAdjacentHTML("beforeend", `<button class="micsq" type="button" aria-label="Říct nahlas" title="Říct nahlas">🎤</button>`);
+  wrap.insertAdjacentHTML("beforeend", `<button class="micsq" type="button" aria-label="Říct nahlas" title="Říct nahlas"><img src="img/ui/mic.svg?v=1" alt=""></button>`);
   const b = wrap.querySelector(".micsq");
   b.onclick = () => {
     if (b.classList.contains("on") || inp.readOnly) return;
@@ -269,4 +269,4 @@ function micField(field, inp, answers, strip) {
   };
 }
 // 6. 12. (Jakub): 2. kolo („přesně s diakritikou“) se musí napsat – malý přeškrtnutý červený mikrofon u karty
-const NOMIC = `<span class="nomicw" title="Teď jen napsat – mluvit nejde"><span class="nomic" aria-hidden="true">🎤</span><b>jen napsat</b></span>`;
+const NOMIC = `<img class="nomicimg" src="img/ui/nomic.svg?v=1" alt="Jen napsat" title="Teď jen napsat – mluvit nejde">`;
