@@ -60,19 +60,32 @@ function explainShow(root, id, { auto = false, onDone, sub = "", onBack } = {}) 
       0,
       steps.findIndex((s) => s.k === "sum"),
     );
-  let i = 0,
+  // 6. 12. (Jakub): rozpracovaný výklad (před levelem) si pamatuje krok – po návratu z mapy pokračuje tam, kde hráč skončil
+  const xp0 = (C().xplPos || {})[id];
+  let i = auto && xp0 ? Math.min(xp0, N - 1) : 0,
     qi = 0,
     res = [],
     fin = false;
+  const xpSave = () => {
+    if (!auto) return;
+    const c = C(),
+      m = c.xplPos || (c.xplPos = {});
+    if (m[id] !== i) {
+      m[id] = i;
+      save();
+    }
+  };
   const finish = () => {
     const c = C();
     c.xpl = c.xpl || {};
     c.xpl[id] = 1;
+    if (c.xplPos) delete c.xplPos[id];
     save();
     onDone && onDone();
   };
   const canSkip = () => !auto || i >= sumI;
   const draw = () => {
+    xpSave();
     const last = i === N - 1;
     root.innerHTML = `<div class="xpl"><div class="xtop">${onBack ? `<button class="xback" id="xbk" aria-label="Zpět">←</button>` : ""}${canSkip() ? `<button class="xclose" id="xx" aria-label="${auto ? "Přeskočit" : "Zavřít"}">${auto ? "Přeskočit ›" : "✕"}</button>` : ""}<div class="tt"><b>💡 Jak se to tvoří</b><small>${esc(sub || `${T.t}`)}</small></div></div>
 <div class="xdots">${[...Array(N)].map((_, k) => `<i class="${k === i ? "on" : k < i ? "ok" : ""}"></i>`).join("")}</div>

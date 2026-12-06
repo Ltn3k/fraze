@@ -220,9 +220,15 @@ const EXPLAIN = {
           h: "Neurčitý člen a",
           p: [
             "Před jedním člověkem nebo věcí stojí malé <b>a</b>: <b>a man, a dog</b>. Česky se neříká, anglicky ano.",
-            "Víc o <b>a</b> a <b>the</b> se dozvíš v kapitole 3.",
+            "Pozor i na zkrácené tvary: <b>I am = I'm</b>, <b>you are = you're</b>, <b>he is = he's</b>. Znamenají totéž.",
+            "Víc o <b>a</b> a <b>the</b> se dozvíš v kapitole 2.",
           ],
-          ex: [["dog", "It is {a} dog.", "To je pes."]],
+          ex: [
+            ["dog", "It is {a} dog.", "To je pes."],
+            ["man", "He is {a} man.", "On je muž."],
+            ["girl", "She is {a} girl.", "Ona je holka."],
+            ["boy", "{I'm} a boy.", "Jsem kluk.", "I'm a boy."],
+          ],
         },
         {
           k: "sum",
@@ -280,6 +286,9 @@ const EXPLAIN = {
           ex: [
             ["boy", "{un} niño", "kluk"],
             ["girl", "{una} niña", "holka"],
+            ["man", "Es {un} hombre.", "Je to muž. (hombre končí na -e, ale je mužského rodu)", "Es un hombre."],
+            ["woman", "Es {una} mujer.", "Je to žena. (mujer je ženského rodu)", "Es una mujer."],
+            ["dog", "{Es} un perro.", "To je pes. (bez „ello“ – zájmeno se vynechá)", "Es un perro."],
           ],
         },
         {
@@ -692,9 +701,15 @@ const EXPLAIN = {
           k: "warn",
           h: "Podstatné jméno v množném čísle",
           p: [
-            "Když je jich víc, má víc i slovo za are: <b>They are girl{s}.</b> Žádné „a“ před ním.",
+            "Když je jich víc, má víc i slovo za are: <b>They are girls.</b> Žádné „a“ před ním.",
+            "<b>you are</b> je „ty jsi“ i „vy jste“ – pozná se to z věty: <b>You are friends.</b> = Jste kamarádi.",
           ],
-          ex: [["girl*3", "They are girl{s}.", "Jsou to holky."]],
+          ex: [
+            ["girl*3", "They are girl{s}.", "Jsou to holky."],
+            ["boy*3", "We are friend{s}.", "Jsme kamarádi."],
+            ["boy*3", "You are boy{s}.", "Jste kluci."],
+            ["dog*3", "They are dog{s}.", "Jsou to psi."],
+          ],
         },
         {
           k: "sum",
@@ -742,8 +757,17 @@ const EXPLAIN = {
         {
           k: "warn",
           h: "Bez neurčitého členu",
-          p: ["Když je jich víc, <b>un / una</b> zmizí: <b>Son niñas.</b> = Jsou to holky."],
-          ex: [["girl*3", "Son niña{s}.", "Jsou to holky."]],
+          p: [
+            "Když je jich víc, <b>un / una</b> zmizí: <b>Son niñas.</b> = Jsou to holky.",
+            "Slovo za slovesem je taky v množném čísle – přidá se <b>-s</b>.",
+            "Zájmeno se většinou vynechá, tvar slovesa stačí: <b>Somos amigos.</b> = Jsme kamarádi.",
+          ],
+          ex: [
+            ["girl*3", "Son niña{s}.", "Jsou to holky."],
+            ["boy*3", "Somos amigo{s}.", "Jsme kamarádi."],
+            ["boy*3", "Sois niño{s}.", "Jste kluci."],
+            ["dog*3", "Son perro{s}.", "Jsou to psi."],
+          ],
         },
         {
           k: "sum",
