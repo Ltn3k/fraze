@@ -33,6 +33,8 @@ const EXPLAIN = {
           f: "{I} · {you} · {he} · {she} · {it}",
           fs: "já · ty · on · ona · to",
           ex: [
+            ["🙋", "{I}", "já – mluvím o sobě", "I"],
+            ["👉", "{you}", "ty – mluvím na tebe", "you"],
             ["boy", "{he}", "on – kluk, muž", "he"],
             ["girl", "{she}", "ona – holka, žena", "she"],
             ["dog", "{it}", "to – zvíře nebo věc", "it"],
@@ -46,7 +48,9 @@ const EXPLAIN = {
           fs: "my · vy · oni / ony",
           ex: [
             ["boy*3", "{we}", "my – já a ještě někdo", "we"],
-            ["girl*3", "{they}", "oni, ony – i zvířata a věci", "they"],
+            ["girl*3", "{you}", "vy – mluvím na víc lidí", "you"],
+            ["boy*3", "{they}", "oni – lidé, o kterých mluvím", "they"],
+            ["dog*3", "{they}", "ony – i zvířata a věci", "they"],
           ],
           tip: "💡 <b>you</b> je „ty“ i „vy“ – pozná se to z věty.",
         },
@@ -110,8 +114,10 @@ const EXPLAIN = {
           f: "{yo} · {tú} · {él} · {ella}",
           fs: "já · ty · on · ona",
           ex: [
-            ["boy", "{él}", "on", "él"],
-            ["girl", "{ella}", "ona", "ella"],
+            ["🙋", "{yo}", "já – mluvím o sobě", "yo"],
+            ["👉", "{tú}", "ty – mluvím na tebe", "tú"],
+            ["boy", "{él}", "on – kluk, muž", "él"],
+            ["girl", "{ella}", "ona – holka, žena", "ella"],
           ],
           tip: "💡 <b>tú</b> (ty) a <b>él</b> (on) mají čárku. Bez ní je <b>tu</b> = tvůj a <b>el</b> = ten.",
         },
@@ -120,10 +126,20 @@ const EXPLAIN = {
           h: "Množné číslo",
           f: "{nosotros} · {vosotros} · {ellos}",
           fs: "my · vy · oni",
-          ex: [
-            ["boy*3", "{nosotros}", "my (samé holky: nosotras)", "nosotros"],
-            ["girl*3", "{ellas}", "ony (samé holky)", "ellas"],
+          p: [
+            "V množném čísle záleží na tom, <b>kdo ve skupině je</b>. Koncovka <b>-os</b> je mužský tvar, koncovka <b>-as</b> ženský.",
+            "<b>Samé ženy nebo holky</b> → tvar na <b>-as</b>: nosotr<b>as</b>, vosotr<b>as</b>, ell<b>as</b>.",
+            "<b>Aspoň jeden muž nebo kluk</b> (i ve smíšené skupině) → tvar na <b>-os</b>: nosotr<b>os</b>, vosotr<b>os</b>, ell<b>os</b>.",
           ],
+          ex: [
+            ["boy*3", "{nosotros}", "my – kluci nebo smíšená skupina", "nosotros"],
+            ["girl*3", "{nosotras}", "my – samé holky", "nosotras"],
+            ["boy*3", "{vosotros}", "vy – kluci nebo smíšená skupina", "vosotros"],
+            ["girl*3", "{vosotras}", "vy – samé holky", "vosotras"],
+            ["boy*3", "{ellos}", "oni – muži, kluci nebo smíšená skupina", "ellos"],
+            ["girl*3", "{ellas}", "ony – samé ženy, holky", "ellas"],
+          ],
+          tip: "💡 V Latinské Americe se místo <b>vosotros</b> říká <b>ustedes</b> (vy) – pro muže i ženy stejně.",
         },
         {
           k: "warn",
@@ -132,6 +148,8 @@ const EXPLAIN = {
           ex: [
             ["dog", "{Es} un perro.", "To je pes."],
             ["house", "{Es} una casa.", "To je dům."],
+            ["cat", "{Es} un gato.", "To je kočka."],
+            ["ball", "{Es} una pelota.", "To je míč."],
           ],
         },
         {

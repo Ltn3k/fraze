@@ -1566,3 +1566,22 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #cmodal .sheet:has(.avpick) .pokyn .bi small,#cmodal .sheet:has(.avpick) h2 .bi small{font-size:26px}
  #cmodal .sheet:has(.avpick) .pokyn{font-size:18px}
 }
+/* 6. 12. (Jakub): Jak se tu učí – kontrola reproduktoru a mikrofonu */
+.avchk{border:2px solid var(--gold1,#C9A227);border-radius:16px;padding:12px 12px 10px;margin:6px 0 12px;background:light-dark(#fff8ec,#22241f)}
+.avchk .avh{font-weight:800;font-size:17px;margin:0 0 8px;color:var(--ink)}
+.avrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px;border-radius:12px;margin-bottom:6px;background:light-dark(#fff,#2b2e28)}
+.avrow.done{outline:2px solid #2f8f5b}
+.avrow .btn{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}
+.avrow span{display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.avrow span b{font-size:16px}.avrow span small{font-size:13px;line-height:1.3;opacity:.9}
+.avok{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.avok input{position:absolute;opacity:0;width:0;height:0}
+.avok i{width:28px;height:28px;border-radius:8px;border:2px solid #2f8f5b;display:grid;place-items:center;background:light-dark(#fff,#1d1f1a)}
+.avok input:checked+i{background:#2f8f5b}.avok input:checked+i::after{content:"✓";color:#fff;font-style:normal;font-weight:900}
+.avok input:focus-visible+i{outline:3px solid var(--gold1,#C9A227)}
+#avMicBox:empty{display:none}#avMicBox{margin:4px 0 6px}
+.avbad,.avgood{margin:4px 0;font-weight:700;font-size:14px;color:var(--ink)}
+#avNoMic{display:block;margin:4px auto 0;font-size:13px}
+.avneed{text-align:center;font-size:14px;font-weight:700;margin:6px 0 0;color:var(--ink)}
+#hok:disabled{opacity:.5;filter:grayscale(.4)}
+@media(max-width:420px){.avrow{grid-template-columns:1fr auto;}.avrow .btn{grid-column:1/-1;width:100%}}

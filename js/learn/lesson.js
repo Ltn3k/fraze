@@ -54,29 +54,101 @@ function roundItems(practice) {
   return shuffle(peopleFamilyApart(noConf(nw.concat(weighted(older, REVIEW)))));
 }
 // ── nápověda k ovládání (poprvé) ──
-function helpHTML() {
+// 6. 12. (Jakub): hned tady se ověří reproduktor a mikrofon (povolení prohlížeče), ať od teď zvuk plně funguje.
+// Při prvním zobrazení se musí obojí odškrtnout (nebo zvolit „bez mikrofonu“), pak teprve jde pokračovat.
+function helpHTML(need) {
+  const es = L() === "es",
+    w = es ? "hola" : "hello";
   return `<h2>Jak se tu učí</h2>
+<div class="avchk">
+ <p class="avh">🔊🎤 Nejdřív zkontroluj zvuk</p>
+ <div class="avrow" id="avSnd"><button class="btn ghost" type="button" id="avPlay">🔊 Přehrát</button><span><b>Reproduktor</b><small>Klepni a poslouchej – ozve se „${w}“.</small></span><label class="avok"><input type="checkbox" id="avSndOk"><i></i>Slyším</label></div>
+ <div class="avrow" id="avMic"><button class="btn ghost" type="button" id="avMicGo">🎤 Vyzkoušet</button><span><b>Mikrofon</b><small>Prohlížeč se zeptá na povolení – klepni <b>Povolit</b>. Pak řekni „${w}“.</small></span><label class="avok"><input type="checkbox" id="avMicOk"><i></i>Funguje</label></div>
+ <div id="avMicBox"></div>
+ <button class="btn ghost sm" type="button" id="avNoMic">Nemám mikrofon – budu jen psát</button>
+</div>
 <ol class="howto">
-<li><b>🃏 Kartičky</b><span>Nová slova uvidíš na velkých kartičkách s obrázkem, ${L() === "es" ? "španělsky" : "anglicky"} i česky. Listuješ šipkou nebo prstem, nic nepíšeš.</span></li>
+<li><b>🃏 Kartičky</b><span>Nová slova uvidíš na velkých kartičkách s obrázkem, ${es ? "španělsky" : "anglicky"} i česky. Listuješ šipkou nebo prstem, nic nepíšeš.</span></li>
 <li><b>👂 Poznej</b><span>Slyšíš nebo vidíš slovo a klepneš na správný obrázek – a pak obráceně.</span></li>
 <li><b>🔀 Spoj</b><span>Přetáhni překlad na správné české slovo. Jde to i klepnutím: nejdřív na překlad, pak na slovo.</span></li>
 <li><b>↔️ Doplň druhou stranu</b><span>V tabulce chybí u každého řádku jedna strana – vyber, co tam patří.</span></li>
+<li><b>🎤 Řekni</b><span>Slovo nebo větu řekneš nahlas do mikrofonu.</span></li>
 <li><b>✏️ Napiš</b><span>Napiš překlad z češtiny. Správná odpověď se přijme sama a blikne zelená ✓. Enter = zkontrolovat.</span></li>
 </ol>
-<p class="howtip">💡 <b>Nápověda:</b> podrž prst na českém textu nebo na „💡 Podrž pro nápovědu“. Ukáže se odpověď i se všemi variantami. Za odpověď s nápovědou nejsou mince.</p>
-<p class="howtip">✌️ <b>2× správně</b> a máš to. Napoprvé projde odpověď i bez otazníku${L() === "es" ? " a diakritiky" : ""}, podruhé už musí být přesně${L() === "es" ? " (otazník i diakritika)" : " (u otázky otazník)"}.</p>
-<p class="howtip">🪙 Za nové věci dostaneš plnou odměnu, za opakování méně. Ovládání je stejné v angličtině i španělštině. Návod otevřeš znovu přes <b>?</b> nahoře.</p>
-<button class="btn wide" id="hok">${bi({ en: "Got it, let's go!", es: "¡Entendido, vamos!", cs: "Rozumím, jdeme na to!" })}</button>`;
+<p class="howtip">💡 <b>Nápověda:</b> když nevíš, <b>podrž žárovku 💡</b> v políčku – poprvé uvidíš začátek slova, podruhé celou odpověď. Odpověď s nápovědou se ale <b>nepočítá jako hotová</b>: slovo se ti vrátí a napíšeš ho ještě jednou sám. Teprve pak je uznané jako správné.</p>
+<p class="howtip">✌️ <b>2× správně</b> a máš to. Napoprvé projde odpověď i bez otazníku${es ? " a diakritiky" : ""}, podruhé už musí být přesně${es ? " (otazník i diakritika)" : " (u otázky otazník)"}.</p>
+<p class="howtip">🪙 <b>Odměna:</b> za každou správnou odpověď dostáváš mince. Za ně si pak koupíš zvířata do zoo, nábytek do domu, semínka na farmu a spoustu dalších věcí – čím víc se naučíš, tím hezčí město budeš mít. Návod otevřeš znovu přes <b>?</b> nahoře.</p>
+<button class="btn wide" id="hok"${need ? " disabled" : ""}>${bi({ en: "Got it, let's go!", es: "¡Entendido, vamos!", cs: "Rozumím, jdeme na to!" })}</button>
+${need ? `<p class="avneed" id="avNeed">Nejdřív odškrtni reproduktor i mikrofon.</p>` : ""}`;
 }
-function showHelp(then) {
-  openModal(
-    helpHTML(),
-    (b) =>
-      (b.querySelector("#hok").onclick = () => {
-        closeModal();
-        then && then();
-      }),
-  );
+function showHelp(then, need) {
+  openModal(helpHTML(need), (b) => {
+    const ok = b.querySelector("#hok"),
+      sOk = b.querySelector("#avSndOk"),
+      mOk = b.querySelector("#avMicOk"),
+      w = L() === "es" ? "hola" : "hello";
+    const upd = () => {
+      b.querySelector("#avSnd").classList.toggle("done", sOk.checked);
+      b.querySelector("#avMic").classList.toggle("done", mOk.checked);
+      if (need) {
+        ok.disabled = !(sOk.checked && mOk.checked);
+        const n = b.querySelector("#avNeed");
+        if (n) n.hidden = !ok.disabled;
+      }
+    };
+    sOk.onchange = upd;
+    mOk.onchange = upd;
+    b.querySelector("#avPlay").onclick = () => {
+      if (!SND.on) SND.set(true);
+      A.say(w);
+    };
+    b.querySelector("#avMicGo").onclick = async () => {
+      A.S.speakOn = true;
+      A.S.speakDenied = 0;
+      A.S.speakMute = 0;
+      A.S.speakPriv = 1;
+      save();
+      const box = b.querySelector("#avMicBox");
+      // povolení mikrofonu hned teď (prohlížeč / telefon se zeptá jen jednou)
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+          st.getTracks().forEach((t) => t.stop());
+        }
+      } catch (e) {
+        box.innerHTML = `<p class="avbad">🎤 Mikrofon není povolený. Klepni na ikonu zámku vedle adresy stránky → Mikrofon → <b>Povolit</b> a zkus to znovu.</p>`;
+        return;
+      }
+      if (!sttCan()) {
+        box.innerHTML = `<p class="avbad">Tenhle prohlížeč neumí rozpoznat řeč. Mikrofon je povolený, ale mluvení se nahradí psaním. (Nejlépe funguje Chrome.)</p>`;
+        return;
+      }
+      box.innerHTML = `<div class="ccard" id="avMicT"></div>`;
+      speakBox(
+        box.querySelector("#avMicT"),
+        { answers: [w], strip: true, cs: w },
+        () => {
+          mOk.checked = true;
+          upd();
+          setTimeout(() => (box.innerHTML = `<p class="avgood">✅ Mikrofon funguje!</p>`), 900);
+        },
+        () => (box.innerHTML = `<p class="avbad">Mluvení teď nejde. Povol mikrofon v prohlížeči (ikona zámku vedle adresy) a zkus to znovu.</p>`),
+      );
+    };
+    b.querySelector("#avNoMic").onclick = () => {
+      A.S.speakOn = false;
+      save();
+      mOk.checked = true;
+      upd();
+      A.toast("✍️ Mluvení vypnuté – místo něj budeš psát. Zapneš ho v ⚙️ Nastavení.");
+    };
+    upd();
+    ok.onclick = () => {
+      if (ok.disabled) return;
+      closeModal();
+      then && then();
+    };
+  });
 }
 function firstHelp() {
   const S = A.S;
@@ -84,7 +156,7 @@ function firstHelp() {
   if (S.helpSeen[L()]) return;
   S.helpSeen[L()] = 1;
   save();
-  setTimeout(() => showHelp(), 150);
+  setTimeout(() => showHelp(null, true), 150);
 }
 const helpBtn = `<button class="ib" data-act="help" aria-label="Nápověda">?</button>`;
 // ── nová látka: ukázat → spojit, pak lekce (psaní) ──
