@@ -39,7 +39,7 @@ function renderLearn() {
       save();
     }
   }
-  const bar = `<div class="stepbar"><div class="segs">${S3.map((_, i) => `<i class="${i < step - 1 ? "ok" : i === step - 1 ? "on" : ""}"></i>`).join("")}</div><span><b>${step}/${S3.length}</b> ${S3[step - 1][0]} ${S3[step - 1][1]}</span></div>`;
+  const bar = `<div class="stepbar">${step > 1 ? `<button class="stback" type="button" data-lstback="1" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${S3.map((_, i) => `<i class="${i < step - 1 ? "ok" : i === step - 1 ? "on" : ""}"></i>`).join("")}</div><span><b>${step}/${S3.length}</b> ${S3[step - 1][0]} ${S3[step - 1][1]}</span></div>`;
   const head = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${esc(lv.t[Lg])}</b><small>${isW ? "nová slova" : "nové věty"}</small></div>${gData(lv) || xFor(lv) || xTopics().length ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>`;
   // 5. 12. (Jakub): před psaním vždy krok jen na mluvení (🎤 Řekni), předposlední krok učení
   const SPK = S3.length - 1;
@@ -55,6 +55,7 @@ function renderLearn() {
     LS.learn = 0;
     render();
   };
+  lstepBackBind();
   body()._bind = () => {
     const b = $("#lBack");
     if (b)
@@ -410,4 +411,27 @@ function renderLearn() {
     LS = null;
     render();
   };
+}
+
+// 6. 12. (Jakub): „‹ Zpět“ v řádku kroků – na předchozí krok učení (i z Napiš zpět na Řekni)
+function lstepBackBind() {
+  const bd = body();
+  if (bd._lstback) return;
+  bd._lstback = 1;
+  bd.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-lstback]") || !LS || LS.practice) return;
+    e.stopPropagation();
+    clearTimeout(typeof nextT !== "undefined" ? nextT : 0);
+    if (!LS.learn) {
+      const lv = SRC().lv;
+      LS.learn = lv.w[0].t === "w" ? 5 : 6;
+    } else if (LS.learn > 1) LS.learn--;
+    else return;
+    LS.solved = null;
+    LS.order = null;
+    LS.cq = null;
+    LS.tipOk = 1;
+    render();
+    toTop();
+  });
 }

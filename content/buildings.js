@@ -250,7 +250,7 @@ const WD = {
   five: ["pět", "five", "cinco"],
 };
 
-const TW = (k, ax, ay, lx, ly) => T3(k, WD[k][0], WD[k][1], WD[k][2], ax, ay, lx, ly);
+const TW = (k, ax, ay, lx, ly, ar) => ({ ...T3(k, WD[k][0], WD[k][1], WD[k][2], ax, ay, lx, ly), ...(ar ? { ar } : {}) }); // ar = klikací oblast (část těla), kde je barva
 // zkratky pro zápis cíle na obrázku zoo / mazlíčka (pozice ze ZP, ZP2 v hotspots.js)
 const ZQ = (x, y, k, cs, en, es, emo, n = 1) => ({
   ...T3(k, cs, en, es, x, y + 22, x, y + 56),

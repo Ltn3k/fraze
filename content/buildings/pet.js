@@ -5,18 +5,18 @@ TOPIC.pet.push(
     targets: (k) =>
       k === "cat"
         ? [
-            T3("head", "hlava", "head", "la cabeza", 122, 62, 200, 22),
-            T3("eye", "oko", "eye", "el ojo", 136, 98, 265, 90),
-            T3("nose", "nos", "nose", "la nariz", 93, 112, 35, 150),
-            T3("ear", "ucho", "ear", "la oreja", 70, 48, 40, 22),
+            { ...T3("head", "hlava", "head", "la cabeza", 122, 62, 200, 22), pk: "cat-head" },
+            { ...T3("eye", "oko", "eye", "el ojo", 136, 98, 265, 90), pk: "cat-eye" },
+            { ...T3("nose", "nos", "nose", "la nariz", 93, 112, 35, 150), pk: "cat-nose" },
+            { ...T3("ear", "ucho", "ear", "la oreja", 70, 48, 40, 22), pk: "cat-ear" },
             T3("tail", "ocas", "tail", "la cola", 258, 150, 265, 230),
             T3("paw", "tlapka", "paw", "la pata", 75, 335, 150, 378),
           ]
         : [
-            T3("head", "hlava", "head", "la cabeza", 110, 60, 200, 22),
-            T3("eye", "oko", "eye", "el ojo", 117, 95, 265, 70),
-            T3("nose", "nos", "nose", "la nariz", 65, 95, 40, 22),
-            T3("ear", "ucho", "ear", "la oreja", 35, 110, 35, 210),
+            { ...T3("head", "hlava", "head", "la cabeza", 110, 60, 200, 22), pk: "dog-head" },
+            { ...T3("eye", "oko", "eye", "el ojo", 117, 95, 265, 70), pk: "dog-eye" },
+            { ...T3("nose", "nos", "nose", "la nariz", 65, 95, 40, 22), pk: "dog-nose" },
+            { ...T3("ear", "ucho", "ear", "la oreja", 35, 110, 35, 210), pk: "dog-ear" },
             T3("tail", "ocas", "tail", "la cola", 245, 140, 265, 230),
             T3("paw", "tlapka", "paw", "la pata", 65, 345, 150, 378),
           ],
@@ -79,50 +79,39 @@ TOPIC.pet.push(
     ],
   },
   {
-    t: { en: "Looks", es: "Aspecto", cs: "Jak vypadá" },
-    pal: {
-      eye: "#3b6fd8",
-      nose: "#1a1a1a",
-      fur: "#b87a40",
-      head: "#c98b4f",
-      leg: "#a86f3a",
-      tail: "#b87a40",
-    },
+    // 6. 12. (Jakub): jen barvy (žádné velikosti u zvířat), barva vždy na velké ploše toho zvířete
+    t: { en: "Colours", es: "Colores", cs: "Barvy" },
     targets: (k) =>
       k === "cat"
         ? [
-            TW("long", 258, 150, 265, 230),
-            TW("big", 70, 48, 40, 22),
-            TW("pink", 93, 112, 35, 150),
-            TW("white", 128, 230, 35, 300),
-            TW("orange", 190, 240, 265, 320),
+            TW("orange", 250, 160, 265, 230, "tail"),
+            TW("white", 78, 310, 150, 378, "paw"),
+            TW("pink", 65, 123, 35, 150, "nose"),
           ]
         : [
-            TW("long", 245, 140, 265, 230),
-            TW("big", 35, 110, 35, 210),
-            TW("black", 65, 95, 40, 22),
-            TW("white", 65, 345, 150, 378),
-            TW("brown", 185, 205, 265, 320),
+            TW("brown", 35, 110, 35, 210, "ear"),
+            TW("white", 65, 310, 150, 378, "paw"),
+            TW("black", 65, 93, 40, 22, "nose"),
           ],
     sents: [
       SX(
         "p2_0",
         0,
-        "Ocas je dlouhý.",
-        E("The tail is long."),
-        ["La cola es larga."],
-        ["The tail is _.", ["long"]],
-        ["La cola es _.", ["larga"]],
-        AG,
+        (c) => (c.pet === "cat" ? "Ocas je oranžový." : "Ucho je hnědé."),
+        (c) => E(c.pet === "cat" ? "The tail is orange." : "The ear is brown."),
+        (c) => [c.pet === "cat" ? "La cola es naranja." : "La oreja es marrón."],
+        (c) => (c.pet === "cat" ? ["The tail is _.", ["orange"]] : ["The ear is _.", ["brown"]]),
+        (c) => (c.pet === "cat" ? ["La cola es _.", ["naranja"]] : ["La oreja es _.", ["marrón"]]),
       ),
       SX(
         "p2_1",
         1,
-        "Ucho je velké.",
-        E("The ear is big."),
-        ["La oreja es grande."],
-        ["The ear is _.", ["big"]],
-        ["La oreja es _.", ["grande"]],
+        "Tlapka je bílá.",
+        E("The paw is white."),
+        ["La pata es blanca."],
+        ["The paw is _.", ["white"]],
+        ["La pata es _.", ["blanca"]],
+        AG,
       ),
       SX(
         "p2_2",
@@ -136,26 +125,16 @@ TOPIC.pet.push(
       ),
       SX(
         "p2_3",
-        3,
-        "Tlapka je bílá.",
-        E("The paw is white."),
-        ["La pata es blanca."],
-        ["The paw is _.", ["white"]],
-        ["La pata es _.", ["blanca"]],
-        AG,
-      ),
-      SX(
-        "p2_4",
-        4,
-        (c) => (c.pet === "cat" ? "Kočka je oranžová." : "Pes je hnědý."),
-        (c) => E(`The ${c.pet || "dog"} is ${c.pet === "cat" ? "orange" : "brown"}.`),
+        0,
+        (c) => (c.pet === "cat" ? "Kočka je oranžová a bílá." : "Pes je hnědý a bílý."),
+        (c) => E(`The ${c.pet || "dog"} is ${c.pet === "cat" ? "orange" : "brown"} and white.`),
         (c) =>
           c.pet === "cat"
-            ? ["El gato es naranja.", "La gata es naranja."]
-            : ["El perro es marrón."],
-        (c) => [`The ${c.pet || "dog"} is _.`, [c.pet === "cat" ? "orange" : "brown"]],
+            ? ["El gato es naranja y blanco.", "La gata es naranja y blanca."]
+            : ["El perro es marrón y blanco."],
+        (c) => [`The ${c.pet || "dog"} is _ and white.`, [c.pet === "cat" ? "orange" : "brown"]],
         (c) => [
-          c.pet === "cat" ? "El gato es _." : "El perro es _.",
+          c.pet === "cat" ? "El gato es _ y blanco." : "El perro es _ y blanco.",
           [c.pet === "cat" ? "naranja" : "marrón"],
         ],
       ),
@@ -235,14 +214,14 @@ TOPIC.pet.push(
     targets: (k) =>
       k === "cat"
         ? [
-            T3("ears", "uši", "ears", "las orejas", 70, 48, 40, 22),
-            T3("eyes", "oči", "eyes", "los ojos", 118, 96, 265, 90),
+            { ...T3("ears", "uši", "ears", "las orejas", 70, 48, 40, 22), pk: "cat-ear" },
+            { ...T3("eyes", "oči", "eyes", "los ojos", 118, 96, 265, 90), pk: "cat-eye" },
             T3("tail", "ocas", "tail", "la cola", 258, 150, 265, 230),
             T3("paws", "tlapky", "paws", "las patas", 100, 335, 150, 378),
           ]
         : [
-            T3("ears", "uši", "ears", "las orejas", 35, 110, 35, 210),
-            T3("eyes", "oči", "eyes", "los ojos", 96, 85, 200, 22),
+            { ...T3("ears", "uši", "ears", "las orejas", 35, 110, 35, 210), pk: "dog-ear" },
+            { ...T3("eyes", "oči", "eyes", "los ojos", 96, 85, 200, 22), pk: "dog-eye" },
             T3("tail", "ocas", "tail", "la cola", 245, 140, 265, 230),
             T3("paws", "tlapky", "paws", "las patas", 90, 350, 150, 378),
           ],

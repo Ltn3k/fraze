@@ -230,13 +230,14 @@ function renderLesson() {
   const head = LS.practice
     ? ui("practice")
     : `${ui("level")} ${c.lv} · ${ui(c.part === "w" ? "words" : "sents")}`;
-  body().innerHTML = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${LS.practice ? esc(Lg === "es" ? "Práctica" : "Practice") : esc(lv.t[Lg])}</b><small>${LS.practice ? "procvičování" : `${esc(lv.t.cs)} · ${lv.w[0].t === "w" ? "slova" : "věty"}`}</small></div>${!LS.practice && (gData(lv) || xFor(lv) || xTopics().length) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>${LS.practice ? "" : ((n) => `<div class="stepbar"><div class="segs">${"<i class='ok'></i>".repeat(n - 1)}<i class="on"></i></div><span><b>${n}/${n}</b> ✏️ Napiš</span></div>`)(lv.w[0].t === "w" ? 6 : 7)}<div id="lList"></div><p class="help">Podrž český text pro nápovědu (bez odměny) · Enter = zkontrolovat</p>`;
+  body().innerHTML = `<div class="thead">${backBtn('id="lBack"', "Mapa")}<div class="tt"><b>${LS.practice ? esc(Lg === "es" ? "Práctica" : "Practice") : esc(lv.t[Lg])}</b><small>${LS.practice ? "procvičování" : `${esc(lv.t.cs)} · ${lv.w[0].t === "w" ? "slova" : "věty"}`}</small></div>${!LS.practice && (gData(lv) || xFor(lv) || xTopics().length) ? `<button class="ib gbulb" data-act="gram" aria-label="Jak se to tvoří">💡</button>` : ""}${helpBtn}</div>${LS.practice ? "" : ((n) => `<div class="stepbar"><button class="stback" type="button" data-lstback="1" aria-label="Předchozí krok">‹ Zpět</button><div class="segs">${"<i class='ok'></i>".repeat(n - 1)}<i class="on"></i></div><span><b>${n}/${n}</b> ✏️ Napiš</span></div>`)(lv.w[0].t === "w" ? 6 : 7)}<div id="lList"></div><p class="help">Podrž český text pro nápovědu (bez odměny) · Enter = zkontrolovat</p>`;
   $("#lBack").onclick = () => {
     clearTimeout(nextT);
     view = LS && LS.src ? LS.src.back : "map";
     LS = null;
     render();
   };
+  if (!LS.practice) lstepBackBind();
   const list = $("#lList"),
     cards = [],
     spk = "L" + c.lv + c.part; // Z-140 kvóta mluvicích kroků na průchod levelem

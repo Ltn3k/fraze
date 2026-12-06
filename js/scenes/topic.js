@@ -8,7 +8,7 @@ function topicGame(
     hotK = () =>
       parts && parts.length
         ? parts.map((q) => ({ k: q.en, word: Lg === "es" ? q.es : q.en, cs: q.cs }))
-        : targets.map((t) => ({ k: akey(t.k), word: t.label, cs: t.cs }));
+        : targets.map((t) => ({ k: akey(t.ar || t.k), word: t.label, cs: t.cs }));
   firstHelp();
   const c = C(),
     qs = c.qs || (c.qs = {}),
@@ -33,7 +33,8 @@ function topicGame(
     if (done) return "";
     const k = Math.max(1, step) - 1,
       s0 = SN[k];
-    return `<div class="stepbar"><div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>`;
+    // 6. 12. (Jakub): z každého kroku jde zpět na předchozí (znovu si projít slova)
+    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${k}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>`;
   };
   const lines = targets
     .map(
@@ -74,6 +75,16 @@ function topicGame(
     delete qs[key];
     save();
   };
+  if (!el._stback) {
+    el._stback = 1;
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-stback]");
+      if (!b || !el._goBack) return;
+      e.stopPropagation();
+      el._goBack(+b.dataset.stback);
+    });
+  }
+  el._goBack = (n) => go(Math.max(1, n));
   const go = (n) => {
     step = n;
     if (!done) {
@@ -86,7 +97,7 @@ function topicGame(
   const btn = (id, cls, html) => `<button class="btn ${cls}" id="${id}">${html}</button>`;
   // kompaktní zadání pro otevřenou klávesnici: malý obrázek vedle českého slova
   const ktask = (t, cs) => {
-    const pc = picFor({ cs: t.cs, en: (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo });
+    const pc = picFor({ cs: t.cs, en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo });
     return `<div class="ktask">${picHTML(pc, "kpic")}<b>${esc(cs || t.cs)}</b></div>`;
   };
   const draw = () =>
@@ -99,7 +110,7 @@ function topicGame(
     say: t.label,
     pic: picOK(
       picHTML(
-        picFor({ cs: t.cs, en: (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo }),
+        picFor({ cs: t.cs, en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo }),
         "kpic",
       ),
     ),
@@ -117,7 +128,7 @@ function topicGame(
           w: [Lg === "es" ? String(t.es || "").split("|")[0] : t.en || t.k].filter(Boolean),
           cs: t.cs,
           say: Lg === "es" ? String(t.es || "").split("|")[0] : t.en,
-          pic: picOK(picHTML(picFor({ cs: t.cs, en: t.en || t.k, es: t.es, emo: t.emo }), "kpic")),
+          pic: picOK(picHTML(picFor({ cs: t.cs, en: (t.pk && cardSrc(t.pk) && t.pk) || t.en || t.k, es: t.es, emo: t.emo }), "kpic")),
         })),
       ),
     )
@@ -195,15 +206,15 @@ function topicGame(
         const p = svgPt(sv, e),
           tt = targets[order[k]],
           tl = svTol(sv);
-        let hit = img ? areaHit(img, tt.k, p.x, p.y, tl) : null;
+        let hit = img ? areaHit(img, tt.ar || tt.k, p.x, p.y, tl) : null;
         if (hit == null) hit = Math.hypot(tt.ax - p.x, tt.ay - p.y) <= (34 * w) / 300;
         if (hit) {
           expSee(dIt(tt));
           sv.querySelectorAll(".amk").forEach((n) => n.remove());
           popLabel(
             sv,
-            img && AREAS[img][akey(tt.k)] ? p.x : tt.ax,
-            img && AREAS[img][akey(tt.k)] ? p.y : tt.ay,
+            img && AREAS[img][akey(tt.ar || tt.k)] ? p.x : tt.ax,
+            img && AREAS[img][akey(tt.ar || tt.k)] ? p.y : tt.ay,
             tt.label,
             tt.cs,
             true,
@@ -243,7 +254,7 @@ function topicGame(
             if (j != null) popLabel(sv, hl[j].x, hl[j].y, hl[j].word, hl[j].cs, false);
             else sv.querySelectorAll(".pop").forEach((n) => n.remove());
           } else sv.querySelectorAll(".pop").forEach((n) => n.remove());
-          const shown = img && areaMark(sv, img, tt.k);
+          const shown = img && areaMark(sv, img, tt.ar || tt.k);
           A.toast(
             shown
               ? "Tady to není – správná místa svítí zeleně."
