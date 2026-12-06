@@ -229,7 +229,12 @@ function mapSVG(pick, walkTo) {
   else {
     if (p.g && meOn)
       out.push(
-        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}"><rect x="-48" y="-86" width="96" height="112" fill="transparent"/></g></g>`,
+        `<g class="tap" data-act="me" transform="translate(258,218)"><g class="${meNew ? "avin" : ""}">${
+          // 6. 12. (Jakub): na počítači menší klikací plocha postavy, ať nepřekrývá budovy kolem
+          innerWidth >= 900 && innerWidth > innerHeight
+            ? `<rect x="-20" y="-66" width="40" height="72" fill="transparent"/>`
+            : `<rect x="-48" y="-86" width="96" height="112" fill="transparent"/>`
+        }</g></g>`,
       );
     if (c.pet) {
       const h = hunger();

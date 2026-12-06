@@ -1707,3 +1707,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=house],[data-v=me],[data-v=petv]){--scH:calc(var(--fhh) - 264px)}
  #city:is([data-v=house],[data-v=me],[data-v=petv]):has(#cityBody>.lockban){--scH:calc(var(--fhh) - 344px)}
 }
+/* 6. 12. (Jakub): jen počítač – klikací plocha postavy na mapě menší, ať nepřekrývá okolní budovy */
+@media(min-width:900px) and (orientation:landscape){
+ .mhit[data-act=me]{width:56px;height:76px;border-radius:40%}
+}
