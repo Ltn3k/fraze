@@ -247,9 +247,17 @@ function renderLesson() {
       ans = tx(it, Lg),
       rew = RW[it.t],
       el = document.createElement("div"),
-      s0 = st(it.id);
+      s0 = st(it.id),
+      // 6. 12. (Jakub): opakovací věty ze starších levelů začínají v každém levelu od 0 teček (1. kolo:
+      // napiš nebo řekni), ne podle celkového skóre – jinak by hned chtěly „přesně s diakritikou“
+      rvm = (() => {
+        const k = LS.src ? LS.src.key : c.lv + c.part;
+        if (!c.lrv || c.lrv.k !== k) c.lrv = { k, m: {} };
+        return c.lrv.m;
+      })(),
+      ec = () => (isNew || LS.practice ? st(it.id).c : rvm[it.id] || 0);
     el.className = "card cc";
-    el.innerHTML = `<div class="crow"><div class="cpic">${pic(it.pic, it.t === "w" ? tx(it, "en")[0] : "", it.t === "w" ? tx(it, "cs") : "")}</div><div class="cs">${esc(tx(it, "cs"))}</div>${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((k) => `<i class="${k < s0.c ? "on" : ""}"></i>`).join("")}</span>${s0.c >= 1 ? NOMIC : ""}${isNew ? `<span class="tag new">${ui("new")}</span>` : ""}${L() === "es" && s0.c >= 2 ? `<span class="tag st">přesně s diakritikou</span>` : ""}${ans.length > 1 ? `<span class="tag">${ans.length} ${ans.length >= 5 ? "variant" : "varianty"}</span>` : ""}</div>
+    el.innerHTML = `<div class="crow"><div class="cpic">${pic(it.pic, it.t === "w" ? tx(it, "en")[0] : "", it.t === "w" ? tx(it, "cs") : "")}</div><div class="cs">${esc(tx(it, "cs"))}</div>${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((k) => `<i class="${k < ec() ? "on" : ""}"></i>`).join("")}</span>${ec() >= 1 ? NOMIC : ""}${isNew ? `<span class="tag new">${ui("new")}</span>` : ""}${L() === "es" && ec() >= 1 ? `<span class="tag st">přesně s diakritikou</span>` : ""}${ans.length > 1 ? `<span class="tag">${ans.length} ${ans.length >= 5 ? "variant" : "varianty"}</span>` : ""}</div>
 <div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info">${it.n && it.n[Lg] ? `<span class="dnote">💡 ${esc(it.n[Lg])}</span>` : ""}</div>`;
     list.appendChild(el);
     setTimeout(() => tourTick("lesson"), 900); // Z-118 bublina 💡, až nápověda poprvé uvidí
@@ -297,13 +305,14 @@ function renderLesson() {
       const s = st(it.id);
       if (!stt.peek) {
         s.c++;
+        if (!isNew && !LS.practice) rvm[it.id] = (rvm[it.id] || 0) + 1;
         const v = pay(rew, LS.practice ? "practice" : SRC().rk);
         if (wallet()) fly(el, `+${fmt(v)} 🪙`);
         $("#cRes").innerHTML = resHTML();
       }
       save();
       el.querySelector(".dots").innerHTML = [...Array(NEED).keys()]
-        .map((k) => `<i class="${k < s.c ? "on" : ""}"></i>`)
+        .map((k) => `<i class="${k < ec() ? "on" : ""}"></i>`)
         .join("");
       const n = it.n && it.n[Lg];
       el.querySelector(".info").innerHTML =
@@ -326,8 +335,8 @@ function renderLesson() {
       }, 600);
       if (cards.every((x) => x.stt.done)) nextT = setTimeout(roundDone, 900);
     };
-    const strict = () => L() === "es" && st(it.id).c >= 1,
-      sq = () => st(it.id).c >= 1,
+    const strict = () => L() === "es" && ec() >= 1,
+      sq = () => ec() >= 1,
       msg = el.querySelector(".msg");
     inp.addEventListener("input", () => {
       inp.value = inp.value.replace(/\s*\n\s*/g, " ");
@@ -367,7 +376,7 @@ function renderLesson() {
     inp.addEventListener("blur", judge);
     el.querySelector(".say").onclick = () => A.say(ans[0]);
     // 6. 12. (Jakub): 1. kolo = napiš NEBO řekni (zelený 🎤 vedle pole u každé karty), 2. kolo „přesně s diakritikou“ = jen psát
-    if (s0.c < 1) micField(el.querySelector(".field"), inp, ans, it.t === "w");
+    if (ec() < 1) micField(el.querySelector(".field"), inp, ans, it.t === "w");
   });
 }
 function roundDone() {
