@@ -28,7 +28,7 @@ function speakWant(key, ch, answer) {
     (ws[0].toLowerCase().match(/[aeiouyáéíóú]+/g) || []).length < 2
   )
     return false;
-  if (!window.__speakForce && Math.random() < 0.45) return false; // rozprostřít po levelu (testy: __speakForce)
+  if (!window.__speakForce && Math.random() < 0.25) return false; // rozprostřít po levelu (testy: __speakForce); 6. 12.: méně přeskakování
   q.used++;
   return true;
 }

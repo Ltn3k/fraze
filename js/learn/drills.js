@@ -527,7 +527,7 @@ function drillSpeak(root, top, items, strip, onDone) {
   let cand = items.filter((it) => !strip || /\s/.test(it.w[0]) || syl(it.w[0]) >= 2);
   if (cand.length < 3)
     cand = cand.concat(shuffle(items.filter((x) => !cand.includes(x)))).slice(0, 3);
-  const list = shuffle(cand.slice()).slice(0, 4);
+  const list = shuffle(cand.slice()).slice(0, 6); // 6. 12. (Jakub): víc mluvení – až 6 položek (dřív 4)
   let k = 0;
   const next = () => {
     k++;
