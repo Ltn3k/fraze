@@ -1793,3 +1793,12 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  .stepbar .segs i{width:7px;height:7px}
  .stepbar .segs i.on{width:9px;height:9px;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 22%,transparent)}
 }
+/* 6. 12. 21:44 (Jakub): jednotná ikona mikrofonu – inline zelený čtvereček s bílým mikrofonem (img/ui/mic.svg) */
+.mici{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:.3em;background:linear-gradient(#3aa56d,#2f8f5b);box-shadow:0 .08em 0 #1f6b47;vertical-align:-.3em;margin:0 .1em;flex:none}
+.mici img{width:72%;height:72%;display:block}
+#toast .mici{width:1.25em;height:1.25em}
+/* velké tlačítko v kroku Řekni: stejný styl jako .micsq, jen větší */
+.spkbtn{border-radius:22px;border:0;background:linear-gradient(#3aa56d,#2f8f5b);box-shadow:0 5px 0 #1f6b47,0 8px 18px rgba(0,0,0,.18);display:grid;place-items:center;padding:0}
+.spkbtn img{width:50%;height:50%;display:block;pointer-events:none}
+.spkbtn.on{background:linear-gradient(#e46060,#c94040);box-shadow:0 5px 0 #8f2a2a,0 0 0 8px rgba(226,74,74,.25)}
+.spkok .spkbtn{background:linear-gradient(#3aa56d,#2f8f5b)}

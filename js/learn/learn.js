@@ -15,14 +15,14 @@ function renderLearn() {
           ["👂", "Poznej"],
           ["🔀", "Spoj"],
           ["↔️", "Doplň"],
-          ["🎤", "Řekni"],
+          [MICI, "Řekni"],
           ["✏️", "Napiš"],
         ]
       : [
           ["📖", "Uč se"],
           ["🔀", "Spoj"],
           ["🧩", "Slož"],
-          ["🎤", "Řekni"],
+          [MICI, "Řekni"],
           ["✏️", "Napiš"],
         ],
     step = LS.learn;

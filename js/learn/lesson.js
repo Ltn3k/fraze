@@ -61,9 +61,9 @@ function helpHTML(need) {
     w = es ? "hola" : "hello";
   return `<h2>Jak se tu učí</h2>
 <div class="avchk">
- <p class="avh">🔊🎤 Nejdřív zkontroluj zvuk</p>
+ <p class="avh">🔊 ${MICI} Nejdřív zkontroluj zvuk</p>
  <div class="avrow" id="avSnd"><button class="btn ghost" type="button" id="avPlay">🔊 Přehrát</button><span><b>Reproduktor</b><small>Klepni a poslouchej – ozve se „${w}“.</small></span><label class="avok"><input type="checkbox" id="avSndOk"><i></i>Slyším</label></div>
- <div class="avrow" id="avMic"><button class="btn ghost" type="button" id="avMicGo">🎤 Vyzkoušet</button><span><b>Mikrofon</b><small>Prohlížeč se zeptá na povolení – klepni <b>Povolit</b>. Pak řekni „${w}“.</small></span><label class="avok"><input type="checkbox" id="avMicOk"><i></i>Funguje</label></div>
+ <div class="avrow" id="avMic"><button class="btn ghost" type="button" id="avMicGo">${MICI} Vyzkoušet</button><span><b>Mikrofon</b><small>Prohlížeč se zeptá na povolení – klepni <b>Povolit</b>. Pak řekni „${w}“.</small></span><label class="avok"><input type="checkbox" id="avMicOk"><i></i>Funguje</label></div>
  <div id="avMicBox"></div>
  <button class="btn ghost sm" type="button" id="avNoMic">Nemám mikrofon – budu jen psát</button>
 </div>
@@ -72,11 +72,11 @@ function helpHTML(need) {
 <li><b>👂 Poznej</b><span>Slyšíš nebo vidíš slovo a klepneš na správný obrázek – a pak obráceně.</span></li>
 <li><b>🔀 Spoj</b><span>Přetáhni překlad na správné české slovo. Jde to i klepnutím: nejdřív na překlad, pak na slovo.</span></li>
 <li><b>↔️ Doplň druhou stranu</b><span>V tabulce chybí u každého řádku jedna strana – vyber, co tam patří.</span></li>
-<li><b>🎤 Řekni</b><span>Slovo nebo větu řekneš nahlas do mikrofonu.</span></li>
+<li><b>${MICI} Řekni</b><span>Slovo nebo větu řekneš nahlas do mikrofonu.</span></li>
 <li><b>✏️ Napiš</b><span>Napiš překlad z češtiny. Správná odpověď se přijme sama a blikne zelená ✓. Enter = zkontrolovat.</span></li>
 </ol>
 <p class="howtip">💡 <b>Nápověda:</b> když nevíš, <b>podrž žárovku 💡</b> v políčku – poprvé uvidíš začátek slova, podruhé celou odpověď. Odpověď s nápovědou se ale <b>nepočítá jako hotová</b>: slovo se ti vrátí a napíšeš ho ještě jednou sám. Teprve pak je uznané jako správné.</p>
-<div class="howtip micexp"><b>🎤 Napiš, nebo řekni</b><div class="mxrow"><span class="mxf"></span><span class="micsq mxm"><img src="img/ui/mic.svg?v=1" alt=""></span><span><b>1. kolo:</b> odpověď můžeš <b>napsat</b>, nebo klepnout na zelený mikrofon a <b>říct ji nahlas</b>.</span></div><div class="mxrow"><span class="mxf"></span><img class="nomicimg mxn" src="img/ui/nomic.svg?v=1" alt=""><span><b>2. kolo</b> (přesně${L() === "es" ? " s diakritikou" : ""}): přeškrtnutý mikrofon = musíš <b>napsat</b>. Tak se naučíš i správný pravopis.</span></div></div>
+<div class="howtip micexp"><b>${MICI} Napiš, nebo řekni</b><div class="mxrow"><span class="mxf"></span><span class="micsq mxm"><img src="img/ui/mic.svg?v=1" alt=""></span><span><b>1. kolo:</b> odpověď můžeš <b>napsat</b>, nebo klepnout na zelený mikrofon a <b>říct ji nahlas</b>.</span></div><div class="mxrow"><span class="mxf"></span><img class="nomicimg mxn" src="img/ui/nomic.svg?v=1" alt=""><span><b>2. kolo</b> (přesně${L() === "es" ? " s diakritikou" : ""}): přeškrtnutý mikrofon = musíš <b>napsat</b>. Tak se naučíš i správný pravopis.</span></div></div>
 <p class="howtip">✌️ <b>2× správně</b> a máš to. Napoprvé projde odpověď i bez otazníku${es ? " a diakritiky" : ""}, podruhé už musí být přesně${es ? " (otazník i diakritika)" : " (u otázky otazník)"}.</p>
 <p class="howtip">🪙 <b>Odměna:</b> za každou správnou odpověď dostáváš mince. Za ně si pak koupíš zvířata do zoo, nábytek do domu, semínka na farmu a spoustu dalších věcí – čím víc se naučíš, tím hezčí město budeš mít. Návod otevřeš znovu přes <b>?</b> nahoře.</p>
 <button class="btn wide" id="hok"${need ? " disabled" : ""}>${bi({ en: "Got it, let's go!", es: "¡Entendido, vamos!", cs: "Rozumím, jdeme na to!" })}</button>
@@ -117,7 +117,7 @@ function showHelp(then, need) {
           st.getTracks().forEach((t) => t.stop());
         }
       } catch (e) {
-        box.innerHTML = `<p class="avbad">🎤 Mikrofon není povolený. Klepni na ikonu zámku vedle adresy stránky → Mikrofon → <b>Povolit</b> a zkus to znovu.</p>`;
+        box.innerHTML = `<p class="avbad">${MICI} Mikrofon není povolený. Klepni na ikonu zámku vedle adresy stránky → Mikrofon → <b>Povolit</b> a zkus to znovu.</p>`;
         return;
       }
       if (!sttCan()) {

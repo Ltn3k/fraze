@@ -299,3 +299,4 @@ OK
 - 6. 12. 21:50 – Oslava (party v js/ui.js) varianta A: na počítači nová karta (avatar hráče skáče, mazlíček poskakuje, zlaté paprsky, hvězdičky, stuha s nadpisem, tlačítko Pokračovat). Telefon zatím beze změny (podmínka matchMedia v party()). Styly .nx-* v screens.css.
 - 6. 12. 21:45 – Telefon: český text `.xqcz` ve „Vyzkoušej si“ 24 px (Baloo, tmavě zelená); nová oslava zapnuta i na telefonu (menší jeviště pod 600 px šířky / 700 px výšky).
 - 6. 12. 21:50 – Desktop: `.btn.wide` v #cityBody (Dál/OK v učení) vycentrované, max 380 px; puntíky kroků ve stepbar 7/9 px. Telefon beze změny.
+- 6. 12. 21:55 – Jednotná ikona mikrofonu: emoji 🎤/🎙️ nahrazeno `MICI` (zelený čtvereček s img/ui/mic.svg, js/speak.js) – stepbar „Řekni“, nápovědy, Jak se tu učí, nastavení, zkouška mikrofonu, konec dne, toasty (micTxt v toast()). Velké tlačítko `.spkbtn` v kroku Řekni je teď zelený zaoblený čtverec s mic.svg (červený při nahrávání). Platí pro počítač i telefon.

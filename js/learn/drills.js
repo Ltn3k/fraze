@@ -538,7 +538,7 @@ function drillSpeak(root, top, items, strip, onDone) {
     const it = list[k];
     root.innerHTML =
       top +
-      `<p class="small dhint">🎤 Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"} – klepni na mikrofon. <b>${k + 1}/${list.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><div class="dspk"></div><p style="text-align:center;margin-top:8px"><button class="btn ghost sm" type="button" id="dsay">🔊 Poslechnout si to</button></p>`;
+      `<p class="small dhint">${MICI} Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"} – klepni na mikrofon. <b>${k + 1}/${list.length}</b></p><div class="dq">${it.pic ? `<span class="dqpic">${it.pic}</span>` : ""}<b class="dqcs">${esc(it.cs)}</b></div><div class="dspk"></div><p style="text-align:center;margin-top:8px"><button class="btn ghost sm" type="button" id="dsay">🔊 Poslechnout si to</button></p>`;
     root._bind && root._bind();
     root.querySelector("#dsay").onclick = () => A.say(it.say || it.w[0]);
     speakBox(

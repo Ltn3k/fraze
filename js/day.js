@@ -121,7 +121,7 @@ function dayEndCard() {
   openModal(
     `<div class="dayend"><h2>🌙 Pro dnešek hotovo</h2>
 ${chest >= 0 ? `<button class="dchest" data-go="daily"><i>🎁</i><span><b>Ještě máš dnešní truhlu</b><small>${chest >= dd.tasks.length ? "Všechny úkoly hotové – otevři ji!" : `Splň úkoly ${chest}/${dd.tasks.length} a otevři ji`}</small></span><em>›</em></button>` : ""}
-<p class="pokyn">Zítra pokračujeme. Dnes ses ${P().g === "f" ? "naučila" : "naučil"} <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Nahlas ${d.spoke === 1 ? "1 věta" : `${d.spoke} ${d.spoke < 5 ? "věty" : "vět"}`} 🎤.` : ""}</p>
+<p class="pokyn">Zítra pokračujeme. Dnes ses ${P().g === "f" ? "naučila" : "naučil"} <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Nahlas ${d.spoke === 1 ? "1 věta" : `${d.spoke} ${d.spoke < 5 ? "věty" : "vět"}`} ${MICI}.` : ""}</p>
 ${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${o.e}</i><span>${esc(o.t)}</span></div>`).join("")}</div>` : ""}
 <div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen pro radost · bez odměny</small></button>${
       bonusNext()

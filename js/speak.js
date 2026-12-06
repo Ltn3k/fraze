@@ -1,3 +1,6 @@
+// 6. 12. (Jakub): jednotná ikona mikrofonu všude (zelený čtvereček s bílým mikrofonem img/ui/mic.svg) místo emoji 🎤
+const MICI = `<span class="mici"><img src="img/ui/mic.svg?v=1" alt=""></span>`;
+const micTxt = (s) => String(s).replace(/🎤/g, MICI);
 // Z-140 mluvicí krok „🎤 Řekni to“: rozpoznávání řeči v prohlížeči, tolerantní kontrola jako psaní (check()).
 // Nikdy povinné: „🙊 Teď nemůžu mluvit“ (vypne mluvení na hodinu), po 3 neúspěších „✍️ Napsat místo toho“,
 // bez podpory nebo bez povolení mikrofonu se krok sám změní na psaní. Tempo v content/speak.js.
@@ -44,7 +47,7 @@ function speakCount() {
 function speakPrivacy(go) {
   if (A.S.speakPriv) return go();
   openModal(
-    `<h2>🎤 Mluvení</h2><p class="pokyn">${SR_API() ? "Mluvení vyhodnocuje tvůj prohlížeč. Zvuk zpracuje Google nebo Apple, hra nic nenahrává ani neukládá." : "Mluvení se vyhodnotí přímo v tomhle počítači (poprvé se stáhne asi 40 MB). Zvuk nikam neodchází a hra nic neukládá."}</p><p class="pokyn">Prohlížeč se teď zeptá na povolení mikrofonu.</p><button class="btn wide" data-ok>Rozumím, mluvit</button><button class="btn ghost wide" data-no>Teď ne</button>`,
+    `<h2>${MICI} Mluvení</h2><p class="pokyn">${SR_API() ? "Mluvení vyhodnocuje tvůj prohlížeč. Zvuk zpracuje Google nebo Apple, hra nic nenahrává ani neukládá." : "Mluvení se vyhodnotí přímo v tomhle počítači (poprvé se stáhne asi 40 MB). Zvuk nikam neodchází a hra nic neukládá."}</p><p class="pokyn">Prohlížeč se teď zeptá na povolení mikrofonu.</p><button class="btn wide" data-ok>Rozumím, mluvit</button><button class="btn ghost wide" data-no>Teď ne</button>`,
     (b) => {
       b.querySelector("[data-ok]").onclick = () => {
         A.S.speakPriv = 1;
@@ -70,7 +73,7 @@ function speakBox(host, o, onOk, onType) {
   const at = o.at && o.at.closest ? o.at.closest(".ainw") || o.at : o.at;
   (at || host).insertAdjacentHTML(
     at ? "beforebegin" : "afterbegin",
-    `<div class="spkp"><button class="spkbtn" type="button" aria-label="Mluvit">🎤</button><b class="spkt">Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"}</b><p class="spkmsg pokyn" aria-live="polite"></p><div class="spkalt"><button class="btn ghost sm" data-x="mute" type="button">🙊 Teď nemůžu mluvit</button></div></div>`,
+    `<div class="spkp"><button class="spkbtn" type="button" aria-label="Mluvit"><img src="img/ui/mic.svg?v=1" alt=""></button><b class="spkt">Řekni to nahlas ${Lg === "es" ? "španělsky" : "anglicky"}</b><p class="spkmsg pokyn" aria-live="polite"></p><div class="spkalt"><button class="btn ghost sm" data-x="mute" type="button">🙊 Teď nemůžu mluvit</button></div></div>`,
   );
   const p = host.querySelector(".spkp"),
     msg = p.querySelector(".spkmsg"),
@@ -175,7 +178,7 @@ function speakBox(host, o, onOk, onType) {
     };
     rec.onend = () => {
       mic.classList.remove("on");
-      if (!got && !done && !fails) msg.textContent = "Klepni na 🎤 a řekni to.";
+      if (!got && !done && !fails) msg.innerHTML = `Klepni na ${MICI} a řekni to.`;
     };
     mic.classList.add("on");
     msg.textContent = "Poslouchám…";
@@ -192,7 +195,7 @@ function speakBox(host, o, onOk, onType) {
 }
 // nastavení: přepínač „🎤 Mluvicí úkoly“
 const speakLbl = () =>
-  `🎤 Mluvicí úkoly: ${speakOn() ? "zapnuté" : "vypnuté"}${speakOn() && !sttCan() ? " (tenhle prohlížeč mluvení neumí – píšeš)" : ""}`;
+  `${MICI} Mluvicí úkoly: ${speakOn() ? "zapnuté" : "vypnuté"}${speakOn() && !sttCan() ? " (tenhle prohlížeč mluvení neumí – píšeš)" : ""}`;
 // ── 6. 12. (Jakub): zelený čtvereček 🎤 vedle pole pro psaní (věty) – klepneš, řekneš, a když hra větu pozná,
 // doplní ji do pole a uzná stejně jako napsanou. Psaní zůstává, mikrofon je jen druhá možnost.
 function speakOnce(Lg) {
