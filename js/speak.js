@@ -269,4 +269,4 @@ function micField(field, inp, answers, strip) {
   };
 }
 // 6. 12. (Jakub): 2. kolo („přesně s diakritikou“) se musí napsat – malý přeškrtnutý červený mikrofon u karty
-const NOMIC = `<span class="nomic" title="Teď jen napsat – mluvit nejde" aria-label="Jen napsat">🎤</span>`;
+const NOMIC = `<span class="nomicw" title="Teď jen napsat – mluvit nejde"><span class="nomic" aria-hidden="true">🎤</span><b>jen napsat</b></span>`;
