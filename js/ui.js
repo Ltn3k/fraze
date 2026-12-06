@@ -380,7 +380,8 @@ function okFlash() {
   setTimeout(() => f.remove(), 650);
 }
 // Z-87 nápověda podržením: bublina NAD řádkem (prst ji nezakrývá), velké písmo, dokud prst drží + 1,5 s po puštění
-const HOLDL = `<span class="holdl" aria-hidden="true">💡 Podrž pro nápovědu</span>`;
+// 6. 12. (Jakub): jen jeden popisek nápovědy (žárovka / „💡 Nápověda“) – druhý nápis „Podrž pro nápovědu“ pryč
+const HOLDL = "";
 let HB = null,
   HBt = 0;
 function hintShow(row, html) {

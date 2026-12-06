@@ -523,7 +523,7 @@ function topicGame(
           filled[i] ? ["ok", lab(t)] : i === cur ? ["cur", "?"] : ["", "&nbsp;"],
         );
       askBox(
-        `${ktask(t)}<p>${bi({ en: "What is it? Write it.", es: "¿Qué es? Escríbelo.", cs: "Co to je? Napiš to." })} <span class="small">(${k + 1}/${order.length})</span></p><p class="hold peekb" data-alt="${esc(t.cs)} → ${esc(t.label)}">💡 Podrž pro nápovědu</p>`,
+        `${ktask(t)}<p>${bi({ en: "What is it? Write it.", es: "¿Qué es? Escríbelo.", cs: "Co to je? Napiš to." })} <span class="small">(${k + 1}/${order.length})</span></p>`,
         t.alts || [t.label],
         (r, hn) => {
           A.say(t.label);

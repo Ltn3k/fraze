@@ -18,8 +18,8 @@ const TOUR = [
   {
     id: "hint",
     at: "lesson",
-    sel: [".holdl"],
-    t: "💡 <b>Nápověda:</b> když <b>podržíš český text</b> (nebo tenhle nápis), ukáže se správná odpověď. To kolo se pak zopakuje.",
+    sel: [".hintb2", ".hbi"],
+    t: "💡 <b>Nápověda:</b> když nevíš, klepni sem (nebo podrž český text) – ukáže se správná odpověď. S nápovědou se to nepočítá, věta se ti vrátí a napíšeš ji sám.",
   },
   {
     id: "coin",
