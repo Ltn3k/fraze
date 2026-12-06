@@ -1531,3 +1531,31 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @media(min-width:900px) and (orientation:landscape){
  #cityBody.dfit>:not(.thead){zoom:var(--lz,1)}
 }
+/* 6. 12. (Jakub): výběr postavy (kluk / holka) – větší okno, obrázky i písmo, na počítači i mobilu */
+#cmodal .sheet:has(.avpick){width:min(94vw,760px);max-width:none;padding:20px 22px 22px}
+.avpick{gap:22px;margin:4px 0 6px}
+.avpick figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.avpick img{width:min(36vw,230px)!important;height:auto}
+.avpick figcaption{font:800 20px/1.1 var(--fh,'Baloo 2'),sans-serif;color:var(--ink)}
+#cmodal .sheet .avlead{text-align:center;font-size:17px;font-weight:700;margin:2px 0 8px;color:var(--ink)}
+#cmodal .sheet:has(.avpick) h2{display:flex;justify-content:center}
+#cmodal .sheet:has(.avpick) h2{font-size:30px;text-align:center;margin:4px 0}
+#cmodal .sheet:has(.avpick) h2 .bi small{font-size:16px}
+#cmodal .sheet:has(.avpick) .pokyn{font-size:20px}
+#cmodal .sheet:has(.avpick) .pokyn .bi small{font-size:15px}
+#cmodal .sheet:has(.avpick) .qtext{font-size:28px;padding:10px 14px}
+#cmodal .sheet:has(.avpick) .ain{font-size:26px;min-height:58px}
+#cmodal .sheet:has(.avpick) .row3 .btn{font-size:20px;min-height:58px}
+@media(min-width:900px){
+ #cmodal .sheet:has(.avpick){padding:26px 34px 30px}
+ .avpick{gap:60px}
+ .avpick img{width:260px!important}
+ .avpick figcaption{font-size:24px}
+ #cmodal .sheet .avlead{font-size:22px}
+ #cmodal .sheet:has(.avpick) h2{font-size:40px}
+ #cmodal .sheet:has(.avpick) h2 .bi small{font-size:19px}
+ #cmodal .sheet:has(.avpick) .pokyn{font-size:24px}
+ #cmodal .sheet:has(.avpick) .pokyn .bi small{font-size:17px}
+ #cmodal .sheet:has(.avpick) .qtext{font-size:34px}
+ #cmodal .sheet:has(.avpick) .ain{font-size:30px;min-height:64px}
+}

@@ -14,7 +14,8 @@ function chooseAvatar() {
         };
   askWord({
     title: bi({ en: "Boy or girl?", es: "¿Niño o niña?", cs: "Chlapec, nebo dívka?" }),
-    top: `<div class="petpick"><img src="img/map/boy.webp" alt="boy"><img src="img/map/girl.webp" alt="girl"></div>`,
+    // 6. 12. (Jakub): větší obrázky s popisky, ať je hned jasné, co se po hráči chce
+    top: `<div class="petpick avpick"><figure><img src="img/map/boy.webp" alt="boy"><figcaption>kluk</figcaption></figure><figure><img src="img/map/girl.webp" alt="girl"><figcaption>holka</figcaption></figure></div><p class="avlead">Představ se: napiš <b>${L() === "es" ? "španělsky" : "anglicky"}</b>, jestli jsi kluk, nebo holka.</p>`,
     cs: "kluk / holka", // Z-158 stejná slova jako startovní („kluk“, „holka“)
     answers: ans.m.concat(ans.f),
     onOk: (r) => {
