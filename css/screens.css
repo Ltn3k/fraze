@@ -1620,6 +1620,10 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox){display:grid;grid-template-columns:auto minmax(360px,460px);column-gap:24px;row-gap:6px;align-items:center;justify-content:center;width:100%}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.stepbar{grid-column:1 / -1}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.scene{grid-column:1;grid-row:2;width:calc((var(--fhh) - 130px) * 3 / 4)!important}
- #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox{grid-column:2;grid-row:2;width:100%;margin:0;align-self:center}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox{grid-column:2;grid-row:2;width:100%;margin:0;align-self:stretch;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:10px}
+ /* 6. 12. (Jakub): rámeček úkolu stejně vysoký jako scéna – obrázek a písmo větší, ať plochu vyplní */
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox .ktask img,#city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox .ktask .cpic{width:min(240px,calc((var(--fhh) - 130px) * .26))!important;height:auto;max-height:none}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox p{font-size:clamp(16px,2.2vh,20px);margin:2px 0}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>.wbox .ain{font-size:24px;min-height:56px}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene):has(>.wbox)>:not(.stepbar):not(.scene):not(.wbox){grid-column:2}
 }
