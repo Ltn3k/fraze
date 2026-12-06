@@ -1671,3 +1671,13 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #devbar button{min-width:28px;height:26px;font-size:14px;padding:0 4px}
  #scode{left:auto;right:6px;translate:none;max-width:calc(100vw - 360px);opacity:.8}
 }
+/* 6. 12. (Jakub): jen počítač – tečky levelů budovy stejným stylem jako zelené proužky kroků (funkce beze změny) */
+@media(min-width:900px) and (orientation:landscape){
+ .lvdots{gap:3px}
+ .lvdots i{width:16px;height:6px;border-radius:3px;border:0;background:color-mix(in srgb,var(--ink) 22%,transparent)!important;opacity:1}
+ .lvdots i.ok{background:var(--ok)!important}
+ .lvdots i.cur{background:var(--acc)!important}
+ .lvdots i.ok{background:var(--ok);border:0}
+ .lvdots i.cur{width:16px;height:6px;border:0;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+ .lvdots i.ok.cur{background:var(--ok)}
+}

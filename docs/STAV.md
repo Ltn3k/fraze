@@ -282,3 +282,4 @@ OK
 - 6. 12. (brainstorm): Vývojářská lišta už neposouvá ani nezmenšuje hru – plovoucí poloprůhledný panel vlevo dole (při najetí myší plně viditelný), kód obrazovky vpravo dole.
 - 6. 12. (brainstorm): Plovoucí vývojářská lišta jen na počítači; telefon má lištu nahoře jako dřív (Jakub: změny pro počítač nedělat na telefonu bez zeptání).
 - 6. 12. (brainstorm): Počítač – v lekci, testu, opakování, hrách a slovech kapitoly je hlavička přes celou šířku rámu (zpět vlevo, ? vpravo), obsah zůstává ve sloupci uprostřed.
+- 6. 12. (brainstorm): Počítač – tečky levelů budovy (přepínač LEVEL x/y) stejným stylem jako zelené proužky kroků; telefon beze změny.
