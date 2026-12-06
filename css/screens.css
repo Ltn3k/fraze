@@ -1351,7 +1351,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .xq.many img{width:calc(var(--pic-q,160px) * .55);height:calc(var(--pic-q,160px) * .55)}.xq.emo{font-size:72px}
 .xqcz{text-align:center;font-weight:800;color:var(--g2);font-size:19px;margin:10px 0 6px}
 .xqw{text-align:center;font:800 clamp(28px,8vw,40px)/1.2 var(--fh);color:var(--xi);margin-bottom:14px}
-.xqw .gap{display:inline-block;min-width:64px;margin:0 2px;border-bottom:4px dashed var(--gold1);color:#7a5f0a}
+.xqw .gap{display:inline-block;font-size:inherit;font-weight:inherit;line-height:inherit;min-width:64px;margin:0 2px;border-bottom:4px dashed var(--gold1);color:#7a5f0a}
 .xqw .gap.ok{color:#fff;background:#2f8f5b;border:0;border-radius:10px;padding:0 8px;min-width:24px}
 .xchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
 .xchips.wide{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
