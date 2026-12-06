@@ -1681,3 +1681,13 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  .lvdots i.cur{width:16px;height:6px;border:0;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
  .lvdots i.ok.cur{background:var(--ok)}
 }
+/* 6. 12. (Jakub): jen počítač – přepínač levelu budovy uspořádaný na střed: nahoře LEVEL x/y + název,
+   pod tím český název, pod ním proužky levelů; šipky / zámek po stranách */
+@media(min-width:900px) and (orientation:landscape){
+ .lvnav{align-items:center}
+ .lvnav .lvc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+ .lvnav .lvt{justify-content:center}
+ .lvnav .lvt2{display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center}
+ .lvnav .lvt2 small{font-size:13px;line-height:1.1}
+ .lvnav .lvdots{padding:2px;min-height:12px}
+}
