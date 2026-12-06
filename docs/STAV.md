@@ -262,3 +262,4 @@ OK
 - 6. 12. (brainstorm): Jiskry u postavy svítily bez úkolu – průvodce „jdi za postavou“ (onb 2) teď jen dokud level 1 postavy není hotový (stav se dal vyrobit hlavně dev skoky).
 - 6. 12. (brainstorm): Poznej (drillRecog) má nejvýš 12 kol (dřív 3 kola × všechna slova, u 8 slov 26). Každé slovo aspoň jednou, druhy úloh se střídají, zbytek doplní druhé setkání jiným druhem úlohy.
 - 6. 12. (brainstorm): Počítač – učební obrazovky (startovní slova, lekce, test, opakování, bonus, hry) se v rámu zvětší, aby obsah vyplnil plochu (js/deskfit.js, zoom 1–1.8 podle výšky i šířky rámu, nikdy nepřeteče). Startovní slova nastavují data-v=starter (dřív zůstalo map).
+- 6. 12. (brainstorm): „Jak se to tvoří“ – nadpisy všech 19 výkladů a jejich kroků v učebnicovém stylu (Osobní zájmena · Jednotné číslo · Množné číslo…, Sloveso být · Časování slovesa být…, procvičení „Doplň …“). Obsah výkladů beze změny.

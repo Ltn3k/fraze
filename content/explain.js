@@ -12,12 +12,12 @@ const EXPLAIN = {
   pron: {
     ch: 1,
     at: "1_2",
-    t: "Já, ty, on, ona",
+    t: "Osobní zájmena",
     en: {
       steps: [
         {
           k: "why",
-          h: "Kdo to dělá?",
+          h: "Osobní zájmeno ve větě",
           p: [
             "V češtině často stačí sloveso: <b>jsem</b>, <b>je</b>. Kdo to je, poznáš z konce slova.",
             "Angličtina to neumí. Proto <b>vždycky</b> řekne, kdo to je: <b>I</b> (já), <b>he</b> (on)…",
@@ -29,7 +29,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Pět malých slov",
+          h: "Jednotné číslo",
           f: "{I} · {you} · {he} · {she} · {it}",
           fs: "já · ty · on · ona · to",
           ex: [
@@ -41,7 +41,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Když je vás víc",
+          h: "Množné číslo",
           f: "{we} · {you} · {they}",
           fs: "my · vy · oni / ony",
           ex: [
@@ -52,7 +52,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Pes je „it“",
+          h: "Zvířata a věci: it",
           p: [
             "V češtině je pes „on“ a kočka „ona“. V angličtině jsou zvířata a věci <b>it</b>.",
             "Jen když mluvíš o svém mazlíčkovi, můžeš říct <b>he</b> nebo <b>she</b>.",
@@ -78,7 +78,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Kdo je na obrázku?",
+        h: "Doplň osobní zájmeno",
         lead: "Podívej se na obrázek a klepni na správné slovo.",
         opts: ["he", "she", "it", "I"],
         q: [
@@ -94,7 +94,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Kdo to dělá?",
+          h: "Kdy se zájmeno vynechává",
           p: [
             "Španělština je v tomhle <b>jako čeština</b>: kdo to je, poznáš z konce slovesa.",
             "<b>Soy</b> = (já) jsem. Slovo <b>yo</b> (já) říkáš, jen když ho chceš zdůraznit.",
@@ -106,7 +106,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Čtyři malá slova",
+          h: "Jednotné číslo",
           f: "{yo} · {tú} · {él} · {ella}",
           fs: "já · ty · on · ona",
           ex: [
@@ -117,7 +117,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Když je vás víc",
+          h: "Množné číslo",
           f: "{nosotros} · {vosotros} · {ellos}",
           fs: "my · vy · oni",
           ex: [
@@ -127,7 +127,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "„To“ se neříká",
+          h: "Zvířata a věci bez zájmena",
           p: ["Pro věc nebo zvíře se zájmeno vynechá. Řekneš jen <b>Es un perro.</b> = To je pes."],
           ex: [
             ["dog", "{Es} un perro.", "To je pes."],
@@ -150,7 +150,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Kdo je na obrázku?",
+        h: "Doplň osobní zájmeno",
         lead: "Podívej se na obrázek a klepni na správné slovo.",
         opts: ["él", "ella", "yo", "tú"],
         q: [
@@ -173,12 +173,12 @@ const EXPLAIN = {
   be: {
     ch: 1,
     at: "1_3",
-    t: "Být: am, is, are",
+    t: "Sloveso být",
     en: {
       steps: [
         {
           k: "why",
-          h: "Jsem, jsi, je",
+          h: "Časování slovesa být",
           p: [
             "V češtině se „být“ mění: <b>jsem, jsi, je</b>. V angličtině taky, ale jen na <b>tři tvary</b>.",
             "A pozor: v anglické větě <b>musí být vždycky</b>. „Já muž“ nejde, řekneš <b>I am a man</b>.",
@@ -187,7 +187,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Ke každému „kdo“ jeho tvar",
+          h: "Tvar podle osoby",
           f: "I {am} · you {are} · he / she / it {is}",
           fs: "já jsem · ty jsi · on / ona / to je",
           ex: [
@@ -199,7 +199,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Na „a“ nezapomeň",
+          h: "Neurčitý člen a",
           p: [
             "Před jedním člověkem nebo věcí stojí malé <b>a</b>: <b>a man, a dog</b>. Česky se neříká, anglicky ano.",
             "Víc o <b>a</b> a <b>the</b> se dozvíš v kapitole 3.",
@@ -217,7 +217,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Am, is, nebo are?",
+        h: "Doplň správný tvar",
         lead: "Podívej se, kdo je ve větě, a klepni na správný tvar.",
         opts: ["am", "is", "are"],
         q: [
@@ -233,7 +233,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Jsem, jsi, je",
+          h: "Časování slovesa ser",
           p: [
             "„Být“ se ve španělštině mění jako v češtině: <b>soy, eres, es</b>.",
             "Tohle „být“ (<b>ser</b>) říká, <b>kdo nebo co</b> to je.",
@@ -242,7 +242,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Tři tvary",
+          h: "Tvary v jednotném čísle",
           f: "yo {soy} · tú {eres} · él / ella {es}",
           fs: "já jsem · ty jsi · on / ona je",
           ex: [
@@ -254,7 +254,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Un, nebo una?",
+          h: "Člen un, una",
           p: [
             "Před slovem stojí <b>un</b> (mužský rod) nebo <b>una</b> (ženský rod).",
             "Slova na <b>-o</b> bývají mužská, na <b>-a</b> ženská: <b>un niño, una niña</b>.",
@@ -275,7 +275,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Soy, eres, nebo es?",
+        h: "Doplň správný tvar",
         lead: "Podívej se, kdo je ve větě, a klepni na správný tvar.",
         opts: ["soy", "eres", "es"],
         q: [
@@ -292,12 +292,12 @@ const EXPLAIN = {
   q: {
     ch: 3,
     at: "3_1",
-    t: "Otázka: Are you…?",
+    t: "Otázky ano / ne",
     en: {
       steps: [
         {
           k: "why",
-          h: "Jak se zeptat?",
+          h: "Tvoření otázky",
           p: [
             "Česky se ptáš hlavně hlasem: <b>Jsi kluk?</b>",
             "Anglicky se navíc <b>prohodí dvě slova</b>: am / is / are jde na začátek.",
@@ -309,7 +309,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Tvar dopředu",
+          h: "Sloveso na začátek věty",
           f: "{Is} it a dog?",
           fs: "is / are / am skočí před „kdo“",
           ex: [
@@ -320,7 +320,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Krátká odpověď",
+          h: "Krátké odpovědi",
           p: [
             "Na otázku stačí krátce: <b>Yes, it is.</b> / <b>No, it is not.</b> Slovo z otázky se zopakuje.",
           ],
@@ -341,7 +341,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Čím začne otázka?",
+        h: "Začátek otázky",
         lead: "Klepni na slovo, které patří na začátek otázky.",
         opts: ["Am", "Is", "Are"],
         q: [
@@ -357,7 +357,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Jak se zeptat?",
+          h: "Tvoření otázky",
           p: [
             "Ve španělštině se ptáš <b>jako česky</b>: stejná slova, jen hlasem nahoru.",
             "Na papíře má otázka znaménko <b>na začátku i na konci</b>: <b>¿…?</b>",
@@ -369,7 +369,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Otočený otazník",
+          h: "Otazník na začátku i na konci",
           f: "{¿} Es un perro {?}",
           fs: "¿ na začátek, ? na konec",
           ex: [
@@ -379,7 +379,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Krátká odpověď",
+          h: "Krátké odpovědi",
           p: [
             "<b>Sí, es un perro.</b> = Ano, je to pes. <b>No, no es un gato.</b> = Ne, není to kočka. Tady je „no“ dvakrát!",
           ],
@@ -397,7 +397,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Jak začne otázka?",
+        h: "Začátek otázky",
         lead: "Klepni na znaménko nebo slovo, které chybí.",
         opts: ["¿", "?", "no", "sí"],
         q: [
@@ -425,7 +425,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Dvě slovesa „být“",
+          h: "Dvě slovesa být",
           p: [
             "Španělština má dvě slovesa „být“. <b>Ser</b> už znáš: <b>es un perro</b> – co to je.",
             "Nové je <b>estar</b>: říká, <b>kde</b> něco je (a jak se kdo zrovna má).",
@@ -434,7 +434,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Kde? → estar",
+          h: "Estar: kde se něco nachází",
           f: "yo {estoy} · tú {estás} · él / ella {está}",
           fs: "jsem · jsi · je (někde)",
           ex: [
@@ -444,7 +444,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Co, nebo kde?",
+          h: "Rozdíl ser × estar",
           p: [
             "<b>Es un perro.</b> = je to pes (co). <b>Está aquí.</b> = je tady (kde). Zeptej se: co, nebo kde?",
           ],
@@ -463,7 +463,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Es, nebo está?",
+        h: "Doplň es, nebo está",
         lead: "Je to „co“, nebo „kde“? Klepni na správné slovo.",
         opts: ["es", "está"],
         q: [
@@ -486,13 +486,13 @@ const EXPLAIN = {
   plural: {
     ch: 2,
     at: "2_1",
-    t: "Jeden a víc",
+    t: "Množné číslo podstatných jmen",
     btn: "Jak se tvoří množné číslo",
     en: {
       steps: [
         {
           k: "why",
-          h: "Jeden pes, nebo víc psů?",
+          h: "Jednotné a množné číslo",
           p: [
             "Když mluvíme o <b>víc věcech</b>, slovo se změní. V češtině to znáš: <b>pes → psi</b>, <b>dům → domy</b>.",
             "V angličtině je to <b>mnohem jednodušší</b>: většinou stačí přidat jedno písmenko na konec.",
@@ -504,7 +504,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Přidej -s",
+          h: "Základní koncovka -s",
           f: "slovo + {s}",
           fs: "platí skoro vždycky",
           ex: [
@@ -516,7 +516,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Po s, x, ch, sh přidej -es",
+          h: "Koncovka -es po s, x, ch, sh",
           letters: ["s", "x", "ch", "sh"],
           f: "fox + {es}",
           fs: "samotné „s“ by se nedalo vyslovit",
@@ -525,7 +525,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Souhláska + y → -ies",
+          h: "Koncovka -ies",
           f: "bab{y} → bab{ies}",
           fs: "y se změní na i a přidá se -es",
           ex: [
@@ -536,7 +536,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Tyhle si zapamatuj",
+          h: "Nepravidelné tvary",
           p: ["Několik slov se mění úplně jinak. Je jich málo, ale používají se často."],
           ex: [
             ["man", "man → {men}", "muž → muži", "men"],
@@ -558,7 +558,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Jakou koncovku?",
+        h: "Doplň koncovku",
         lead: "Podívej se na obrázek a klepni na správný konec slova.",
         opts: ["s", "es", "ies", "—"],
         q: [
@@ -574,7 +574,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Jeden pes, nebo víc psů?",
+          h: "Jednotné a množné číslo",
           p: [
             "Když mluvíme o <b>víc věcech</b>, slovo se změní. V češtině: <b>pes → psi</b>.",
             "Ve španělštině se jen <b>přidá konec</b>. A změní se i člen: <b>el → los</b>, <b>la → las</b>.",
@@ -586,7 +586,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Na samohlásku → -s",
+          h: "Koncovka -s po samohlásce",
           f: "casa + {s}",
           fs: "slovo končí na a, e, i, o, u",
           ex: [
@@ -597,7 +597,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Na souhlásku → -es",
+          h: "Koncovka -es po souhlásce",
           f: "mujer + {es}",
           fs: "slovo končí na l, n, r, d…",
           ex: [["woman", "mujer{es}", "ženy"]],
@@ -605,7 +605,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Pozor na -z",
+          h: "Změna z na c",
           f: "pe{z} → pe{ces}",
           fs: "z se změní na c a přidá se -es",
           ex: [["fish", "pe[z]{ces}", "ryby", "peces"]],
@@ -623,7 +623,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Jakou koncovku?",
+        h: "Doplň koncovku",
         lead: "Podívej se na obrázek a klepni na správný konec slova.",
         opts: ["s", "es", "ces"],
         q: [
@@ -647,12 +647,12 @@ const EXPLAIN = {
   bepl: {
     ch: 1,
     at: "1_4",
-    t: "My, vy, oni: are",
+    t: "Sloveso být v množném čísle",
     en: {
       steps: [
         {
           k: "why",
-          h: "Když je nás víc",
+          h: "Množné číslo slovesa být",
           p: [
             "Znáš <b>I am, you are, he is</b>. Pro víc lidí přibudou <b>we</b> (my) a <b>they</b> (oni).",
           ],
@@ -660,7 +660,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Pro víc lidí vždycky are",
+          h: "Tvar are pro všechny osoby",
           f: "we {are} · you {are} · they {are}",
           fs: "my jsme · vy jste · oni jsou",
           ex: [
@@ -672,7 +672,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Nezapomeň na -s",
+          h: "Podstatné jméno v množném čísle",
           p: [
             "Když je jich víc, má víc i slovo za are: <b>They are girl{s}.</b> Žádné „a“ před ním.",
           ],
@@ -689,7 +689,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Am, is, nebo are?",
+        h: "Doplň správný tvar",
         lead: "Klepni na správný tvar.",
         opts: ["am", "is", "are"],
         q: [
@@ -705,13 +705,13 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Když je nás víc",
+          h: "Množné číslo slovesa ser",
           p: ["Znáš <b>soy, eres, es</b>. Pro víc lidí přibudou další tři tvary."],
           ex: [["boy*3", "{Somos} niños.", "Jsme kluci."]],
         },
         {
           k: "rule",
-          h: "My, vy, oni",
+          h: "Tvary somos, sois, son",
           f: "{somos} · {sois} · {son}",
           fs: "my jsme · vy jste · oni jsou",
           ex: [
@@ -723,7 +723,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Bez un, una",
+          h: "Bez neurčitého členu",
           p: ["Když je jich víc, <b>un / una</b> zmizí: <b>Son niñas.</b> = Jsou to holky."],
           ex: [["girl*3", "Son niña{s}.", "Jsou to holky."]],
         },
@@ -739,7 +739,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Který tvar?",
+        h: "Doplň správný tvar",
         lead: "Klepni na správný tvar.",
         opts: ["soy", "es", "somos", "son"],
         q: [
@@ -756,12 +756,12 @@ const EXPLAIN = {
   neg: {
     ch: 2,
     at: "2_3",
-    t: "Zápor: not",
+    t: "Zápor",
     en: {
       steps: [
         {
           k: "why",
-          h: "Jsem, nebo nejsem?",
+          h: "Kladná a záporná věta",
           p: [
             "Česky přidáš „ne“ na začátek slova: <b>jsem → nejsem</b>.",
             "Anglicky přidáš slovo <b>not</b> hned <b>za</b> am / is / are.",
@@ -773,7 +773,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Not za tvar „být“",
+          h: "Not za slovesem být",
           f: "I am {not} · he is {not} · they are {not}",
           fs: "nejsem · není · nejsou",
           ex: [
@@ -784,7 +784,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "No, nebo not?",
+          h: "Rozdíl no × not",
           p: [
             "<b>No</b> je odpověď „ne“. <b>Not</b> je „ne“ uvnitř věty. Často jsou obě v jedné větě:",
           ],
@@ -802,7 +802,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "No, nebo not?",
+        h: "Doplň no, nebo not",
         lead: "Klepni na slovo, které patří do mezery.",
         opts: ["not", "No"],
         q: [
@@ -842,7 +842,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Jsem, nebo nejsem?",
+          h: "Kladná a záporná věta",
           p: [
             "Ve španělštině stačí dát <b>no</b> <b>před</b> sloveso. Je to skoro jako česky: <b>no soy</b> = nejsem.",
           ],
@@ -853,7 +853,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "No před sloveso",
+          h: "No před slovesem",
           f: "{no} + soy / es / son",
           fs: "nejsem · není · nejsou",
           ex: [
@@ -863,7 +863,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Dvakrát „no“",
+          h: "Dvojí no v odpovědi",
           p: [
             "Když odpovídáš „ne“, řekneš <b>no</b> dvakrát: jednou jako odpověď, jednou jako zápor.",
           ],
@@ -881,7 +881,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Kam patří no?",
+        h: "Postavení slova no",
         lead: "Klepni na správné pořadí.",
         opts: [],
         q: [
@@ -933,12 +933,12 @@ const EXPLAIN = {
   art: {
     ch: 2,
     at: "2_art",
-    t: "A, an, the",
+    t: "Členy",
     en: {
       steps: [
         {
           k: "why",
-          h: "Nějaký, nebo ten?",
+          h: "Neurčitý a určitý člen",
           p: [
             "Čeština žádné členy nemá. Angličtina dává před slovo skoro vždycky <b>a</b> nebo <b>the</b>.",
             "<b>a</b> = nějaký, jeden z mnoha. <b>the</b> = ten jeden, o kterém už víme.",
@@ -950,7 +950,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Poprvé a, potom the",
+          h: "Kdy a, kdy the",
           f: "It is {a} dog. {The} dog is not a cat.",
           fs: "poprvé „a“ · podruhé už „the“",
           ex: [
@@ -960,7 +960,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Před samohláskou an",
+          h: "Tvar an před samohláskou",
           letters: ["a", "e", "i", "o", "u"],
           f: "{an} egg",
           fs: "„a egg“ se špatně vyslovuje",
@@ -972,7 +972,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Víc věcí: bez a",
+          h: "Množné číslo bez členu a",
           p: [
             "<b>a</b> znamená „jeden“, takže u víc věcí zmizí: <b>dogs</b>. <b>the</b> zůstane: <b>the dogs</b>.",
           ],
@@ -993,7 +993,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "A, an, nebo the?",
+        h: "Doplň správný člen",
         lead: "Podívej se na češtinu a klepni na správný člen.",
         opts: ["a", "an", "the"],
         q: [
@@ -1009,7 +1009,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Nějaký, nebo ten?",
+          h: "Neurčitý a určitý člen",
           p: [
             "Čeština členy nemá, španělština ano. A navíc mají <b>rod</b>: mužský, nebo ženský.",
             "<b>un / una</b> = nějaký. <b>el / la</b> = ten.",
@@ -1033,7 +1033,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Víc věcí: los, las",
+          h: "Členy v množném čísle",
           f: "el → {los} · la → {las}",
           fs: "ti psi · ty domy",
           ex: [
@@ -1052,7 +1052,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Který člen?",
+        h: "Doplň správný člen",
         lead: "Podívej se na češtinu a klepni na správný člen.",
         opts: ["un", "una", "el", "la", "los", "las"],
         q: [
@@ -1075,12 +1075,12 @@ const EXPLAIN = {
   poss: {
     ch: 5,
     at: "5_2",
-    t: "Můj, tvůj, jeho",
+    t: "Přivlastňovací zájmena",
     en: {
       steps: [
         {
           k: "why",
-          h: "Čí to je?",
+          h: "Přivlastňování",
           p: [
             "Česky: můj, moje, moji… Anglicky je to jednodušší – slovo se <b>nemění</b> podle toho, co patří komu.",
           ],
@@ -1091,7 +1091,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Ke každému „kdo“ jedno slovo",
+          h: "Zájmeno pro každou osobu",
           f: "{my} · {your} · {his} · {her} · {our}",
           fs: "můj · tvůj · jeho · její · náš",
           ex: [
@@ -1103,7 +1103,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "His, nebo her?",
+          h: "Rozdíl his × her",
           p: [
             "Rozhoduje, <b>komu</b> věc patří – ne co to je. Holčičí pes = <b>her</b> dog. Klukova sestra = <b>his</b> sister.",
           ],
@@ -1125,7 +1125,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Čí to je?",
+        h: "Doplň přivlastňovací zájmeno",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["my", "your", "his", "her", "our"],
         q: [
@@ -1141,7 +1141,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Čí to je?",
+          h: "Přivlastňování",
           p: [
             "Ve španělštině je to podobné jako v češtině: slovo se mění, když je věcí víc: <b>mi perro → mis perros</b>.",
           ],
@@ -1152,7 +1152,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Krátká slova před věcí",
+          h: "Postavení před podstatným jménem",
           f: "{mi} · {tu} · {su} · {nuestro}",
           fs: "můj · tvůj · jeho / její · náš",
           ex: [
@@ -1164,7 +1164,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Su = jeho i její",
+          h: "Su: jeho i její",
           p: [
             "<b>su</b> znamená jeho i její – kdo to je, poznáš z věty.",
             "<b>nuestro</b> se mění podle rodu: <b>nuestro</b> perro, <b>nuestra</b> casa.",
@@ -1186,7 +1186,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Čí to je?",
+        h: "Doplň přivlastňovací zájmeno",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["mi", "mis", "tu", "su", "nuestra"],
         q: [
@@ -1209,18 +1209,18 @@ const EXPLAIN = {
   have: {
     ch: 5,
     at: "5_3",
-    t: "Mít: have, has",
+    t: "Sloveso mít",
     en: {
       steps: [
         {
           k: "why",
-          h: "Mám, máš, má",
+          h: "Časování slovesa mít",
           p: ["„Mít“ má v angličtině jen dva tvary: <b>have</b> a <b>has</b>."],
           ex: [["brother", "I {have} a brother.", "Mám bratra."]],
         },
         {
           k: "rule",
-          h: "He, she, it → has",
+          h: "Tvar has ve 3. osobě",
           f: "I / you / we / they {have} · he / she / it {has}",
           fs: "mám, máš, máme, mají · má",
           ex: [
@@ -1232,7 +1232,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Otázka s do",
+          h: "Otázka s pomocným do",
           p: ["Ptáš se pomocí <b>Do</b> na začátku: <b>Do you have a dog?</b> = Máš psa?"],
           ex: [["dog", "{Do} you have a dog?", "Máš psa?"]],
         },
@@ -1247,7 +1247,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Have, nebo has?",
+        h: "Doplň správný tvar",
         lead: "Podívej se, kdo to má, a klepni na správný tvar.",
         opts: ["have", "has", "Do"],
         q: [
@@ -1275,13 +1275,13 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Mám, máš, má",
+          h: "Časování slovesa mít",
           p: ["„Mít“ je ve španělštině <b>tener</b>. Mění se jako v češtině – podle toho, kdo má."],
           ex: [["brother", "{Tengo} un hermano.", "Mám bratra."]],
         },
         {
           k: "rule",
-          h: "Tvary slovesa tener",
+          h: "Časování slovesa tener",
           f: "{tengo} · {tienes} · {tiene} · {tenemos}",
           fs: "mám · máš · má · máme",
           ex: [
@@ -1292,7 +1292,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Otázka je jednoduchá",
+          h: "Otázka beze změny slovosledu",
           p: ["Stačí otazníky: <b>¿Tienes un perro?</b> = Máš psa? Žádné pomocné slovo."],
           ex: [["dog", "¿{Tienes} un perro?", "Máš psa?"]],
         },
@@ -1308,7 +1308,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Který tvar?",
+        h: "Doplň správný tvar",
         lead: "Podívej se na češtinu a klepni na správný tvar.",
         opts: ["tengo", "tienes", "tiene", "tenemos"],
         q: [
@@ -1337,12 +1337,12 @@ const EXPLAIN = {
   prep: {
     ch: 6,
     at: "6_1",
-    t: "V, na, pod, vedle, za",
+    t: "Předložky místa",
     en: {
       steps: [
         {
           k: "why",
-          h: "Kde to je?",
+          h: "Vyjádření polohy",
           p: [
             "Malá slova jako <b>v, na, pod</b> říkají, kde co je. V angličtině stojí <b>před</b> místem stejně jako v češtině.",
           ],
@@ -1350,7 +1350,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Nejdůležitější slova",
+          h: "Základní předložky",
           f: "{in} · {on} · {under}",
           fs: "v · na · pod",
           ex: [
@@ -1361,7 +1361,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Ještě tři",
+          h: "Další předložky",
           f: "{next to} · {behind} · {in front of}",
           fs: "vedle · za · před",
           ex: [
@@ -1383,7 +1383,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Kde to je?",
+        h: "Doplň předložku",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["in", "on", "under", "next to", "behind"],
         q: [
@@ -1429,7 +1429,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Kde to je?",
+          h: "Vyjádření polohy",
           p: [
             "Malá slova jako <b>v, na, pod</b> říkají, kde co je. A místo se říká se slovesem <b>estar</b>: <b>está en…</b>",
           ],
@@ -1437,7 +1437,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Nejdůležitější slova",
+          h: "Základní předložky",
           f: "{en} · {sobre} · {debajo de}",
           fs: "v (i na) · na · pod",
           ex: [
@@ -1448,7 +1448,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Ještě dvě",
+          h: "Další předložky",
           f: "{al lado de} · {detrás de}",
           fs: "vedle · za",
           ex: [
@@ -1470,7 +1470,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Kde to je?",
+        h: "Doplň předložku",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["en", "sobre", "debajo de", "al lado de", "detrás de"],
         q: [
@@ -1522,7 +1522,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Je tam něco?",
+          h: "Vyjádření existence",
           p: [
             "Česky řekneš „V domě je pes“. Anglicky začneš <b>There is</b> – doslova „tam je“.",
             "Takhle říkáš, že něco <b>někde je</b> (nebo není).",
@@ -1531,7 +1531,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Jedno, nebo víc?",
+          h: "Jednotné a množné číslo",
           f: "{There is} a dog · {There are} two dogs",
           fs: "jedna věc → is · víc věcí → are",
           ex: [
@@ -1541,7 +1541,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Otázka: Is there…?",
+          h: "Otázka Is there…?",
           p: [
             "Jako u <b>be</b> se slova prohodí: <b>Is there a dog?</b> = Je tam pes? Odpověď: <b>Yes, there is.</b>",
           ],
@@ -1558,7 +1558,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Is, nebo are?",
+        h: "Doplň is, nebo are",
         lead: "Je to jedna věc, nebo víc? Klepni na správné slovo.",
         opts: ["is", "are"],
         q: [
@@ -1592,7 +1592,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Je tam něco?",
+          h: "Vyjádření existence",
           p: [
             "Pro „je tam / jsou tam“ má španělština jedno kouzelné slovo: <b>hay</b>. Nemění se!",
           ],
@@ -1600,7 +1600,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Hay pro jedno i víc",
+          h: "Hay pro jednotné i množné číslo",
           f: "{hay} un perro · {hay} dos perros",
           fs: "je tam · jsou tam",
           ex: [
@@ -1610,7 +1610,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Hay, nebo está?",
+          h: "Rozdíl hay × está",
           p: [
             "<b>Hay un perro</b> = je tam (nějaký) pes – poprvé o něm mluvíš.",
             "<b>El perro está en la casa</b> = (ten) pes je v domě – víš, o kterém mluvíš.",
@@ -1631,7 +1631,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Hay, nebo está?",
+        h: "Doplň hay, nebo está",
         lead: "Klepni na slovo, které patří do mezery.",
         opts: ["hay", "está"],
         q: [
@@ -1681,12 +1681,12 @@ const EXPLAIN = {
   adj: {
     ch: 7,
     at: "7_3",
-    t: "Velký, malý: popis",
+    t: "Přídavná jména",
     en: {
       steps: [
         {
           k: "why",
-          h: "Jaké to je?",
+          h: "Popis věcí",
           p: [
             "Slova jako <b>big</b> (velký), <b>small</b> (malý) popisují věci. V angličtině se <b>nikdy nemění</b>.",
           ],
@@ -1697,7 +1697,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Před slovo, nebo za is",
+          h: "Postavení přídavného jména",
           f: "a {big} house · The house is {big}.",
           fs: "velký dům · Ten dům je velký.",
           ex: [
@@ -1707,7 +1707,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Žádné -s",
+          h: "Přídavné jméno bez koncovky -s",
           p: [
             "Česky: malý pes, malá kočka, malí psi. Anglicky pořád <b>small</b>: <b>small dogs</b> – „smalls“ neexistuje.",
           ],
@@ -1724,7 +1724,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které pořadí?",
+        h: "Správný slovosled",
         lead: "Klepni na správné pořadí slov.",
         opts: [],
         q: [
@@ -1775,7 +1775,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Jaké to je?",
+          h: "Popis věcí",
           p: [
             "Slova jako <b>grande</b> (velký), <b>pequeño</b> (malý) se mění jako v češtině: podle rodu a počtu.",
           ],
@@ -1786,7 +1786,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Popis jde ZA věc",
+          h: "Přídavné jméno za podstatným jménem",
           f: "una casa {grande}",
           fs: "doslova „dům velký“",
           ex: [
@@ -1797,7 +1797,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Rod a počet",
+          h: "Shoda v rodě a čísle",
           f: "pequeñ{o} · pequeñ{a} · pequeñ{os} · pequeñ{as}",
           fs: "mužský · ženský · víc mužských · víc ženských",
           ex: [
@@ -1818,7 +1818,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Jakou koncovku?",
+        h: "Doplň koncovku",
         lead: "Podívej se, jaké je slovo, a klepni na správný konec.",
         opts: ["o", "a", "os", "as"],
         q: [
@@ -1870,12 +1870,12 @@ const EXPLAIN = {
   want: {
     ch: 8,
     at: "8_3",
-    t: "Chci, nechci",
+    t: "Sloveso chtít",
     en: {
       steps: [
         {
           k: "why",
-          h: "Chci a nechci",
+          h: "Vyjádření přání",
           p: [
             "Sloveso jako <b>want</b> (chtít) nebo <b>like</b> (mít rád) se u „I“ a „you“ nemění: <b>I want</b>, <b>you want</b>.",
             "Zápor a otázku ale anglicky dělá malé pomocné slovo <b>do</b>.",
@@ -1884,7 +1884,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Zápor: don't",
+          h: "Zápor s don't",
           f: "I {don't} want",
           fs: "don't = do not · nechci",
           ex: [
@@ -1894,7 +1894,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Otázka: Do you…?",
+          h: "Otázka Do you…?",
           f: "{Do} you want a dog?",
           fs: "Do na začátek",
           ex: [
@@ -1920,7 +1920,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které slovo chybí?",
+        h: "Doplň chybějící slovo",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["Do", "don't", "to", "want"],
         q: [
@@ -1942,7 +1942,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Chci a nechci",
+          h: "Vyjádření přání",
           p: [
             "„Chtít“ je <b>querer</b>: <b>quiero</b> = chci, <b>quieres</b> = chceš. Zápor jako vždycky: <b>no</b> před sloveso.",
           ],
@@ -1953,7 +1953,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Chci + sloveso",
+          h: "Quiero + infinitiv",
           f: "{quiero} + comer",
           fs: "chci jíst – stejně jako česky",
           ex: [
@@ -1963,7 +1963,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Me gusta = líbí se mi",
+          h: "Me gusta: líbí se mi",
           p: [
             "„Mám rád“ se řekne obráceně: <b>me gusta</b> = líbí se mi.",
             "Když se líbí víc věcí: <b>me gustan</b> los perros.",
@@ -1985,7 +1985,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které slovo chybí?",
+        h: "Doplň chybějící slovo",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["quiero", "quieres", "gusta", "gustan"],
         q: [
@@ -2020,12 +2020,12 @@ const EXPLAIN = {
   time: {
     ch: 9,
     at: "9_4",
-    t: "Kolik je hodin?",
+    t: "Určování času",
     en: {
       steps: [
         {
           k: "why",
-          h: "Kolik je hodin?",
+          h: "Otázka na čas",
           p: ["Ptáš se <b>What time is it?</b> – doslova „Jaký čas to je?“."],
           ex: [["clock", "{What time} is it?", "Kolik je hodin?"]],
         },
@@ -2042,7 +2042,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Vždycky It is",
+          h: "Věta vždy s It is",
           p: ["Česky „je jedna“, „jsou dvě“. Anglicky pořád <b>It is</b> – i pro víc hodin."],
           ex: [["clock", "{It is} five o'clock.", "Je pět hodin."]],
         },
@@ -2056,7 +2056,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které slovo chybí?",
+        h: "Doplň chybějící slovo",
         lead: "Klepni na správné slovo.",
         opts: ["time", "is", "o'clock"],
         q: [
@@ -2102,7 +2102,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Kolik je hodin?",
+          h: "Otázka na čas",
           p: ["Ptáš se <b>¿Qué hora es?</b> – doslova „Jaká hodina je?“."],
           ex: [["clock", "¿Qué {hora} es?", "Kolik je hodin?"]],
         },
@@ -2119,7 +2119,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Ráno, večer",
+          h: "Části dne",
           p: [
             "Ráno je <b>por la mañana</b>, v noci <b>por la noche</b>. <b>Mañana</b> samo znamená zítra!",
           ],
@@ -2136,7 +2136,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Es, nebo son?",
+        h: "Doplň es, nebo son",
         lead: "Klepni na správné slovo.",
         opts: ["Es", "Son", "hora"],
         q: [
@@ -2153,12 +2153,12 @@ const EXPLAIN = {
   pres3: {
     ch: 9,
     at: "9_3",
-    t: "Co dělám: he works",
+    t: "Přítomný čas prostý",
     en: {
       steps: [
         {
           k: "why",
-          h: "Co dělám každý den",
+          h: "Činnosti, které děláme pravidelně",
           p: [
             "Když mluvíš o tom, co děláš <b>pravidelně</b>, použiješ základní tvar: <b>I work</b>, <b>I sleep</b>.",
             "Jen u <b>he, she, it</b> přidáš na konec <b>-s</b>.",
@@ -2170,7 +2170,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "He, she, it → -s",
+          h: "Koncovka -s ve 3. osobě",
           f: "I work · he work{s}",
           fs: "jediná změna v celém čase",
           ex: [
@@ -2181,7 +2181,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Otázka: do, does",
+          h: "Otázka s do, does",
           p: ["Ptáš se pomocí <b>Do</b>, u he / she / it <b>Does</b>. A pak už sloveso bez -s!"],
           ex: [
             ["man", "{Do} you work every day?", "Pracuješ každý den?"],
@@ -2199,7 +2199,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "S -s, nebo bez?",
+        h: "Tvar s -s, nebo bez",
         lead: "Podívej se, kdo to dělá, a klepni na správný tvar.",
         opts: [],
         q: [
@@ -2250,7 +2250,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Co dělám každý den",
+          h: "Činnosti, které děláme pravidelně",
           p: [
             "Španělská slovesa se mění jako česká – podle toho, kdo to dělá.",
             "Slovník je ukazuje v základním tvaru: <b>trabajar</b> = pracovat.",
@@ -2269,7 +2269,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Slovesa na -er, -ir",
+          h: "Slovesa na -er a -ir",
           f: "viv{o} · viv{es} · viv{e}",
           fs: "bydlím · bydlíš · bydlí",
           ex: [
@@ -2289,7 +2289,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Jakou koncovku?",
+        h: "Doplň koncovku",
         lead: "Podívej se, kdo to dělá, a klepni na správný konec.",
         opts: [],
         q: [
@@ -2346,12 +2346,12 @@ const EXPLAIN = {
   can: {
     ch: 11,
     at: "11_3",
-    t: "Umím, můžu: can",
+    t: "Umět a moci",
     en: {
       steps: [
         {
           k: "why",
-          h: "Umím plavat",
+          h: "Vyjádření schopnosti",
           p: [
             "<b>can</b> znamená „umím“ i „můžu“. Je to nejjednodušší sloveso v angličtině – <b>nikdy se nemění</b>.",
           ],
@@ -2359,7 +2359,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Can + sloveso",
+          h: "Can + infinitiv",
           f: "I / he / she {can} swim",
           fs: "bez -s, bez to",
           ex: [
@@ -2379,7 +2379,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Žádné -s ani to",
+          h: "Can bez -s a bez to",
           p: ["<b>He can swim.</b> – ne „he cans“, ne „can to swim“."],
           ex: [["man", "He {can} swim.", "Umí plavat."]],
         },
@@ -2395,7 +2395,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které slovo chybí?",
+        h: "Doplň chybějící slovo",
         lead: "Klepni na správné slovo.",
         opts: ["can", "can't", "Can"],
         q: [
@@ -2423,7 +2423,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Umím, nebo můžu?",
+          h: "Umět, nebo moci",
           p: [
             "Čeština rozlišuje „umím“ a „můžu“. Španělština taky: <b>sé</b> = umím, <b>puedo</b> = můžu.",
           ],
@@ -2434,7 +2434,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Umím: saber",
+          h: "Saber: umět",
           f: "{sé} · {sabes} · {sabe} + nadar",
           fs: "umím · umíš · umí + plavat",
           ex: [
@@ -2444,7 +2444,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Můžu: poder",
+          h: "Poder: moci",
           f: "{puedo} · {puedes} · {puede}",
           fs: "můžu · můžeš · může",
           ex: [
@@ -2463,7 +2463,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Umím, nebo můžu?",
+        h: "Saber, nebo poder",
         lead: "Klepni na správné slovo.",
         opts: ["sé", "sabe", "puedo", "puedes"],
         q: [
@@ -2486,12 +2486,12 @@ const EXPLAIN = {
   this: {
     ch: 11,
     at: null,
-    t: "Tenhle, tamten",
+    t: "Ukazovací zájmena",
     en: {
       steps: [
         {
           k: "why",
-          h: "Tenhle, nebo tamten?",
+          h: "Blízko a daleko",
           p: ["Když na něco ukazuješ, rozhoduje, jestli je to <b>blízko</b>, nebo <b>daleko</b>."],
           ex: [
             ["dog", "{this} dog", "tenhle pes (u mě)"],
@@ -2500,7 +2500,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Jedno a víc",
+          h: "Jednotné a množné číslo",
           f: "{this} → {these} · {that} → {those}",
           fs: "tenhle → tihle · tamten → tamti",
           ex: [
@@ -2510,7 +2510,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "This is…",
+          h: "Spojení This is…",
           p: ["Když někoho představuješ: <b>This is my sister.</b> = To je moje sestra."],
           ex: [["sister", "{This} is my sister.", "To je moje sestra."]],
         },
@@ -2526,7 +2526,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které slovo?",
+        h: "Doplň ukazovací zájmeno",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["this", "these", "that", "those"],
         q: [
@@ -2548,7 +2548,7 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Tenhle, nebo tamten?",
+          h: "Blízko a daleko",
           p: [
             "Když na něco ukazuješ, rozhoduje, jestli je to <b>blízko</b>, nebo <b>dál</b>. A taky rod a počet.",
           ],
@@ -2559,7 +2559,7 @@ const EXPLAIN = {
         },
         {
           k: "rule",
-          h: "Rod a počet",
+          h: "Shoda v rodě a čísle",
           f: "{este} · {esta} · {estos} · {estas}",
           fs: "tenhle · tahle · tihle · tyhle",
           ex: [
@@ -2569,7 +2569,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Este, nebo esto?",
+          h: "Rozdíl este × esto",
           p: [
             "<b>esto</b> (bez slova za ním) = tohle, když nevíš, jak se věc jmenuje: <b>¿Qué es esto?</b>",
           ],
@@ -2586,7 +2586,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Které slovo?",
+        h: "Doplň ukazovací zájmeno",
         lead: "Podívej se na češtinu a klepni na správné slovo.",
         opts: ["este", "esta", "estos", "ese"],
         q: [
@@ -2603,12 +2603,12 @@ const EXPLAIN = {
   prog: {
     ch: 11,
     at: null,
-    t: "Právě teď: I am reading",
+    t: "Přítomný čas průběhový",
     en: {
       steps: [
         {
           k: "why",
-          h: "Každý den, nebo právě teď?",
+          h: "Pravidelně, nebo právě teď",
           p: [
             "<b>I read.</b> = čtu (obvykle, rád). <b>I am reading.</b> = právě teď čtu.",
             "Čeština to rozlišuje slovy jako „teď“. Angličtina tvarem slovesa.",
@@ -2630,7 +2630,7 @@ const EXPLAIN = {
         },
         {
           k: "warn",
-          h: "Nezapomeň na am / is / are",
+          h: "Pomocné sloveso být",
           p: [
             "„I reading“ nejde. Vždycky <b>I am reading</b>. U slov na -e e zmizí: <b>make → making</b>.",
           ],
@@ -2648,7 +2648,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Am, is, nebo are?",
+        h: "Doplň am, is, nebo are",
         lead: "Klepni na správný tvar.",
         opts: ["am", "is", "are"],
         q: [
@@ -2664,13 +2664,13 @@ const EXPLAIN = {
       steps: [
         {
           k: "why",
-          h: "Právě teď",
+          h: "Děj probíhající právě teď",
           p: ["<b>Leo.</b> = čtu (obvykle). <b>Estoy leyendo.</b> = právě teď čtu."],
           ex: [["book", "{Estoy} le{yendo}.", "Teď čtu."]],
         },
         {
           k: "rule",
-          h: "estar + -ando / -iendo",
+          h: "Estar + -ando / -iendo",
           f: "{estoy} cocin{ando} · {estoy} com{iendo}",
           fs: "-ar → -ando · -er, -ir → -iendo",
           ex: [
@@ -2689,7 +2689,7 @@ const EXPLAIN = {
         },
       ],
       prac: {
-        h: "Jakou koncovku?",
+        h: "Doplň koncovku",
         lead: "Klepni na správný konec slova.",
         opts: ["ando", "iendo"],
         q: [
