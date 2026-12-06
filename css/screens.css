@@ -1733,5 +1733,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 6. 12. (Jakub): vektorové ikony mikrofonu – zelený čtvereček s bílým mikrofonem, „mikrofon ne“ = bílý čtvereček s červeným okrajem a silnou úhlopříčkou */
 .micsq img{width:30px;height:30px;display:block;pointer-events:none}
 .micsq.mxm img{width:24px;height:24px}
-.nomicimg{width:30px;height:30px;vertical-align:middle;margin:0 6px;display:inline-block}
+.nomicimg{width:26px;height:26px;vertical-align:middle;margin:0 6px;display:inline-block}
 .micexp .nomicimg.mxn{width:36px;height:36px;margin:0}
