@@ -284,3 +284,4 @@ OK
 - 6. 12. (brainstorm): Počítač – v lekci, testu, opakování, hrách a slovech kapitoly je hlavička přes celou šířku rámu (zpět vlevo, ? vpravo), obsah zůstává ve sloupci uprostřed.
 - 6. 12. (brainstorm): Počítač – tečky levelů budovy (přepínač LEVEL x/y) stejným stylem jako zelené proužky kroků; telefon beze změny.
 - 6. 12. (brainstorm): Počítač – přepínač levelu budovy na střed: LEVEL x/y + název, pod tím český název, pod tím proužky; šipky/zámek po stranách.
+- 6. 12. (brainstorm): Počítač – v přepínači levelu budovy skrytý nápis „LEVEL x/y“ (duplicitní s proužky levelů).

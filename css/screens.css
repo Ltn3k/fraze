@@ -1691,3 +1691,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  .lvnav .lvt2 small{font-size:13px;line-height:1.1}
  .lvnav .lvdots{padding:2px;min-height:12px}
 }
+/* 6. 12. (Jakub): jen počítač – „LEVEL x/y“ je duplicitní s proužky levelů, zůstává jen název + proužky */
+@media(min-width:900px) and (orientation:landscape){
+ .lvnav .lvt .lvn{display:none}
+}
