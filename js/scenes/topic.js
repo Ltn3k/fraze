@@ -265,9 +265,9 @@ function topicGame(
       scene(done, (t) => ["ok", `${lab(t)} <span class="spk">🔊</span>`]) +
       // Z-152 místo malého rámečku „Jeden → víc“ tlačítko na velký výklad (jinak nabídka témat)
       (pls.length && xT("plural")
-        ? `<button class="btn ghost xbtn" data-xp="plural">💡 ${esc(EXPLAIN.plural.btn)}</button>`
+        ? `<button class="btn ghost xbtn" data-xp="plural" aria-label="${esc(EXPLAIN.plural.btn)}" title="${esc(EXPLAIN.plural.btn)}">💡<span class="xbl"> ${esc(EXPLAIN.plural.btn)}</span></button>`
         : xTopics().length
-          ? `<button class="btn ghost xbtn" data-xp="">💡 Jak se to tvoří</button>`
+          ? `<button class="btn ghost xbtn" data-xp="" aria-label="Jak se to tvoří" title="Jak se to tvoří">💡<span class="xbl"> Jak se to tvoří</span></button>`
           : "") +
       `<p class="pokyn" style="text-align:center">${done ? `Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).` : "Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done ? btn("gP", "ghost", `🙈 ${ui("practice")}`) : btn("gN", "", `${ui("next")} →`)}</div>`;
     el.querySelectorAll(".frame").forEach(

@@ -1406,7 +1406,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=shopb],[data-v=cafe]) #cityBody>:not(.thead):not(.bldhead):not(.learnfs){background:color-mix(in srgb,var(--bg) 92%,transparent);border-radius:16px;padding:8px 10px;box-sizing:border-box}
  /* (c) scény na výšku (dům, postava, mazlíček) – 6. 12. (Jakub): vše vycentrované do jednoho sloupce,
     přepínač levelů úzký nahoře v řádku s tlačítkem zpět, pod scénou krok, pokyn a tlačítka */
- #city:is([data-v=house],[data-v=me],[data-v=petv]){--scH:calc(var(--fhh) - 310px)}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]){--scH:calc(var(--fhh) - 250px)}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody{display:flex;flex-direction:column;align-items:center;position:relative}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.thead{align-self:stretch}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>.lvnav{position:absolute;top:10px;left:50%;translate:-50% 0;width:min(460px,40%);margin:0;z-index:4}
@@ -1603,4 +1603,14 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.pokyn{margin:2px auto}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.xbtn{margin:4px auto 0}
  #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game>.gbtns{margin:0 auto}
+}
+
+/* 6. 12. (Jakub): pod scénou jen jeden řádek – pokyn uprostřed, 💡 malá žárovka vpravo; scéna o ten prostor větší */
+@media(min-width:900px) and (orientation:landscape){
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene){display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:6px;align-items:center}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>*{grid-column:1 / -1}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.pokyn{grid-row:3;grid-column:1 / -1;margin:0;padding:0 56px;font-size:17px}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.xbtn{grid-row:3;grid-column:2;justify-self:end;width:46px!important;height:46px;min-height:0;padding:0;margin:0;font-size:22px;border-radius:50%;z-index:1}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.xbtn .xbl{display:none}
+ #city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody>#game:has(>.scene)>.gbtns{grid-row:4}
 }

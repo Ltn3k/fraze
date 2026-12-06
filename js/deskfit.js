@@ -57,3 +57,41 @@ function deskFit() {
   };
   start();
 })();
+
+// 6. 12. (Jakub): štítky ve scéně (postava, mazlíček, dům) nesmí sahat do okraje obrázku – posunout dovnitř o 10 px
+function frameInset() {
+  document.querySelectorAll("#cityBody .scene").forEach((sc) => {
+    const r = sc.getBoundingClientRect();
+    if (!r.width) return;
+    sc.querySelectorAll(".frame").forEach((f) => {
+      f.style.translate = "";
+      const b = f.getBoundingClientRect(),
+        m = 10;
+      let dx = 0,
+        dy = 0;
+      if (b.left < r.left + m) dx = r.left + m - b.left;
+      else if (b.right > r.right - m) dx = r.right - m - b.right;
+      if (b.top < r.top + m) dy = r.top + m - b.top;
+      else if (b.bottom > r.bottom - m) dy = r.bottom - m - b.bottom;
+      if (dx || dy) f.style.translate = `${dx}px ${dy}px`;
+    });
+  });
+}
+(function () {
+  if (typeof MutationObserver === "undefined" || typeof requestAnimationFrame === "undefined" || typeof document === "undefined" || !document.getElementById) return;
+  let raf = 0,
+    tries = 0;
+  const go = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frameInset);
+  };
+  const start = () => {
+    const cb = document.getElementById("cityBody");
+    if (!cb) return ++tries < 40 && setTimeout(start, 300);
+    new MutationObserver((ms) => {
+      if (ms.some((m) => m.type === "childList" && [...m.addedNodes].some((n) => n.nodeType === 1 && (n.matches(".scene, .frame, #game") || (n.querySelector && n.querySelector(".scene")))))) go();
+    }).observe(cb, { childList: true, subtree: true });
+    addEventListener("resize", go);
+  };
+  start();
+})();
