@@ -72,7 +72,7 @@ TOPIC.pet.push(
         5,
         "To je tlapka.",
         E("It is a paw.", "It is the paw.", "This is a paw.", "This is the paw."),
-        ["Es una pata.", "Esta es una pata."],
+        ["Es una pata.", "Esta es una pata.", "Es la pata."],
         ["It is a _.", ["paw"]],
         ["Es una _.", ["pata"]],
       ),

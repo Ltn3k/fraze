@@ -274,3 +274,4 @@ OK
 - 6. 12. (brainstorm): Napiš u scény na počítači – rámeček úkolu stejně vysoký jako scéna (obsah svisle uprostřed, větší obrázek a písmo podle výšky rámu).
 - 6. 12. (brainstorm): Věty u scény (Postava/Mazlíček/Dům, krok Věty): na obrázku žádné popisky v cizím jazyce (šly opsat), jen čistý obrázek; na počítači obrázek vlevo a věty vpravo (posouvají se jen věty), nic se neuřízne nahoře. „Podrž pro nápovědu“ v tmavém rámečku věty světlým písmem.
 - 6. 12. (brainstorm): Jen jeden popisek nápovědy – nápis „💡 Podrž pro nápovědu“ (HOLDL, peekb) odstraněn všude, zůstává žárovka v poli / tlačítko „💡 Nápověda“; podržení českého textu dál funguje. Bublina prohlídky „hint“ míří na tlačítko nápovědy.
+- 6. 12. (brainstorm): Věty „To je X.“ uznají i určitý člen (Es el ojo / It is the eye) jako u ostatních slov levelu – doplněno u oko, tlapka, okno, stůl, židle, jablko, liška, vlk, ježek (es) a odpovídající „It is the …“ (en).
