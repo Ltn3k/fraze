@@ -278,14 +278,17 @@ const dItemLV = (it) => ({
   pic: it.pic ? picOK(pic(it.pic, tx(it, "en")[0], tx(it, "cs"))) : "",
   say: tx(it, L())[0],
 });
-const dOlderLV = (lvIdx) =>
-  shuffle(
-    LV.slice(0, Math.max(0, lvIdx - 1))
-      .flatMap((l) => l.w)
-      .filter((x) => x.t === "w"),
-  )
+// 6. 12. (Jakub): přimíchaná „známá“ slova jen taková, která hráč opravdu procvičil (st.c > 0),
+// a jen jednotlivá slova – žádné fráze a věty („Mucho gusto.“, „Jmenuji se …“). Po přesunu kapitol (Z-158)
+// mohl mít hráč dřívější levely přeskočené.
+const dOlderLV = (lvIdx) => {
+  const one = (x) => x.t === "w" && !/[\s.!?¿¡{]/.test(String(tx(x, L())[0] || "").trim());
+  const prev = LV.slice(0, Math.max(0, lvIdx - 1)).flatMap((l) => l.w).filter(one),
+    seen = prev.filter((x) => x.id && st(x.id).c > 0);
+  return shuffle(seen.length >= 2 ? seen : prev)
     .slice(0, 2)
     .map(dItemLV);
+};
 // Z-99 a: 2 kola na slovo
 // spoj (klepni na slovo a pak na překlad) a napiš (každé slovo 2× správně) pro samostatné balíčky
 function drillMatch(root, top, items, onDone) {
