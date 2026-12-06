@@ -1823,3 +1823,11 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 6. 12. 22:02 (Jakub): velké tlačítko mikrofonu menší a s mezerou od textu pod ním */
 .spkbtn{width:62px;height:62px;border-radius:16px;margin-bottom:16px}
 .spkp .spkt{display:block;margin-top:4px}
+/* 6. 12. noční město (mapa .tod-noc): postavy, zvířátka a doprava potemní do modra, světlušky blikají */
+#city:has(.map.tod-noc) .mlive i,#city:has(.map.tod-noc) .mamb,.map.tod-noc .walkbob image,.map.tod-noc g.tap image[href*="farmer"],.map.tod-noc g.tap image[href*="zookeeper"],.map.tod-noc image[href*="porter"],.map.tod-noc image[href*="wheelbarrow"],.map.tod-noc image[href*="horsecart"]{filter:brightness(.72) saturate(.8) hue-rotate(-8deg) drop-shadow(0 0 6px rgba(150,180,255,.35))}
+.map.tod-noc .ffly{animation:ffly 4s ease-in-out infinite;filter:drop-shadow(0 0 4px #ffd84a)}
+@keyframes ffly{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(6px,-8px)}}
+.map.tod-noc .ffly{transform-box:fill-box}
+@media(prefers-reduced-motion:reduce){.map.tod-noc .ffly{animation:none;opacity:.7}}
+#city:has(.map.tod-noc) .mlive{filter:brightness(.75) saturate(.85)}
+.map.tod-noc g[data-act^="plotlock"]{filter:brightness(.62) saturate(.8)}

@@ -49,7 +49,7 @@ function mapVB() {
     MOX = 280;
     MOY = -26;
     MS = 2;
-    MIMG = "img/map-vesnice.webp?v=12051340";
+    MIMG = NIGHT() ? "img/map-vesnice-noc.webp?v=12062230" : "img/map-vesnice.webp?v=12051340";
     return (VB = { x: 0, y: 0, w: MW, h: MH });
   }
   MW = 760;
@@ -57,7 +57,7 @@ function mapVB() {
   MS = 1.8;
   MOX = 380 - MS * 200;
   MOY = 643 - MS * 168;
-  MIMG = "img/map-vesnice-vyska.webp?v=12051340";
+  MIMG = NIGHT() ? "img/map-vesnice-vyska-noc.webp?v=12062230" : "img/map-vesnice-vyska.webp?v=12051340";
   // Z-107 mapa přesně na výšku plochy hry (obrazovka se neposouvá; panel budov už není pod mapou)
   const bd = document.getElementById("cityBody"),
     W = Math.max(300, innerWidth),
@@ -100,14 +100,37 @@ const freeSlots = () => {
   const u = Object.values(slots());
   return INNER.filter((k) => !u.includes(k));
 };
+// 6. 12. (Jakub): noční město – když je den splněný a další level se otevře až zítra (dayLocked),
+// mapa i budovy se přepnou na namalovanou noční verzi (rozsvícená okna), postavy potemní, létají světlušky.
+// Na zkoušku: ?tod=noc
+function NIGHT() {
+  const q = new URLSearchParams(location.search).get("tod");
+  if (q) return q === "noc";
+  try {
+    return typeof dayLocked === "function" && !!dayLocked();
+  } catch (e) {
+    return false;
+  }
+}
 // denní doba: night · blue · day · gold
 function tod() {
+  if (NIGHT()) return "noc";
   const q = new URLSearchParams(location.search).get("tod");
   if (q) return q;
   const h = CLOCK.date().getHours() + CLOCK.date().getMinutes() / 60;
   return h < 5 || h >= 21 ? "night" : h < 7.5 || h >= 19.5 ? "blue" : h >= 16.5 ? "gold" : "day";
 }
 function todLayer(t) {
+  if (t === "noc") {
+    // světlušky: malé teplé tečky, pomalu blikají a plují
+    const ff = Array.from({ length: 18 }, (_, k) => {
+      const x = ((k * 197) % 97) / 97,
+        y = ((k * 131) % 89) / 89,
+        d = 3 + (k % 5);
+      return `<circle class="ffly" cx="${(x * MW).toFixed(0)}" cy="${(y * MH).toFixed(0)}" r="${k % 3 ? 2.2 : 3}" fill="#ffe27a" style="animation-delay:-${(k * 0.7).toFixed(1)}s;animation-duration:${d}s"/>`;
+    }).join("");
+    return `<radialGradient id="nv" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#0a1430" stop-opacity="0"/><stop offset="1" stop-color="#0a1430" stop-opacity=".45"/></radialGradient><rect width="${MW}" height="${MH}" fill="url(#nv)"/>${ff}`;
+  }
   if (t === "day")
     return `<rect width="${MW}" height="${MH}" fill="#fff8e0" opacity=".06" style="mix-blend-mode:screen"/>`;
   if (t === "gold")

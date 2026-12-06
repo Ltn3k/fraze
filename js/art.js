@@ -3,8 +3,10 @@
 // Z-49 malované obrázky na mapě (img/map, průhledné, 512×512): w = šířka v jednotkách mapy, kotva = střed spodního okraje
 const MAPV = window.VER,
   MAPIMG = new Set(["zoo", "market", "farm", "shop", "cafe", "school", "doctor"]);
+// 6. 12. noční verze budov (img/map/noc/<id>.webp) – rozsvícená okna
+const NIGHTB = new Set(["zoo", "market", "farm", "shop", "cafe", "school", "doctor"]);
 const mimg = (n, w, dy = 0) =>
-  `<image href="img/map/${n}.webp?v=${MAPV}" x="${-w / 2}" y="${-w * 0.78 + dy}" width="${w}" height="${w}"/>`;
+  `<image href="img/map/${typeof NIGHT === "function" && NIGHT() && NIGHTB.has(n) ? "noc/" : ""}${n}.webp?v=${MAPV}" x="${-w / 2}" y="${-w * 0.78 + dy}" width="${w}" height="${w}"/>`;
 // HTML obrázek kartičky, nebo emoji, když obrázek není
 const cpic = (en, emo, cls = "") => {
   const s = cardSrc(en);
