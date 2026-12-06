@@ -21,7 +21,7 @@ const PLOTS = [
   { id: "station", en: "Station", es: "Estación", lv: 14 },
 ];
 
-const SGATE = [5, 6, 7, 7];
+const SGATE = [6, 7, 8, 8]; // Z-158 kap. 4+ posunuté o jednu
 
 const BNAME = {
   market: { en: "Market", es: "Mercado", cs: "Trh", e: "🧺", go: "market" },
@@ -185,17 +185,17 @@ const UNLOCK = {
     es: "El mercado necesita productos: ¡construye una granja!",
     cs: "Trh potřebuje zboží – postav farmu!",
   },
-  4: {
+  5: {
     en: "New levels in your buildings!",
     es: "¡Nuevos niveles en tus edificios!",
     cs: "V budovách přibyly nové levely!",
   },
-  5: {
+  6: {
     en: "The shop is open! Clothes and furniture.",
     es: "¡La tienda abre! Ropa y muebles.",
     cs: "Otevírá se obchod! Oblečení a nábytek.",
   },
-  10: { en: "You finished A1!", es: "¡Terminaste el A1!", cs: "Dokončil(a) jsi úroveň A1!" },
+  11: { en: "You finished A1!", es: "¡Terminaste el A1!", cs: "Dokončil(a) jsi úroveň A1!" },
 };
 
 // ── věty pro témata (stejné vzorce u domu, postavy i mazlíčka) ──
@@ -355,10 +355,10 @@ const TOPIC = {
 
 // která kapitola hlavní budovy musí být hotová, aby šel level budovy otevřít
 const TGATE = {
-  living: [1, 2, 3, 4, 6],
-  body: [1, 4, 4, 5, 6],
-  pet: [1, 2, 4, 5, 6],
-  zoo: [2, 2, 3, 4, 5, 6, 7],
+  living: [1, 2, 3, 5, 7],
+  body: [1, 5, 5, 6, 7],
+  pet: [1, 2, 5, 6, 7],
+  zoo: [2, 2, 3, 5, 6, 7, 8],
 }; // Z-90 mazlíček po kap. 1, zoo po kap. 2
 
 const FURN = {

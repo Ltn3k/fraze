@@ -1,6 +1,18 @@
 // Mazlíček: výběr klepnutím (Z-96), krmení, obrazovka mazlíčka.
 
 // Z-96 výběr mazlíčka klepnutím na obrázek (psaní jen jako bonus); okno nejde zavřít bez výběru, jinak čeká dárek 🎁 na mapě
+// Z-159 b: po pojmenování (konec kap. 1 a dne 1) krátké hezké okno s háčkem na zítřek
+function petHome(kind, nm, then) {
+  const f = kind === "cat";
+  openModal(
+    `<div class="pethome"><img src="img/cards/${kind}.webp" alt=""><h2>${f ? "🐱" : "🐶"} ${esc(nm)} je doma!</h2><p>Dnes si zvyká na nový domov. Zítra ráno bude mít hlad – nakrm ${f ? "ji" : "ho"} a pak si spolu hrajte. Těší se na tebe!</p><button class="btn wide" id="phok">Dobrou noc, ${esc(nm)}!</button></div>`,
+    (b) =>
+      (b.querySelector("#phok").onclick = () => {
+        closeModal();
+        then && then();
+      }),
+  );
+}
 function adopt() {
   const c = C(),
     Lg = L(),
@@ -34,13 +46,13 @@ function adopt() {
             ),
             `<img src="img/cards/${kind}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`,
             3200,
-          ).then(() => storyModal(C().lv));
+          ).then(() => petHome(kind, nm, () => storyModal(C().lv)));
         };
         b.querySelector("#petOk").onclick = go;
         b.querySelector("#petName").addEventListener("keydown", (e) => {
           if (e.key === "Enter") go();
         });
-        setTimeout(() => b.querySelector("#petName").focus(), 50);
+        setTimeout(() => b.querySelector("#petName")?.focus(), 50);
       },
       "lock",
     );
@@ -192,9 +204,11 @@ function renderPetV() {
   const i = tCur("pet"),
     T = TOPIC.pet[i];
   body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${petHungry() ? `<button class="feedbar" data-act="feed" type="button"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${esc(p.name)} má hlad · zopakuj 5 slov</small></span></button>` : ""}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
-  if (lockCard("pet")) return;
+  const locked = lockCard("pet"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {
+    locked,
+    gb: "pet",
     key: tKey("pet", i),
     sents: T.sents,
     qa: T.qa,

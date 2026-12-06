@@ -101,7 +101,9 @@ function holdBulb(btns, scope, word, onLevel) {
   };
   btns.filter(Boolean).forEach((b) => {
     b.addEventListener("pointerdown", down);
-    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((t) => b.addEventListener(t, hide));
+    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((t) =>
+      b.addEventListener(t, hide),
+    );
     b.addEventListener("contextmenu", (e) => e.preventDefault());
     b.onclick = (e) => e.preventDefault();
   });
@@ -109,7 +111,11 @@ function holdBulb(btns, scope, word, onLevel) {
 }
 function hintTip(el) {
   if (el && typeof tipOnce === "function")
-    tipOnce("hintbulb2", el, "💡 Nevíš? <b>Podrž</b> žárovku: poprvé uvidíš první 2 písmena, podruhé celé slovo. Pustíš = zmizí.");
+    tipOnce(
+      "hintbulb2",
+      el,
+      "💡 Nevíš? <b>Podrž</b> žárovku: poprvé uvidíš první 2 písmena, podruhé celé slovo. Pustíš = zmizí.",
+    );
 }
 function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff }) {
   // tries = chybné pokusy; hl = úroveň nápovědy (0 nic, 1 začátek slova, 2 celé slovo);
@@ -294,6 +300,24 @@ if (window.visualViewport) {
     document.body.classList.toggle("kbd", kb);
     document.documentElement.style.setProperty("--vvh", vv.height + "px");
     if (kb && !was) setTimeout(kbScroll, 80);
+    // Z-159 a: mapa se počítá podle výšky plochy při vykreslení – když se po psaní (pojmenování mazlíčka) zavře
+    // klávesnice, mapa by zůstala zmenšená; po zavření klávesnice ji překreslit přes celou plochu
+    if (
+      !kb &&
+      typeof view !== "undefined" &&
+      view === "map" &&
+      Math.abs(vv.height - (fit.mh || 0)) > 80
+    ) {
+      clearTimeout(fit.t);
+      const go = (n) => {
+        if (view !== "map" || typing()) return;
+        if (!$("#cmodal").hidden) return n < 40 && (fit.t = setTimeout(() => go(n + 1), 500)); // po zavření okna
+        fit.mh = vv.height;
+        render();
+      };
+      fit.t = setTimeout(() => go(0), 250);
+    }
+    if (view === "map" && !fit.mh) fit.mh = vv.height;
   };
   vv.addEventListener("resize", fit);
   vv.addEventListener("scroll", () =>
@@ -334,7 +358,8 @@ function kbKeep() {
   if (!f || !/INPUT|TEXTAREA/.test(f.tagName)) return;
   const vh = window.visualViewport ? visualViewport.height : innerHeight,
     box = f.closest(".wbox,.sheet,.card,.ask,.dwrap") || f.parentElement,
-    row = box && [...box.querySelectorAll(".hrow2,.row2,.row3,#aok,#dwok")].find((x) => x.offsetParent),
+    row =
+      box && [...box.querySelectorAll(".hrow2,.row2,.row3,#aok,#dwok")].find((x) => x.offsetParent),
     fr = f.getBoundingClientRect(),
     want = row ? Math.max(fr.bottom, row.getBoundingClientRect().bottom) : fr.bottom,
     sc = f.closest(".sheet") || null;

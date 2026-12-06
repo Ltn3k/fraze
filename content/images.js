@@ -190,4 +190,16 @@ const CONFUSE = [
 ];
 // Z-114 b: lidé a rodina se nikdy neučí v jedné lekci
 const PEOPLE_WORDS = ["man", "woman", "boy", "girl", "old-man"];
-const FAMILY_WORDS = ["mum", "dad", "mother", "father", "brother", "sister", "baby", "grandmother", "grandfather", "family", "parents"];
+const FAMILY_WORDS = [
+  "mum",
+  "dad",
+  "mother",
+  "father",
+  "brother",
+  "sister",
+  "baby",
+  "grandmother",
+  "grandfather",
+  "family",
+  "parents",
+];

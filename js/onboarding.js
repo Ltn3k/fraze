@@ -4,7 +4,12 @@
 function guideHTML(first) {
   const en = L() !== "es",
     lng = en ? "anglicky" : "španělsky";
-  return `<div class="guide">${first ? "" : `<button class="btn ghost sm" id="greset2" style="float:right;margin:0 0 6px 8px">🔄 Od začátku</button>`}<h2>📖 ${first ? "Vítej ve hře" : "Průvodce hrou"}</h2><p>Učíš se ${lng} a z každého levelu roste tvoje městečko.</p>
+  // Z-159 f: Cesta městem („co nás čeká dál“) jako horní lištička knížky místo tlačítka 🛤️ na mapě
+  const road =
+    !first && C().pet
+      ? `<div class="groad"><small>🛤️ Co nás čeká dál</small>${roadHTML()}</div>`
+      : "";
+  return `<div class="guide">${first ? "" : `<button class="btn ghost sm" id="greset2" style="float:right;margin:0 0 6px 8px">🔄 Od začátku</button>`}<h2>📖 ${first ? "Vítej ve hře" : "Průvodce hrou"}</h2>${road}<p>Učíš se ${lng} a z každého levelu roste tvoje městečko.</p>
  <h3>🏛️ Hlavní budova = gramatika</h3><p>Uprostřed mapy je <b>hlavní budova</b> – klepni na ni a vstoupíš do lekcí. Oranžová tečka u ní ukazuje, že čeká lekce. Učíš se v ní po <b>kapitolách</b>, každá má několik levelů a na konci test. Kapitola určuje, jakou gramatiku už umíš: nejdřív „I am“, pak otázky, my a oni, mít, předložky, popis… později i časy. Slovíčka jako čísla nebo barvy se učíš v budovách.</p>
  <h3>🏠 🦁 🏪 Ostatní budovy = slovíčka</h3><p>Dům, zoo, trh, farma, obchod, postava a mazlíček mají vlastní levely. Každý level přinese nová slova (hlavně podstatná jména, později i slovesa) a věty jen z gramatiky, kterou už znáš. Další level budovy se otevře až po další kapitole v hlavní budově – proto vždycky nejdřív posuň hlavní budovu, pak dorovnej ostatní.</p>
  <h3>🧠 Jak probíhá level</h3><div class="flow"><span>1 Kartičky</span><span>2 Poznej</span><span>3 Spoj</span><span>4 Doplň</span><span>5 Napiš</span></div><p>Nové slovo nejdřív vidíš na kartičkách, poznáváš ho podle zvuku a obrázku, spojuješ s překladem, doplňuješ v tabulce a nakonec píšeš – každé slovo tak potkáš aspoň 8×. Gramatický level začíná kartou „Jak se to tvoří“ (vzor, příklady, Všimni si, Pozor a krátké procvičení), kterou kdykoli znovu otevřeš přes 💡. U vět skládáš slova z dlaždic. Každá položka musí být <b>2× správně</b>. Podruhé už se kontroluje přesněji (otazník u otázky${en ? "" : ", diakritika"}).</p>

@@ -36,7 +36,7 @@ JS = r"""() => {
  D.SHOPB.forEach((l, i) => bld.push({b: "shop", i: i+1, gate: D.SGATE[i] || 1, t: l.t.cs,
    words: (l.w || []).filter(x => x.t !== "s").map(x => x.en[0]),
    sents: (l.w || []).filter(x => x.t === "s").map(x => ({cs: x.cs, en: x.en[0], tip: (l.tip && l.tip.en) || ""})), qa: []}));
- if (D.ZA) [...D.ZA, ...(D.FA || [])].forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: D.ROW_CH ? D.ROW_CH[i] : [1,3,4,5,6,8,10][i], t: a.en1,
+ if (D.ZA) [...D.ZA, ...(D.FA || [])].forEach(a => D.cardRows(a).forEach((r, i) => bld.push({b: "zoocard", i: i+1, gate: D.ECO && D.ECO.ZOO ? D.ECO.ZOO.ROW_CH[i] : [1,3,5,6,7,9,11][i], t: a.en1,
    words: [a.en1, a.en, ...(r.kw || [])], sents: [{cs: r.cs, en: r.en, tip: ""}], qa: []})));
  const chwords = {}; if (D.chWords) for (let ch = 1; ch <= D.CHS.length; ch++) chwords[ch] = D.chWords(ch).map(x => x.w[0]);
  const gram = {}; for (const [key, g] of Object.entries(window.GRAM || {})) gram[key] = [...new Set([...((g.en && g.en.hl) || []), ...((g.es && g.es.hl) || [])])];
@@ -91,7 +91,7 @@ def unknown(known, text):
 
 
 # ── množné číslo (Z-45): učí se v kap. 3 L3; zvláštní tvary tamtéž ──
-PL_CH, PL_LI = 3, 2  # kap. 3 L2 „Jeden a víc“, vysvětlení v tipu kap. 3 L3
+PL_CH, PL_LI = 2, 1  # Z-158 kap. 2 L1 „Jeden a víc“ (pravidelné -s u známých slov smí už kap. 1 L4 „Být – my, vy, oni“)
 EN_IRR = {"man": "men", "woman": "women", "child": "children", "foot": "feet", "tooth": "teeth", "mouse": "mice", "person": "people", "goose": "geese"}
 EN_SAME = {"fish", "sheep", "deer"}
 EN_VES = {"leaf", "wolf", "knife", "shelf", "half", "wife", "life", "calf", "loaf", "scarf", "thief", "elf"}
@@ -181,7 +181,8 @@ def plural_issues(D):
         if not before(l["ch"], l["li"]): continue
         for it in l["items"]:
             for w, sg, kind in en_plural_hits(it["en"] or "", plmap):
-                issues.append(("množné", f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it["cs"], [f"{w} ({kind}) – množné číslo se učí v kap. 3 L3"]))
+                if kind == "pravidelné" and l["ch"] == 1 and l["li"] == 4: continue
+                issues.append(("množné", f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it["cs"], [f"{w} ({kind}) – množné číslo se učí v kap. 2 L1"]))
     for x in D["bld"]:
         where = f"{x['b']} L{x['i']} {x['t']} (po kap. {x['gate']})"
         tks = x.get("tk", [])
@@ -194,13 +195,13 @@ def plural_issues(D):
         for en, cs in texts:
             for w, sg, kind in en_plural_hits(en or "", plmap):
                 if x["gate"] < PL_CH:
-                    issues.append(("množné", where, en, cs, [f"{w} ({kind}) – budova s branou < 3"]))
+                    issues.append(("množné", where, en, cs, [f"{w} ({kind}) – budova s branou < 2"]))
                 elif tks and x["b"] != "zoocard" and w not in x.get("pl", []):
                     issues.append(("množné", where, en, cs, [f"{w} ({kind}) – level neukazuje obě podoby"]))
         for s in x.get("sents_es", []):
             for w in re.findall(r"[a-záéíóúñü]+", (s["es"] or "").lower()):
                 if w in esmap and x["gate"] < PL_CH:
-                    issues.append(("množné es", where, s["es"], s["cs"], [f"{w} ({esmap[w][1]}) – budova s branou < 3"]))
+                    issues.append(("množné es", where, s["es"], s["cs"], [f"{w} ({esmap[w][1]}) – budova s branou < 2"]))
                 elif w in esmap and tks and x["b"] != "zoocard" and w not in x.get("pl_es", []):
                     issues.append(("množné es", where, s["es"], s["cs"], [f"{w} ({esmap[w][1]}) – level neukazuje obě podoby"]))
     # španělsky i v hlavní budově před kap. 3 L2
@@ -209,12 +210,12 @@ def plural_issues(D):
         for it in l["items"]:
             for w in re.findall(r"[a-záéíóúñü]+", (it.get("es") or "").lower()):
                 if w in esmap:
-                    issues.append(("množné es", f"kap. {l['ch']} · L{l['li']} {l['t']}", it.get("es"), it["cs"], [f"{w} ({esmap[w][1]}) – množné číslo se učí v kap. 3"]))
+                    issues.append(("množné es", f"kap. {l['ch']} · L{l['li']} {l['t']}", it.get("es"), it["cs"], [f"{w} ({esmap[w][1]}) – množné číslo se učí v kap. 2"]))
     return issues
 
 
-# ── Z-63 přídavné jméno před podstatným jménem až po kap. 6 ──
-ADJ_CH = 6
+# ── Z-63 přídavné jméno před podstatným jménem až po kap. 7 ──
+ADJ_CH = 7  # Z-158 Popis je kap. 7
 ADJ = {"red", "blue", "green", "yellow", "orange", "brown", "black", "white", "pink", "purple", "grey", "gray",
        "big", "small", "little", "long", "short", "tall", "new", "old", "young", "nice", "beautiful", "pretty", "happy", "sad",
        "hot", "cold", "fast", "slow", "good", "bad", "funny", "cute", "dirty", "clean", "heavy", "light", "strong"}
@@ -234,12 +235,12 @@ def adj_issues(D):
         if l["ch"] >= ADJ_CH: continue
         for it in l["items"]:
             for h in hits(it["en"]):
-                issues.append(("přídavné", f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it["cs"], [f"„{h}“ – přídavné jméno před podstatným jménem až po kap. 6"]))
+                issues.append(("přídavné", f"kap. {l['ch']} · L{l['li']} {l['t']}", it["en"], it["cs"], [f"„{h}“ – přídavné jméno před podstatným jménem až po kap. 7"]))
     for x in D["bld"]:
         if x["gate"] >= ADJ_CH or x["b"] == "zoocard": continue
         for s in x["sents"]:
             for h in hits(s["en"]):
-                issues.append(("přídavné", f"{x['b']} L{x['i']} {x['t']} (po kap. {x['gate']})", s["en"], s["cs"], [f"„{h}“ – přídavné jméno před podstatným jménem až po kap. 6"]))
+                issues.append(("přídavné", f"{x['b']} L{x['i']} {x['t']} (po kap. {x['gate']})", s["en"], s["cs"], [f"„{h}“ – přídavné jméno před podstatným jménem až po kap. 7"]))
     return issues
 
 
@@ -359,10 +360,10 @@ def main():
                 if has_art(it["en"]):
                     issues.append(("členy", f"kap. 1 · L{l['li']} {l['t']}", it["en"], it["cs"], ["kartička se členem"]))
     # Z-120 v kap. 1–2 žádný úkol na výběr členu: žádný level „Členy“, karta gramatiky ani tip s pravidlem o členech
-    for ch in (1, 2):
+    for ch in (1,):  # Z-158 Členy jsou kap. 2 L2
         for l in main_by_ch.get(ch, []):
             if l["type"] == "p" or l.get("id") == "art":
-                issues.append(("členy", f"kap. {ch} · L{l['li']} {l['t']}", l["t"], "", ["level Členy (výběr členu) až od kap. 3"]))
+                issues.append(("členy", f"kap. {ch} · L{l['li']} {l['t']}", l["t"], "", ["level Členy (výběr členu) až od kap. 2"]))
             g = (D.get("gram") or {}).get(f"{ch}_{l.get('id')}")
             if g and set(g) & {"a", "an", "the", "un", "una", "el", "la"}:
                 issues.append(("členy", f"kap. {ch} · L{l['li']} {l['t']}", "karta gramatiky", "", ["procvičuje volbu členu"]))
@@ -381,6 +382,7 @@ def main():
         for it in l["items"]:
             for x in toks(it["all"] or it["en"] or ""):
                 ch1_words.add(x.lower())
+                if x.lower().endswith("s"): ch1_words.add(x.lower()[:-1])  # Z-158 „They are cats.“ používá i cat
     for w in D.get("starter", []):
         wl = w.lower()
         if wl in COLORS or wl in NUMS_W:

@@ -7,7 +7,7 @@ const TCFG = (ch) =>
     ? { n: 30, choice: 6, pass: 0.8, old: 0.6 }
     : ch <= 3
       ? { n: 10, choice: 6, pass: 0.7, old: 0.2 }
-      : ch <= 7
+      : ch <= 8 // Z-158 dřívější kap. 4–7 jsou teď 5–8
         ? { n: 15, choice: 5, pass: 0.8, old: 0.3 }
         : { n: 20, choice: 5, pass: 0.8, old: 0.4 };
 const notSame = (x) => {
@@ -355,7 +355,8 @@ function chapterDone(ch, pct) {
     A.CRIT[ch % A.CRIT.length],
     3200,
   ).then(() => {
-    if (ch === 6 && !c.nocsInfo) {
+    if (ch === 7 && !c.nocsInfo) {
+      // Z-158 dřív kap. 6
       c.nocsInfo = 1;
       save();
       return openModal(
@@ -372,6 +373,7 @@ function chapterDone(ch, pct) {
     if (pend === "avatar") return chooseAvatar();
     if (pend === "pet") return adopt();
     if (pendingPick()) return render();
+    if (buildOffer(() => storyModal(c.lv))) return; // Z-154 okno pro nově odemčenou budovu
     storyModal(c.lv);
   });
 }

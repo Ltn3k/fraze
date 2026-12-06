@@ -13,17 +13,34 @@ function tLim(k) {
   while (lim > 0 && !tOpen(k, lim)) lim--;
   return lim;
 }
+// Z-155 proč je level zamčený: null = hratelný; jinak { ic, t (nápis), s (podrobně) }
+const dayAt = () => `zítra ráno od ${CLOCK.DAY_H}:00`;
+function lockWhy(k, i = tCur(k)) {
+  if (tDone(k, i)) return null;
+  if (!tOpen(k, i))
+    return {
+      ic: "🔒",
+      t: unlockTxt(TGATE[k][i]),
+      s: "Tam se naučíš gramatiku, kterou tu budeš potřebovat.",
+    };
+  const first = TOPIC[k].findIndex((_, j) => !tDone(k, j));
+  if (first >= 0 && i > first)
+    return {
+      ic: "🔒",
+      t: `Nejdřív dokonči level ${first + 1}${dayLocked() ? ` – půjde to ${dayAt()}` : ""}.`,
+      s: "",
+    };
+  if (dayLocked())
+    return {
+      ic: "🌙",
+      t: `Dnešní ${DAY_NEW} nové levely máš hotové.`,
+      s: `Další nové levely ${dayAt()}. Teď můžeš procvičovat a hrát hry.`,
+    };
+  return null;
+}
+// zamčený level: scénu nakreslí topicGame zešedlou s nápisem (Z-155), tady jen důvod
 function lockCard(k) {
-  const i = tCur(k);
-  if (!tDone(k, i) && tOpen(k, i) && dayLocked()) {
-    $("#game").innerHTML = dayLockHTML(); // Z-132
-    $("#game [data-day]").onclick = dayEndCard;
-    return true;
-  }
-  if (tOpen(k, i)) return false;
-  $("#game").innerHTML =
-    `<div class="ccard lockc big"><div><b>🔒 ${bi({ en: "Not yet", es: "Todavía no", cs: "Zatím zamčeno" })}</b><span>${unlockTxt(TGATE[k][i])} v hlavní budově. Tam se naučíš gramatiku, kterou tu budeš potřebovat.</span></div><button class="btn lbmap" data-go="tomap">${uic("map", "lbi")}${bi({ en: "Map", es: "Mapa", cs: "Mapa" })}</button></div>`;
-  return true;
+  return lockWhy(k);
 }
 function tCur(k) {
   const c = C();

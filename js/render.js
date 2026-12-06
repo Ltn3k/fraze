@@ -5,6 +5,7 @@ let CRASH = 0;
 let RVIEW = null;
 function render() {
   try {
+    lvNames(); // Z-158 jméno hráče ve větách osnovy
     renderInner();
     CRASH = 0;
     // Z-107 jiná obrazovka začíná nahoře (obsah se posouvá uvnitř #cityBody, ne stránka)
@@ -155,7 +156,10 @@ function settingsModal() {
               m.querySelector("#micT"),
               { answers: [w], strip: true, cs: w },
               () => setTimeout(() => (A.toast("✅ Mikrofon funguje!"), closeModal()), 900),
-              () => A.toast("🎤 Mluvení teď nejde – v prohlížeči povol mikrofon (ikona zámku vedle adresy)."),
+              () =>
+                A.toast(
+                  "🎤 Mluvení teď nejde – v prohlížeči povol mikrofon (ikona zámku vedle adresy).",
+                ),
             ),
         );
       };

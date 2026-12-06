@@ -116,7 +116,7 @@ ECO.ZOO = {
   HUNGRY: 0.5,
   CARD_BONUS: 0.1,
   ENCL_NEED: [2, 1, 2, 6, 2, 5, 5, 6],
-  ROW_CH: [1, 3, 4, 5, 6, 8, 10],
+  ROW_CH: [1, 3, 5, 6, 7, 9, 11], // Z-158 kap. 4+ posunuté o jednu
 };
 const ZA = ZA_T.map((r) => ({
   id: r[0],

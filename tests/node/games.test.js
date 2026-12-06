@@ -14,6 +14,8 @@ const base = {
   v8: 1,
   v9: 1,
   v10: 1,
+  v11: 1,
+  v12: 1,
   onb: 9,
   stSkip: 1,
   part: "w",

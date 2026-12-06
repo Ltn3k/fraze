@@ -17,6 +17,11 @@ EXTRA = [
     ("gram_tvar", V.state(c=V.city(ch=1, lv=3)), ["()=>gramOpen(LV[2])", "()=>document.querySelector('#gnx')?.click()"]),
     ("gram_dlazdice", V.state(c=V.city(ch=1, lv=3)), ["()=>gramOpen(LV[2])", "()=>document.querySelector('#gnx')?.click()", "()=>document.querySelector('#gnx')?.click()"]),
     ("test_kapitoly", V.state(c=V.city(ch=1, lv=5)), ["()=>startTest(true)"]),
+    # Z-157 ranní okno, Z-159 konec dne, Z-154 nová budova, Z-155 zamčený level
+    ("ranni_okno", V.state(c=V.city(ch=3, lv=13, morn="x")), ["()=>{C().pet.fed='x';closeModal();morningWin()}"]),
+    ("konec_dne", V.state(c=V.city(ch=3, lv=13)), ["()=>{const d=dayS();d.lock=1;d.fg=1;closeModal();dayEndCard()}"]),
+    ("nova_budova", V.state(c=V.city(ch=6, lv=21, slots={"zoo": 1, "market": 5}, bOff={})), ["()=>{closeModal();view='map';render();buildOffer()}"]),
+    ("zamceny_level", V.state(c=V.city(ch=5, lv=21, quiz={"pet": True})), ["()=>{const d=dayS();d.nl=DAY_NEW;save();CityDebug.go('petv')}"]),
     # Z-152 velký výklad: pravidlo, shrnutí, vyzkoušej si
     ("vyklad_pravidlo", V.state(c=V.city(ch=3, lv=10)), ["()=>explainOpen('plural')", "()=>document.querySelector('#xnext')?.click()"]),
     ("vyklad_shrnuti", V.state(c=V.city(ch=3, lv=10)), ["()=>explainOpen('plural')"] + ["()=>document.querySelector('#xnext')?.click()"] * 5),

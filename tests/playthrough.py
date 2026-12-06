@@ -64,8 +64,11 @@ async def close_modals(pg, tag=""):
             full = await pg.inner_text("#cmodal")
             es = LANG[0] == "es"
             ans = "Rex" if iid == "petName" else "Tester" if iid == "avName" else \
-                  ("niño" if es else "boy") if "chlapec" in full else ("hombre" if es else "man") if "muž" in full else ("perro" if es else "dog") if "pes" in full else ("perro" if es else "dog")
+                  ("niño" if es else "boy") if ("chlapec" in full or "kluk" in full) else ("hombre" if es else "man") if "muž" in full else ("perro" if es else "dog") if "pes" in full else ("perro" if es else "dog")
             await inp.first.fill(ans)
+            await pg.wait_for_timeout(300)
+            if await pg.evaluate("()=>document.querySelector('#cmodal').hidden"):
+                return  # správná odpověď okno zavřela sama
         chk = pg.locator("#cmodal input[type=checkbox]")
         if await chk.count():
             await chk.first.check()
@@ -180,7 +183,7 @@ async def run(args):
         dev.pop("default_browser_type", None)
         ctx = await b.new_context(**dev)
         pg = await ctx.new_page()
-        pg.on("pageerror", lambda e: problems.append(f"JS chyba: {e}"))
+        pg.on("pageerror", lambda e: problems.append(f"JS chyba: {e} @ {(getattr(e, 'stack', '') or '')[:300]}"))
         pg.on("console", lambda m: m.type == "error" and problems.append(f"Konzole: {m.text[:200]}"))
         await pg.goto(url)
         await pg.evaluate("()=>localStorage.clear()")

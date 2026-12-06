@@ -40,6 +40,17 @@ const EXPLAIN = {
           tip: "💡 <b>I</b> (já) se píše vždycky velkým písmenem, i uprostřed věty.",
         },
         {
+          k: "rule",
+          h: "Když je vás víc",
+          f: "{we} · {you} · {they}",
+          fs: "my · vy · oni / ony",
+          ex: [
+            ["boy*3", "{we}", "my – já a ještě někdo", "we"],
+            ["girl*3", "{they}", "oni, ony – i zvířata a věci", "they"],
+          ],
+          tip: "💡 <b>you</b> je „ty“ i „vy“ – pozná se to z věty.",
+        },
+        {
           k: "warn",
           h: "Pes je „it“",
           p: [
@@ -59,6 +70,9 @@ const EXPLAIN = {
             ["on (muž, kluk)", "{he}"],
             ["ona (žena, holka)", "{she}"],
             ["to (zvíře, věc)", "{it}"],
+            ["my", "{we}"],
+            ["vy", "{you}"],
+            ["oni, ony", "{they}"],
           ],
           tip: "✅ Teď si to vyzkoušíš – 5 obrázků, žádný stres.",
         },
@@ -102,6 +116,16 @@ const EXPLAIN = {
           tip: "💡 <b>tú</b> (ty) a <b>él</b> (on) mají čárku. Bez ní je <b>tu</b> = tvůj a <b>el</b> = ten.",
         },
         {
+          k: "rule",
+          h: "Když je vás víc",
+          f: "{nosotros} · {vosotros} · {ellos}",
+          fs: "my · vy · oni",
+          ex: [
+            ["boy*3", "{nosotros}", "my (samé holky: nosotras)", "nosotros"],
+            ["girl*3", "{ellas}", "ony (samé holky)", "ellas"],
+          ],
+        },
+        {
           k: "warn",
           h: "„To“ se neříká",
           p: ["Pro věc nebo zvíře se zájmeno vynechá. Řekneš jen <b>Es un perro.</b> = To je pes."],
@@ -118,6 +142,9 @@ const EXPLAIN = {
             ["on", "{él}"],
             ["ona", "{ella}"],
             ["to", "nic: {Es} un perro."],
+            ["my", "{nosotros} / {nosotras}"],
+            ["vy", "{vosotros} / {vosotras}"],
+            ["oni / ony", "{ellos} / {ellas}"],
           ],
           tip: "✅ Teď si to vyzkoušíš – 5 obrázků, žádný stres.",
         },
@@ -263,8 +290,8 @@ const EXPLAIN = {
   },
 
   q: {
-    ch: 1,
-    at: "1_4",
+    ch: 3,
+    at: "3_1",
     t: "Otázka: Are you…?",
     en: {
       steps: [
@@ -391,8 +418,8 @@ const EXPLAIN = {
   },
 
   estar: {
-    ch: 2,
-    at: "2_3",
+    ch: 4,
+    at: "4_3",
     t: "Ser a estar",
     es: {
       steps: [
@@ -457,8 +484,8 @@ const EXPLAIN = {
   },
 
   plural: {
-    ch: 3,
-    at: "3_2",
+    ch: 2,
+    at: "2_1",
     t: "Jeden a víc",
     btn: "Jak se tvoří množné číslo",
     en: {
@@ -618,8 +645,8 @@ const EXPLAIN = {
   },
 
   bepl: {
-    ch: 3,
-    at: "3_3",
+    ch: 1,
+    at: "1_4",
     t: "My, vy, oni: are",
     en: {
       steps: [
@@ -727,8 +754,8 @@ const EXPLAIN = {
   },
 
   neg: {
-    ch: 3,
-    at: "3_4",
+    ch: 2,
+    at: "2_3",
     t: "Zápor: not",
     en: {
       steps: [
@@ -750,7 +777,7 @@ const EXPLAIN = {
           f: "I am {not} · he is {not} · they are {not}",
           fs: "nejsem · není · nejsou",
           ex: [
-            ["house", "I am {not} at home.", "Nejsem doma."],
+            ["girl", "I am {not} a girl.", "Nejsem holka."],
             ["dog*3", "They are {not} dogs.", "Nejsou to psi."],
           ],
           tip: "💡 V písničkách a filmech uslyšíš i krátké tvary: <b>isn't</b>, <b>aren't</b>. Znamenají totéž.",
@@ -793,7 +820,7 @@ const EXPLAIN = {
             a: "No",
             why: "odpověď → No",
           },
-          { p: "house", w: "I am {?} at home.", cz: "Nejsem doma.", a: "not", why: "za am → not" },
+          { p: "dog", w: "I am {?} a dog.", cz: "Nejsem pes.", a: "not", why: "za am → not" },
           {
             p: "dog*3",
             w: "They are {?} cats.",
@@ -803,8 +830,8 @@ const EXPLAIN = {
           },
           {
             p: "girl",
-            w: "{?}, she is not here.",
-            cz: "Ne, není tady.",
+            w: "{?}, she is not a mum.",
+            cz: "Ne, není to máma.",
             a: "No",
             why: "odpověď → No",
           },
@@ -830,7 +857,7 @@ const EXPLAIN = {
           f: "{no} + soy / es / son",
           fs: "nejsem · není · nejsou",
           ex: [
-            ["house", "{No} estoy en casa.", "Nejsem doma."],
+            ["dog", "{No} soy un perro.", "Nejsem pes."],
             ["dog*3", "{No} son perros.", "Nejsou to psi."],
           ],
         },
@@ -859,11 +886,11 @@ const EXPLAIN = {
         opts: [],
         q: [
           {
-            p: "house",
-            w: "{?} en casa.",
-            cz: "Nejsem doma.",
-            a: "No estoy",
-            opts: ["No estoy", "Estoy no"],
+            p: "dog",
+            w: "{?} un perro.",
+            cz: "Nejsem pes.",
+            a: "No soy",
+            opts: ["No soy", "Soy no"],
             why: "no před sloveso",
           },
           {
@@ -892,10 +919,10 @@ const EXPLAIN = {
           },
           {
             p: "girl",
-            w: "{?} aquí.",
-            cz: "Není tady.",
-            a: "No está",
-            opts: ["Está no", "No está"],
+            w: "{?} una niña.",
+            cz: "Není to holka.",
+            a: "No es",
+            opts: ["Es no", "No es"],
             why: "no před sloveso",
           },
         ],
@@ -904,8 +931,8 @@ const EXPLAIN = {
   },
 
   art: {
-    ch: 3,
-    at: "3_art",
+    ch: 2,
+    at: "2_art",
     t: "A, an, the",
     en: {
       steps: [
@@ -924,11 +951,11 @@ const EXPLAIN = {
         {
           k: "rule",
           h: "Poprvé a, potom the",
-          f: "I have {a} dog. {The} dog is small.",
+          f: "It is {a} dog. {The} dog is not a cat.",
           fs: "poprvé „a“ · podruhé už „the“",
           ex: [
             ["house", "It is {a} house.", "Je to (nějaký) dům."],
-            ["house", "{The} house is big.", "Ten dům je velký."],
+            ["dog", "{The} dog is not a cat.", "Ten pes není kočka."],
           ],
         },
         {
@@ -1046,8 +1073,8 @@ const EXPLAIN = {
   },
 
   poss: {
-    ch: 4,
-    at: "4_2",
+    ch: 5,
+    at: "5_2",
     t: "Můj, tvůj, jeho",
     en: {
       steps: [
@@ -1180,8 +1207,8 @@ const EXPLAIN = {
   },
 
   have: {
-    ch: 4,
-    at: "4_3",
+    ch: 5,
+    at: "5_3",
     t: "Mít: have, has",
     en: {
       steps: [
@@ -1308,8 +1335,8 @@ const EXPLAIN = {
   },
 
   prep: {
-    ch: 5,
-    at: "5_1",
+    ch: 6,
+    at: "6_1",
     t: "V, na, pod, vedle, za",
     en: {
       steps: [
@@ -1488,8 +1515,8 @@ const EXPLAIN = {
   },
 
   there: {
-    ch: 5,
-    at: "5_3",
+    ch: 6,
+    at: "6_3",
     t: "There is, there are",
     en: {
       steps: [
@@ -1652,8 +1679,8 @@ const EXPLAIN = {
   },
 
   adj: {
-    ch: 6,
-    at: "6_3",
+    ch: 7,
+    at: "7_3",
     t: "Velký, malý: popis",
     en: {
       steps: [
@@ -1841,8 +1868,8 @@ const EXPLAIN = {
   },
 
   want: {
-    ch: 7,
-    at: "7_3",
+    ch: 8,
+    at: "8_3",
     t: "Chci, nechci",
     en: {
       steps: [
@@ -1991,8 +2018,8 @@ const EXPLAIN = {
   },
 
   time: {
-    ch: 8,
-    at: "8_4",
+    ch: 9,
+    at: "9_4",
     t: "Kolik je hodin?",
     en: {
       steps: [
@@ -2124,8 +2151,8 @@ const EXPLAIN = {
   },
 
   pres3: {
-    ch: 8,
-    at: "8_3",
+    ch: 9,
+    at: "9_3",
     t: "Co dělám: he works",
     en: {
       steps: [
@@ -2317,8 +2344,8 @@ const EXPLAIN = {
   },
 
   can: {
-    ch: 10,
-    at: "10_3",
+    ch: 11,
+    at: "11_3",
     t: "Umím, můžu: can",
     en: {
       steps: [
@@ -2457,7 +2484,7 @@ const EXPLAIN = {
   },
 
   this: {
-    ch: 10,
+    ch: 11,
     at: null,
     t: "Tenhle, tamten",
     en: {
@@ -2574,7 +2601,7 @@ const EXPLAIN = {
   },
 
   prog: {
-    ch: 10,
+    ch: 11,
     at: null,
     t: "Právě teď: I am reading",
     en: {

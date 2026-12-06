@@ -40,8 +40,10 @@ function renderHouse() {
     T = TOPIC.living[i];
   const RM = T.room || T.hdr || ROOMS[0];
   body().innerHTML = `${topHead(RM[Lg], RM.cs)}${lvNav("living")}<div id="game"></div><div class="cards" id="hinfo"></div>`;
-  if (lockCard("living")) return;
+  const locked = lockCard("living"); // Z-155 zamčený level: zešedlá scéna s důvodem
   topicGame($("#game"), {
+    locked,
+    gb: "house",
     key: tKey("living", i),
     sents: T.sents,
     qa: T.qa,

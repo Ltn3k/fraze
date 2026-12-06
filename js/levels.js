@@ -70,6 +70,25 @@ window.A1.forEach((ch, ci) =>
     });
   }),
 );
+// Z-158 věty se jménem hráče („My name is {name}.“): šablona se doplní aktuálním jménem při každém překreslení
+const NAMED = LV.flatMap((l) => l.w).filter((it) =>
+  /\{name\}/.test(it.cs + it.en.join() + it.es.join()),
+);
+NAMED.forEach((it) => (it._t = { cs: it.cs, en: it.en.slice(), es: it.es.slice() }));
+function lvNames() {
+  let n = "";
+  try {
+    n = (P() && P().name) || "";
+  } catch (e) {}
+  n = String(n).trim() || "Anna";
+  const f = (s) => s.replace(/\{name\}/g, n);
+  NAMED.forEach((it) => {
+    it.cs = f(it._t.cs);
+    it.en = it._t.en.map(f);
+    it.es = it._t.es.map(f);
+  });
+}
+lvNames();
 const ALL = LV.flatMap((l) => l.w),
   BYID = Object.fromEntries(ALL.concat(OLD.flatMap((l) => l.w.concat(l.s))).map((i) => [i.id, i]));
 const NCH = CHS.length,

@@ -100,5 +100,5 @@ function chWordsRun(ch) {
     }
     steps[i](() => go(i + 1));
   };
-  go(Math.min(+((c.cwStep || {})[ch]) || 0, steps.length - 1));
+  go(Math.min(+(c.cwStep || {})[ch] || 0, steps.length - 1));
 }

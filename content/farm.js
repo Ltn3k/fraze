@@ -44,11 +44,11 @@ TOPIC.farm = [
       SX(
         "f1_1",
         1,
-        "Mrkve jsou tady.",
-        E("The carrots are here."),
-        ["Las zanahorias están aquí."],
-        ["The _ are here.", ["carrots"]],
-        ["Las _ están aquí.", ["zanahorias"]],
+        "To jsou mrkve.",
+        E("They are carrots.", "These are carrots.", "Those are carrots."),
+        ["Son zanahorias.", "Estas son zanahorias."],
+        ["They are _.", ["carrots"]],
+        ["Son _.", ["zanahorias"]],
       ),
       SX(
         "f1_2",
@@ -63,11 +63,11 @@ TOPIC.farm = [
       SX(
         "f1_3",
         3,
-        "Rajčata jsou tam.",
-        E("The tomatoes are there."),
-        ["Los tomates están allí.", "Los tomates están ahí."],
-        ["The _ are there.", ["tomatoes"]],
-        ["Los _ están allí.", ["tomates"]],
+        "To nejsou brambory, to jsou rajčata.",
+        E("They are not potatoes, they are tomatoes.", "They aren't potatoes, they are tomatoes."),
+        ["No son patatas, son tomates."],
+        ["They are not potatoes, they are _.", ["tomatoes"]],
+        ["No son patatas, son _.", ["tomates"]],
       ),
       SX(
         "f1_4",
@@ -82,11 +82,11 @@ TOPIC.farm = [
       SX(
         "f1_5",
         5,
-        "Kukuřice není tady.",
-        E("The corn is not here."),
-        ["El maíz no está aquí."],
-        ["The _ is not here.", ["corn"]],
-        ["El _ no está aquí.", ["maíz"]],
+        "Je to kukuřice? Ano, je.",
+        E("Is it corn? Yes, it is.", "Is it corn? Yes."),
+        ["¿Es maíz? Sí.", "¿Es el maíz? Sí."],
+        ["Is it _? Yes, it is.", ["corn"]],
+        ["¿Es _? Sí.", ["maíz"]],
       ),
     ],
   },
@@ -230,4 +230,4 @@ TOPIC.farm = [
   },
 ];
 
-TGATE.farm = [3, 4, 5];
+TGATE.farm = [3, 5, 6];

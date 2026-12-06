@@ -1,9 +1,10 @@
+// Z-158 klíče podle nového pořadí kapitol (kap. 4+ = dřívější 3+…)
 // Z-81 „Jak se to tvoří“ – karta gramatiky pro každý gramatický level hlavní budovy (klíč = kapitola_id levelu).
 // pat: vzor v rámečku – řádky [kdo, tvar, česky]; hl: tvary, které se v příkladech zvýrazní (a ze kterých se vybírá);
 // note: „Všimni si“ (jedno pravidlo lidsky); bad: „Pozor“ [❌ chyba, ✅ správně, proč].
 // Příklady a procvičení se berou z vět osnovy (curriculum.js), takže používají jen slova, která hráč zná.
 window.GRAM = {
-  "3_art": {
+  "2_art": {
     // Z-120 členy až v kap. 3
     en: {
       pat: [
@@ -49,7 +50,7 @@ window.GRAM = {
       bad: ["Yo es un hombre.", "Soy un hombre.", "K „yo“ patří soy, ne es."],
     },
   },
-  "1_4": {
+  "3_1": {
     en: {
       pat: [
         ["You are …", "Are you …?", "otázka: prohoď"],
@@ -71,7 +72,7 @@ window.GRAM = {
       bad: ["Eres un niño?", "¿Eres un niño?", "Na začátku otázky chybí ¿."],
     },
   },
-  "2_3": {
+  "4_3": {
     en: {
       pat: [
         ["Where", "is the dog?", "kde je pes?"],
@@ -93,7 +94,7 @@ window.GRAM = {
       bad: ["El perro es aquí.", "El perro está aquí.", "Místo = estar."],
     },
   },
-  "2_4": {
+  "4_4": {
     en: {
       pat: [
         ["Who", "is it?", "kdo je to?"],
@@ -115,7 +116,7 @@ window.GRAM = {
       bad: ["¿Que es?", "¿Qué es?", "V otázce se píše qué s čárkou."],
     },
   },
-  "3_3": {
+  "1_4": {
     en: {
       pat: [
         ["we", "are", "my jsme"],
@@ -141,7 +142,7 @@ window.GRAM = {
       bad: ["El perros", "Los perros", "Víc psů = los."],
     },
   },
-  "3_4": {
+  "2_3": {
     en: {
       pat: [
         ["I", "am not", "nejsem"],
@@ -163,7 +164,7 @@ window.GRAM = {
       bad: ["Estoy no en casa.", "No estoy en casa.", "No jde před sloveso."],
     },
   },
-  "4_3": {
+  "5_3": {
     en: {
       pat: [
         ["I / you / we / they", "have", "mám, máš, máme…"],
@@ -185,7 +186,7 @@ window.GRAM = {
       bad: ["Yo tiene un hermano.", "Tengo un hermano.", "Já = tengo."],
     },
   },
-  "4_4": {
+  "5_4": {
     en: {
       pat: [
         ["Do you", "have a dog?", "máš psa?"],
@@ -207,7 +208,7 @@ window.GRAM = {
       bad: ["¿Cuánto hermanos tienes?", "¿Cuántos hermanos tienes?", "Víc bratrů = cuántos."],
     },
   },
-  "5_3": {
+  "6_3": {
     en: {
       pat: [
         ["There is", "a dog.", "je tam (jeden)"],
@@ -229,7 +230,7 @@ window.GRAM = {
       bad: ["al lado de el hombre", "al lado del hombre", "de + el = del."],
     },
   },
-  "5_4": {
+  "6_4": {
     en: {
       pat: [
         ["Is there", "a dog?", "je tam pes?"],
@@ -251,7 +252,7 @@ window.GRAM = {
       bad: ["¿Dónde hay los perros?", "¿Dónde están los perros?", "Kde něco je = estar."],
     },
   },
-  "6_3": {
+  "7_3": {
     en: {
       pat: [
         ["The dog", "is small.", "pes je malý"],
@@ -273,7 +274,7 @@ window.GRAM = {
       bad: ["un casa viejo", "una casa vieja", "Casa je ženská, proto una a vieja."],
     },
   },
-  "6_4": {
+  "7_4": {
     en: {
       pat: [
         ["Is it", "big?", "je to velké?"],
@@ -295,7 +296,7 @@ window.GRAM = {
       bad: ["¿Qué color es?", "¿De qué color es?", "Na barvu se ptáš de qué color."],
     },
   },
-  "7_3": {
+  "8_3": {
     en: {
       pat: [
         ["I", "want", "chci"],
@@ -319,7 +320,7 @@ window.GRAM = {
       bad: ["Me gusta los perros.", "Me gustan los perros.", "Víc psů = gustan."],
     },
   },
-  "7_4": {
+  "8_4": {
     en: {
       pat: [
         ["Do you", "want a dog?", "chceš psa?"],
@@ -341,7 +342,7 @@ window.GRAM = {
       bad: ["¿Cuánto es cuesta?", "¿Cuánto cuesta?", "Cuesta už je sloveso."],
     },
   },
-  "8_3": {
+  "9_3": {
     en: {
       pat: [
         ["I / you / we", "work", "pracuju…"],
@@ -365,7 +366,7 @@ window.GRAM = {
       bad: ["Yo trabaja.", "Trabajo.", "Já = -o."],
     },
   },
-  "8_4": {
+  "9_4": {
     en: {
       pat: [
         ["Do you", "work?", "pracuješ?"],
@@ -387,7 +388,7 @@ window.GRAM = {
       bad: ["¿Cuando trabajas?", "¿Cuándo trabajas?", "V otázce má cuándo čárku."],
     },
   },
-  "9_3": {
+  "10_3": {
     en: {
       pat: [
         ["Go", "left.", "jdi doleva"],
@@ -409,7 +410,7 @@ window.GRAM = {
       bad: ["Es cerca.", "Está cerca.", "Kde něco je = estar."],
     },
   },
-  "9_4": {
+  "10_4": {
     en: {
       pat: [
         ["Excuse me,", "where is…?", "promiňte, kde je…?"],
@@ -431,7 +432,7 @@ window.GRAM = {
       bad: ["¿Dónde es la estación?", "¿Dónde está la estación?", "Místo = está."],
     },
   },
-  "10_3": {
+  "11_3": {
     en: {
       pat: [
         ["I", "can swim", "umím plavat"],
@@ -453,7 +454,7 @@ window.GRAM = {
       bad: ["Sé nado.", "Sé nadar.", "Za sé jde nadar, ne nado."],
     },
   },
-  "10_4": {
+  "11_4": {
     en: {
       pat: [
         ["Can you", "help me?", "můžeš mi pomoct?"],

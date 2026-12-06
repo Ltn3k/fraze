@@ -132,6 +132,20 @@ function startLesson(practice) {
     learn: !practice && needLearn() ? lstepGet(C().lv + C().part) : 0,
   };
   view = "lesson";
+  // Z-156 c: kdo level rozehrál před aktualizací (učení už má za sebou) a velký výklad ještě neviděl, uvidí ho teď
+  const xl = !practice && !LS.learn && LV[c.lv - 1] ? xFor(LV[c.lv - 1]) : "";
+  if (xl && !xSeen(xl)) {
+    render();
+    return explainShow(body(), xl, {
+      auto: true,
+      sub: `Kapitola ${LV[c.lv - 1].ch} · ${LV[c.lv - 1].t.cs}`,
+      onDone: () => {
+        render();
+        toTop();
+        firstHelp();
+      },
+    });
+  }
   render();
   toTop();
   firstHelp();
@@ -280,7 +294,12 @@ function renderLesson() {
     el.querySelector(".say").onclick = () => A.say(ans[0]);
     // Z-140 🎤 Řekni to (ne náhrada psaní – jen některé karty, podle content/speak.js)
     if (!LS.practice && speakWant(spk, lv.ch, ans[0]))
-      speakBox(el, { answers: ans, strip: it.t === "w", at: el.querySelector(".field") }, (r) => win(r), () => setTimeout(() => inp.focus({ preventScroll: true }), 30));
+      speakBox(
+        el,
+        { answers: ans, strip: it.t === "w", at: el.querySelector(".field") },
+        (r) => win(r),
+        () => setTimeout(() => inp.focus({ preventScroll: true }), 30),
+      );
   });
 }
 function roundDone() {

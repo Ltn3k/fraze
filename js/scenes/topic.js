@@ -1,6 +1,9 @@
 // Level budovy (dům, postava, mazlíček, zoo, trh, farma): štítky na obrázku, věty, kvíz.
 
-function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas }) {
+function topicGame(
+  el,
+  { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas, locked, gb },
+) {
   const IMG = () => (typeof areas === "function" ? areas() : areas),
     hotK = () =>
       parts && parts.length
@@ -56,6 +59,14 @@ function topicGame(el, { key, svg, vb, targets, sents, onDone, qa, tap, parts, a
         return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
       })
       .join("")}</div>`;
+  // Z-155 zamčený level: scéna zůstane, zešedne, přes ni důvod; pod ní jen Procvičovat a Hry
+  if (locked) {
+    const rk = { house: "living", me: "body" }[gb] || gb;
+    el.innerHTML = `<div class="lockv">${scene(false, () => ["lk", "?"], true)}<div class="lockov"><b>${locked.ic} ${esc(locked.t)}</b>${locked.s ? `<span>${esc(locked.s)}</span>` : ""}</div></div><div class="gbtns lockbtns"><button class="btn ghost" id="lkrev">${uic("repeat")} Procvičovat</button><button class="btn gold" data-act="games-${gb}">${uic("games")} Hry</button></div>`;
+    el.querySelector("#lkrev").onclick = () =>
+      reviewWords(rk).length >= 3 ? review(rk) : srsReview();
+    return;
+  }
   // Z-116 c level hotový: zapsat a uložit hned, odměna a oslava přijdou v onDone
   const markDone = () => {
     if (!q[key]) dayCount(); // Z-132 nový level budovy

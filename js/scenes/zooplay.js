@@ -212,8 +212,10 @@ function renderZoo() {
   body()
     .querySelectorAll("[data-encl]")
     .forEach((g) => (g.onclick = () => enclTap(+g.dataset.encl)));
-  if (lockCard("zoo")) return;
+  const locked = lockCard("zoo"); // Z-155 zamčený level: zešedlá scéna s důvodem
   topicGame($("#game"), {
+    locked,
+    gb: "zoo",
     key: tKey("zoo", i),
     sents: T.sents,
     qa: T.qa,

@@ -14,6 +14,8 @@ const base = {
   v9: 1,
   v10: 1,
   v11: 1,
+  v12: 1,
+  v11: 1,
   onb: 9,
   stSkip: 1,
   part: "w",
@@ -36,7 +38,7 @@ test("brány budov a mazlíčka z jednoho místa", () => {
   assert.equal(G.PROG.open("market"), true);
   assert.equal(G.PROG.open("farm"), false);
   assert.equal(G.PROG.next().id, "farm");
-  assert.equal(G.needLv({ id: "shop" }), 5);
+  assert.equal(G.needLv({ id: "shop" }), 6); // Z-158 kap. 4+ posunuté
   assert.equal(G.needLv({ id: "nic" }), 99);
 });
 

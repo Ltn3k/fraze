@@ -23,14 +23,19 @@ HTMLMediaElement.prototype.play=function(){return Promise.resolve()};})()"""
 FREEZE = "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}"
 
 
+# herní den (Z-157: nový den ve 4:00 místního času) – testy nechtějí ranní okno ani okno nové budovy
+GDAY = (__import__("datetime").datetime.now() - __import__("datetime").timedelta(hours=4)).strftime("%Y-%m-%d")
+
+
 def city(ch=5, lv=24, **kw):
     now = T0
-    c = {"v2": 1, "v3": 1, "v4": 1, "v5": 1, "v6": 1, "v7": 1, "v8": 1, "v9": 1, "v10": 1, "onb": 9, "ch": ch, "lv": lv, "part": "w", "coins": 500,
+    c = {"v2": 1, "v3": 1, "v4": 1, "v5": 1, "v6": 1, "v7": 1, "v8": 1, "v9": 1, "v10": 1, "v11": 1, "v12": 1, "onb": 9, "ch": ch, "lv": lv, "part": "w", "coins": 500,
          "st": {}, "pet": {"kind": "dog", "name": "Rex", "t": now}, "b": {"shop": True},
          "slots": {"zoo": 1, "market": 5, "farm": 2, "shop": 3}, "goods": {}, "avatar": 1,
          "quiz": {"zoo": True, "zoo2": True, "market": True, "farm": True, "living": True, "body": True},
          "eco": {"t": now, "active": now, "bank": {"market": 12}, "stars": {}, "food": {"stock": 60, "cov": 1, "unit": "p"}, "tr": 1, "wbShown": 1},
-         "zoo2": {"own": {"fox": 1}, "cards": {"fox": [1]}, "seen": {"fox": 1}, "t": now, "cv": 2}, "orders": [], "stSkip": 1}
+         "zoo2": {"own": {"fox": 1}, "cards": {"fox": [1]}, "seen": {"fox": 1}, "t": now, "cv": 2}, "orders": [], "stSkip": 1,
+         "morn": GDAY, "bOff": {k: GDAY for k in ("zoo", "market", "farm", "shop", "cafe")}}  # Z-157/Z-154 ranní okno a okno budovy dnes už viděné
     c.update(kw)
     return c
 

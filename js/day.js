@@ -102,19 +102,6 @@ function roadHTML() {
       '<b class="rline"></b>',
     )}${dayS().fin ? '<b class="rline"></b><span class="rstep ok day"><i>⭐</i><small>Den dokončen</small></span>' : ""}</div>`;
 }
-// Z-142 e: Cesta městem na kartě konce dne jen jako řádek: kde hráč je a co je dál
-function roadLine() {
-  const done = (m) =>
-    m.id === "pet"
-      ? !!C().pet
-      : PROG.open(m.id) && (m.kind !== "build" || (slots()[m.id] != null && bReady(m.id)));
-  const ms = STORY.filter((m) => m.kind !== "goods"),
-    i = ms.findIndex((m) => !done(m));
-  if (i < 0) return `<p class="rline1">🛤️ Cesta městem: všechno postavené ⭐</p>`;
-  const now = ms[i],
-    nx = ms[i + 1];
-  return `<button class="rline1" type="button">🛤️ Teď: <b>${esc(now.cs)}</b>${nx ? ` · pak ${esc(nx.cs)}` : ""} ›</button>`;
-}
 // ── karta konce dne ──
 function dayEndCard() {
   const d0 = dayS();
@@ -124,21 +111,25 @@ function dayEndCard() {
     ov = overnight();
   d.card = 1;
   save();
+  // Z-159 c–e: jedna obrazovka bez posouvání; „Přes noc“ jen 1–2 buňky (mazlíček + co přibude); truhla nahoře; minihry bez odměny
+  const dd = dailyOn() ? daily() : null,
+    chest = dd && !dd.opened ? dDoneN(dd) : -1,
+    cells = [
+      ov.find((o) => o.e === "🐶" || o.e === "🐱"),
+      ov.find((o) => o.e !== "🐶" && o.e !== "🐱"),
+    ].filter(Boolean);
   openModal(
-    `<h2>🌙 Pro dnešek hotovo</h2>
-<p class="pokyn">Zítra pokračujeme. Dnes ses ${P().g === "f" ? "naučila" : "naučil"} <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Dnes jsi nahlas ${P().g === "f" ? "řekla" : "řekl"} <b>${d.spoke} ${d.spoke === 1 ? "větu" : d.spoke < 5 ? "věty" : "vět"}</b> 🎤.` : ""}</p>
-${ov.length ? `<h3>Přes noc</h3><ul class="ovl">${ov.map((o) => `<li><i>${o.e}</i>${esc(o.t)}</li>`).join("")}</ul>` : ""}
-${roadLine()}
-<h3>Chceš ještě?</h3>
-<div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen slova, která znáš · +3 🪙</small></button>${
+    `<div class="dayend"><h2>🌙 Pro dnešek hotovo</h2>
+${chest >= 0 ? `<button class="dchest" data-go="daily"><i>🎁</i><span><b>Ještě máš dnešní truhlu</b><small>${chest >= dd.tasks.length ? "Všechny úkoly hotové – otevři ji!" : `Splň úkoly ${chest}/${dd.tasks.length} a otevři ji`}</small></span><em>›</em></button>` : ""}
+<p class="pokyn">Zítra pokračujeme. Dnes ses ${P().g === "f" ? "naučila" : "naučil"} <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Nahlas ${d.spoke === 1 ? "1 věta" : `${d.spoke} ${d.spoke < 5 ? "věty" : "vět"}`} 🎤.` : ""}</p>
+${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${o.e}</i><span>${esc(o.t)}</span></div>`).join("")}</div>` : ""}
+<div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen pro radost · bez odměny</small></button>${
       bonusNext()
         ? `<button class="fgb" data-go="bonus"><i>⭐</i><b>Bonusová slova</b><small>${esc(bonusNext().t)} · 5 slov navíc · ${BONUS_DAY - (dayS().bn || 0)}× dnes</small></button>`
         : ""
     }</div>
-<div class="mfoot"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Hotovo</button></div>`,
+<div class="mfoot"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Hotovo</button></div></div>`,
     (b) => {
-      const rl = b.querySelector("button.rline1");
-      if (rl) rl.onclick = (e) => (e.stopPropagation(), closeModal(), roadModal());
       b.querySelectorAll("[data-go]").forEach(
         (x) =>
           (x.onclick = () => {
@@ -146,6 +137,7 @@ ${roadLine()}
             const g = x.dataset.go;
             if (g === "srs") return srsReview();
             if (g === "games") return afterGames();
+            if (g === "daily") return dailyModal();
             const P = bonusNext();
             if (P) bonusPack(P);
           }),
@@ -154,8 +146,6 @@ ${roadLine()}
   );
 }
 // zámek nového levelu (hlavní budova i budovy)
-const dayLockHTML = () =>
-  `<div class="ccard lockc big"><div><b>🌙 Pro dnešek hotovo</b><span>Dnešní 2 nové levely máš splněné. Zítra pokračujeme – mezitím můžeš opakovat a hrát hry.</span></div><button class="btn" data-day="card">Konec dne</button></div>`;
 function roadModal() {
   const d = dayS(),
     left = day1()
@@ -173,6 +163,7 @@ function arrivals() {
     z = c.zoo2,
     seen = c.arrSeen || (c.arrSeen = {});
   if (view !== "map" || !$("#cmodal").hidden) return;
+  if (morningDue()) return morningWin(); // Z-157 ranní okno (přes noc + dnešní postup) místo jednotlivých oslav
   const a =
     z &&
     z.bought &&
@@ -210,7 +201,9 @@ function arrivals() {
       A.CRIT[1],
       2400,
     );
+    return;
   }
+  buildOffer(); // Z-154 odemčená, ale nepostavená budova: okno / ranní připomínka
 }
 const addDays = (d, n) => CLOCK.today(new Date(d + "T12:00:00").getTime() + n * 864e5);
 
@@ -408,9 +401,8 @@ function afterGames() {
   const g = ws.filter(gPic).length >= 6 ? "pexeso" : ws.length >= 4 ? "listen" : null;
   if (!g) return A.toast("Na minihry potřebuješ aspoň 6 naučených slov s obrázkem.");
   const end = () => {
-    C().coins += 3;
-    save();
-    A.toast("🎮 +3 🪙");
+    // Z-159 d: po konci dne jen pro radost, bez odměny
+    A.toast("🎮 Hotovo – jen pro radost");
     view = "map";
     render();
   };
@@ -462,4 +454,153 @@ function dayBanner() {
     ? `<em>${pe} ${esc(p.name)} má hlad – nakrm ${p.kind === "cat" ? "ji" : "ho"} ještě dnes</em>`
     : "";
   return `<button class="dayban" data-act="dayend" type="button"><b>🌙 Pro dnešek hotovo</b>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování</small></button>`;
+}
+
+// ── Z-157 ranní okno a průvodce dnem (od 2. herního dne) ──
+// c.morn = herní den, kdy se okno ukázalo; c.gd = { d: den, s: [kroky], done: {k: 1} } – jiskry jen u aktuálního kroku
+const BKEY = {
+  living: "house",
+  body: "me",
+  pet: "pet",
+  zoo: "zoo",
+  farm: "farm",
+  market: "market",
+  shop: "shop",
+};
+const BIC = { house: "🏠", me: "🧒", pet: "🐾", zoo: "🦁", farm: "🌾", market: "🍎", shop: "🛍️" };
+function dayPlan() {
+  const c = C(),
+    s = [];
+  if (c.pet && petHungry())
+    s.push({
+      k: "pet",
+      act: "pet",
+      e: c.pet.kind === "cat" ? "🐱" : "🐶",
+      t: `Nakrmit: ${c.pet.name} · zopakovat 5 slov`,
+    });
+  if (c.lv <= LV.length && !testPending())
+    s.push({
+      k: "main",
+      act: "main",
+      e: "🏛️",
+      t: `Nový level v hlavní budově: „${LV[c.lv - 1].t.cs}“`,
+      lv: c.lv,
+    });
+  else if (testPending())
+    s.push({ k: "main", act: "main", e: "🎓", t: `Test kapitoly ${testPending()}`, lv: c.lv });
+  const bt = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop")[0];
+  if (bt) {
+    const act = BKEY[bt.k] || bt.k,
+      nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
+    s.push({
+      k: "b",
+      act,
+      e: BIC[act] || "🏠",
+      t: `Level v budově ${nm}: „${TOPIC[bt.k][bt.i].t.cs}“`,
+      bk: bt.k,
+      bi: bt.i,
+    });
+  }
+  s.push({ k: "games", act: "games", e: "🎮", t: "Hra dne – na konci dne" });
+  return s.slice(0, 4);
+}
+function gdStepDone(st) {
+  const c = C();
+  if (st.k === "pet") return !petHungry();
+  if (st.k === "main")
+    return c.lv > st.lv || (testPending() === 0 && st.t.startsWith("Test")) || dayLocked();
+  if (st.k === "b") return tDone(st.bk, st.bi) || dayLocked();
+  if (st.k === "games") return !!dayS().fg;
+  return true;
+}
+// aktuální krok průvodce (nebo null): jiskry na mapě jen u něj
+function gdCur() {
+  const c = C(),
+    g = c.gd;
+  if (!g || g.d !== CLOCK.today() || !g.on) return null;
+  const st = g.s.find((x) => !gdStepDone(x));
+  if (!st) {
+    g.on = 0;
+    save();
+    return null;
+  }
+  if (g.cur !== st.k) {
+    if (g.cur) setTimeout(() => A.toast(`👏 Výborně! Teď: ${st.e} ${st.t}`), 400);
+    g.cur = st.k;
+    save();
+  }
+  return st;
+}
+const morningDue = () => {
+  const c = C();
+  return (
+    !day1() &&
+    !!c.pet &&
+    ONB() >= 3 &&
+    c.morn !== CLOCK.today() &&
+    view === "map" &&
+    $("#cmodal").hidden
+  );
+};
+function morningWin() {
+  const c = C(),
+    seen = c.arrSeen || (c.arrSeen = {}),
+    z = c.zoo2,
+    night = [];
+  // přes noc: hotové stavby, zvířata v zoo, dozrálé pole – sloučené sem (dnešní arrivals už nevyskočí zvlášť)
+  Object.entries(c.bt || {}).forEach(([id, d]) => {
+    if (
+      bReady(id) &&
+      d &&
+      !seen["b" + id] &&
+      slots()[id] != null &&
+      CLOCK.today() <= addDays(d, 3)
+    ) {
+      seen["b" + id] = 1;
+      night.push(
+        `${PIC[id] || "🏗️"} ${(STORY.find((m) => m.id === id) || {}).cs || id} je postavená`,
+      );
+    }
+  });
+  if (z && z.bought)
+    ZA.forEach((x) => {
+      if (
+        z.own[x.id] &&
+        z.bought[x.id] &&
+        zArrived(x.id) &&
+        !tomorrowOk(z.bought[x.id] + 864e5 * 3) &&
+        !seen["z" + x.id]
+      ) {
+        seen["z" + x.id] = 1;
+        night.push(`${x.e} Do zoo přijelo zvíře: ${x.cs}`);
+      }
+    });
+  if (
+    c.farm2 &&
+    Array.isArray(c.farm2.f) &&
+    c.farm2.f.some((f) => f && f.t && tomorrowOk(f.t) && !f.h)
+  )
+    night.push("🌾 Na farmě dozrálo pole");
+  if (c.pet) night.push(`${c.pet.kind === "cat" ? "🐱" : "🐶"} ${c.pet.name} má hlad`);
+  const plan = dayPlan(),
+    learn = [
+      c.lv <= LV.length ? LV[c.lv - 1].t.cs : "",
+      ...plan.filter((x) => x.k === "b").map((x) => TOPIC[x.bk][x.bi].t.cs),
+    ].filter(Boolean),
+    nw = c.lv <= LV.length ? LV[c.lv - 1].w.length : 0;
+  c.morn = CLOCK.today();
+  c.gd = { d: CLOCK.today(), s: plan, on: 1, cur: "" };
+  save();
+  openModal(
+    `<div class="morn"><h2>☀️ Dobré ráno, ${esc(P().name || "")}!</h2>
+${night.length ? `<p class="mn"><b>Přes noc:</b> ${night.slice(0, 3).map(esc).join(" · ")}</p>` : ""}
+<h3>Dnešní postup</h3><ol class="mplan">${plan.map((x) => `<li><i>${x.e}</i><span>${esc(x.t)}</span></li>`).join("")}</ol>
+${learn.length ? `<p class="mlearn"><b>Dnes se naučíš:</b> ${learn.map(esc).join(" · ")}${nw ? ` · ${nw} ${nw < 5 ? "položky" : "položek"} v hlavní budově` : ""}</p>` : ""}
+<button class="btn gold wide" data-close>Jdeme na to</button></div>`,
+    (b) =>
+      b
+        .querySelectorAll("[data-close]")
+        .forEach((x) => x.addEventListener("click", () => setTimeout(render, 50))),
+  );
+  return true;
 }

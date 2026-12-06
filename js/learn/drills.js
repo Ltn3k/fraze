@@ -499,10 +499,16 @@ function drillSpell(root, top, items, done) {
 function drillSpeak(root, top, items, strip, onDone) {
   if (typeof speakCan !== "function" || !speakCan()) return onDone();
   const Lg = L(),
-    syl = (s) => (String(s).toLowerCase().match(/[aeiouyáéíóú]+/g) || []).length;
+    syl = (s) =>
+      (
+        String(s)
+          .toLowerCase()
+          .match(/[aeiouyáéíóú]+/g) || []
+      ).length;
   // jednoslabičná slova („I“, „he“) rozpoznávání plete – když je z čeho vybírat, bere delší
   let cand = items.filter((it) => !strip || /\s/.test(it.w[0]) || syl(it.w[0]) >= 2);
-  if (cand.length < 3) cand = cand.concat(shuffle(items.filter((x) => !cand.includes(x)))).slice(0, 3);
+  if (cand.length < 3)
+    cand = cand.concat(shuffle(items.filter((x) => !cand.includes(x)))).slice(0, 3);
   const list = shuffle(cand.slice()).slice(0, 4);
   let k = 0;
   const next = () => {

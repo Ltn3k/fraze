@@ -161,6 +161,31 @@ function C() {
     if (c.lv > 1) c.stSkip = 1;
     A.save();
   }
+  if (!c.v12) {
+    c.v12 = 1;
+    // Z-158 nové pořadí kapitol 1–4 (11 kapitol): rozehraná hra se vrátí na začátek kapitoly, ve které je.
+    // Stará osnova: konce kapitol po levelech 4, 8, 13, 17, 21, 25, 29, 33, 37, 41. Stará kap. 1 → nová 1,
+    // stará 2 a 3 → nová 2 (množné číslo, členy, zápor), stará k ≥ 4 → nová k + 1.
+    const OEND = [4, 8, 13, 17, 21, 25, 29, 33, 37, 41];
+    if (c.lv > 1 || (c.ch || 0) > 0) {
+      const lv0 = c.lv || 1,
+        old = lv0 > 41 ? 11 : OEND.findIndex((e) => lv0 <= e) + 1,
+        nch = old >= 11 ? NCH + 1 : old >= 4 ? old + 1 : old === 1 ? 1 : 2;
+      c.ch = Math.min(nch - 1, NCH);
+      c.lv = nch > NCH ? LV.length + 1 : nch === 1 ? 1 : CHEND[nch - 2] + 1;
+      c.part = "w";
+      delete c.tret;
+      if (c.learned)
+        Object.keys(c.learned).forEach((k) => {
+          if (parseInt(k) >= c.lv) delete c.learned[k];
+        });
+      if (c.cw)
+        Object.keys(c.cw).forEach((k) => {
+          if (+k > c.ch) delete c.cw[k];
+        });
+    }
+    A.save();
+  }
   if (!c.v11) {
     c.v11 = 1;
     // Z-118 prohlídka jako data (content/tour.js): rozehrané hry ji neopakují

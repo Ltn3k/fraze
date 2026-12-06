@@ -141,7 +141,8 @@ document.addEventListener("click", (e) => {
   }
   if (a.startsWith("tlock-")) {
     const [, k, i] = a.split("-");
-    return A.toast(`🔒 Level ${+i + 1}: ${unlockTxt(TGATE[k][+i])}`);
+    const w = lockWhy(k, +i) || { ic: "🔒", t: unlockTxt(TGATE[k][+i]) }; // Z-155 skutečný důvod
+    return A.toast(`${w.ic} Level ${+i + 1}: ${w.t}${w.ic === "🌙" ? ` Další ${dayAt()}.` : ""}`);
   }
   if (a === "tomap") {
     save(); // Z-116 c odchod ze scény = uložit

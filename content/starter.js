@@ -80,40 +80,39 @@ const STARTER = [
 
 // pomocná slova, která se dřív objevila jen v tipu gramatiky (pro en a es zvlášť)
 const CHW = {
+  // Z-158 klíč = kapitola v novém pořadí (kap. 1 Já a ty, 2 Ne a jeden/víc, 3 Otázky, 4 Kdo co kde, 5+ dřív 4+)
   1: [
     ["am", "soy", "(já) jsem"],
     ["are", "eres", "(ty) jsi"],
-    ["not", "no", "ne"],
+    ["friends", "amigos", "kamarádi"],
   ],
-  2: [
+  2: [["not", "no", "ne"]],
+  4: [
+    ["at home", "en casa", "doma"],
     ["at", "en", "v, na"],
     ["here", "aquí", "tady"],
     ["there", "allí", "tam"],
   ],
-  3: [
-    ["we", "nosotros", "my"],
-    ["they", "ellos", "oni"],
-  ],
-  4: [
+  5: [
     ["have", "tengo", "mám"],
     ["has", "tiene", "má"],
     ["many", "muchos", "mnoho"],
     ["do", null, "(do v otázce: Do you have…? = máš…?)"],
   ],
-  5: [["there is", "hay", "je tam"]],
-  6: [
+  6: [["there is", "hay", "je tam"]],
+  7: [
     ["color", "color", "barva"],
     ["very", "muy", "velmi"],
     ["like", null, "jaký (What is he like? = jaký je?)"],
   ],
-  7: [
+  8: [
     ["much", "cuánto", "kolik (cena)"],
     ["want", "quiero", "chci"],
   ],
-  8: [["every day", "todos los días", "každý den"]],
-  9: [
+  9: [["every day", "todos los días", "každý den"]],
+  10: [
     ["left", "izquierda", "vlevo"],
     ["right", "derecha", "vpravo"],
   ],
-  10: [["can", "puedo", "můžu, umím"]],
+  11: [["can", "puedo", "můžu, umím"]],
 };

@@ -11,7 +11,7 @@ const G = load({
   lang: "en",
   langs: {},
   cityP: { name: "T", g: "m" },
-  city2: { en: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, onb: 9 } },
+  city2: { en: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, v12: 1, onb: 9 } },
   srs: {},
 });
 const DAYS = +process.argv[2] || 60;

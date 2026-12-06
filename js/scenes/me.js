@@ -15,7 +15,7 @@ function chooseAvatar() {
   askWord({
     title: bi({ en: "Boy or girl?", es: "¿Niño o niña?", cs: "Chlapec, nebo dívka?" }),
     top: `<div class="petpick"><img src="img/map/boy.webp" alt="boy"><img src="img/map/girl.webp" alt="girl"></div>`,
-    cs: "chlapec / dívka",
+    cs: "kluk / holka", // Z-158 stejná slova jako startovní („kluk“, „holka“)
     answers: ans.m.concat(ans.f),
     onOk: (r) => {
       P().g = ans.f.includes(r.a) ? "f" : "m";
@@ -71,9 +71,11 @@ function renderMe() {
     i = tCur("body"),
     T = TOPIC.body[i];
   body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`)}${lvNav("body")}<div id="game"></div><div class="cards" id="minfo"></div>`;
-  if (lockCard("body")) return;
+  const locked = lockCard("body"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(typeof T.targets === "function" ? T.targets(p.g) : T.targets);
   topicGame($("#game"), {
+    locked,
+    gb: "me",
     key: tKey("body", i),
     sents: T.sents,
     qa: T.qa,

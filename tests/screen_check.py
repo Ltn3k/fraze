@@ -234,8 +234,34 @@ async def main():
           await new Promise(r=>setTimeout(r,1100));
           return {inp,glow,first:parts[0],syl:syl.length,fin}}""")
         ok(r["inp"] == 0 and r["glow"] == r["first"] and r["syl"] == 5 and r["fin"] == 1, f"[pixel5] Poskládej: bez klávesnice, po 2 chybách svítí „{r['glow']}“, dlouhé slovo {r['syl']} slabik, dokončeno {r['fin']}")
+        # Z-157 ranní okno: dnešní postup max. 4 kroky, bez posouvání; po zavření jiskry jen u prvního kroku
+        mo = await pg.evaluate("""async()=>{const c=C();closeModal();c.pet.fed='2000-01-01';delete c.morn;c.ch=3;c.lv=13;save();view='map';render();
+          await new Promise(r=>setTimeout(r,1300));const m=document.querySelector('#cmodal:not([hidden]) .morn');if(!m)return {};
+          const box=document.getElementById('cmodalBody');const steps=m.querySelectorAll('.mplan li').length,scroll=box.scrollHeight>box.clientHeight+2;
+          m.querySelector('[data-close]').click();await new Promise(r=>setTimeout(r,900));
+          return {steps,scroll,spk:document.querySelectorAll("#cityBody .spk[data-pts]").length,bub:document.querySelector('#cityBody .gbub')?.textContent||''}}""")
+        ok(mo.get("steps", 0) in (2, 3, 4) and not mo.get("scroll") and mo.get("spk") == 1 and "Nakrmit" in mo.get("bub", ""), f"[pixel5] ranní okno: {mo}")
+        # Z-159 karta konce dne na jednu obrazovku, bez Cesty městem, minihry bez odměny, truhla nahoře
+        de = await pg.evaluate("""async()=>{closeModal();const d=dayS();d.lock=1;d.fg=1;save();view='map';render();dayEndCard();await new Promise(r=>setTimeout(r,300));
+          const m=document.querySelector('#cmodal:not([hidden]) .dayend');if(!m)return {};const box=document.getElementById('cmodalBody');
+          const r={scroll:box.scrollHeight>box.clientHeight+2,road:/Cesta městem/.test(m.textContent),free:/bez odměny/.test(m.textContent),chest:!!m.querySelector('.dchest')};
+          closeModal();d.lock=0;d.fg=0;save();return r}""")
+        ok(de and not de.get("scroll") and not de.get("road") and de.get("free") and de.get("chest"), f"[pixel5] karta konce dne: {de}")
+        # Z-154 odemčená nepostavená budova: okno „Postavit“, dvě postupně, další den připomínka
+        bo = await pg.evaluate("""async()=>{const c=C();c.ch=6;c.slots={zoo:1,market:5};c.bOff={};closeModal();save();view='map';render();
+          const w=(ms)=>new Promise(r=>setTimeout(r,ms));const h=()=>document.querySelector('#cmodal:not([hidden]) .boffer h2')?.textContent||'';
+          buildOffer();const a=h();document.querySelector('#bolater').click();await w(500);const b2=h();document.querySelector('#bolater').click();await w(500);
+          const none=h();for(const k in c.bOff)c.bOff[k]='2000-01-01';buildOffer();const rem=h();closeModal();return {a,b:b2,none,rem}}""")
+        ok("Farma" in bo["a"] and "Obchod" in bo["b"] and not bo["none"] and "čeká" in bo["rem"], f"[pixel5] nová budova: okno „{bo['a']}“ → „{bo['b']}“, další den „{bo['rem']}“")
+        # Z-155 zamčený level v budově: zešedlá scéna s důvodem, jen Procvičovat a Hry, 🔒 u šipky řekne důvod
+        rl = await pg.evaluate("""async()=>{const c=C();c.ch=5;c.quiz=c.quiz||{};c.quiz[tKey('pet',0)]=1;delete c.quiz[tKey('pet',1)];c.tsel={};const d=dayS();d.nl=DAY_NEW;save();CityDebug.go('petv');
+          await new Promise(r=>setTimeout(r,400));const g=document.getElementById('game');
+          return {scene:!!g.querySelector('.lockv .scene svg'),why:g.querySelector('.lockov b')?.textContent||'',btns:[...g.querySelectorAll('.lockbtns .btn')].map(b=>b.textContent.trim()),
+            arrow:(lockWhy('pet',2)||{}).t||''}}""")
+        ok(rl.get("scene") and "hotové" in rl["why"] and len(rl["btns"]) == 2 and "level 2" in rl["arrow"], f"[pixel5] zamčený level mazlíčka: scéna zešedlá, „{rl['why']}“, tlačítka {rl['btns']}, šipka „{rl['arrow']}“")
+        await pg.evaluate("()=>{const d=dayS();d.nl=0;save()}")
         # Z-152 velký výklad před první lekcí tématu (kap. 3 „Jeden a víc“): přeskočit až od Shrnutí, pak lekce
-        rx = await pg.evaluate("""async()=>{const c=C();c.ch=3;c.lv=LV.findIndex(l=>gKey(l)==='3_2')+1;c.learned={};c.xpl={};save();
+        rx = await pg.evaluate("""async()=>{const c=C();closeModal();c.ch=1;c.cw={1:1,2:1};c.lv=LV.findIndex(l=>gKey(l)==='2_1')+1;c.learned={};c.xpl={};const d=dayS();d.nl=0;d.lock=0;save();
           startLesson(false);await new Promise(r=>setTimeout(r,400));const B=document.getElementById('cityBody');
           const has=!!B.querySelector('.xpl'),skip0=!!B.querySelector('#xx');let n=0;
           while(!B.querySelector('#xx')&&n<10){B.querySelector('#xnext').click();n++;await new Promise(r=>setTimeout(r,60))}

@@ -192,10 +192,19 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 
 **Grafika kartiček:** zvířata (24 ze zoo + kráva, ovce, slepice) a plodiny ve stylu farmy a zoo, generované jako mřížka 3×3 a rozřezané na jednotlivé obrázky v `img/cards/`.
 
+## Osnova hlavní budovy (Z-158, schváleno 6. 12.)
+11 kapitol × 4 levely, 6 položek v levelu (u slov max. 8), denní porce 2 nové levely. Nejdřív oznamovací věty, otázky až potom.
+1. **Já a ty** – Ahoj a jméno (fráze, „My name is {jméno}.“) · Já, ty, on, ona… (všechna zájmena) · Být – já, ty, on, ona · Být – my, vy, oni
+2. **Ne a jeden / víc** – Jeden a víc (množné číslo, jiná slova než výklad a zoo: cats, noses, dresses, tomatoes, strawberries, men, women, sheep) · Členy · Nejsem, nejsi · Není, nejsou
+3. **Otázky ano / ne** – Jsi…? · Je to…? · Jsou to…? · Krátké odpovědi
+4. **Kdo, co, kde** (dřív kap. 2)
+5.–11. beze změny pořadí (dřív 4.–10.): Rodina a mít · Kde to je · Popis · Chci a mám rád · Můj den · Ve městě · Umím a můžu
+Brány budov a odměny se posunuly s kapitolami (od dřívější kap. 4 o jednu výš): zboží v obchodě po kap. 5, obchod po kap. 6, kavárna po kap. 8. Levely budov s bránou 1–2 používají jen oznamovací věty a zápor, otázky od brány 3, „kde / tady / tam“ až od kap. 4.
+
 ## Poznámky k osnově
 - **Citlivost (3. 12.):** žádné hodnotící popisy lidského těla ani vzhledu (velký/malý nos, hlava, ruka, tlustý/hubený, ošklivý…). Na velký/malý jen zvířata a věci (slon/myš, velký/malý míč, dům). Nic, co by si dítě mohlo vztáhnout na sebe nebo co by mohlo vyznít posměšně. Hlídá to `tests/curriculum_check.py` (nález „citlivé“: velikost nebo vzhled u části lidského těla, hodnocení člověka fat/thin/ugly/old/tall/short v en i es).
-- **Pravidlo posloupnosti (Z-93, závazné, hlídá `tests/curriculum_check.py`):** kapitola 1 ukazuje jen holá slova bez a / an / the (lekce členů je od Z-120 až v kap. 3) (startovní slova, Slova kapitoly, kartičky). Věty až od lekce s „be“ (kap. 1 L4). Příběh kapitoly 1 je jen česky. Věty hlavní budovy se kontrolují level po levelu: smí použít jen startovní slova, Slova kapitoly (včetně pomocných slov CHW), slova slovních levelů **před** sebou, dřívější kapitoly a budovy podle bran. Kontrola hlídá i startovní slova a Slova kapitoly (žádný člen v kap. 1, žádné celé věty).
-- **Brány budov (Z-90, 1. 12.):** mazlíček (odměna za kap. 1, pes / kočka) a jeho L1 po kap. 1, L2 po kap. 2; zoo a trh po kap. 2; farma po kap. 3; obchod po kap. 5. Kapitola 1 = úkoly hlavní budovy + 1. level postavy (seznámení Z-91).
+- **Pravidlo posloupnosti (Z-93, závazné, hlídá `tests/curriculum_check.py`):** kapitola 1 ukazuje jen holá slova bez a / an / the (lekce členů je od Z-120 až v kap. 3) (startovní slova, Slova kapitoly, kartičky). Věty až od lekce s „be“ (kap. 1 L3, Z-158). Příběh kapitoly 1 je jen česky. Věty hlavní budovy se kontrolují level po levelu: smí použít jen startovní slova, Slova kapitoly (včetně pomocných slov CHW), slova slovních levelů **před** sebou, dřívější kapitoly a budovy podle bran. Kontrola hlídá i startovní slova a Slova kapitoly (žádný člen v kap. 1, žádné celé věty).
+- **Brány budov (Z-90, 1. 12.):** mazlíček (odměna za kap. 1, pes / kočka) a jeho L1 po kap. 1, L2 po kap. 2; zoo a trh po kap. 2; farma po kap. 3; obchod po kap. 6 (Z-158). Kapitola 1 = úkoly hlavní budovy + 1. level postavy (seznámení Z-91).
 - **A2:** minulý čas was/were (vyřazen z kap. 10 A1).
 - **Obrázky jednoznačně:** barva se ukazuje jen barevným puntíkem, nikdy předmětem (zelené jablko svádí k „apple“). Abstraktní slova do obrázkových her nepatří.
 - **have / have got:** v A1 se učí jen *have* a *have got* se uznává jako správná varianta. V A2 přidat krátkou zmínku: „Britové často říkají *I've got* = *I have*“ (otázka *Have you got…?*, zápor *I haven't got…*), ať ho hráč pozná.
@@ -224,7 +233,7 @@ Princip půjde později použít i na plodiny na farmě a v dalších budovách.
 ## Členy (rozhodnuto 3. 12.)
 - Kap. 1–2: žádná teorie určitý/neurčitý. EN členy jen jako hotová spojení ve větách, kartičky bez členu. ES slovo vždy se členem el/la (rod) bez výkladu.
 - Pravidlo a/the, el/un se vysvětluje až v kap. 3–4.
-- Provedeno (Z-120): lekce „Členy“ je L5 kapitoly 3; v kap. 1–2 ji `curriculum_check` nepustí (žádná úloha ani tip na výběr členu).
+- Provedeno (Z-120): lekce „Členy“ byla L5 kapitoly 3; od Z-158 je L2 kapitoly 2 (Jakub), v kap. 1 ji `curriculum_check` nepustí.
 
 ## Čitelnost zadání (pevné pravidlo, 4. 12.)
 - To, co má hráč přeložit nebo udělat, je vždy největší text na obrazovce: třída `.qtext`, tučně, ≥ 22 px na telefonu, tmavě zelená na krémové.

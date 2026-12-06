@@ -189,6 +189,10 @@ function rnd(seed) {
 const shopLbl = () => (L() === "es" ? "TIENDA" : "SHOP");
 function pic(p, en, cs) {
   if (typeof p === "function") p = p(ctx());
+  // Z-156 víc kusů („cat*3“): obrázek kartičky 2–3× vedle sebe – množné číslo je vidět
+  const mm = typeof p === "string" && p.match(/^(.+)\*([2-4])$/);
+  if (mm)
+    return `<span class="pmany n${mm[2]}">${pic(mm[1], cardSrc(mm[1]) ? mm[1] : "", "").repeat(+mm[2])}</span>`;
   {
     const col = colorOf(cs);
     if (col) return swatch(COLOR_HEX[col], "pimg");

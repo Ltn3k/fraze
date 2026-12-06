@@ -18,6 +18,8 @@ const city = (o = {}) => ({
   v8: 1,
   v9: 1,
   v10: 1,
+  v11: 1,
+  v12: 1,
   onb: 9,
   ch: 5,
   lv: 24,
@@ -206,7 +208,7 @@ test("ekonomika (Z-135): za dny bez hraní hodnocení neklesá, jen přivítán�
 
 test("obsah: levely hlavní budovy a budov se načtou", () => {
   const G = fresh();
-  assert.equal(G.CHS.length, 10);
+  assert.equal(G.CHS.length, 11); // Z-158 kap. 1–4 nové pořadí
   assert.ok(G.LV.length >= 40);
   for (const k of ["living", "body", "pet", "zoo", "market", "farm"])
     assert.ok(G.TOPIC[k].length > 0, k);
@@ -231,11 +233,11 @@ test("startovní slova povinně celá před kapitolou 1 (Z-108)", () => {
 
 test("chytré opakování: jen probraná slova (5. 12.)", () => {
   const G = fresh("en", { ...city(), lv: 1, ch: 0, st: {}, quiz: {}, cw: {} });
-  G.SR.res("muž", ["man"], false); // slabé → splatné hned
+  G.SR.res("ona", ["she"], false); // slabé → splatné hned (Z-158 kap. 1 level 2 zájmena)
   G.SR.res("podlaha", ["floor"], false); // dům L1 neprobraný
   G.SR._kc = null;
   assert.deepEqual(plain(G.SR.dueList().map((x) => x.k)), [], "nic z neprobraných levelů");
-  G.C().lv = 2; // level 1 „Lidé a věci“ hotový
+  G.C().lv = 3; // levely 1–2 („Ahoj a jméno“, zájmena) hotové
   G.SR._kc = null;
-  assert.deepEqual(plain(G.SR.dueList().map((x) => x.k)), ["man"]);
+  assert.deepEqual(plain(G.SR.dueList().map((x) => x.k)), ["she"]);
 });

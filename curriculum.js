@@ -1,31 +1,36 @@
-// Hlavní budova – úroveň A1: 10 kapitol × 4 levely (6 položek), na konci kapitoly test.
+// Hlavní budova – úroveň A1: 11 kapitol × 4 levely (6 položek, u slov max. 8), na konci kapitoly test. Z-158: kap. 1–4 nové pořadí.
 // Level: {id?, t, tip? (Jak na to), it}. Level s „art“ nebo bez tipu = slova/fráze, s tipem = věty.
 // Položka: [česky, "anglicky|varianta", "španělsky|varianta", obrázek]. Levely s větami mají tip „Jak na to“.
 window.A1 = [
   {
     t: ["Me and you", "Yo y tú", "Já a ty"],
     story: [
-      "Welcome to your new town! First: people and things.",
-      "¡Bienvenido a tu nuevo pueblo! Primero: personas y cosas.",
-      "Vítej ve svém novém městě! Nejdřív lidé a věci.",
+      "Welcome to your new town! First: say hello and talk about people.",
+      "¡Bienvenido a tu nuevo pueblo! Primero: saluda y habla de personas.",
+      "Vítej ve svém novém městě! Nejdřív se pozdravíš a naučíš se mluvit o lidech.",
     ],
     lv: [
       {
+        // Z-158 L1 krátké naučené fráze bez gramatiky; hello / bye už jsou ve startovní kapitole 0
         id: 1,
-        t: ["People and things", "Personas y cosas", "Lidé a věci"],
+        t: ["Hello and name", "Hola y nombre", "Ahoj a jméno"],
         it: [
-          ["muž", "man", "el hombre", "m"],
-          ["žena", "woman", "la mujer", "f"],
-          ["chlapec", "boy", "el niño", "👦"],
-          ["dívka", "girl", "la niña", "👧"],
-          ["dům", "house|home", "la casa", "house"],
-          ["pes", "dog", "el perro", "🐶"],
-          ["kočka", "cat", "el gato", "cat"],
+          ["Dobré ráno!", "Good morning!", "¡Buenos días!", "🌅"],
+          ["Dobré odpoledne!", "Good afternoon!", "¡Buenas tardes!", "☀️"],
+          [
+            "Jmenuji se {name}.",
+            "My name is {name}.",
+            "Me llamo {name}.|Mi nombre es {name}.",
+            "🙋",
+          ],
+          ["Jak se jmenuješ?", "What is your name?|What's your name?", "¿Cómo te llamas?", "❓"],
+          ["Těší mě.", "Nice to meet you.", "Mucho gusto.|Encantado.|Encantada.", "🤝"],
+          ["Jak se máš?", "How are you?", "¿Cómo estás?|¿Qué tal?", "🙂"],
         ],
       },
       {
         id: 2,
-        t: ["I, you, he, she", "Yo, tú, él, ella", "Já, ty, on, ona"],
+        t: ["I, you, he, she…", "Yo, tú, él, ella…", "Já, ty, on, ona…"],
         it: [
           ["já", "I", "yo", "🙋"],
           ["ty", "you", "tú", "👉"],
@@ -33,21 +38,28 @@ window.A1 = [
           ["ona", "she", "ella", "👩"],
           ["to", "it|this|that", "esto|eso", "📦"],
           ["my", "we", "nosotros|nosotras", "👥"],
+          ["vy", "you", "vosotros|vosotras|ustedes", "🫵"],
+          ["oni / ony", "they", "ellos|ellas", "👫"],
         ],
       },
       {
         id: 3,
-        t: ["To be", "Ser", "Být"],
+        t: ["To be: I, you, he, she", "Ser: yo, tú, él, ella", "Být – já, ty, on, ona"],
         tip: {
-          en: "Sloveso být: I am (já jsem), you are (ty jsi), he / she / it is (on / ona / to je). Zkráceně: I'm, you're, he's, it's.",
-          es: "Sloveso ser: yo soy, tú eres, él / ella es. Zájmeno se často vynechává: Soy = já jsem.",
+          en: "I am (já jsem), you are (ty jsi), he / she / it is (on / ona / to je). Víc pod 💡 Jak se to tvoří.",
+          es: "Yo soy, tú eres, él / ella es. Zájmeno se často vynechá: Soy = jsem. Víc pod 💡 Jak se to tvoří.",
         },
         it: [
-          ["Jsem žena.", "I am a woman.", "Soy una mujer.|Yo soy una mujer.", "f"],
-          ["Jsem muž.", "I am a man.", "Soy un hombre.|Yo soy un hombre.", "m"],
-          ["Ty jsi chlapec.", "You are a boy.", "Tú eres un niño.|Eres un niño.", "👦"],
+          ["Jsem kluk.", "I am a boy.", "Soy un niño.|Yo soy un niño.", "👦"],
+          ["Ty jsi holka.", "You are a girl.", "Tú eres una niña.|Eres una niña.", "👧"],
           ["On je muž.", "He is a man.", "Él es un hombre.|Es un hombre.", "m"],
-          ["Ona je dívka.", "She is a girl.", "Ella es una niña.|Es una niña.", "👧"],
+          ["Ona je žena.", "She is a woman.", "Ella es una mujer.|Es una mujer.", "f"],
+          [
+            "To je pes.",
+            "It is a dog.|This is a dog.|That is a dog.",
+            "Es un perro.|Esto es un perro.|Eso es un perro.",
+            "🐶",
+          ],
           [
             "To je dům.",
             "It is a house.|This is a house.|That is a house.",
@@ -58,18 +70,263 @@ window.A1 = [
       },
       {
         id: 4,
-        t: ["Yes or no?", "¿Sí o no?", "Ano, nebo ne?"],
+        t: ["To be: we, you, they", "Ser: nosotros, vosotros, ellos", "Být – my, vy, oni"],
         tip: {
-          en: "Otázka prohozením: You are → Are you? Odpověď: Yes, it is. / No, it is not. Víc pod 💡 Jak se to tvoří.",
-          es: "Otázka má otazníky na začátku i na konci: ¿Eres un niño? Slovosled se nemění. Odpověď: sí = ano, no = ne. Zápor: no před sloveso – No es un perro.",
+          en: "Pro víc lidí je vždycky are: we are, you are, they are. Víc pod 💡 Jak se to tvoří.",
+          es: "Pro víc lidí: somos (my jsme), sois (vy jste), son (oni jsou). Víc pod 💡 Jak se to tvoří.",
         },
         it: [
           [
-            "Jsi chlapec?",
+            "Jsme kamarádi.",
+            "We are friends.",
+            "Somos amigos.|Nosotros somos amigos.|Somos amigas.",
+            "👥",
+          ],
+          ["Jste kluci.", "You are boys.", "Sois niños.|Vosotros sois niños.|Son niños.", "👦"],
+          ["Jsou to holky.", "They are girls.", "Son niñas.|Ellas son niñas.", "👧"],
+          ["To jsou kočky.", "They are cats.|These are cats.", "Son gatos.|Son gatas.", "cat*3"],
+          ["Oni jsou kamarádi.", "They are friends.", "Son amigos.|Ellos son amigos.", "👫"],
+          ["Jste holky.", "You are girls.", "Sois niñas.|Vosotras sois niñas.|Son niñas.", "👧"],
+        ],
+      },
+    ],
+  },
+  {
+    t: ["No, one and many", "No, uno y muchos", "Ne a jeden / víc"],
+    story: [
+      "One dog or three dogs? And how to say no.",
+      "¿Un perro o tres perros? Y cómo decir que no.",
+      "Jeden pes, nebo tři psi? A jak říct, že něco není.",
+    ],
+    lv: [
+      {
+        // Z-156 jiná slova než ve výkladu a v zoo (tam psi, domy, kluci, lišky), stejná pravidla; nové slovo s dvojicí „jedno → víc“
+        id: 1,
+        t: ["One and many", "Uno y muchos", "Jeden a víc"],
+        it: [
+          [
+            "kočky",
+            "cats",
+            "gatos|los gatos",
+            "cat*3",
+            { en: "1 cat → 3 cats (+s)", es: "1 gato → 3 gatos (+s)" },
+          ],
+          [
+            "nosy",
+            "noses",
+            "narices|las narices",
+            "nose*3",
+            { en: "1 nose → 3 noses (+s)", es: "1 nariz → 3 narices (z → ces)" },
+          ],
+          [
+            "šaty (víc kusů)",
+            "dresses",
+            "vestidos|los vestidos",
+            "dress*3",
+            { en: "1 dress → 3 dresses (po s → +es)", es: "1 vestido → 3 vestidos (+s)" },
+          ],
+          [
+            "rajčata",
+            "tomatoes",
+            "tomates|los tomates",
+            "tomato*3",
+            { en: "1 tomato → 3 tomatoes (po o → +es)", es: "1 tomate → 3 tomates (+s)" },
+          ],
+          [
+            "jahody",
+            "strawberries",
+            "fresas|las fresas",
+            "strawberry*3",
+            {
+              en: "1 strawberry → 3 strawberries (souhláska + y → -ies)",
+              es: "1 fresa → 3 fresas (+s)",
+            },
+          ],
+          [
+            "muži",
+            "men",
+            "hombres|los hombres",
+            "man*3",
+            { en: "1 man → 3 men (výjimka)", es: "1 hombre → 3 hombres (+s)" },
+          ],
+          [
+            "ženy",
+            "women",
+            "mujeres|las mujeres",
+            "woman*3",
+            { en: "1 woman → 3 women (výjimka)", es: "1 mujer → 3 mujeres (souhláska → +es)" },
+          ],
+          [
+            "ovce",
+            "sheep",
+            "ovejas|las ovejas",
+            "sheep*3",
+            { en: "1 sheep → 3 sheep (beze změny)", es: "1 oveja → 3 ovejas (+s)" },
+          ],
+        ],
+      },
+      {
+        id: "art",
+        t: ["A and the", "Un, una, el, la", "Členy"],
+        tip: {
+          en: "A (před samohláskou an) = nějaký: a dog. The = ten, o kterém už víte: the dog. Víc pod 💡 Jak se to tvoří.",
+          es: "Un / una = nějaký, el / la = ten: un perro, la casa. Víc věcí: los, las. Víc pod 💡 Jak se to tvoří.",
+        },
+        it: [
+          ["pes (nějaký)", "a dog", "un perro", "🐶"],
+          ["ten pes", "the dog", "el perro", "🐕"],
+          ["žena (nějaká)", "a woman", "una mujer", "f"],
+          ["ta žena", "the woman", "la mujer", "f"],
+          ["vejce (nějaké)", "an egg", "un huevo", "egg"],
+          ["ty kočky", "the cats", "los gatos", "cat*3"],
+        ],
+      },
+      {
+        id: 3,
+        t: ["I'm not, you aren't", "No soy, no eres", "Nejsem, nejsi"],
+        tip: {
+          en: "Zápor: not za am / are – I am not (I'm not), you are not (you aren't). Víc pod 💡 Jak se to tvoří.",
+          es: "Zápor: no před sloveso – no soy, no eres, no somos. Víc pod 💡 Jak se to tvoří.",
+        },
+        it: [
+          [
+            "Nejsem kluk.",
+            "I am not a boy.|I'm not a boy.",
+            "No soy un niño.|Yo no soy un niño.",
+            "👦",
+          ],
+          [
+            "Nejsem pes.",
+            "I am not a dog.|I'm not a dog.",
+            "No soy un perro.|Yo no soy un perro.",
+            "🐶",
+          ],
+          [
+            "Nejsi holka.",
+            "You are not a girl.|You aren't a girl.|You're not a girl.",
+            "No eres una niña.|Tú no eres una niña.",
+            "👧",
+          ],
+          [
+            "Nejsi muž.",
+            "You are not a man.|You aren't a man.|You're not a man.",
+            "No eres un hombre.|Tú no eres un hombre.",
+            "m",
+          ],
+          [
+            "Nejsme kočky.",
+            "We are not cats.|We aren't cats.|We're not cats.",
+            "No somos gatos.|No somos gatas.",
+            "cat*3",
+          ],
+          [
+            "Nejste ženy.",
+            "You are not women.|You aren't women.",
+            "No sois mujeres.|No son mujeres.",
+            "woman*3",
+          ],
+        ],
+      },
+      {
+        id: 4,
+        t: ["He isn't, they aren't", "No es, no son", "Není, nejsou"],
+        tip: {
+          en: "He / she / it is not (isn't), they are not (aren't). Víc pod 💡 Jak se to tvoří.",
+          es: "No es (není), no son (nejsou). Zájmeno se zase může vynechat. Víc pod 💡 Jak se to tvoří.",
+        },
+        it: [
+          [
+            "On není kluk.",
+            "He is not a boy.|He isn't a boy.|He's not a boy.",
+            "Él no es un niño.|No es un niño.",
+            "👦",
+          ],
+          [
+            "Ona není máma.",
+            "She is not a mum.|She isn't a mum.|She is not a mom.|She isn't a mom.",
+            "Ella no es una mamá.|No es una mamá.",
+            "👩",
+          ],
+          [
+            "To není pes.",
+            "It is not a dog.|It isn't a dog.|It's not a dog.",
+            "No es un perro.|Esto no es un perro.",
+            "🐶",
+          ],
+          [
+            "To není dům.",
+            "It is not a house.|It isn't a house.|It's not a house.",
+            "No es una casa.|Esto no es una casa.",
+            "house",
+          ],
+          [
+            "Oni nejsou muži.",
+            "They are not men.|They aren't men.",
+            "Ellos no son hombres.|No son hombres.",
+            "man*3",
+          ],
+          [
+            "Ony nejsou kočky.",
+            "They are not cats.|They aren't cats.",
+            "Ellas no son gatas.|No son gatas.|No son gatos.",
+            "cat*3",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    t: ["Yes or no?", "¿Sí o no?", "Otázky ano / ne"],
+    story: [
+      "Now you can ask: Are you…? Is it…?",
+      "Ahora puedes preguntar: ¿Eres…? ¿Es…?",
+      "Teď se naučíš ptát: Jsi…? Je to…?",
+    ],
+    lv: [
+      {
+        id: 1,
+        t: ["Are you…?", "¿Eres…?", "Jsi…?"],
+        tip: {
+          en: "Otázka prohozením: You are → Are you? We are → Are we? Víc pod 💡 Jak se to tvoří.",
+          es: "Otázka má otazníky na začátku i na konci: ¿Eres un niño? Slova zůstanou stejně. Víc pod 💡 Jak se to tvoří.",
+        },
+        it: [
+          [
+            "Jsi kluk?",
             "Are you a boy?",
             "¿Eres un niño?|¿Tú eres un niño?|¿Eres tú un niño?",
             "👦",
           ],
+          [
+            "Jsi holka?",
+            "Are you a girl?",
+            "¿Eres una niña?|¿Tú eres una niña?|¿Eres tú una niña?",
+            "👧",
+          ],
+          ["Jsem muž?", "Am I a man?", "¿Soy un hombre?|¿Soy yo un hombre?", "m"],
+          [
+            "Jste muži?",
+            "Are you men?",
+            "¿Sois hombres?|¿Son ustedes hombres?|¿Son hombres?",
+            "man*3",
+          ],
+          [
+            "Jste ženy?",
+            "Are you women?",
+            "¿Sois mujeres?|¿Son ustedes mujeres?|¿Son mujeres?",
+            "woman*3",
+          ],
+          ["Jsme kamarádi?", "Are we friends?", "¿Somos amigos?|¿Somos amigas?", "👥"],
+        ],
+      },
+      {
+        id: 2,
+        t: ["Is it…?", "¿Es…?", "Je to…?"],
+        tip: {
+          en: "He / she / it is → Is he? Is she? Is it? Víc pod 💡 Jak se to tvoří.",
+          es: "¿Es…? = Je…? Stejná slova jako ve větě, jen otazníky. Víc pod 💡 Jak se to tvoří.",
+        },
+        it: [
           [
             "Je to pes?",
             "Is it a dog?|Is this a dog?|Is that a dog?",
@@ -78,22 +335,80 @@ window.A1 = [
           ],
           [
             "Je to dům?",
-            "Is it a house?|Is this a house?",
-            "¿Es una casa?|¿Esto es una casa?",
+            "Is it a house?|Is this a house?|Is that a house?",
+            "¿Es una casa?|¿Es esto una casa?|¿Esto es una casa?",
             "house",
           ],
+          ["Je to kočka?", "Is it a cat?|Is this a cat?", "¿Es un gato?|¿Es esto un gato?", "cat"],
+          ["Je to muž?", "Is he a man?", "¿Es un hombre?|¿Es él un hombre?|¿Él es un hombre?", "m"],
           [
             "Je ona žena?",
             "Is she a woman?",
             "¿Es ella una mujer?|¿Ella es una mujer?|¿Es una mujer?",
             "f",
           ],
-          ["Ano, je to pes.", "Yes, it is a dog.", "Sí, es un perro.", "🐶"],
           [
-            "Ne, není to kočka.",
-            "No, it is not a cat.|No, it isn't a cat.",
-            "No, no es un gato.",
+            "Je ona máma?",
+            "Is she a mum?|Is she a mom?",
+            "¿Es ella una mamá?|¿Ella es una mamá?|¿Es una mamá?",
+            "👩",
+          ],
+        ],
+      },
+      {
+        id: 3,
+        t: ["Are they…?", "¿Son…?", "Jsou to…?"],
+        tip: {
+          en: "They are → Are they? Víc věcí, takže na konci slova -s. Víc pod 💡 Jak se to tvoří.",
+          es: "¿Son…? = Jsou…? Víc věcí: perros, gatos. Víc pod 💡 Jak se to tvoří.",
+        },
+        it: [
+          [
+            "Jsou to psi?",
+            "Are they dogs?|Are these dogs?|Are those dogs?",
+            "¿Son perros?|¿Son ellos perros?",
+            "dog*3",
+          ],
+          ["Jsou to kočky?", "Are they cats?|Are these cats?", "¿Son gatos?|¿Son gatas?", "cat*3"],
+          ["Jsou to kluci?", "Are they boys?", "¿Son niños?|¿Son ellos niños?", "boy*3"],
+          ["Jsou to holky?", "Are they girls?", "¿Son niñas?|¿Son ellas niñas?", "girl*3"],
+          ["Jsou to ženy?", "Are they women?", "¿Son mujeres?|¿Son ellas mujeres?", "woman*3"],
+          ["Jsou to kamarádi?", "Are they friends?", "¿Son amigos?|¿Son ellos amigos?", "👫"],
+        ],
+      },
+      {
+        id: 4,
+        t: ["Yes, I am. No, it isn't.", "Sí, lo soy. No, no es.", "Krátké odpovědi"],
+        tip: {
+          en: "Krátká odpověď zopakuje slova z otázky: Are you…? – Yes, I am. / No, I am not. Is it…? – Yes, it is. / No, it isn't.",
+          es: "Ano = sí, ne = no. Zápor má no dvakrát: No, no soy. Krátce: Sí, lo soy.",
+        },
+        it: [
+          ["(Jsi kluk?) Ano, jsem.", "Yes, I am.", "Sí, lo soy.|Sí, soy un niño.|Sí.", "👦"],
+          [
+            "(Jsi holka?) Ne, nejsem.",
+            "No, I am not.|No, I'm not.",
+            "No, no lo soy.|No, no soy una niña.|No.",
+            "👧",
+          ],
+          ["(Je to pes?) Ano, je.", "Yes, it is.", "Sí, es un perro.|Sí, lo es.|Sí.", "🐶"],
+          [
+            "(Je to kočka?) Ne, není.",
+            "No, it is not.|No, it isn't.|No, it's not.",
+            "No, no es un gato.|No, no lo es.|No.",
             "cat",
+          ],
+          [
+            "(Jsou to psi?) Ano, jsou.",
+            "Yes, they are.",
+            "Sí, son perros.|Sí, lo son.|Sí.",
+            "dog*3",
+          ],
+          [
+            "(Jsou to muži?) Ne, nejsou.",
+            "No, they are not.|No, they aren't.",
+            "No, no son hombres.|No, no lo son.|No.",
+            "man*3",
           ],
         ],
       },
@@ -183,133 +498,6 @@ window.A1 = [
             "🏫",
           ],
           ["Kdo je tady?", "Who is here?", "¿Quién está aquí?", "👇"],
-        ],
-      },
-    ],
-  },
-  {
-    t: ["We and they", "Nosotros y ellos", "My a oni"],
-    story: [
-      "More people and more things: we, you, they.",
-      "Más personas y más cosas: nosotros, vosotros, ellos.",
-      "Víc lidí a víc věcí: my, vy, oni.",
-    ],
-    lv: [
-      {
-        t: ["We, you, they", "Nosotros, vosotros, ellos", "My, vy, oni"],
-        it: [
-          ["oni / ony", "they", "ellos|ellas", "👥"],
-          ["vy", "you", "vosotros|vosotras|ustedes", "🫵"],
-          ["my jsme", "we are", "somos|estamos", "🙌"],
-          ["oni jsou", "they are", "son|están", "👫"],
-          ["a", "and", "y", "➕"],
-          ["ne / není", "not", "no", "🚫"],
-        ],
-      },
-      {
-        t: ["One and many", "Uno y muchos", "Jeden a víc"],
-        it: [
-          ["psi", "dogs", "perros|los perros", "🐶"],
-          ["domy", "houses", "casas|las casas", "house"],
-          ["muži", "men", "hombres|los hombres", "m"],
-          ["ženy", "women", "mujeres|las mujeres", "f"],
-          // Z-125 e: jen slova, která hráč zná v jednotném čísle (boy, girl ze startu a kap. 1)
-          ["kluci", "boys", "niños|los niños", "👦"],
-          ["holky", "girls", "niñas|las niñas", "👧"],
-          ["lišky", "foxes", "zorros|los zorros", "🦊"],
-          ["miminka", "babies", "bebés|los bebés", "👶"],
-          ["ryby", "fish", "peces|los peces", "🐟"],
-        ],
-      },
-      {
-        t: ["We are, they are", "Somos, son", "Jsme, jsou"],
-        tip: {
-          en: "Pro víc lidí: we are, you are, they are. Víc věcí: přidej -s (dog → dogs). Výjimky a -es / -ies najdeš pod 💡 Jak se to tvoří.",
-          es: "Pro víc lidí: somos, sois, son. Víc věcí: -s, po souhlásce -es (perro → perros, mujer → mujeres), člen el → los, la → las. Víc pod 💡 Jak se to tvoří.",
-        },
-        it: [
-          ["My jsme kluci.", "We are boys.", "Somos niños.|Nosotros somos niños.", "👦"],
-          ["Ony jsou holky.", "They are girls.", "Son niñas.|Ellas son niñas.", "👧"],
-          [
-            "To jsou psi.",
-            "They are dogs.|These are dogs.|Those are dogs.",
-            "Son perros.|Estos son perros.|Esos son perros.",
-            "🐶",
-          ],
-          [
-            "Jste ženy?",
-            "Are you women?",
-            "¿Sois mujeres?|¿Son ustedes mujeres?|¿Son mujeres?",
-            "f",
-          ],
-          ["Muži jsou tady.", "The men are here.", "Los hombres están aquí.", "m"],
-          [
-            "Domy jsou tam.",
-            "The houses are there.",
-            "Las casas están allí.|Las casas están ahí.",
-            "house",
-          ],
-          ["Lišky jsou tady.", "The foxes are here.", "Los zorros están aquí.", "🦊"],
-          [
-            "To jsou miminka.",
-            "They are babies.|These are babies.",
-            "Son bebés.|Estos son bebés.",
-            "👶",
-          ],
-          [
-            "Ryby jsou tam.",
-            "The fish are there.",
-            "Los peces están allí.|Los peces están ahí.",
-            "🐟",
-          ],
-        ],
-      },
-      {
-        t: ["Not", "No", "Zápor"],
-        tip: {
-          en: "Zápor: not za am / is / are – I am not, he is not. Víc pod 💡 Jak se to tvoří.",
-          es: "Zápor: no před sloveso – No soy, no es, no son. Otázka má otazníky na začátku i na konci: ¿Están aquí? Odpověď: Sí. / No, no están.",
-        },
-        it: [
-          ["Nejsem doma.", "I am not at home.|I am not home.", "No estoy en casa.", "house"],
-          ["On není chlapec.", "He is not a boy.", "Él no es un niño.|No es un niño.", "👦"],
-          ["Nejsou to psi.", "They are not dogs.", "No son perros.", "🐶"],
-          [
-            "Jsou tady? Ne, nejsou.",
-            "Are they here? No, they are not.",
-            "¿Están aquí? No, no están.|¿Están aquí? No.",
-            "👇",
-          ],
-          [
-            "Jsme kluci? Ano, jsme.",
-            "Are we boys? Yes, we are.",
-            "¿Somos niños? Sí, lo somos.|¿Somos niños? Sí, somos.|¿Somos niños? Sí.",
-            "👦",
-          ],
-          [
-            "Škola není tady, je tam.",
-            "The school is not here, it is there.",
-            "La escuela no está aquí, está allí.|La escuela no está aquí, está ahí.",
-            "🏫",
-          ],
-        ],
-      },
-      {
-        id: "art",
-        // Z-120 členy jako pravidlo (určitý / neurčitý) až v kap. 3; v kap. 1–2 jen hotová spojení bez výkladu
-        t: ["A and the", "Un, una, el, la", "Členy"],
-        tip: {
-          en: "A (před samohláskou an) = nějaký: a dog. The = ten, o kterém už víte: the dog. Víc pod 💡 Jak se to tvoří.",
-          es: "Un / una = nějaký, el / la = ten: un perro, la casa. Rod a množné číslo pod 💡 Jak se to tvoří.",
-        },
-        it: [
-          ["pes (nějaký)", "a dog", "un perro", "🐶"],
-          ["ten pes", "the dog", "el perro", "🐕"],
-          ["žena (nějaká)", "a woman", "una mujer", "f"],
-          ["ta žena", "the woman", "la mujer", "f"],
-          ["dům (nějaký)", "a house", "una casa", "house"],
-          ["vejce (nějaké)", "an egg", "un huevo", "egg"],
-          ["ten dům", "the house", "la casa", "🏡"],
         ],
       },
     ],

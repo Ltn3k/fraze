@@ -6,9 +6,9 @@ const STORY = [
   { id: "zoo", ch: 2, kind: "build", cs: "Zoo", over: "stavba zoo, zvířata přijedou druhý den" },
   { id: "market", ch: 2, kind: "build", cs: "Trh", over: "stavba trhu" },
   { id: "farm", ch: 3, kind: "build", cs: "Farma", over: "stavba farmy, pole dozraje přes noc" },
-  { id: "shopgoods", ch: 4, kind: "goods", cs: "Zboží", over: "" }, // zboží v obchodě s nábytkem
-  { id: "shop", ch: 5, kind: "build", cs: "Obchod", over: "stavba obchodu" },
-  { id: "cafe", ch: 7, kind: "build", cs: "Kavárna", over: "stavba kavárny" },
-  { id: "park", ch: 9, kind: "later", cs: "Park", over: "" },
-  { id: "visit", ch: 10, kind: "later", cs: "Návštěva", over: "" },
+  { id: "shopgoods", ch: 5, kind: "goods", cs: "Zboží", over: "" }, // zboží v obchodě s nábytkem
+  { id: "shop", ch: 6, kind: "build", cs: "Obchod", over: "stavba obchodu" },
+  { id: "cafe", ch: 8, kind: "build", cs: "Kavárna", over: "stavba kavárny" },
+  { id: "park", ch: 10, kind: "later", cs: "Park", over: "" },
+  { id: "visit", ch: 11, kind: "later", cs: "Návštěva", over: "" },
 ];

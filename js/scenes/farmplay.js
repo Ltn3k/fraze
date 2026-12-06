@@ -276,8 +276,10 @@ function renderFarm() {
           animTap(g.dataset.anim);
         }),
     );
-  if (lockCard("farm")) return;
+  const locked = lockCard("farm"); // Z-155 zamčený level: zešedlá scéna s důvodem
   topicGame($("#game"), {
+    locked,
+    gb: "farm",
     key: tKey("farm", i),
     sents: T.sents,
     qa: T.qa,

@@ -224,7 +224,12 @@ function mapChips(picking) {
     if (act === "pet") {
       if (!c.pet) return "";
       const k = c.pet.kind === "cat" ? "cat" : "dog";
-      return spkBox(k, { x: 148, y: 210, hu: innerWidth >= 860 ? 46 : 66, fw: k === "cat" ? 162 : 183 });
+      return spkBox(k, {
+        x: 148,
+        y: 210,
+        hu: innerWidth >= 860 ? 46 : 66,
+        fw: k === "cat" ? 162 : 183,
+      });
     }
     if (SPKIMG[act] && S_[act] != null && bReady(act)) {
       const [x, y] = sp(S_[act]);
@@ -260,9 +265,29 @@ function mapChips(picking) {
   const out = items.map((i) => {
     if (i.pri < 9 || (i.coin && i.pri < 9)) {
       // 5. 12. (Jakub): místo oranžového puntíku jiskry po obrysu budovy / postavy / mazlíčka
-      const sk = !dayEnd || i === top ? spkFor(i.act) : "";
+      const g = gdCur(), // Z-157 průvodce dnem: jiskry jen u aktuálního kroku
+        gact = g && (g.act === "main" && i.act === "house" ? "house" : g.act);
+      const sk = g
+        ? i.act === gact || (g.act === "main" && i.act === "main")
+          ? spkFor(i.act)
+          : ""
+        : !dayEnd || i === top
+          ? spkFor(i.act)
+          : "";
+      const bub =
+        g && sk ? `<div class="gbub" style="${pc(i.x, i.y - 18)}">${g.e} ${esc(g.t)}</div>` : ""; // Z-157 bublina kroku
       return (
-        mico(i.x, i.y, i.act, (i === top ? "todo" : "todo2") + (sk ? " spkd" : ""), i.what, i.go, i.coin || "") + sk
+        mico(
+          i.x,
+          i.y,
+          i.act,
+          (i === top ? "todo" : "todo2") + (sk ? " spkd" : ""),
+          i.what,
+          i.go,
+          i.coin || "",
+        ) +
+        sk +
+        bub
       );
     }
     const w = i.noLock ? "" : why(i);
@@ -278,7 +303,9 @@ function mapChips(picking) {
   const gd = innerWidth >= 860 ? [-20, -34] : [-34, -52];
   ["zoo", "market", "farm"].forEach(
     (id) =>
-      S_[id] != null && bReady(id) && (gpos[id] = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_[id]))),
+      S_[id] != null &&
+      bReady(id) &&
+      (gpos[id] = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_[id]))),
   );
   if (S_.shop != null && c.b.shop && bReady("shop"))
     gpos.shop = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_.shop));

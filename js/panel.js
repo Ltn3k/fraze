@@ -187,3 +187,41 @@ function build() {
     },
   });
 }
+
+// ── Z-154 každá nově odemčená budova má vlastní okno „Postavit“ a nepostavená se připomene další ráno ──
+// c.bOff[id] = herní den, kdy se okno ukázalo naposledy. Víc odemčených naráz → okna postupně (po zavření další).
+function bWaiting() {
+  return PLOTS.filter((pl) => IMPL.includes(pl.id) && avail(pl) && slots()[pl.id] == null);
+}
+function buildOffer(then) {
+  const c = C(),
+    off = c.bOff || (c.bOff = {}),
+    today = CLOCK.today();
+  if (!P().g || !$("#cmodal").hidden || view !== "map") return false;
+  const pl = bWaiting().find((p) => off[p.id] !== today);
+  if (!pl || !freeSlots().length) return false;
+  const first = !off[pl.id];
+  off[pl.id] = today;
+  save();
+  const nm = BNAME[pl.id] ? BNAME[pl.id].cs : pl.id,
+    st = STORY.find((m) => m.id === pl.id) || {},
+    img = MAPIMG.has(pl.id)
+      ? `<img class="boimg" src="img/map/${pl.id}.webp?v=${MAPV}" alt="">`
+      : `<div class="boimg e">${PIC[pl.id]}</div>`;
+  const next = () => {
+    closeModal();
+    setTimeout(() => buildOffer(then) || (then && then()), 250);
+  };
+  openModal(
+    `<div class="boffer">${img}<h2>${first ? `🎉 Nová budova: ${esc(nm)}!` : `🏗️ ${esc(nm)} čeká na stavbu`}</h2><p>${first ? `Odemkla se ti po kapitole ${needLv(pl)}.` : `Odemkla se ti po kapitole ${needLv(pl)}, ale ještě nestojí.`} Stavba trvá přes noc – ráno bude hotová.</p><button class="btn gold wide" id="bobuild">🏗️ Postavit</button><button class="btn ghost wide" id="bolater">Později</button></div>`,
+    (m) => {
+      m.querySelector("#bobuild").onclick = () => {
+        closeModal();
+        placeBuilding(pl.id, freeSlots()[0]);
+        setTimeout(() => buildOffer(then) || (then && then()), 2800);
+      };
+      m.querySelector("#bolater").onclick = next;
+    },
+  );
+  return true;
+}
