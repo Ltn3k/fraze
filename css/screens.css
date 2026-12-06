@@ -1820,3 +1820,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .avrow .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .avrow .btn .mici{display:inline-grid;margin:0;flex-direction:initial;gap:0}
 #cmodal .avtap,.modal .avtap{color:#1F4D3A}
+/* 6. 12. 22:02 (Jakub): velké tlačítko mikrofonu menší a s mezerou od textu pod ním */
+.spkbtn{width:62px;height:62px;border-radius:16px;margin-bottom:16px}
+.spkp .spkt{display:block;margin-top:4px}

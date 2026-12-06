@@ -117,9 +117,6 @@ const EMOJI_CARD = {
   "👶": "baby",
   "👩": "woman", // 6. 12. (Jakub): ona / on = žena / muž z galerie
   "👨": "man",
-  "🐘": "elephant",
-  "🦒": "giraffe",
-  "🏠": "house",
   "🐰": "rabbit",
   "🐿️": "squirrel",
   "🦔": "hedgehog",
