@@ -288,3 +288,4 @@ OK
 - 6. 12. (brainstorm): Počítač – kroky levelu (stepbar) jako tečky, levely budovy proužky.
 - 6. 12. (brainstorm): Počítač – kroky levelu v budovách odsazené 14 px pod přepínačem levelů (dřív se dotýkaly), scéna o to menší.
 - 6. 12. (brainstorm): Počítač – klikací plocha postavy na mapě zmenšená zhruba na velikost postavy (SVG rect 40×72, .mhit 56×76), aby nepřekrývala budovy.
+- 6. 12. (brainstorm): Klávesa X zapne/vypne vývojářský režim (bez potvrzení; ne při psaní do pole, ne s Ctrl/Alt).

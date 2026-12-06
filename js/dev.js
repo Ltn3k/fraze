@@ -351,3 +351,18 @@ function devGamesMenu() {
       ),
   );
 }
+// 6. 12. (Jakub): klávesa X zapne / vypne vývojářský režim (bez potvrzovacího okna). Ne při psaní do pole.
+if (typeof addEventListener === "function")
+  addEventListener("keydown", (e) => {
+    if (e.key !== "x" && e.key !== "X") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target,
+      tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    if (typeof A === "undefined" || !A.S || !document.getElementById("city")) return;
+    e.preventDefault();
+    A.S.dev = !A.S.dev;
+    save();
+    A.toast(A.S.dev ? "🛠 Vývojářský režim zapnut (X)" : "Vývojářský režim vypnut (X)");
+    render();
+  });
