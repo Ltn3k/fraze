@@ -384,6 +384,7 @@ function starterHub() {
   const Lg = L(),
     dn = stDone();
   view = "starter";
+  $("#city").dataset.v = "starter";
   body().innerHTML = `<div class="thead">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>⭐ ${Lg === "es" ? "Primeras palabras" : "First words"}</b><small>Startovní slova</small></div></div>
  <div class="ccard"><div><b>Rozkoukej se v prvních slovech.</b><span>Jen se díváš, posloucháš a klepeš na obrázky – nic nepíšeš a nic nemůžeš pokazit. Skupina je hotová, když ji jednou projdeš.${stLock() ? " Kapitola 1 se otevře, až projdeš všechny skupiny." : ""}</span></div></div>
  <div class="sthub">${STARTER.map((g) => `<button class="stg${dn[g.id] ? " ok" : ""}" data-stg="${g.id}"><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>${nSlov(g.w.length)}${dn[g.id] ? " · ✓ hotovo" : ""}</small></button>`).join("")}</div>
@@ -409,6 +410,7 @@ const stGame = (x) => {
   return pic ? { cs: x.cs, a: x.w, label: x.say, pic, grp: { cs: x.g, en: x.g } } : null;
 };
 function starterGroup(g) {
+  $("#city").dataset.v = "starter"; // 6. 12.: rám na počítači (jinak zůstal „map“ bez posouvání)
   const items = stItems(g).map((x) => ({ ...x, g: g.t })),
     top = `<div class="thead">${backBtn('id="stBack"')}<div class="tt"><b>${g.e} ${esc(g.t)}</b><small>Startovní slova · jen poznávání, nic nepíšeš</small></div></div>`;
   const root = () => body();

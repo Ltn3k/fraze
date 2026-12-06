@@ -1,0 +1,56 @@
+// 6. 12. (Jakub): na počítači jsou kartičky, Poznej, Poskládej… v rámu hry malé (navržené pro telefon).
+// Obsah učebních obrazovek se proto zvětší tak, aby co nejvíc vyplnil rám, ale nepřetekl (zoom 1–1.8).
+const FIT_V = new Set(["starter", "lesson", "test", "chw", "srs", "games", "game", "bonus"]);
+let fitRaf = 0,
+  fitBusy = false;
+function deskFit() {
+  cancelAnimationFrame(fitRaf);
+  fitRaf = requestAnimationFrame(() => {
+    const city = document.getElementById("city"),
+      cb = document.getElementById("cityBody");
+    if (!city || !cb || fitBusy) return;
+    const on =
+      matchMedia("(min-width:900px) and (orientation:landscape)").matches &&
+      document.body.dataset.screen === "city" &&
+      FIT_V.has(city.dataset.v) &&
+      !cb.querySelector(".xpl, .learnfs:not([hidden]), .gwrap, canvas");
+    fitBusy = true;
+    if (!on) {
+      cb.style.removeProperty("--lz");
+      cb.classList.remove("dfit");
+      fitBusy = false;
+      return;
+    }
+    cb.classList.add("dfit");
+    cb.style.setProperty("--lz", 1);
+    const kids = [...cb.children].filter((e) => !e.classList.contains("thead"));
+    const th = cb.querySelector(":scope>.thead");
+    const cs = getComputedStyle(cb),
+      pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom),
+      avail = cb.clientHeight - pad - (th ? th.offsetHeight + 8 : 0) - 8;
+    let need = 0;
+    kids.forEach((e) => {
+      const st = getComputedStyle(e);
+      need += e.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom);
+    });
+    // šířka obsahu: jen „sloupce“ (kartička, mřížka…), odstavce přes celou šířku se zalomí samy
+    const ws = kids.map((e) => e.offsetWidth).filter((x) => x < cb.clientWidth - 60),
+      w = ws.length ? Math.max(...ws) : 640;
+    const z = Math.max(1, Math.min(1.8, avail / Math.max(need, 1), (cb.clientWidth - 40) / Math.max(w, 1)));
+    cb.style.setProperty("--lz", z.toFixed(3));
+    fitBusy = false;
+  });
+}
+(function () {
+  if (typeof MutationObserver === "undefined" || typeof document === "undefined" || !document.getElementById) return;
+  const start = () => {
+    const cb = document.getElementById("cityBody"),
+      city = document.getElementById("city");
+    if (!cb) return setTimeout(start, 300);
+    new MutationObserver(deskFit).observe(cb, { childList: true, subtree: true });
+    new MutationObserver(deskFit).observe(city, { attributes: true, attributeFilter: ["data-v"] });
+    addEventListener("resize", deskFit);
+    deskFit();
+  };
+  start();
+})();

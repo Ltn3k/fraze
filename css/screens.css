@@ -1527,3 +1527,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* kontrast v tmavém režimu: zelený text na tmavé kartě */
 .groad>small,.lockov b{color:light-dark(var(--g1),#8fd3ad)}
 .mplan li::before{background:light-dark(var(--g1),#2E6B4F);color:#fff}
+/* 6. 12. (Jakub): učební obrazovky na počítači větší – zoom spočítá js/deskfit.js, aby obsah vyplnil rám */
+@media(min-width:900px) and (orientation:landscape){
+ #cityBody.dfit>:not(.thead){zoom:var(--lz,1)}
+}
