@@ -42,11 +42,12 @@ function deskFit() {
   });
 }
 (function () {
-  if (typeof MutationObserver === "undefined" || typeof document === "undefined" || !document.getElementById) return;
+  if (typeof MutationObserver === "undefined" || typeof requestAnimationFrame === "undefined" || typeof cancelAnimationFrame === "undefined" || typeof document === "undefined" || !document.getElementById) return;
+  let tries = 0;
   const start = () => {
     const cb = document.getElementById("cityBody"),
       city = document.getElementById("city");
-    if (!cb) return setTimeout(start, 300);
+    if (!cb || !city) return ++tries < 40 && setTimeout(start, 300);
     new MutationObserver(deskFit).observe(cb, { childList: true, subtree: true });
     new MutationObserver(deskFit).observe(city, { attributes: true, attributeFilter: ["data-v"] });
     addEventListener("resize", deskFit);
