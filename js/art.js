@@ -197,13 +197,16 @@ function pic(p, en, cs) {
     const col = colorOf(cs);
     if (col) return swatch(COLOR_HEX[col], "pimg");
     const abs = ABSTRACT.test(String(en || "").toLowerCase());
-    const src = abs
-      ? null
-      : cardSrc(en) ||
+    // 6. 12. (Jakub): emoji zadané autorem (👩, 🐘 …) dostane kartičku z galerie i u abstraktních slov (ona, velký)
+    const src =
+      (abs ? null : cardSrc(en)) ||
         (typeof p === "string" && !/^[\x00-\x7f]*$/.test(p) ? cardSrc(emoCard(p)) : null) ||
         (p === "dog" || p === "cat" ? cardSrc(p) : null);
     if (src) return `<img class="cimg pimg" src="${src}" alt="" loading="lazy" decoding="async">`;
   }
+  // 6. 12. (Jakub): muž / žena z galerie vygenerovaných kartiček, ne kreslená postavička
+  if ((p === "m" || p === "f") && cardSrc(p === "m" ? "man" : "woman"))
+    return `<img class="cimg pimg" src="${cardSrc(p === "m" ? "man" : "woman")}" alt="" loading="lazy" decoding="async">`;
   if (p === "m" || p === "f") return `<svg viewBox="0 0 100 140">${AV(p, {})}</svg>`;
   if (p === "house" || p === "shop")
     return `<img class="pimg mapi" src="img/map/${p}.webp?v=${MAPV}" alt="">`;
