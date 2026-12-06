@@ -191,7 +191,23 @@ function party(label, big, sub, art, ms = 4200) {
   }).join("");
   const o = document.createElement("div");
   o.id = "lvl";
-  o.innerHTML = `<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[L()]))}</div><div class="lv-crit">${art}</div><div class="lv-shadow"></div><div class="lv-label">${label}</div><div class="lv-num lv-mid">${big}</div><div class="lv-sub">${sub}</div></div>`;
+  // 6. 12. (Jakub, varianta A): nová oslava – zatím jen na počítači, telefon beze změny
+  const nx = typeof matchMedia === "function" && matchMedia("(min-width:900px) and (orientation:landscape)").matches;
+  if (nx) {
+    const g = (P() || {}).g,
+      pk = (C().pet || {}).kind,
+      hero = g ? `<img src="img/map/${g === "f" ? "girl" : "boy"}.webp" alt="">` : art,
+      pet = g && (pk === "dog" || pk === "cat") ? `<div class="nx-pet"><img src="img/map/${pk}.webp" alt=""></div>` : "",
+      sp = Array.from({ length: 16 }, (_, i) => {
+        const a = (i / 16) * Math.PI * 2 + Math.random() * 0.3,
+          d = 110 + Math.random() * 80;
+        return `<i class="nx-sp" style="--s:${(14 + Math.random() * 14) | 0}px;--x:${(Math.cos(a) * d) | 0}px;--y:${(Math.sin(a) * d - 20) | 0}px;--d:${(0.35 + Math.random() * 0.5).toFixed(2)}s"></i>`;
+      }).join("");
+    o.className = "nx";
+    o.innerHTML = `<div class="nx-card">${conf}<div class="nx-stage"><div class="nx-rays"></div><div class="nx-halo"></div><div class="nx-shadow"></div><div class="nx-hero">${hero}</div>${pet}${sp}</div><div class="nx-ribbon">${label}</div><div class="nx-say">${esc(pick(EXCL[L()]))}</div><div class="nx-big">${big}</div><div class="nx-sub">${sub}</div><button class="nx-go">Pokračovat →</button></div>`;
+    ms += 1200;
+  } else
+    o.innerHTML = `<div class="lv-box">${conf}<div class="lv-say">${esc(pick(EXCL[L()]))}</div><div class="lv-crit">${art}</div><div class="lv-shadow"></div><div class="lv-label">${label}</div><div class="lv-num lv-mid">${big}</div><div class="lv-sub">${sub}</div></div>`;
   document.body.appendChild(o);
   return new Promise((res) => {
     const close = () => {
@@ -203,6 +219,7 @@ function party(label, big, sub, art, ms = 4200) {
       }, 350);
     };
     o.addEventListener("pointerdown", close);
+    o.addEventListener("click", close);
     setTimeout(close, ms);
   });
 }

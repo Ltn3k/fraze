@@ -296,3 +296,4 @@ OK
 - 6. 12. (brainstorm): Vektorové ikony mikrofonu (img/ui/mic.svg bílý mikrofon v zeleném čtverečku, img/ui/nomic.svg bílý čtvereček s červeným okrajem a silnou úhlopříčkou s bílým lemem) – bez nápisu „jen napsat“; i v úvodu Jak se tu učí.
 
 - 6. 12. 21:40 – Výklad „Vyzkoušej si“ (desktop): český zadávací text `.xqcz` zvětšen (26–34 px, Baloo, tmavě zelená). Telefon beze změny. Náhled oslavy: docs/nahled-oslava.html.
+- 6. 12. 21:50 – Oslava (party v js/ui.js) varianta A: na počítači nová karta (avatar hráče skáče, mazlíček poskakuje, zlaté paprsky, hvězdičky, stuha s nadpisem, tlačítko Pokračovat). Telefon zatím beze změny (podmínka matchMedia v party()). Styly .nx-* v screens.css.
