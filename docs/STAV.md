@@ -298,3 +298,4 @@ OK
 - 6. 12. 21:40 – Výklad „Vyzkoušej si“ (desktop): český zadávací text `.xqcz` zvětšen (26–34 px, Baloo, tmavě zelená). Telefon beze změny. Náhled oslavy: docs/nahled-oslava.html.
 - 6. 12. 21:50 – Oslava (party v js/ui.js) varianta A: na počítači nová karta (avatar hráče skáče, mazlíček poskakuje, zlaté paprsky, hvězdičky, stuha s nadpisem, tlačítko Pokračovat). Telefon zatím beze změny (podmínka matchMedia v party()). Styly .nx-* v screens.css.
 - 6. 12. 21:45 – Telefon: český text `.xqcz` ve „Vyzkoušej si“ 24 px (Baloo, tmavě zelená); nová oslava zapnuta i na telefonu (menší jeviště pod 600 px šířky / 700 px výšky).
+- 6. 12. 21:50 – Desktop: `.btn.wide` v #cityBody (Dál/OK v učení) vycentrované, max 380 px; puntíky kroků ve stepbar 7/9 px. Telefon beze změny.
