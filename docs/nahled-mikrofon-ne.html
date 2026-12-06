@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Náhled – mikrofon ne</title>
+<style>
+body{margin:0;padding:20px;font-family:Nunito,system-ui;background:#e6f6eb;color:#1F4D3A}
+h1{font-size:24px;margin:0 0 14px}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.v{background:#fff;border-radius:16px;padding:14px;width:300px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.v h2{font-size:17px;margin:0 0 4px}.v p{font-size:13px;margin:0 0 12px;min-height:34px}
+.meta{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d9d4c7;margin-right:4px}.dots i.on{background:#2f8f5b}
+.big{display:flex;gap:16px;align-items:center;justify-content:center;padding:6px 0 4px}
+.lbl{font-size:12.5px;font-weight:800;color:#b3261e}
+/* tile */
+.t{position:relative;display:inline-grid;place-items:center;width:var(--s,30px);height:var(--s,30px);border-radius:calc(var(--s,30px)*.24);background:#fff;border:2px solid #d0302f;font-size:calc(var(--s,30px)*.55);line-height:1;box-sizing:border-box;overflow:hidden}
+/* A: tenká čára zleva shora doprava dolů přes celý čtverec */
+.a::after{content:"";position:absolute;left:-10%;top:50%;width:120%;height:2px;background:#d0302f;rotate:45deg;translate:0 -50%}
+/* B: čára s bílým lemem, mikrofon menší a výš, ať je vidět */
+.b::after{content:"";position:absolute;left:-10%;top:50%;width:120%;height:3px;background:#d0302f;rotate:45deg;translate:0 -50%;box-shadow:0 0 0 1.5px #fff}
+.b span{translate:-12% -12%;font-size:.85em}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:#fdecec;border:1.5px solid #e7a3a3}
+</style></head><body>
+<h1>Mikrofon ne – 2 varianty (bílý čtvereček s červeným okrajem, přeškrtnutý zleva shora doprava dolů)</h1>
+<div class="row">
+ <div class="v"><h2>A · tenká čára</h2><p>Stejný čtvereček jako zelený mikrofon, jen bílý s červeným okrajem a tenkou červenou úhlopříčkou.</p>
+  <div class="big"><span class="t a" style="--s:64px">🎤</span><span class="t a" style="--s:30px">🎤</span></div>
+  <div class="meta"><span class="dots"><i class="on"></i><i></i></span><span class="pill"><span class="t a" style="--s:26px">🎤</span><span class="lbl">jen napsat</span></span></div></div>
+ <div class="v"><h2>B · čára s bílým lemem</h2><p>Výraznější čára oddělená bílým lemem, mikrofon lehce posunutý, aby ho čára nepřekryla.</p>
+  <div class="big"><span class="t b" style="--s:64px"><span>🎤</span></span><span class="t b" style="--s:30px"><span>🎤</span></span></div>
+  <div class="meta"><span class="dots"><i class="on"></i><i></i></span><span class="pill"><span class="t b" style="--s:26px"><span>🎤</span></span><span class="lbl">jen napsat</span></span></div></div>
+</div></body></html>
