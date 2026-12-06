@@ -156,7 +156,7 @@ function settingsModal() {
         save();
         const w = A.S.lang === "es" ? "hola" : "hello";
         openModal(
-          `<h2>${MICI} Zkouška mikrofonu</h2><p class="pokyn">Klepni na ${MICI} a řekni <b>${w}</b>.</p><div class="ccard" id="micT"></div>`,
+          `<h2>${MICI} Zkouška mikrofonu</h2><p class="avtap">👇 <b>Zmáčkni zelený mikrofon</b> ${MICI} a nahlas řekni <b>„${w}“</b>.</p><div class="ccard avmic" id="micT"></div>`,
           (m) =>
             speakBox(
               m.querySelector("#micT"),

@@ -1812,3 +1812,11 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .dgap .gap{display:inline-block;min-width:64px;border-bottom:4px dashed var(--gold1);color:#7a5f0a;text-align:center}
 .dgap .gap.ok{color:#fff;background:#2f8f5b;border:0;border-radius:10px;padding:0 8px;min-width:24px}
 @media (max-width:600px){.dopts.gapo{grid-template-columns:1fr 1fr}}
+/* 6. 12. 22:00 zkouška mikrofonu: jasný pokyn „zmáčkni a mluv“ + pulzující tlačítko, dokud se nezačne */
+.avtap{margin:10px 0 6px;padding:8px 12px;border-radius:12px;background:#FFF8EC;border:2px solid var(--gold2);color:var(--g1);font-weight:700;font-size:16px;text-align:center}
+.avmic .spkbtn:not(.on){animation:micCall 1.4s ease-in-out infinite}
+@keyframes micCall{0%,100%{box-shadow:0 5px 0 #1f6b47,0 0 0 0 rgba(58,165,109,.55)}50%{box-shadow:0 5px 0 #1f6b47,0 0 0 14px rgba(58,165,109,0)}}
+@media(prefers-reduced-motion:reduce){.avmic .spkbtn{animation:none}}
+.avrow .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.avrow .btn .mici{display:inline-grid;margin:0;flex-direction:initial;gap:0}
+#cmodal .avtap,.modal .avtap{color:#1F4D3A}

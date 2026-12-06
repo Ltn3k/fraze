@@ -124,7 +124,7 @@ function showHelp(then, need) {
         box.innerHTML = `<p class="avbad">Tenhle prohlížeč neumí rozpoznat řeč. Mikrofon je povolený, ale mluvení se nahradí psaním. (Nejlépe funguje Chrome.)</p>`;
         return;
       }
-      box.innerHTML = `<div class="ccard" id="avMicT"></div>`;
+      box.innerHTML = `<p class="avtap">👇 <b>Zmáčkni zelený mikrofon</b> ${MICI} a nahlas řekni <b>„${w}“</b>.</p><div class="ccard avmic" id="avMicT"></div>`;
       speakBox(
         box.querySelector("#avMicT"),
         { answers: [w], strip: true, cs: w },
