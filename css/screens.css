@@ -1549,7 +1549,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @media(min-width:900px){
  #cmodal .sheet:has(.avpick){padding:26px 34px 30px}
  .avpick{gap:60px}
- .avpick img{width:260px!important}
+ .avpick img{width:min(230px,24vh)!important}
  .avpick figcaption{font-size:24px}
  #cmodal .sheet .avlead{font-size:22px}
  #cmodal .sheet:has(.avpick) h2{font-size:40px}
@@ -1558,4 +1558,11 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
  #cmodal .sheet:has(.avpick) .pokyn .bi small{font-size:17px}
  #cmodal .sheet:has(.avpick) .qtext{font-size:34px}
  #cmodal .sheet:has(.avpick) .ain{font-size:30px;min-height:64px}
+}
+/* 6. 12. (Jakub): v úvodu hráč španělsky/anglicky ještě neumí – čeština v zadání je hlavní a velká */
+#cmodal .sheet:has(.avpick) .pokyn .bi small,#cmodal .sheet:has(.avpick) h2 .bi small{font-size:21px;font-weight:800;color:var(--ink);opacity:1;display:block;margin-top:2px}
+#cmodal .sheet:has(.avpick) .pokyn{font-size:16px}
+@media(min-width:900px){
+ #cmodal .sheet:has(.avpick) .pokyn .bi small,#cmodal .sheet:has(.avpick) h2 .bi small{font-size:26px}
+ #cmodal .sheet:has(.avpick) .pokyn{font-size:18px}
 }
