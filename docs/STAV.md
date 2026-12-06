@@ -294,3 +294,5 @@ OK
 - 6. 12. (brainstorm): 2. kolo – u karty malý červený přeškrtnutý mikrofon (NOMIC) = jen psát. „Jak se tu učí“ vysvětluje: 1. kolo napiš nebo řekni (zelený 🎤), 2. kolo přeškrtnutý mikrofon = napsat (s ukázkou obou).
 - 6. 12. (brainstorm): Přeškrtnutý mikrofon průkaznější – zákazová značka (červený kruh s přeškrtnutím přes mikrofon) + nápis „jen napsat“ v červeném štítku; stejná značka v úvodu „Jak se tu učí“.
 - 6. 12. (brainstorm): Vektorové ikony mikrofonu (img/ui/mic.svg bílý mikrofon v zeleném čtverečku, img/ui/nomic.svg bílý čtvereček s červeným okrajem a silnou úhlopříčkou s bílým lemem) – bez nápisu „jen napsat“; i v úvodu Jak se tu učí.
+
+- 6. 12. 21:40 – Výklad „Vyzkoušej si“ (desktop): český zadávací text `.xqcz` zvětšen (26–34 px, Baloo, tmavě zelená). Telefon beze změny. Náhled oslavy: docs/nahled-oslava.html.
