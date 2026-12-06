@@ -57,7 +57,9 @@ function mapVB() {
   MS = 1.8;
   MOX = 380 - MS * 200;
   MOY = 643 - MS * 168;
-  MIMG = NIGHT() ? "img/map-vesnice-vyska-noc.webp?v=12062230" : "img/map-vesnice-vyska.webp?v=12051340";
+  MIMG = NIGHT()
+    ? "img/map-vesnice-vyska-noc.webp?v=12062230"
+    : "img/map-vesnice-vyska.webp?v=12051340";
   // Z-107 mapa přesně na výšku plochy hry (obrazovka se neposouvá; panel budov už není pod mapou)
   const bd = document.getElementById("cityBody"),
     W = Math.max(300, innerWidth),
@@ -81,7 +83,11 @@ function mapVB() {
 }
 const mpos = (x, y) => [MOX + MS * x, MOY + MS * y];
 const unlockTxt = (n) =>
-  n >= 99 ? "brzy" : `Otevře se po kapitole ${n} – ${CHS[n - 1] ? CHS[n - 1].t.cs : ""}`;
+  n >= 99
+    ? "brzy"
+    : n < 1
+      ? `Otevře se po kapitole 1, levelu ${Math.round(n * CHEND[0])} – ${LV[Math.round(n * CHEND[0]) - 1].t.cs}` // Z-160
+      : `Otevře se po kapitole ${n} – ${CHS[n - 1] ? CHS[n - 1].t.cs : ""}`;
 const IMPL = ["zoo", "shop", "farm", "market"];
 const avail = (pl) =>
   IMPL.includes(pl.id) && (C().ch >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null));

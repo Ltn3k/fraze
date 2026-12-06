@@ -754,5 +754,5 @@ TOPIC.living.push({
     },
   ];
   TOPIC.living = [L0[0], NW[0], L0[1], L0[2], NW[1], L0[3], L0[4], NW[2], NW[3], NW[4]];
-  TGATE.living = [1, 1, 2, 3, 3, 5, 7, 8, 9, 10];
+  TGATE.living = [0.75, 1, 2, 3, 3, 5, 7, 8, 9, 10]; // Z-160 L1 Věci den 2 (po kap. 1 L3 – „It is“; L3 je ráno první krok)
 }

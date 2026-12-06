@@ -29,7 +29,7 @@ function testInfo() {
   const ch = testPending();
   if (!ch) return;
   const g = TCFG(ch);
-  if (bTodo().length)
+  if (testBlockers().length)
     return openModal(
       `<h2>🔒 ${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Test kapitoly ${ch}` })}</h2><p>Než půjdeš na test, dokonči otevřené levely v budovách. Procvičíš v nich slovíčka, která budeš v další kapitole potřebovat.</p><div class="tdchips">${todoChips()}</div><button class="btn ghost wide" data-close style="margin-top:12px">OK</button>`,
       (b) =>
@@ -410,6 +410,7 @@ function levelDone() {
     if (view !== "map") return;
     const pend = pending();
     if (pend === "avatar") return chooseAvatar();
+    if (pend === "pet") return adopt(); // Z-160 mazlíček po kap. 1 L2 (den 1 končí jeho pojmenováním)
     storyModal(c.lv);
   });
 }

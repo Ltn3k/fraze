@@ -133,7 +133,8 @@ function showHelp(then, need) {
           upd();
           setTimeout(() => (box.innerHTML = `<p class="avgood">✅ Mikrofon funguje!</p>`), 900);
         },
-        () => (box.innerHTML = `<p class="avbad">Mluvení teď nejde. Povol mikrofon v prohlížeči (ikona zámku vedle adresy) a zkus to znovu.</p>`),
+        () =>
+          (box.innerHTML = `<p class="avbad">Mluvení teď nejde. Povol mikrofon v prohlížeči (ikona zámku vedle adresy) a zkus to znovu.</p>`),
       );
     };
     b.querySelector("#avNoMic").onclick = () => {
@@ -192,7 +193,7 @@ const dPic = (it, cls = "dpic") =>
 function startLesson(practice) {
   const c = C();
   if (!practice && (pending() || c.lv > LV.length || testPending())) return;
-  if (!practice && dayLocked()) return dayEndCard(); // Z-132 dnešní 2 nové levely hotové
+  if (!practice && mainLocked()) return dayLocked() ? dayEndCard() : mainDoneCard(); // Z-160 1 level hlavní budovy denně
   if (!practice) {
     const ch = needChWords();
     if (ch) return chWordsRun(ch);

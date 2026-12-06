@@ -1002,7 +1002,6 @@ body[data-screen=city] #cityBody:has(>.bscene){padding-bottom:0}
  .farmscene.bscene{width:100vw;aspect-ratio:auto;height:min(calc(100vw / var(--ar)),calc(100dvh - 64px));margin:0 0 0 -16px;overflow:hidden}
  .farmscene.bscene:not(.mk) .slab{top:calc(var(--y) * 100vw / var(--ar) - (100vw / var(--ar) - min(100vw / var(--ar), 100dvh - 64px)) / 2)}
 }
-}
 /* Z-124 b: hlavička levelu se zalomí místo slévání („Level 2/10 · Numbers 1–10 · Čísla…“) */
 .lvt{flex-wrap:wrap;white-space:normal;column-gap:8px;row-gap:0;line-height:1.2}
 .lvt small{white-space:nowrap}
@@ -1851,3 +1850,4 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .stepbar .stback{flex:none;border:2px solid var(--line,#dfe8e2);background:#fff;color:#1F4D3A;border-radius:999px;padding:3px 10px;font:800 13px/1.2 Nunito,sans-serif;cursor:pointer;min-height:28px}
 .stepbar .stback:hover{border-color:var(--gold1)}
 :root[data-theme=dark] .stepbar .stback{background:#1f2430;color:#e8f3ec}
+.sthub .stg.lk{opacity:.55;filter:grayscale(.7);cursor:default}

@@ -2,6 +2,11 @@
 
 // ── budovy: co je otevřené a nehotové (bez toho nejde test kapitoly) ──
 const shopOpen = (i) => (SGATE[i] || 1) <= (C().ch || 0);
+// Z-160 levely budov, které musí být hotové před testem kapitoly (ty otevřené už během kap. 1 – brána < 1 – test neblokují)
+const testBlockers = () =>
+  bTodo().filter(
+    (x) => x.k === "shop" || (TGATE[x.k] && TGATE[x.k][x.i] != null ? TGATE[x.k][x.i] : 1) >= 1,
+  );
 function bTodo() {
   const c = C(),
     out = [],
@@ -22,7 +27,7 @@ function bTodo() {
   return out;
 }
 const todoChips = () =>
-  bTodo()
+  testBlockers()
     .map((t) => {
       const B = BNAME[t.k];
       return `<button class="tdchip" data-go="${B.go}">${B.e} ${esc(B[L()])} <small>L ${t.i + 1}/${t.n}</small></button>`;
@@ -142,20 +147,25 @@ function mapChips(picking) {
         : "";
     };
   // střed: hlavní budova + dům = jedna stavba, jedna ikonka
-  const mainTodo = (c.lv <= LV.length && !tp) || (tp && !bTodo().length),
-    hs = bStatus("living");
+  // Z-160 gramatika 1× denně: když má hlavní budova na dnes hotovo, ikonka vede do domu
+  const mainTodo = (c.lv <= LV.length && !tp && !mainLocked()) || (tp && !testBlockers().length),
+    hs = bStatus("living"),
+    houseNow = hs.todo && !bldLocked();
   items.push({
     x: 236,
     y: 126,
-    act: mainTodo ? "main" : hs.todo ? "house" : "main",
-    pri: mainTodo ? 0 : hs.todo ? 4 : 9,
-    what: mainTodo ? "Hlavní budova – čeká lekce" : hs.todo ? "Dům – nový level" : "Hlavní budova",
+    act: mainTodo ? "main" : houseNow ? "house" : "main",
+    pri: mainTodo ? 0 : houseNow ? 4 : 9,
+    what: mainTodo ? "Hlavní budova – čeká lekce" : houseNow ? "Dům – nový level" : "Hlavní budova",
     coin: coin("main"),
   });
+  // obojí čeká (např. den 2: gramatika i dům L1) → dům jako druhá ikonka vedle
+  if (mainTodo && houseNow)
+    items.push({ x: 196, y: 150, act: "house", pri: 4, what: "Dům – nový level" });
   if (P().g) {
     const bs = bStatus("body");
     // 6. 12. (Jakub): průvodce „jdi za postavou“ (onb 2) jen dokud level 1 postavy není hotový – jinak jiskry svítily bez úkolu
-    const meGuide = ONB() === 2 && !tDone("body", 0);
+    const meGuide = ONB() === 2 && !tDone("body", 0) && tOpen("body", 0) && !bldLocked(); // Z-160 až den 2
     if (ONB() >= 2 && (bs.todo || meGuide))
       items.push({
         x: 284,
@@ -251,7 +261,7 @@ function mapChips(picking) {
   const why = (i) => {
     if (i.act === "main" || i.act === "house") {
       if (c.lv > LV.length) return "";
-      if (tp && bTodo().length)
+      if (tp && testBlockers().length)
         return "Hlavní budova: nejdřív dokonči otevřené levely v budovách, pak přijde test kapitoly.";
       return "";
     }
@@ -266,9 +276,9 @@ function mapChips(picking) {
     if (i.pri < 9 || (i.coin && i.pri < 9)) {
       // 5. 12. (Jakub): místo oranžového puntíku jiskry po obrysu budovy / postavy / mazlíčka
       const g = gdCur(), // Z-157 průvodce dnem: jiskry jen u aktuálního kroku
-        gact = g && (g.act === "main" && i.act === "house" ? "house" : g.act);
+        gact = g && g.act;
       const sk = g
-        ? i.act === gact || (g.act === "main" && i.act === "main")
+        ? i.act === gact
           ? spkFor(i.act)
           : ""
         : !dayEnd || i === top

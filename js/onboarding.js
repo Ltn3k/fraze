@@ -63,6 +63,8 @@ function onbStage() {
   if (o === 1 && !c.stSkip && !starterFinished()) return { k: "1", act: "main", txt: "Klepni sem" };
   if (o === 1 && !c.stSkip && c.tour)
     return { k: "c1", act: "main", txt: "Kapitola 1 – klepni sem" };
+  if (o === 2 && !tOpen("body", 0))
+    return { k: "c1b", act: "main", txt: "Pokračuj v kapitole 1 – klepni sem" }; // Z-160 den 1: L2 a mazlíček
   if (o === 2)
     return {
       k: "2",
@@ -354,11 +356,16 @@ const stItems = (g) => {
   }));
 };
 const stDone = () => C().starter || (C().starter = {});
-const starterFinished = () => STARTER.every((g) => stDone()[g.id]);
+// Z-160 den 1 povinně jen Pozdravy a Lidé; Rodina + Doma a zvířata od dne 2, Ve hře od dne 3 (bez povinnosti)
+const ST_DAY = { fam: 2, ani: 2, game: 3 };
+const stAvail = (g) => !ST_DAY[g.id] || dayNo() >= ST_DAY[g.id] || !!stDone()[g.id];
+const starterFinished = () => STARTER.filter((g) => !ST_DAY[g.id]).every((g) => stDone()[g.id]);
+// nové dostupné, ještě neprojité skupiny (ranní okno je nabídne)
+const stNew = () => STARTER.filter((g) => ST_DAY[g.id] && stAvail(g) && !stDone()[g.id]);
 // Z-108 první procházení startovních slov je povinné celé; kdo už kapitolu 1 začal (stSkip), nemá nic zamčené
 const stLock = () => C().lv === 1 && !C().stSkip && !starterFinished();
 const stLockTxt = () =>
-  `Nejdřív si projdi první slova (${STARTER.filter((g) => stDone()[g.id]).length}/${STARTER.length})`;
+  `Nejdřív si projdi první slova (${STARTER.filter((g) => !ST_DAY[g.id] && stDone()[g.id]).length}/${STARTER.filter((g) => !ST_DAY[g.id]).length})`;
 // do chytrého opakování jako „viděná“ (ne naučená): přijde na řadu zítra, nezvyšuje úroveň
 function srSeen(it) {
   const a = it.w;
@@ -386,8 +393,12 @@ function starterHub() {
   view = "starter";
   $("#city").dataset.v = "starter";
   body().innerHTML = `<div class="thead">${backBtn('data-go="tomap"', "Mapa")}<div class="tt"><b>⭐ ${Lg === "es" ? "Primeras palabras" : "First words"}</b><small>Startovní slova</small></div></div>
- <div class="ccard"><div><b>Rozkoukej se v prvních slovech.</b><span>Jen se díváš, posloucháš a klepeš na obrázky – nic nepíšeš a nic nemůžeš pokazit. Skupina je hotová, když ji jednou projdeš.${stLock() ? " Kapitola 1 se otevře, až projdeš všechny skupiny." : ""}</span></div></div>
- <div class="sthub">${STARTER.map((g) => `<button class="stg${dn[g.id] ? " ok" : ""}" data-stg="${g.id}"><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>${nSlov(g.w.length)}${dn[g.id] ? " · ✓ hotovo" : ""}</small></button>`).join("")}</div>
+ <div class="ccard"><div><b>Rozkoukej se v prvních slovech.</b><span>Jen se díváš, posloucháš a klepeš na obrázky – nic nepíšeš a nic nemůžeš pokazit. Skupina je hotová, když ji jednou projdeš.${stLock() ? " Kapitola 1 se otevře, až projdeš Pozdravy a Lidi." : ""} Další skupiny přibudou v dalších dnech.</span></div></div>
+ <div class="sthub">${STARTER.map((g) =>
+   stAvail(g)
+     ? `<button class="stg${dn[g.id] ? " ok" : ""}" data-stg="${g.id}"><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>${nSlov(g.w.length)}${dn[g.id] ? " · ✓ hotovo" : ""}</small></button>`
+     : `<button class="stg lk" disabled><span class="e">${g.e}</span><b>${esc(g.t)}</b><small>🔒 ${ST_DAY[g.id] - dayNo() === 1 ? "zítra" : `za ${ST_DAY[g.id] - dayNo()} dny`}</small></button>`,
+ ).join("")}</div>
  ${
    stLock()
      ? `<button class="btn wide ghost stlock" data-act="stgo" style="margin-top:14px">${uic("lock", "blk")} ${stLockTxt()}</button>`
@@ -426,7 +437,7 @@ function starterGroup(g) {
     view = "starter";
     SND.play("level", 0.45, { fade: 2 });
     burst();
-    const nx = STARTER.find((x) => !stDone()[x.id]);
+    const nx = STARTER.find((x) => !stDone()[x.id] && stAvail(x));
     body().innerHTML =
       top +
       `<div class="ccard stdone"><div><b>🎉 ${esc(g.t)} – hotovo!</b><span>Tato slova (${nSlov(items.length)}) uvidíš znovu v kapitolách a v chytrém opakování.</span></div></div>

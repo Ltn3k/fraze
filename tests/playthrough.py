@@ -69,7 +69,7 @@ async def close_modals(pg, tag=""):
             await pg.wait_for_timeout(300)
             if await pg.evaluate("()=>document.querySelector('#cmodal').hidden"):
                 return  # správná odpověď okno zavřela sama
-        chk = pg.locator("#cmodal input[type=checkbox]")
+        chk = pg.locator("#cmodal input[type=checkbox]:visible")
         if await chk.count():
             await chk.first.check()
         btn = pg.locator("#cmodal .btn:not(.ghost)")

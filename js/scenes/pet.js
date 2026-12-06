@@ -28,6 +28,7 @@ function adopt() {
           const nm = b.querySelector("#petName").value.trim() || (kind === "dog" ? "Rex" : "Micka");
           c.pet = { kind, name: nm, h: 100, ts: 0, fed: CLOCK.today() };
           dayEndPet(); // Z-132 den 1 končí mazlíčkem
+          if (c.onb && c.onb < 3) c.onb = 3; // Z-160 seznámení končí s mazlíčkem; den 2 vede ranní okno
           save();
           closeModal();
           render();

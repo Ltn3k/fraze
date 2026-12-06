@@ -328,7 +328,7 @@ def main():
         known_main[ch] = set(k)
     bgate = {}
     for x in D["bld"]:
-        bgate.setdefault(x["gate"], []).append(x)
+        bgate.setdefault(__import__("math").ceil(x["gate"]), []).append(x)  # Z-160 zlomky kap. 1 (0.75) patří k bráně 1
     known_b = {}  # slova budov s bránou <= N
     kb = set()
     for g in range(0, D["nch"] + 2):
@@ -423,7 +423,8 @@ def main():
     # budovy
     for x in sorted(D["bld"], key=lambda x: (x["gate"], x["b"], x["i"])):
         g = x["gate"]
-        allowed = known_main.get(min(g, D["nch"]), set()) | known_b.get(g - 1, set())
+        gi = __import__("math").ceil(g)  # Z-160 brána 0.75 = během kap. 1: slova kapitoly 1
+        allowed = known_main.get(min(gi, D["nch"]), set()) | known_b.get(gi - 1, set())
         own = set()
         for y in D["bld"]:  # štítky téže budovy z levelů otevřených nejpozději po stejné kapitole
             if y["b"] == x["b"] and y["gate"] <= g:

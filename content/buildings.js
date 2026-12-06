@@ -356,8 +356,8 @@ const TOPIC = {
 // která kapitola hlavní budovy musí být hotová, aby šel level budovy otevřít
 const TGATE = {
   living: [1, 2, 3, 5, 7],
-  body: [1, 5, 5, 6, 7],
-  pet: [1, 2, 5, 6, 7],
+  body: [0.75, 5, 5, 6, 7], // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
+  pet: [1, 2, 5, 6, 7], // Z-160 L1 den 3 (po testu kap. 1, stejný den)
   zoo: [2, 2, 3, 5, 6, 7, 8],
 }; // Z-90 mazlíček po kap. 1, zoo po kap. 2
 

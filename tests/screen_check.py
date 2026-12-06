@@ -254,12 +254,12 @@ async def main():
           const none=h();for(const k in c.bOff)c.bOff[k]='2000-01-01';buildOffer();const rem=h();closeModal();return {a,b:b2,none,rem}}""")
         ok("Farma" in bo["a"] and "Obchod" in bo["b"] and not bo["none"] and "čeká" in bo["rem"], f"[pixel5] nová budova: okno „{bo['a']}“ → „{bo['b']}“, další den „{bo['rem']}“")
         # Z-155 zamčený level v budově: zešedlá scéna s důvodem, jen Procvičovat a Hry, 🔒 u šipky řekne důvod
-        rl = await pg.evaluate("""async()=>{const c=C();c.ch=5;c.quiz=c.quiz||{};c.quiz[tKey('pet',0)]=1;delete c.quiz[tKey('pet',1)];c.tsel={};const d=dayS();d.nl=DAY_NEW;save();CityDebug.go('petv');
+        rl = await pg.evaluate("""async()=>{const c=C();c.ch=5;c.quiz=c.quiz||{};c.quiz[tKey('pet',0)]=1;delete c.quiz[tKey('pet',1)];c.tsel={};const d=dayS();d.nl=DAY_NEW;d.nm=DAY_MAIN;d.nb=DAY_BLD;save();CityDebug.go('petv');
           await new Promise(r=>setTimeout(r,400));const g=document.getElementById('game');
           return {scene:!!g.querySelector('.lockv .scene svg'),why:g.querySelector('.lockov b')?.textContent||'',btns:[...g.querySelectorAll('.lockbtns .btn')].map(b=>b.textContent.trim()),
             arrow:(lockWhy('pet',2)||{}).t||''}}""")
         ok(rl.get("scene") and "hotové" in rl["why"] and len(rl["btns"]) == 2 and "level 2" in rl["arrow"], f"[pixel5] zamčený level mazlíčka: scéna zešedlá, „{rl['why']}“, tlačítka {rl['btns']}, šipka „{rl['arrow']}“")
-        await pg.evaluate("()=>{const d=dayS();d.nl=0;save()}")
+        await pg.evaluate("()=>{const d=dayS();d.nl=0;d.nm=0;d.nb=0;save()}")
         # Z-152 velký výklad před první lekcí tématu (kap. 3 „Jeden a víc“): přeskočit až od Shrnutí, pak lekce
         rx = await pg.evaluate("""async()=>{const c=C();closeModal();c.ch=1;c.cw={1:1,2:1};c.lv=LV.findIndex(l=>gKey(l)==='2_1')+1;c.learned={};c.xpl={};const d=dayS();d.nl=0;d.lock=0;save();
           startLesson(false);await new Promise(r=>setTimeout(r,400));const B=document.getElementById('cityBody');

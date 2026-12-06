@@ -5,8 +5,7 @@ const tKey = (k, i) => {
   return (T && T.key) || (i ? `${k}${i + 1}` : k);
 };
 const tDone = (k, i) => !!(C().quiz || {})[tKey(k, i)];
-const tOpen = (k, i) =>
-  tDone(k, i) || (TGATE[k][i] || 1) <= (C().ch || 0) || (k === "body" && i === 0 && C().onb === 2);
+const tOpen = (k, i) => tDone(k, i) || (TGATE[k][i] ?? 1) <= progV(); // Z-160 i zlomky kap. 1 (0.5 = po L2)
 function tLim(k) {
   const first = TOPIC[k].findIndex((_, i) => !tDone(k, i));
   let lim = first < 0 ? TOPIC[k].length - 1 : first;
@@ -27,13 +26,13 @@ function lockWhy(k, i = tCur(k)) {
   if (first >= 0 && i > first)
     return {
       ic: "🔒",
-      t: `Nejdřív dokonči level ${first + 1}${dayLocked() ? ` – půjde to ${dayAt()}` : ""}.`,
+      t: `Nejdřív dokonči level ${first + 1}${bldLocked() ? ` – půjde to ${dayAt()}` : ""}.`,
       s: "",
     };
-  if (dayLocked())
+  if (bldLocked())
     return {
       ic: "🌙",
-      t: `Dnešní ${DAY_NEW} nové levely máš hotové.`,
+      t: day1() ? "Dnes už máš hotovo." : `Dnešní ${DAY_BLD} levely slov v budovách máš hotové.`,
       s: `Další nové levely ${dayAt()}. Teď můžeš procvičovat a hrát hry.`,
     };
   return null;

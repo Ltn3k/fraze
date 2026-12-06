@@ -2,28 +2,46 @@
 // Den = herní den zařízení (CLOCK.today, začíná ve 4:00 místního času). Po DAY_NEW nových levelech (hlavní budova i budovy) jsou další nové
 // levely do zítřka zamčené; opakování, minihry a staré levely jdou dál. Den 1 (před mazlíčkem) je bez limitu
 // a končí pojmenováním mazlíčka. Velké věci (stavba budovy, zvíře do zoo, pole) jsou hotové až další den.
-const DAY_NEW = 2;
+// Z-160 porce od dne 2: max 1 nový level hlavní budovy (gramatika) + max 2 nové levely budov (slova); test kapitoly se nepočítá
+const DAY_MAIN = 1,
+  DAY_BLD = 2,
+  DAY_NEW = DAY_MAIN + DAY_BLD;
 const daySkip = () => typeof A !== "undefined" && A.S.dev && A.S.devNoDay; // průchod hrou v testech
 function dayS() {
   const c = C(),
     t = CLOCK.today();
-  if (!isObj(c.day) || c.day.d !== t) c.day = { d: t, nl: 0, w0: wordsTotal() };
+  if (!isObj(c.day) || c.day.d !== t) c.day = { d: t, nl: 0, nm: 0, nb: 0, w0: wordsTotal() };
+  if (!c.d1) c.d1 = c.pet ? "2000-01-01" : t; // Z-160 první herní den (rozehrané hry s mazlíčkem: dávno)
   return c.day;
 }
+// Z-160 kolikátý herní den (den 1 = první den hry)
+const dayNo = () => {
+  const d1 = dayS() && C().d1;
+  return Math.max(1, Math.round((Date.parse(CLOCK.today()) - Date.parse(d1)) / 864e5) + 1);
+};
 const wordsTotal = () => SR.entries().length;
 // 5. 12. (Jakub): kolik slov se hráč dnes naučil = probraná slova, která dnes poprvé potkal (t0), ne rozdíl od rána
 const wordsToday = () =>
   SR.entries().filter(([, w]) => w.t0 && CLOCK.today(w.t0) === CLOCK.today()).length;
 const day1 = () => !C().pet;
+// Z-160 hlavní budova: 1 nový level denně; budovy: 2 nové levely denně (den 1 bez limitu, končí mazlíčkem)
+const mainLocked = () => !daySkip() && (!!dayS().lock || (!day1() && (dayS().nm || 0) >= DAY_MAIN));
+const bldLocked = () => !daySkip() && (!!dayS().lock || (!day1() && (dayS().nb || 0) >= DAY_BLD));
+const bldAny = () => typeof bTodo === "function" && bTodo().some((x) => x.k !== "shop");
+// den je hotový: hlavní budova vyčerpaná a buď vyčerpané budovy, nebo žádný level budovy otevřený
 function dayLocked() {
   if (daySkip()) return false;
   const d = dayS();
-  return !!d.lock || (!day1() && d.nl >= DAY_NEW);
+  if (d.lock) return true;
+  if (day1()) return false;
+  return mainLocked() && (bldLocked() || !bldAny());
 }
-// po dokončení nového levelu
-function dayCount() {
+// po dokončení nového levelu: kind „main“ (hlavní budova) nebo „b“ (budova)
+function dayCount(kind = "main") {
   const d = dayS();
   d.nl++;
+  if (kind === "b") d.nb = (d.nb || 0) + 1;
+  else d.nm = (d.nm || 0) + 1;
   save();
 }
 // den 1 končí pojmenováním mazlíčka
@@ -148,11 +166,7 @@ ${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${
 // zámek nového levelu (hlavní budova i budovy)
 function roadModal() {
   const d = dayS(),
-    left = day1()
-      ? ""
-      : dayLocked()
-        ? "Dnešní nové levely máš hotové 🌙"
-        : `Dnes ještě ${DAY_NEW - d.nl} ${DAY_NEW - d.nl === 1 ? "nový level" : "nové levely"}`;
+    left = day1() ? "" : dayLocked() ? "Dnešní nové levely máš hotové 🌙" : dayLeftTxt();
   openModal(
     `<h2>🛤️ Cesta městem</h2>${roadHTML()}<p class="pokyn">${left}</p><button class="btn ghost wide" data-close>Zavřít</button>`,
   );
@@ -478,38 +492,59 @@ function dayPlan() {
       e: c.pet.kind === "cat" ? "🐱" : "🐶",
       t: `Nakrmit: ${c.pet.name} · zopakovat 5 slov`,
     });
-  if (c.lv <= LV.length && !testPending())
+  // Z-160 pořadí: nakrmit → gramatika (1 level hlavní budovy, na konci kapitoly i test) → slova (2 levely budov) → hra dne
+  const endCh = c.lv <= LV.length && CHEND.includes(c.lv);
+  if (testPending())
+    s.push({
+      k: "main",
+      act: "main",
+      e: "🎓",
+      t: `Test kapitoly ${testPending()}`,
+      lv: c.lv,
+      test: 1,
+      tonly: 1,
+    });
+  else if (c.lv <= LV.length && !mainLocked())
     s.push({
       k: "main",
       act: "main",
       e: "🏛️",
-      t: `Nový level v hlavní budově: „${LV[c.lv - 1].t.cs}“`,
+      t: `Gramatika: „${LV[c.lv - 1].t.cs}“${endCh ? " a test kapitoly" : ""}`,
       lv: c.lv,
+      test: endCh ? 1 : 0,
     });
-  else if (testPending())
-    s.push({ k: "main", act: "main", e: "🎓", t: `Test kapitoly ${testPending()}`, lv: c.lv });
-  const bt = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop")[0];
-  if (bt) {
+  const left = bldLocked() ? 0 : DAY_BLD - (dayS().nb || 0),
+    bts = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop").slice(0, left);
+  bts.forEach((bt, n) => {
     const act = BKEY[bt.k] || bt.k,
       nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
     s.push({
-      k: "b",
+      k: "b" + n,
       act,
       e: BIC[act] || "🏠",
-      t: `Level v budově ${nm}: „${TOPIC[bt.k][bt.i].t.cs}“`,
+      t: `Slova: ${nm} – „${TOPIC[bt.k][bt.i].t.cs}“`,
       bk: bt.k,
       bi: bt.i,
     });
-  }
-  s.push({ k: "games", act: "games", e: "🎮", t: "Hra dne – na konci dne" });
+  });
+  const sn = typeof stNew === "function" ? stNew() : [];
+  if (sn.length && s.length < 4)
+    s.push({
+      k: "st",
+      act: "starter",
+      e: "⭐",
+      t: `Nová slovíčka: ${sn.map((g) => g.t).join(", ")}`,
+    });
+  if (s.length < 4) s.push({ k: "games", act: "games", e: "🎮", t: "Hra dne – na konci dne" });
   return s.slice(0, 4);
 }
 function gdStepDone(st) {
   const c = C();
   if (st.k === "pet") return !petHungry();
   if (st.k === "main")
-    return c.lv > st.lv || (testPending() === 0 && st.t.startsWith("Test")) || dayLocked();
-  if (st.k === "b") return tDone(st.bk, st.bi) || dayLocked();
+    return st.tonly ? !testPending() : c.lv > st.lv && !(st.test && testPending());
+  if (st.k[0] === "b") return tDone(st.bk, st.bi) || bldLocked();
+  if (st.k === "st") return STARTER.every((g) => !stAvail(g) || stDone()[g.id]);
   if (st.k === "games") return !!dayS().fg;
   return true;
 }
@@ -585,7 +620,7 @@ function morningWin() {
   const plan = dayPlan(),
     learn = [
       c.lv <= LV.length ? LV[c.lv - 1].t.cs : "",
-      ...plan.filter((x) => x.k === "b").map((x) => TOPIC[x.bk][x.bi].t.cs),
+      ...plan.filter((x) => x.k[0] === "b").map((x) => TOPIC[x.bk][x.bi].t.cs),
     ].filter(Boolean),
     nw = c.lv <= LV.length ? LV[c.lv - 1].w.length : 0;
   c.morn = CLOCK.today();
@@ -603,4 +638,29 @@ ${learn.length ? `<p class="mlearn"><b>Dnes se naučíš:</b> ${learn.map(esc).j
         .forEach((x) => x.addEventListener("click", () => setTimeout(render, 50))),
   );
   return true;
+}
+
+// Z-160 kolik nových levelů dnes ještě zbývá (gramatika + slova)
+function dayLeftTxt() {
+  const d = dayS(),
+    m = Math.max(0, DAY_MAIN - (d.nm || 0)),
+    b = Math.max(0, DAY_BLD - (d.nb || 0)),
+    p = [];
+  if (m) p.push("1 level gramatiky v hlavní budově");
+  if (b) p.push(`${b} ${b === 1 ? "level" : "levely"} slov v budovách`);
+  return p.length ? `Dnes ještě ${p.join(" a ")}` : "Dnešní nové levely máš hotové 🌙";
+}
+// hlavní budova má dnes hotovo, budovy ještě ne
+function mainDoneCard() {
+  openModal(
+    `<h2>✅ Gramatika na dnes hotová</h2><p class="pokyn">V hlavní budově je dnes 1 nový level – další ${dayAt()}. Teď ještě ${Math.max(0, DAY_BLD - (dayS().nb || 0))} ${DAY_BLD - (dayS().nb || 0) === 1 ? "level" : "levely"} slov v budovách – hledej jiskry na mapě.</p><div class="mfoot"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Na mapu</button></div>`,
+    (b) => {
+      const x = b.querySelector('[data-go="srs"]');
+      if (x)
+        x.onclick = () => {
+          closeModal();
+          srsReview();
+        };
+    },
+  );
 }
