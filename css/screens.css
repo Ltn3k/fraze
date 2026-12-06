@@ -1695,3 +1695,9 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @media(min-width:900px) and (orientation:landscape){
  .lvnav .lvt .lvn{display:none}
 }
+/* 6. 12. (Jakub): jen počítač – kroky levelu jako tečky (levely budovy jsou proužky), ať se to graficky odliší */
+@media(min-width:900px) and (orientation:landscape){
+ .stepbar .segs{gap:6px;align-items:center}
+ .stepbar .segs i{width:10px;height:10px;border-radius:50%}
+ .stepbar .segs i.on{width:12px;height:12px}
+}
