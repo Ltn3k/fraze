@@ -86,9 +86,27 @@ function recogOpts(it, pool) {
 function drillRecog(root, top, items, older, onDone, opt = {}) {
   const pool = items.concat(older || []),
     MD = opt.modes || ["a", "b", "c"],
-    qs = shuffle(items.concat((older || []).slice(0, 2)))
+    full = shuffle(items.concat((older || []).slice(0, 2)))
       .map((it) => ({ it, m: MD[0] }))
-      .concat(...MD.slice(1).map((m) => shuffle(items.slice()).map((it) => ({ it, m }))));
+      .concat(...MD.slice(1).map((m) => shuffle(items.slice()).map((it) => ({ it, m })))),
+    // 6. 12. (Jakub): max. 12 kol (dřív 3 kola × všechna slova, u 8 slov 26 kol). Každé slovo aspoň jednou,
+    // druhy úloh se střídají (přečti / obrázek / poslech), zbytek doplní druhé setkání s jiným druhem.
+    MAX = opt.max || 12,
+    qs = full.length <= MAX ? full : recogCap(items, older, MD, MAX);
+  function recogCap(its, old, md, max) {
+    const first = shuffle(its.slice()).map((it, i) => ({ it, m: md[i % md.length] })),
+      olds = (old || []).slice(0, 2).map((it) => ({ it, m: md[0] })),
+      out = first.concat(olds).slice(0, Math.max(max, its.length)),
+      rest = shuffle(
+        its.flatMap((it) => md.filter((m) => !first.some((q) => q.it === it && q.m === m)).map((m) => ({ it, m }))),
+      );
+    while (out.length < max && rest.length) {
+      const last = out[out.length - 1],
+        j = rest.findIndex((q) => q.it !== last.it);
+      out.push(rest.splice(j < 0 ? 0 : j, 1)[0]);
+    }
+    return out;
+  }
   let k = 0;
   const opts = (it) => recogOpts(it, pool);
   const paint = () => {
