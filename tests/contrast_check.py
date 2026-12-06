@@ -46,7 +46,13 @@ async def main():
                     await ctx.add_init_script(V.INIT)
                     pg = await ctx.new_page()
                     await pg.goto(url)
-                    await pg.evaluate("s=>{localStorage.clear();if(s)localStorage.setItem('frazovy-trener-v1',s)}", json.dumps(st) if st else "")
+                    # 6. 12.: vzhled je napevno (A.S.theme), systémový režim už nerozhoduje – tmavý se zapne v uloženém stavu
+                    sj = json.dumps(st) if st else ""
+                    if scheme == "dark":
+                        o = json.loads(sj) if sj else {"lang": "en", "langs": {}}
+                        o["theme"] = "dark"
+                        sj = json.dumps(o)
+                    await pg.evaluate("s=>{localStorage.clear();if(s)localStorage.setItem('frazovy-trener-v1',s)}", sj)
                     await pg.reload()
                     await pg.wait_for_timeout(300)
                     if st and not name.startswith(("trener", "slovnik")):
