@@ -1886,3 +1886,9 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .dopts.a{--pic-opt:clamp(100px,min(40vw,24vh),230px)}
 .dopts.a .dopt{padding:6px}
 .dopts.a .dopic.dtxt,.dopts.a .dopic.dtxt *{font-size:clamp(24px,7vw,34px)}
+/* 7. 12. Uč se: hlavní podoba velká, další varianty menší a tlumené (ne šedá na světlém – tlumená barva akcentu) */
+.lfo{display:grid;gap:2px}
+.lfo .lmain{font-size:21px}
+.lfo .lalt{font-size:14px;font-weight:700;color:var(--ink,#1F4D3A);opacity:.75}
+.lfo .lalt small{font-weight:600;margin-right:3px}
+.lfo span+span::before{content:none}

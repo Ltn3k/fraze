@@ -258,15 +258,9 @@ function renderLearn() {
       `<div class="lrn">${nw
         .map(
           (it) =>
-            `<div class="lcard">${isW ? `<div class="cpic">${pic(it.pic, tx(it, "en")[0], it.t === "w" ? tx(it, "cs") : "")}</div>` : ""}<div class="lt"><span class="lcz">${esc(tx(it, "cs"))}</span><span class="lfo">${tx(
-              it,
-              Lg,
-            )
-              .slice(0, 3)
-              .map((v) => `<span>${esc(v)}</span>`)
-              .join(
-                "",
-              )}</span></div><button class="say" data-say="${esc(tx(it, Lg)[0])}" aria-label="Přehrát">${A.SPK}</button></div>`,
+            `<div class="lcard">${isW ? `<div class="cpic">${pic(it.pic, tx(it, "en")[0], it.t === "w" ? tx(it, "cs") : "")}</div>` : ""}<div class="lt"><span class="lcz">${esc(tx(it, "cs"))}</span><span class="lfo">${((vs) =>
+              // 7. 12. (Jakub): jedna hlavní podoba výrazně, další jen menší „také správně“ – ať se začátečník soustředí na jednu
+              `<span class="lmain">${esc(vs[0])}</span>${vs.length > 1 ? `<span class="lalt"><small>také:</small> ${vs.slice(1, 3).map(esc).join(" · ")}</span>` : ""}`)(tx(it, Lg))}</span></div><button class="say" data-say="${esc(tx(it, Lg)[0])}" aria-label="Přehrát">${A.SPK}</button></div>`,
         )
         .join("")}</div>
 <button class="btn wide" id="lnext" style="margin-top:12px">${bi({ en: "Next: match →", es: "Siguiente: unir →", cs: "Dál → spojování" })}</button>`;
