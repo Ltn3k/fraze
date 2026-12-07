@@ -225,7 +225,7 @@ function devBar() {
     document.body.appendChild(b);
   }
   document.body.classList.add("devon");
-  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button>`;
+  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button>`;
   b.querySelectorAll("[data-dev]").forEach(
     (x) =>
       (x.onclick = () => {
@@ -233,6 +233,7 @@ function devBar() {
         if (v === "off") return devToggle();
         if (v === "reset") return askReset();
         if (v === "games") return devGamesMenu();
+        if (v === "reload") return devReload();
         if (v === "step") return devStep();
         if (v === "day") {
           CLOCK.skip(1);
@@ -242,6 +243,15 @@ function devBar() {
         devMove(+v);
       }),
   );
+}
+// 7. 12. (Jakub): na telefonu není Ctrl+Shift+R – stáhne čerstvou stránku mimo mezipaměť, postup (localStorage) zůstane
+async function devReload() {
+  save();
+  A.toast("⬇️ Načítám novou verzi…");
+  try {
+    await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "reload" });
+  } catch (e) {}
+  location.replace(location.pathname + "?r=" + Date.now() + location.hash);
 }
 function devToggle() {
   const S = A.S;

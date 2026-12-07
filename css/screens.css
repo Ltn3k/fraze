@@ -1899,3 +1899,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 7. 12. (Jakub): i na telefonu užší klikací plocha postavy, ať klepnutí na pravou část domu neotevře kluka */
 .mhit[data-act=me]{width:44px;height:84px;border-radius:40%;margin-left:4px}
 @media(min-width:900px) and (orientation:landscape){.mhit[data-act=me]{width:56px;height:76px;margin-left:0}}
+/* 7. 12.: dev lišta má na telefonu o tlačítko víc (⬇️ nová verze) – trochu užší tlačítka */
+@media(max-width:899px){#devbar{gap:4px}#devbar button{min-width:30px;padding:0 3px}}
