@@ -20,6 +20,7 @@ function renderMarket() {
     sents: T.sents,
     qa: T.qa,
     vb: [0, 0, 400, 300],
+    xp: T.xp,
     targets: withLabel(T.targets),
     svg: () => zooSVG(i, "market"),
     onDone: () =>

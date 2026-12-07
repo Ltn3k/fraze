@@ -698,12 +698,12 @@ window.A1 = [
       {
         t: ["New and old", "Nuevo y viejo", "Nový a starý"],
         it: [
-          ["dlouhý", "long", "largo|larga", "📏"],
-          ["krátký", "short", "corto|corta", "✂️"],
-          ["nový", "new", "nuevo|nueva", "✨"],
-          ["starý", "old", "viejo|vieja", "🏚️"],
-          ["dobrý", "good", "bueno|buena|buen", "👍"],
-          ["špatný", "bad", "malo|mala", "👎"],
+          ["dlouhý", "long", "largo|larga", ""], // Z-169 a: přídavná jména bez jednoznačného obrázku – jen slovo
+          ["krátký", "short", "corto|corta", ""],
+          ["nový", "new", "nuevo|nueva", ""],
+          ["starý", "old", "viejo|vieja", ""],
+          ["dobrý", "good", "bueno|buena|buen", ""],
+          ["špatný", "bad", "malo|mala", ""],
         ],
       },
       {

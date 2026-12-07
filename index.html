@@ -8,7 +8,7 @@
 <title>Frázový trenér</title>
 <script>
 // Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
-window.VER = "12071640";
+window.VER = "12071731";
 // načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
 window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
 LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
@@ -1123,6 +1123,7 @@ LOAD([
   "content/buildings/body.js",
   "content/buildings/pet.js",
   "content/petshop.js",
+  "content/rooms.js",
   "content/buildings/market.js",
   "content/zoo/levels.js",
   "content/zoo/animals.js",
@@ -1170,6 +1171,7 @@ LOAD([
   "js/scenes/houseart.js",
   "js/scenes/topic.js",
   "js/scenes/house.js",
+  "js/scenes/room.js",
   "js/areas.js",
   "js/scenes/me.js",
   "js/scenes/pet.js",

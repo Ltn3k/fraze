@@ -72,6 +72,7 @@ TOPIC.market = [
   {
     t: { en: "Colors", es: "Colores", cs: "Barvy" },
     bg: "stall",
+    xp: "none", // Z-169 b: u barev nesedí výklad množného čísla
     targets: [
       ZQ(52, 46, "red", "červená", "red", "rojo|roja", "🍎"),
       ZQ(148, 46, "yellow", "žlutá", "yellow", "amarillo|amarilla", "🍌"),
@@ -200,10 +201,10 @@ TOPIC.market = [
       SX(
         "m3_3",
         3,
-        "Je to jedno kilo.",
-        E("It is one kilo.", "It is a kilo."),
-        ["Es un kilo."],
-        ["It is one _.", ["kilo"]],
+        "Je to kilo.",
+        E("It is a kilo.", "It is one kilo.", "One kilo, please."), // Z-169 c („please“ se ještě neučilo)
+        ["Es un kilo.", "Un kilo, por favor."],
+        ["It is a _.", ["kilo"]],
         ["Es un _.", ["kilo"]],
       ),
       SX(

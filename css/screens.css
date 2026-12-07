@@ -1901,3 +1901,41 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @media(min-width:900px) and (orientation:landscape){.mhit[data-act=me]{width:56px;height:76px;margin-left:0}}
 /* 7. 12.: dev lišta má na telefonu o tlačítko víc (⬇️ nová verze) – trochu užší tlačítka */
 @media(max-width:899px){#devbar{gap:4px}#devbar button{min-width:30px;padding:0 3px}}
+/* Z-167 a: náhled oblečené postavy v šatníku (scéna Já je vždy lekce, tam bez outfitu) */
+.wprev{display:flex;align-items:center;gap:10px;margin:8px 0}
+.wprev img{height:120px;width:auto;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--card))}
+.wprev small{color:var(--mut,#5b6b60)}
+/* Z-167 c přepínání obojků v pokoji mazlíčka */
+.colsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.colb{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;padding:6px;border-radius:12px;border:2px solid transparent;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);cursor:pointer;font:inherit}
+.colb img{width:64px;height:64px;object-fit:contain}
+.colb small{font-size:11px;line-height:1.2;text-align:center}
+.colb.on{border-color:var(--g,#1f8a4c);background:color-mix(in srgb,#1f8a4c 16%,var(--card))}
+/* Z-167 d záložky obchodu: posuvná lišta s ikonou nad popiskem, nic se neslévá */
+.dmodes.cats{overflow-x:auto;scrollbar-width:none;gap:6px;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+.dmodes.cats::-webkit-scrollbar{display:none}
+.dmodes.cats button{flex:0 0 auto;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 10px;line-height:1.15;white-space:nowrap}
+.dmodes.cats button .cico{font-size:20px;line-height:1}
+.dmodes.cats button small{display:block;font-size:10px;font-weight:600}
+/* Z-168 b: mazlíček nesmí brát klepnutí na dveře domu – užší plocha posunutá doleva (telefon) */
+.mhit[data-act=pet]{width:60px;height:80px;border-radius:40%;margin-left:-14px}
+@media(min-width:900px) and (orientation:landscape){.mhit[data-act=pet]{width:72px;height:80px;margin-left:-6px}}
+/* Z-166 upravitelný obývák */
+.rghost{opacity:.55}
+.redit svg{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:14px}
+.redit .tap{cursor:pointer}
+.redit .rfurn{transition:filter .15s}
+.redit .tap:hover .rfurn{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 2px #ffd23f)}
+.rbtns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.rshop{display:flex;flex-direction:column;gap:8px;padding:10px;height:100%;box-sizing:border-box}
+.rshop .rsh{font-size:18px;text-align:center}
+.rstyles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rstyles.fl{grid-template-columns:repeat(2,1fr)}
+.rst{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);border:2px solid transparent;text-align:center;font:inherit;cursor:pointer}
+.rst.on{border-color:var(--g,#1f8a4c);background:color-mix(in srgb,#1f8a4c 16%,var(--card))}
+.rst.no{opacity:.7}
+.rst img{width:100%;height:84px;object-fit:contain}
+.rst svg{width:100%;height:auto;border-radius:10px}
+.rst b{font-size:13px;line-height:1.15}
+.rst small{font-size:11px;color:var(--mute);line-height:1.15}
+.rst .btn.sm{padding:5px 10px;font-size:13px;min-height:0}

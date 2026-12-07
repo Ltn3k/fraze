@@ -161,6 +161,31 @@ function C() {
     if (c.lv > 1) c.stSkip = 1;
     A.save();
   }
+  if (!c.v15) {
+    c.v15 = 1;
+    // Z-166 obývák ze stylů: záclony, koberec, kytka a stůl se židlemi byly ve scéně vždy → styl s1;
+    // koupená pohovka, televize, lampa a obraz → s1
+    const r = (c.room = c.room || {}),
+      lv = (r.living = r.living || {}),
+      own = (r.own = r.own || {});
+    ["curtains", "rug", "plant", "dining"]
+      .concat(["sofa", "tv", "lamp", "picture"].filter((k) => c.own && c.own[k]))
+      .forEach((k) => {
+        if (!lv[k]) lv[k] = "s1";
+        own[`living.${k}.s1`] = true;
+      });
+    if (!lv.floor) lv.floor = "oak";
+  }
+  if (!c.v14) {
+    c.v14 = 1;
+    // Z-167 c: „nový obojek“ (Z-165) = modrý u psa, tyrkysový (green) u kočky, rovnou nasazený
+    if (c.own && c.own.collar) {
+      const col = c.pet && c.pet.kind === "cat" ? "green" : "blue";
+      delete c.own.collar;
+      c.own[`collar-${col}`] = true;
+      if (c.pet) c.pet.col = col;
+    }
+  }
   if (!c.v13) {
     c.v13 = 1;
     // Z-165 kočka: dřívější „home“ (pelíšek na mapě) je teď košík ve scéně mazlíčka; bouda na mapě jen pro psa

@@ -6,6 +6,7 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   let a = t.dataset.act || t.dataset.go;
   if (a === "home") a = homeAct(); // 7. 12. dům + hlavní budova = jeden objekt
+  if (/^(room-edit|go-store-furn|rslot-|rset-|rbuy-|rfbuy-|rfloor-)/.test(a) && roomAct(a)) return; // Z-166 obývák
   // 7. 12. (Jakub): bublina kroku průvodce dnem zmizí po prvním klepnutí na budovu toho kroku
   if (view === "map" && typeof gdCur === "function") {
     const g = gdCur();
@@ -229,9 +230,18 @@ document.addEventListener("click", (e) => {
   }
   if (a.startsWith("pbuy-")) {
     const id = a.slice(5);
-    return converse(petItem(id), () => {
+    const it = petItem(id);
+    return converse(it, () => {
       C().own[id] = true;
+      if (it.col && C().pet) C().pet.col = it.col; // Z-167 c nový obojek se rovnou nasadí
     });
+  }
+  if (a.startsWith("pcol-")) {
+    const c = C(),
+      col = a.slice(5);
+    if (c.pet) c.pet.col = col === "def" ? "" : col;
+    save();
+    return render();
   }
   if (a.startsWith("tsel-")) {
     const [, k, i] = a.split("-");

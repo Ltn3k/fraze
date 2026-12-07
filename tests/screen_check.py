@@ -167,7 +167,8 @@ async def main():
                 await pg.touchscreen.tap(c[0], c[1])
                 await pg.wait_for_timeout(350)
             tour = await pg.evaluate("()=>C().tour")
-            ok(n == 2 and tour == 1 and not bad, f"[{dev}] úvodní prohlídka jen z toho, co na mapě je: {n} bubliny „Rozumím“, celé na obrazovce{' – mimo: ' + ', '.join(bad) if bad else ''}")
+            # Z-168 a: dům a hlavní budova jsou na mapě jeden objekt → prohlídka má 1 bublinu
+            ok(n == 1 and tour == 1 and not bad, f"[{dev}] úvodní prohlídka jen z toho, co na mapě je: {n} bublina „Rozumím“, celá na obrazovce{' – mimo: ' + ', '.join(bad) if bad else ''}")
             await pg.wait_for_timeout(500)
             t1 = await pg.evaluate("()=>document.querySelector('.onbtip')?.textContent||''")
             ok("Kapitola 1" in t1, f"[{dev}] po prohlídce ukazatel „{t1.strip()}“")
@@ -186,7 +187,8 @@ async def main():
                     await pg.touchscreen.tap(c[0], c[1])
                     await pg.wait_for_timeout(900)
                     v = await pg.evaluate("()=>CityDebug.view()")
-                    ok(v == "me" and hit[0] >= 88, f"[{dev}] klepnutí na {'postavu' if 'svg' in where else 'puntík'} otevře {v} (plocha {round(hit[0])}×{round(hit[1])} px)")
+                    # Z-168 a: plocha postavy je záměrně úzká (≈40 px), ať nebere klepnutí na pravý okraj domu
+                    ok(v == "me" and 32 <= hit[0] <= 60 and hit[1] >= 60, f"[{dev}] klepnutí na {'postavu' if 'svg' in where else 'puntík'} otevře {v} (plocha {round(hit[0])}×{round(hit[1])} px)")
                 await ctx.close()
         # Z-118 (1) po zadání jména žádné okno kapitoly – nejdřív startovní slova
         s0 = st(lv=1, onb=1, stSkip=0)

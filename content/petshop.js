@@ -5,18 +5,6 @@
 // Položka: [id, pro koho ("dog" / "cat" / ""), cena, česky, česky 4. pád, en[], es[], esA, esD, místo ve scéně]
 const PETSHOP = [
   [
-    "collar",
-    "",
-    40,
-    "nový obojek",
-    "nový obojek",
-    ["collar", "new collar"],
-    ["collar", "collar nuevo"],
-    "un",
-    "el",
-    null,
-  ],
-  [
     "dog-bed",
     "dog",
     60,
@@ -124,6 +112,42 @@ const PETSHOP = [
   esD,
   at,
 }));
+// Z-167 c obojky: každá barva = položka s kartičkou img/cards/collar-<druh>-<barva>.webp; po koupi se scéna
+// vymění za img/scenes/pet-<druh>-<barva>.webp (výchozí červený / růžový = pet-<druh>.webp). C().pet.col = nasazená.
+const COLLAR = {
+  dog: { def: ["červený obojek", "red collar", "collar rojo"], cols: ["blue", "green", "yellow"] },
+  cat: { def: ["růžový obojek", "pink collar", "collar rosa"], cols: ["green", "blue", "purple"] },
+};
+const COLW = {
+  blue: ["modrý obojek", "modrý obojek", "blue collar", "collar azul"],
+  green: ["zelený obojek", "zelený obojek", "green collar", "collar verde"],
+  yellow: ["žlutý obojek", "žlutý obojek", "yellow collar", "collar amarillo"],
+  purple: ["fialový obojek", "fialový obojek", "purple collar", "collar morado"],
+  // kočka: zelená varianta je tyrkysová se zvonečkem
+  "cat-green": ["tyrkysový obojek", "tyrkysový obojek", "turquoise collar", "collar turquesa"],
+};
+["cat", "dog"].forEach((k) =>
+  COLLAR[k].cols
+    .slice()
+    .reverse()
+    .forEach((col) => {
+      const [cs, cs4, en, es] = COLW[`${k}-${col}`] || COLW[col];
+      PETSHOP.unshift({
+        id: `collar-${col}`,
+        kind: k,
+        price: 40,
+        cs,
+        cs4,
+        en: [en, "collar"],
+        es: [es, "collar"],
+        esA: "un",
+        esD: "el",
+        at: null,
+        card: `collar-${k}-${col}`,
+        col,
+      });
+    }),
+);
 const petShop = (kind) => PETSHOP.filter((x) => !x.kind || x.kind === kind);
 
 // Z-165 c: oblečení – v obchodě jako zboží, po koupi v šatníku (Z-137). Na postavu a na mapu zatím jen
@@ -153,8 +177,8 @@ const SHOPCLO = [
   [
     "beanie",
     20,
-    "zimní čepice",
-    "zimní čepici",
+    "čepice",
+    "čepici",
     ["beanie", "winter hat", "hat"],
     ["gorro de invierno", "gorro"],
     "un",
@@ -171,7 +195,7 @@ const SHOPCLO = [
     "la",
   ],
   ["cap", 20, "kšiltovka", "kšiltovku", ["cap"], ["gorra"], "una", "la"],
-  ["hat", 20, "čepice", "čepici", ["hat"], ["sombrero"], "un", "el"],
+  ["hat", 20, "klobouk", "klobouk", ["hat"], ["sombrero"], "un", "el"], // Z-167 e hat = klobouk, beanie = čepice
   [
     "tshirt-stripes",
     25,
@@ -212,10 +236,11 @@ const SHOPCLO = [
   ["glasses", 30, "brýle", "brýle", ["pair of glasses", "glasses"], ["gafas"], "unas", "las"],
 ].map(([id, price, cs, cs4, en, es, esA, esD]) => ({ id, price, cs, cs4, en, es, esA, esD }));
 // zimní oblečení jen tam, kde je sada snímků (dnes kluk)
+// Z-167 b: zatím se prodává jen zimní oblečení (ostatní data zůstávají, koupené je dál v šatníku)
 const clothesFor = (g) =>
   SHOPCLO.filter(
     (x) =>
-      x.id !== "winter" ||
-      (typeof OUTFITS !== "undefined" &&
-        (OUTFITS[g === "f" ? "girl" : "boy"] || []).includes("winter")),
+      x.id === "winter" &&
+      typeof OUTFITS !== "undefined" &&
+      (OUTFITS[g === "f" ? "girl" : "boy"] || []).includes("winter"),
   );

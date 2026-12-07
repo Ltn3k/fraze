@@ -161,7 +161,8 @@ const PAL2 = {
 };
 // Z-165 věci pro mazlíčka (content/petshop.js)
 function petItem(id) {
-  return PETSHOP.find((x) => x.id === id) || PETSHOP[0];
+  const k = (C().pet || {}).kind === "cat" ? "cat" : "dog";
+  return petShop(k).find((x) => x.id === id) || PETSHOP[0];
 }
 function renderPetV() {
   const c = C(),
@@ -223,10 +224,20 @@ function renderPetV() {
   });
   // Z-147 nákup věcí pro mazlíčka je v Obchodě (polička „Pro mazlíčka“); tady se jen ukazují
   const cards = [];
-  const got = petShop(p.kind).filter((x) => own[x.id]);
+  const got = petShop(p.kind).filter((x) => own[x.id] && !x.col);
   if (got.length)
     cards.push(
       `<div class="ccard slim"><div><b>${bi({ en: `${p.name}'s things`, es: `Cosas de ${p.name}`, cs: `Věci, které ${p.name} má` })}</b><span>${got.map((f) => esc(f.cs)).join(", ")}</span></div></div>`,
     );
+  // Z-167 c koupené obojky: přepínání barev (i zpět na výchozí)
+  const kk = p.kind === "cat" ? "cat" : "dog",
+    cols = petShop(kk).filter((x) => x.col && own[x.id]);
+  if (cols.length) {
+    const cur = p.col || "",
+      opt = [{ col: "", cs: COLLAR[kk].def[0], card: `collar-${kk}-default` }, ...cols];
+    cards.push(
+      `<div class="ccard slim"><div><b>${bi({ en: "Collar", es: "Collar", cs: "Obojek" })}</b><div class="colsw">${opt.map((x) => `<button type="button" class="colb${x.col === cur ? " on" : ""}" data-act="pcol-${x.col || "def"}"><img src="img/cards/${x.card}.webp" alt=""><small>${esc(x.cs)}</small></button>`).join("")}</div></div></div>`,
+    );
+  }
   $("#pinfo").innerHTML = cards.join("");
 }

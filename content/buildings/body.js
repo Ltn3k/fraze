@@ -114,7 +114,7 @@ TOPIC.body.push(
     t: { en: "Clothes", es: "Ropa", cs: "Oblečení" },
     wardrobe: ["hat", "glasses"],
     targets: [
-      T3("hat", "čepice", "hat|cap", "el gorro|el sombrero|la gorra", 34, 200, 35, 130),
+      T3("hat", "klobouk", "hat|cap", "el sombrero|el gorro|la gorra", 34, 200, 35, 130), // Z-167 e hat = klobouk
       T3("glasses", "brýle", "glasses", "las gafas", 266, 200, 265, 130),
       T3("tshirt", "tričko", "T-shirt", "la camiseta", 165, 170, 255, 22),
       T3("shorts", "kraťasy", "shorts", "los pantalones cortos", 150, 262, 35, 300),
@@ -124,11 +124,11 @@ TOPIC.body.push(
       SX(
         "b3_0",
         0,
-        "Mám čepici.",
+        "Mám klobouk.",
         E("I have a hat.", "I have a cap."),
-        ["Tengo un gorro.", "Tengo un sombrero.", "Tengo una gorra."],
+        ["Tengo un sombrero.", "Tengo un gorro.", "Tengo una gorra."],
         ["I have a _.", ["hat", "cap"]],
-        ["Tengo un _.", ["gorro", "sombrero"]],
+        ["Tengo un _.", ["sombrero", "gorro"]],
         { en: "I have = mám." },
       ),
       SX(

@@ -80,7 +80,7 @@ TOPIC.pet.push(
   },
   {
     // 6. 12. (Jakub): jen barvy (žádné velikosti u zvířat), barva vždy na velké ploše toho zvířete
-    t: { en: "Colours", es: "Colores", cs: "Barvy" },
+    t: { en: "Colors", es: "Colores", cs: "Barvy" }, // Z-169 b americký pravopis
     targets: (k) =>
       k === "cat"
         ? [

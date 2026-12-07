@@ -71,14 +71,9 @@ const CLOTHES = [
 ];
 
 const CATS = [
-  { id: "furn", en: "Furniture", es: "Muebles", cs: "Nábytek", items: ["sofa", "tv", "lamp"] },
-  {
-    id: "deco",
-    en: "Decorations",
-    es: "Decoración",
-    cs: "Dekorace",
-    items: ["picture", "plant", "rug"],
-  },
+  // Z-166 nábytek obýváku po místech a stylech (content/rooms.js) + podlaha; staré FURN zůstává jen kvůli slovíčkům
+  { id: "furn", en: "Furniture", es: "Muebles", cs: "Nábytek" },
+  { id: "floor", en: "Floor", es: "Suelo", cs: "Podlaha" },
   { id: "paint", en: "Wall paint", es: "Pintura", cs: "Barva na zeď" },
   { id: "clothes", en: "Clothes", es: "Ropa", cs: "Oblečení" }, // Z-165
   { id: "food", en: "Food", es: "Comida", cs: "Potraviny" },

@@ -157,63 +157,68 @@ const sticker = (en, emo, x, y, s) => {
     ? `<g><rect x="${x - s / 2 + 2}" y="${y - s / 2 + 3}" width="${s}" height="${s}" rx="${s * 0.2}" fill="rgba(60,30,10,.22)"/><rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="${s * 0.2}" fill="#FFF8EC"/><image href="${src}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" style="clip-path:inset(0 round ${s * 0.2}px)"/></g>`
     : `<text x="${x}" y="${y + s * 0.32}" font-size="${s * 0.9}" text-anchor="middle">${emo}</text>`;
 };
-// Z-137 nábytek ve scéně jako výřez s průhledným pozadím (img/furn/<id>.webp) – bez čtverce a rámečku.
-// Šířka podle FURN.g, poměr stran podle obrázku; podlaha = spodní okraj na zemi, zeď (obraz) = na střed.
-const FURNR = {
-  table: 0.82,
-  chair: 1.38,
-  sofa: 0.65,
-  tv: 1.14,
-  lamp: 2.06,
-  picture: 0.96,
-  plant: 1.25,
-  rug: 0.6,
-  fruit: 0.87,
-};
-const furnPic = (id, x, y, w, wall) => {
-  const r = FURNR[id];
-  if (!r) return ""; // výřez chybí: nekreslit nic místo bílého čtverce
-  const h = w * r;
-  return `<image href="img/furn/${id}.webp?v=${window.VER || 1}" x="${x - w / 2}" y="${wall ? y - h / 2 : y - h}" width="${w}" height="${h}" class="furn"/>`;
-};
 // Z-144 zeď podle img/scenes/living.webp: zadní stěna mezi lištou u stropu a soklem + dvě boční stěny
 const LIV_WALL = [
   "8,79 292,79 292,209 8,209",
   "0,64 8,79 8,209 0,219",
   "292,79 300,64 300,219 292,209",
 ];
-function roomSVG(own, ghost, wall, li = 0) {
-  const o = [sceneImg("living")];
-  if (wall && wall !== "#f6efe3")
+// Z-166 obývák = prázdná místnost (img/room/living/empty.webp) + výřezy nábytku podle C().room.living.
+// own a ghost zůstávají kvůli starým voláním; li === 0 (level Věci) potřebuje stůl a židle – když chybí,
+// ukáže se jen pro lekci ve stylu s1 (průsvitně).
+const roomSel = (room = "living") => {
+  const c = C();
+  c.room = c.room || {};
+  return c.room[room] || (c.room[room] = {});
+};
+const roomOwn = () => {
+  const c = C();
+  c.room = c.room || {};
+  return c.room.own || (c.room.own = {});
+};
+const roomPos = (room, slot, st) => ROOMKIT[room].pos[st][slot];
+// kotva slova ve scéně podle kusu na místě (Z-166 c): table = střed výřezu dining, chair = levá čtvrtina
+function roomAnchor(word, room = "living") {
+  const sel = roomSel(room),
+    st = sel.dining || "s1",
+    [x, y, w, h] = roomPos(room, "dining", st);
+  if (word === "table") return [x + w * 0.5, y + h * 0.42];
+  if (word === "chair") return [x + w * 0.16, y + h * 0.55];
+  return null;
+}
+function roomScene(room, opt = {}) {
+  const R = ROOMKIT[room],
+    sel = opt.sel || roomSel(room),
+    need = opt.need || [],
+    o = [`<image href="${R.empty}?v=${SCENE_V}" width="300" height="400"/>`];
+  if (opt.wall && opt.wall !== "#f6efe3")
     o.push(
-      `<g style="mix-blend-mode:multiply" opacity=".45">${LIV_WALL.map((p) => `<polygon points="${p}" fill="${wall}"/>`).join("")}</g>`,
+      `<g style="mix-blend-mode:multiply" opacity=".45">${LIV_WALL.map((p) => `<polygon points="${p}" fill="${opt.wall}"/>`).join("")}</g>`,
     );
-  // stůl a židle (1. level domu: Věci)
-  // 7. 12. (Jakub): židle větší a za stolem ve stejné hloubce – sedí velikostí i perspektivou
-  o.push(furnPic("chair", 116, 310, 58), furnPic("table", 176, 322, 74));
-  ["rug", "plant", "picture", "lamp", "tv", "sofa"].forEach((k) => {
-    if (!own[k]) return;
-    const [x, y, w, h] = FURN[k].g;
-    // kytka a koberec už ve scéně jsou: nepřidávat druhé, jen je zvýraznit
-    if (k === "plant")
-      o.push(
-        `<ellipse class="furnhi" cx="23" cy="196" rx="24" ry="34" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>`,
-      );
-    else if (k === "rug")
-      o.push(
-        `<ellipse class="furnhi" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 + 4}" ry="${k === "rug" ? h / 3 + 4 : h / 2 + 4}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>`,
-      );
-    else o.push(furnPic(k, x + w / 2, k === "picture" ? y + h / 2 : y + h, w, k === "picture"));
+  const fl = FLOORS.find((f) => f.id === (opt.floor || sel.floor));
+  if (fl && fl.fill)
+    o.push(
+      `<polygon points="${R.floorPoly}" fill="${fl.fill}" opacity="${fl.op}" style="mix-blend-mode:${fl.blend}"/>`,
+    );
+  R.slots.forEach((slot) => {
+    const st = sel[slot] || (need.includes(slot) ? "s1" : null);
+    if (!st) {
+      if (opt.tap) {
+        const [x, y, w, h] = roomPos(room, slot, "s1");
+        o.push(
+          `<g class="tap rempty" data-act="rslot-${room}-${slot}"><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="8" fill="rgba(255,255,255,.35)" stroke="#2f9e6a" stroke-width="2" stroke-dasharray="5 4"/><text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2f9e6a">+</text></g>`,
+        );
+      }
+      return;
+    }
+    const [x, y, w, h] = roomPos(room, slot, st),
+      img = `<image class="rfurn${sel[slot] ? "" : " rghost"}" href="${R.dir}/${st}/${slot}.webp?v=${SCENE_V}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+    o.push(opt.tap ? `<g class="tap" data-act="rslot-${room}-${slot}">${img}</g>` : img);
   });
-  if (ghost)
-    Object.values(FURN).forEach((f) => {
-      if (own[f.id]) return;
-      const [x, y, w, h] = f.g;
-      o.push(
-        `<g class="tap ghost" data-act="fbuy-${f.id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="rgba(255,255,255,.45)" stroke="#2f9e6a" stroke-width="2" stroke-dasharray="5 4"/><text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2f9e6a">+</text></g>`,
-      );
-    });
   return o.join("");
+}
+function roomSVG(own, ghost, wall, li = 0) {
+  return roomScene("living", { wall, need: li === 0 ? ["dining"] : [] });
 }
 // ── další místnosti domu (kreslené čelně jako obývák) ──
 const wallBase = (c1, c2) =>

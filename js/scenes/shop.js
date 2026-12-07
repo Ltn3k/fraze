@@ -43,7 +43,18 @@ function renderWalk() {
 }
 const catOpen = (id) => (id === "food" ? false : true);
 // Z-147 polička „Pro mazlíčka 🐾“ (jen když hráč má mazlíčka)
-const PETCAT = { id: "pet", en: "For your pet", es: "Para tu mascota", cs: "Pro mazlíčka 🐾" };
+const PETCAT = { id: "pet", en: "For your pet", es: "Para tu mascota", cs: "Pro mazlíčka" };
+// Z-167 d ikony záložek (na telefonu posuvná lišta: ikona, pod ní popisek)
+const CATICO = {
+  furn: "🛋️",
+  deco: "🖼️",
+  paint: "🎨",
+  clothes: "👕",
+  food: "🍎",
+  pet: "🐾",
+  room: "🏠",
+  floor: "🪵",
+};
 const shopCats = () => (C().pet ? CATS.concat(PETCAT) : CATS);
 function furnPreview(f, wall) {
   const src = cardSrc(f.id);
@@ -66,7 +77,9 @@ function renderStore() {
       : cats.find((k) => catOpen(k.id)).id;
   const CAT = cats.find((k) => k.id === cat);
   let slides = [];
-  if (CAT.items)
+  if (cat === "furn") slides = roomShopSlides("living");
+  else if (cat === "floor") slides = floorShopSlides("living");
+  else if (CAT.items)
     slides = CAT.items.map((id) => {
       const f = FURN[id],
         has = own[id];
@@ -76,7 +89,7 @@ function renderStore() {
     // Z-165 věci pro mazlíčka (content/petshop.js): po koupi ve scéně mazlíčka, bouda na mapě
     slides = petShop(c.pet.kind).map((f) => {
       const id = f.id,
-        src = cardSrc(id === "home" ? "kennel" : id);
+        src = f.card ? `img/cards/${f.card}.webp` : cardSrc(id === "home" ? "kennel" : id);
       return `<div class="slide"><div class="pv">${src ? `<img class="cimg fpimg" src="${src}" alt="" loading="lazy">` : `<span class="cemo fpimg">🐾</span>`}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${own[id] ? `<span class="owned">✓ ${esc(c.pet.name)}</span>` : `<span class="price">${f.price} 🪙</span><button class="btn" data-act="pbuy-${id}">${bi({ en: "Buy", es: "Comprar", cs: "Koupit" })}</button>`}</div></div>`;
     });
   else if (cat === "clothes") {
@@ -105,7 +118,7 @@ function renderStore() {
     idx = Math.min((c.storeIdx || {})[cat] || 0, N - 1);
   body().innerHTML = `${topHead(Lg === "es" ? "La tienda" : "The shop", "Obchod", coinPill())}
  <div class="shopk small2"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi(greet)}</div></div>
- <div class="dmodes cats">${cats.map((k) => `<button class="${k.id === cat ? "on" : ""}" ${catOpen(k.id) ? `data-act="scat-${k.id}"` : "disabled"}>${catOpen(k.id) ? "" : "🔒 "}${esc(k[Lg])}<small>${esc(k.cs)}</small></button>`).join("")}</div>
+ <div class="dmodes cats">${cats.map((k) => `<button class="${k.id === cat ? "on" : ""}" ${catOpen(k.id) ? `data-act="scat-${k.id}"` : "disabled"}><span class="cico">${catOpen(k.id) ? CATICO[k.id] || "🛍️" : "🔒"}</span>${esc(k[Lg])}<small>${esc(k.cs)}</small></button>`).join("")}</div>
  <div class="carw"><button class="ib carb l" data-car="-1" aria-label="Předchozí">‹</button><div class="car" id="car">${slides.join("")}</div><button class="ib carb r" data-car="1" aria-label="Další">›</button></div>
  <div class="cardots">${slides.map((_, i) => `<i class="${i === idx ? "on" : ""}"></i>`).join("")}</div>
  ${(c.newFurn || []).length ? `<p class="small" style="text-align:center">🛍️ ${esc(c.newFurn.map((id) => FURN[id][Lg][0]).join(", "))}</p>` : ""}

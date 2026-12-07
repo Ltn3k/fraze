@@ -180,7 +180,8 @@ const gPlayed = (bid) => ((A.S.gDay || {})[bid] || "") === CLOCK.today();
 // budovy, kde je dnes co hrát (odznak 🎮 na mapě)
 const gBadge = (bid) => {
   try {
-    return !gPlayed(bid) && gStats(bid).n > 0;
+    // Z-168 c: odznak jen tam, kde je opravdu co hrát (aspoň jedna hra má dost naučených slov)
+    return !gPlayed(bid) && gStats(bid).n > 0 && gAvail(bid).some((g) => g.ok);
   } catch (e) {
     return false;
   }

@@ -36,9 +36,10 @@ function chooseAvatar() {
   });
 }
 const partsOf = (a) => a.map(([en, cs, es, x, y, r]) => ({ en, cs, es, x, y, r }));
-// 7. 12. outfit ve scéně Já až po všech levelech těla (při učení vlasy, nohy… nesmí zakrývat čepice / kabát)
+// Z-167 a: scéna Já je vždy lekce (tělo, vzhled, oblečení) → postava bez outfitu, štítky vlasů a trička musí sedět.
+// Outfit je vidět na mapě a v šatníku (náhled „Takhle tě vidí ve městě“).
 const meScene = (g, ward) =>
-  `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}${typeof OUTFITS !== "undefined" && OUTFITS[g === "f" ? "girl" : "boy"].includes(P().outfit) ? "-" + P().outfit : ""}.webp?v=${SCENE_V}" width="300" height="400"/>${(
+  `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}.webp?v=${SCENE_V}" width="300" height="400"/>${(
     ward || []
   )
     .map((k) => {
@@ -50,7 +51,8 @@ const meScene = (g, ward) =>
 const petScene = (k) => {
   const own = C().own || {},
     kk = k === "cat" ? "cat" : "dog",
-    col = own.collar ? (kk === "cat" ? "-green" : "-blue") : "";
+    pc = (C().pet || {}).col,
+    col = pc && own[`collar-${pc}`] ? `-${pc}` : ""; // Z-167 c nasazená barva obojku
   return (
     `<image href="img/scenes/pet-${kk}${col}.webp?v=${SCENE_V}" width="300" height="400"/>` +
     petShop(kk)
@@ -70,7 +72,7 @@ function wardrobe() {
     out = [];
   if (tDone("body", 2))
     out.push(
-      ["hat", "čepice"],
+      ["hat", "klobouk"], // Z-167 e
       ["glasses", "brýle"],
       ["t-shirt", "tričko"],
       ["shorts", "kraťasy"],
@@ -145,7 +147,7 @@ function renderMe() {
   const win = (p.clo || {}).winter,
     wearing = p.outfit === "winter",
     wbtn = win
-      ? `<button class="btn sm ${wearing ? "ghost" : ""}" data-act="outfit-winter" type="button">${wearing ? "Svléct zimní oblečení" : "🧥 Obléct zimní oblečení"}</button>`
+      ? `${wearing ? `<div class="wprev"><img src="img/scenes/me-${p.g === "f" ? "girl" : "boy"}-winter.webp?v=${SCENE_V}" alt=""><small>Takhle tě uvidí ve městě</small></div>` : ""}<button class="btn sm ${wearing ? "ghost" : ""}" data-act="outfit-winter" type="button">${wearing ? "Svléct zimní oblečení" : "🧥 Obléct zimní oblečení"}</button>`
       : "";
   const nm = (k) => {
     const it = SHOPCLO.find((x) => x.id === k);

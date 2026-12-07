@@ -187,7 +187,20 @@ function info(title, text, btn = "close", then) {
 }
 // ── oslava ──
 const EXCL = { en: ["Nice!", "Awesome!", "Well done!"], es: ["¡Olé!", "¡Genial!", "¡Bravo!"] };
+// Z-168 f: oslava za běhu výkladu, lekce nebo testu se odloží a ukáže se po návratu na mapu
+const partyBusy = () => {
+  const xo = document.getElementById("xov");
+  return view === "lesson" || view === "test" || !!(xo && !xo.hidden);
+};
+const PARTYQ = [];
+function partyFlush() {
+  if (!PARTYQ.length || partyBusy() || view !== "map" || $("#lvl")) return;
+  const f = PARTYQ.shift();
+  setTimeout(f, 250);
+}
 function party(label, big, sub, art, ms = 4200) {
+  if (partyBusy())
+    return new Promise((res) => PARTYQ.push(() => party(label, big, sub, art, ms).then(res)));
   const old = $("#lvl");
   if (old) old.remove();
   const col = ["#ff5c8a", "#ffd23f", "#4cc26a", "#2b5bd7", "#ff8a3d", "#9b5cff"];
@@ -204,7 +217,10 @@ function party(label, big, sub, art, ms = 4200) {
     const g = (P() || {}).g,
       pk = (C().pet || {}).kind,
       hero = g ? `<img src="img/map/${g === "f" ? "girl" : "boy"}.webp" alt="">` : art,
-      pet = g && (pk === "dog" || pk === "cat") ? `<div class="nx-pet"><img src="img/map/${pk}.webp" alt=""></div>` : "",
+      pet =
+        g && (pk === "dog" || pk === "cat")
+          ? `<div class="nx-pet"><img src="img/map/${pk}.webp" alt=""></div>`
+          : "",
       sp = Array.from({ length: 16 }, (_, i) => {
         const a = (i / 16) * Math.PI * 2 + Math.random() * 0.3,
           d = 110 + Math.random() * 80;
@@ -223,6 +239,7 @@ function party(label, big, sub, art, ms = 4200) {
       setTimeout(() => {
         o.remove();
         res();
+        partyFlush();
       }, 350);
     };
     o.addEventListener("pointerdown", close);

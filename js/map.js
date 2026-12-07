@@ -275,7 +275,7 @@ function mapSVG(pick, walkTo) {
     if (c.pet) {
       const h = hunger();
       out.push(
-        `<g class="tap" data-act="pet" transform="translate(115,144) scale(.75)"><rect x="-4" y="-8" width="96" height="96" fill="transparent"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
+        `<g class="tap" data-act="pet" transform="translate(115,144) scale(.75)"><rect x="-4" y="-8" width="64" height="96" fill="transparent"/>${h < 40 ? `<g transform="translate(46,-6)"><circle r="14" fill="#fff" stroke="#e0614f" stroke-width="3"/><text y="6" text-anchor="middle" font-size="18" font-weight="700" fill="#e0614f">!</text></g>` : ""}</g>`,
       );
     }
   }

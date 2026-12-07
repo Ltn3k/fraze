@@ -226,13 +226,16 @@ async def run(args):
         tests_run = set()
         days = 0
         fed_checked = False
+        want_day = False  # Z-168 e: po každém testu kapitoly nový den (ranní okno, hlad, stavby přes noc)
+        noted = set()
         for step in range(900):
             # Z-141 c: stavba přes noc → posunout den (dev ☀️), ověřit ranní přivítání a krmení mazlíčka
-            if await pg.evaluate("()=>window.CityDebug.view()==='map' && Object.keys(C().bt||{}).some(id=>!bReady(id))"):
+            if await pg.evaluate("()=>window.CityDebug.view()==='map'") and (want_day or await pg.evaluate("()=>Object.keys(C().bt||{}).some(id=>!bReady(id))")):
                 await pg.click('#devbar [data-dev="day"]', force=True)
                 days += 1
                 await pg.wait_for_timeout(1400)
-                note(f"- ☀️ další den ({days})")
+                note(f"- ☀️ další den ({days}){' – po testu kapitoly' if want_day else ''}")
+                want_day = False
                 await snap(pg, f"ráno den {days}", force=True)
                 await wait_party(pg)
                 await close_modals(pg, "ráno")
@@ -305,7 +308,7 @@ async def run(args):
                 continue
             if st["test"] and st["todo"]:
                 for k in dict.fromkeys(st["todo"]):
-                    note(f"- Kap. {st['ch']}: budova {k} (před testem)")
+                    note(f"- Před testem kap. {st['test']}: budova {k}")
                     await do_building(pg, k)
                 continue
             if st["test"]:
@@ -324,12 +327,15 @@ async def run(args):
                 await snap(pg, f"po testu {st['test']}", force=True)
                 if (await pg.evaluate("()=>window.CityDebug.state().ch||0")) >= tch:
                     tests_run.add(tch)
+                    want_day = True
                 continue
             # hlavní level: první level kapitoly projdi celý po krocích, ostatní dokonči ›
             lvinfo = await pg.evaluate("()=>{const D=window.CityDebug,c=D.state(),l=D.LV[c.lv-1];return l?{ch:l.ch,li:l.li,t:l.t.cs}:null}")
             if not lvinfo:
                 break
-            if lvinfo["li"] == 1 or lvinfo["li"] == 3:
+            lk = (lvinfo["ch"], lvinfo["li"])
+            if (lvinfo["li"] == 1 or lvinfo["li"] == 3) and lk not in noted:
+                noted.add(lk)  # Z-168 e: každý level v logu jednou
                 note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']} (celý průchod)")
                 await pg.evaluate("()=>document.querySelector('#cityBody [data-act=main],#cityBody [data-act=home]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
                 await pg.wait_for_timeout(400)
@@ -340,7 +346,9 @@ async def run(args):
                         break
                     await dev_next(pg)
             else:
-                note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']}")
+                if lk not in noted:
+                    noted.add(lk)
+                    note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']}")
                 await dev_next(pg)
             await snap(pg, "mapa")
 

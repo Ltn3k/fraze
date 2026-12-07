@@ -2,7 +2,7 @@
 
 function topicGame(
   el,
-  { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas, locked, gb },
+  { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas, locked, gb, xp },
 ) {
   const IMG = () => (typeof areas === "function" ? areas() : areas),
     hotK = () =>
@@ -290,7 +290,8 @@ function topicGame(
     paint();
   }
   function study() {
-    const pls = plTaught() ? levelPlurals({ targets, sents }, Lg) : []; // Z-123
+    // Z-123; Z-169 b level může výklad určit sám (xp: "none" = žádné množné číslo, jen nabídka témat)
+    const pls = plTaught() && xp !== "none" ? levelPlurals({ targets, sents }, Lg) : [];
     el.innerHTML =
       bar() +
       scene(done, (t) => ["ok", `${lab(t)} <span class="spk">🔊</span>`]) +

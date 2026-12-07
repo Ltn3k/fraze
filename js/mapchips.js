@@ -166,11 +166,16 @@ function mapChips(picking) {
   // 7. 12. (Jakub): hlavní budova = jeden objekt, jedna ikonka. Nejdřív slova (dům), pak gramatika.
   const hAct = homeAct();
   items.push({
-    x: 236,
-    y: 126,
+    x: 246,
+    y: 116, // Z-168 c: výš a vpravo, mince nad ikonou nesmí ležet přes střechu domu
     act: hAct,
     pri: hAct === "house" ? (mainTodo ? 0 : 4) : mainTodo ? 0 : 9,
-    what: hAct === "house" ? "Dům – nový level" : mainTodo ? "Hlavní budova – čeká lekce" : "Hlavní budova",
+    what:
+      hAct === "house"
+        ? "Dům – nový level"
+        : mainTodo
+          ? "Hlavní budova – čeká lekce"
+          : "Hlavní budova",
     coin: coin("main"),
   });
   if (P().g) {
@@ -322,7 +327,7 @@ function mapChips(picking) {
   });
   // Z-138 a: odznak 🎮 u budovy, kde je dnes co hrát
   // Z-164 b: pevná místa – mince vpravo nahoře (nad budovou), odznak 🎮 vlevo nahoře, úkol pod budovou
-  const gpos = { house: [186, 132], me: [290, 150], pet: [126, 152] }; // Z-138: u domu, u hlavy postavy / mazlíčka
+  const gpos = { house: [158, 100], me: [290, 150], pet: [126, 152] }; // Z-168 b 🎮 domu na střechu vlevo, ne přes dveře // Z-138: u domu, u hlavy postavy / mazlíčka
   // 5. 12.: na počítači odznak blíž k budově
   const gd = innerWidth >= 860 ? [-20, -34] : [-34, -52];
   ["zoo", "market", "farm"].forEach(
@@ -334,10 +339,23 @@ function mapChips(picking) {
   if (S_.shop != null && c.b.shop && bReady("shop"))
     gpos.shop = ((x, y) => [x + gd[0], y + gd[1]])(...sp(S_.shop));
   // 5. 12. (Jakub): 🎮 až po seznámení (konec kap. 1) – tehdy se ukáže i bublina, co odznak znamená
+  // Z-168 c: jeden odznak na budovu a nikdy dva přes sebe – blízký další se odsune
+  const placed = [];
   if (ONB() >= 3 && !dayEnd)
     Object.entries(gpos).forEach(([bid, [x, y]]) => {
       if ((bid === "me" && !(P().g && ONB() >= 2)) || (bid === "pet" && !c.pet)) return;
-      if (gBadge(bid))
+      if (!gBadge(bid)) return;
+      const near = (X, Y) => placed.some(([px, py]) => Math.hypot(px - X, py - Y) < 34);
+      if (near(x, y))
+        [x, y] = [
+          [x, y + 34],
+          [x + 34, y + 34],
+          [x + 60, y],
+          [x, y - 34],
+          [x - 34, y],
+        ].find(([X, Y]) => !near(X, Y)) || [x, y];
+      placed.push([x, y]);
+      if (true)
         out.push(
           `<button class="mgame" data-act="games-${bid}" data-gb="${bid}" style="${pc(x, y)}" aria-label="Hry – ${esc(GB[bid].cs)}">🎮</button>`,
         );

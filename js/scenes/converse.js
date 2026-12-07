@@ -29,7 +29,9 @@ function converse(item, onBought, practice) {
     nm = item[Lg],
     NAMES = nm.map((x) => noAcc(norm(x).t));
   const full =
-    Lg === "en" ? `${/^[aeiou]/i.test(nm[0]) ? "an" : "a"} ${nm[0]}` : `${item.esA} ${nm[0]}`;
+    Lg === "en"
+      ? `${item.enA || (/^[aeiou]/i.test(nm[0]) ? "an" : "a")} ${nm[0]}` // Z-166 „some blue curtains“
+      : `${item.esA} ${nm[0]}`;
   const re = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
     NM = `(${NAMES.map(re).join("|")})`;
   const n = (s) => noAcc(norm(s).t);

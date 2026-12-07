@@ -48,7 +48,7 @@ function renderHouse() {
     sents: T.sents,
     qa: T.qa,
     vb: [0, 0, 300, 400],
-    targets: withLabel(T.targets),
+    targets: withLabel(i === 0 && !T.scene ? roomTargets(T.targets) : T.targets),
     svg: (g) => (T.scene ? SCENES[T.scene]() : roomSVG(own, false, g ? c.paint : null, g ? 0 : i)),
     areas: T.num ? null : T.scene && T.room ? String(T.room.en).toLowerCase() : "living",
     onDone: () =>
@@ -72,6 +72,11 @@ function renderHouse() {
       ),
   });
   const cards = [];
+  // Z-166 d: obývák se zařizuje mimo lekci – okno s pokojem, klepnutím na kus výběr koupených stylů
+  if (tDone("living", 0))
+    cards.push(
+      `<div class="ccard"><div><b>${cpic("sofa", "🛋️", "hico")} ${bi({ en: "Your living room", es: "Tu salón", cs: "Tvůj obývák" })}</b><span>Klepni na kus nábytku a vyber styl, nebo ho odeber. Nové styly a podlahu koupíš v obchodě.</span></div><button class="btn" data-act="room-edit">${bi({ en: "Arrange", es: "Decorar", cs: "Zařídit" })}</button></div>`,
+    );
   if (tDone("living", 0))
     cards.push(
       c.b.shop

@@ -188,6 +188,7 @@ function explainOpen(id, onDone) {
       ov.hidden = true;
       ov.innerHTML = "";
       onDone && onDone();
+      partyFlush(); // Z-168 f
     },
   });
 }
