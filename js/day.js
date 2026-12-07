@@ -535,7 +535,7 @@ function dayPlan() {
       e: "⭐",
       t: `Nová slovíčka: ${sn.map((g) => g.t).join(", ")}`,
     });
-  if (s.length < 4) s.push({ k: "games", act: "games", e: "🎮", t: "Hra dne – na konci dne" });
+  // 7. 12. (Jakub po betě): hra dne není krok průvodce – je dobrovolná u truhly 🎁
   return s.slice(0, 4);
 }
 function gdStepDone(st) {

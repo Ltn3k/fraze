@@ -322,7 +322,7 @@ function mapChips(picking) {
   });
   // Z-138 a: odznak 🎮 u budovy, kde je dnes co hrát
   // Z-164 b: pevná místa – mince vpravo nahoře (nad budovou), odznak 🎮 vlevo nahoře, úkol pod budovou
-  const gpos = { house: [186, 132], me: [290, 150], pet: [182, 150] }; // Z-138: u domu, u hlavy postavy / mazlíčka
+  const gpos = { house: [186, 132], me: [290, 150], pet: [126, 152] }; // Z-138: u domu, u hlavy postavy / mazlíčka
   // 5. 12.: na počítači odznak blíž k budově
   const gd = innerWidth >= 860 ? [-20, -34] : [-34, -52];
   ["zoo", "market", "farm"].forEach(
@@ -342,11 +342,7 @@ function mapChips(picking) {
           `<button class="mgame" data-act="games-${bid}" data-gb="${bid}" style="${pc(x, y)}" aria-label="Hry – ${esc(GB[bid].cs)}">🎮</button>`,
         );
     });
-  // 7. 12. (Jakub): po konci dne vždy 1 minihra u hlavní budovy (jen pro radost, bez odměny)
-  if (dayEnd)
-    out.push(
-      `<button class="mgame" data-act="dayfun" style="${pc(...gpos.house)}" aria-label="Minihra – jen pro radost">🎮</button>`,
-    );
+  // 7. 12. (Jakub po betě): hra dne už není u domu, je u truhly 🎁
   // Z-129 velká klepací plocha (88×88 px) přes postavu a mazlíčka, nad vším ostatním na mapě
   // Z-145 postava a mazlíček: živé animace ze snímků img/map/anim-*.webp (9 snímků), na místě (±30 px)
   if (P().g && ONB() >= 2)

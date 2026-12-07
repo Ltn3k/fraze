@@ -269,7 +269,7 @@ function mapSVG(pick, walkTo) {
           // 6. 12. (Jakub): na počítači menší klikací plocha postavy, ať nepřekrývá budovy kolem
           innerWidth >= 900 && innerWidth > innerHeight
             ? `<rect x="-20" y="-66" width="40" height="72" fill="transparent"/>`
-            : `<rect x="-16" y="-86" width="44" height="112" fill="transparent"/>` // 7. 12.: i na telefonu užší, ať nepřekrývá dům
+            : `<rect x="-10" y="-86" width="40" height="112" fill="transparent"/>` // 7. 12.: i na telefonu užší, ať nepřekrývá dům
         }</g></g>`,
       );
     if (c.pet) {
