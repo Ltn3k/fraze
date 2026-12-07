@@ -189,7 +189,8 @@ function roomSVG(own, ghost, wall, li = 0) {
       `<g style="mix-blend-mode:multiply" opacity=".45">${LIV_WALL.map((p) => `<polygon points="${p}" fill="${wall}"/>`).join("")}</g>`,
     );
   // stůl a židle (1. level domu: Věci)
-  o.push(furnPic("table", 165, 318, 78), furnPic("chair", 100, 326, 44));
+  // 7. 12. (Jakub): židle větší a za stolem ve stejné hloubce – sedí velikostí i perspektivou
+  o.push(furnPic("chair", 116, 310, 58), furnPic("table", 176, 322, 74));
   ["rug", "plant", "picture", "lamp", "tv", "sofa"].forEach((k) => {
     if (!own[k]) return;
     const [x, y, w, h] = FURN[k].g;
