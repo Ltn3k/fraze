@@ -1853,3 +1853,8 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .sthub .stg.lk{opacity:.55;filter:grayscale(.7);cursor:default}
 /* 7. 12. (beta): výběr postavy na telefonu – obrázky menší podle výšky, ať jsou vidět tlačítka Zavřít / OK */
 .avpick img{max-height:26vh;width:auto!important;max-width:min(36vw,230px)}
+/* 7. 12. čísla a ciferníky vykreslené v kódu (kartička ve stylu hry) */
+.cnum,.cclock{display:inline-grid;place-items:center;aspect-ratio:1;background:#FFF8EC;border:3px solid #F2D675;border-radius:18%;box-sizing:border-box;container-type:inline-size;overflow:hidden}
+.cnum b{font:800 52cqw/1 'Baloo 2',Nunito,sans-serif;color:#1F4D3A;text-shadow:0 2px 0 #F2D675}
+.cclock svg{width:86%;height:86%;display:block}
+.cclock .ckf{fill:#fff;stroke:#C9A227}.cclock .ckt,.cclock .ckh{stroke:#1F4D3A}.cclock .ckm{stroke:#2E6B4F}.cclock .ckc{fill:#C9A227}

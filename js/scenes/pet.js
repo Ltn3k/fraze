@@ -5,7 +5,7 @@
 function petHome(kind, nm, then) {
   const f = kind === "cat";
   openModal(
-    `<div class="pethome"><img src="img/cards/${kind}.webp" alt=""><h2>${f ? "🐱" : "🐶"} ${esc(nm)} je doma!</h2><p>Dnes si zvyká na nový domov. Zítra ráno bude mít hlad – nakrm ${f ? "ji" : "ho"} a pak si spolu hrajte. Těší se na tebe!</p><button class="btn wide" id="phok">Dobrou noc, ${esc(nm)}!</button></div>`,
+    `<div class="pethome"><img src="img/anim/${kind}.webp" alt=""><h2>${f ? "🐱" : "🐶"} ${esc(nm)} je doma!</h2><p>Dnes si zvyká na nový domov. Zítra ráno bude mít hlad – nakrm ${f ? "ji" : "ho"} a pak si spolu hrajte. Těší se na tebe!</p><button class="btn wide" id="phok">Dobrou noc, ${esc(nm)}!</button></div>`,
     (b) =>
       (b.querySelector("#phok").onclick = () => {
         closeModal();
@@ -22,7 +22,7 @@ function adopt() {
     };
   const name = (kind) => {
     openModal(
-      `<div class="petpick one"><img src="img/cards/${kind}.webp" alt="${kind}"></div><h2>${bi({ en: "What is its name?", es: "¿Cómo se llama?", cs: "Jak se jmenuje?" })}</h2><input class="tin" id="petName" maxlength="16" placeholder="${kind === "dog" ? "Rex" : "Micka"}"><button class="btn wide" id="petOk">${ui("ok")}</button>`,
+      `<div class="petpick one"><img src="img/anim/${kind}.webp" alt="${kind}"></div><h2>${bi({ en: "What is its name?", es: "¿Cómo se llama?", cs: "Jak se jmenuje?" })}</h2><input class="tin" id="petName" maxlength="16" placeholder="${kind === "dog" ? "Rex" : "Micka"}"><button class="btn wide" id="petOk">${ui("ok")}</button>`,
       (b) => {
         const go = () => {
           const nm = b.querySelector("#petName").value.trim() || (kind === "dog" ? "Rex" : "Micka");

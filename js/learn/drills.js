@@ -36,7 +36,7 @@ function drillCards(root, top, items, onDone) {
     root.innerHTML =
       top +
       `<p class="small dhint">Prohlédni si slova. Listuj šipkou nebo tahem prstem – nic nepíšeš. <b>${i + 1}/${N}</b></p>
-<div class="dcard" id="dcard">${expBadge(it)}${it.pic ? dPic(it, "dcpic") + `<b class="dcw">${esc(it.w[0])}</b>` : `<span class="dcpic dtxt txcard"><b class="dcw">${esc(it.w[0])}</b></span>`}<span class="dccs">${esc(it.cs)}${csTag(it.cs)}</span>${it.note ? `<span class="dnote">💡 ${esc(it.note)}</span>` : ""}<button class="say dsay" aria-label="Přehrát">${A.SPK}</button></div>
+<div class="dcard" id="dcard">${expBadge(it)}${it.pic ? animize(dPic(it, "dcpic")) + `<b class="dcw">${esc(it.w[0])}</b>` : `<span class="dcpic dtxt txcard"><b class="dcw">${esc(it.w[0])}</b></span>`}<span class="dccs">${esc(it.cs)}${csTag(it.cs)}</span>${it.note ? `<span class="dnote">💡 ${esc(it.note)}</span>` : ""}<button class="say dsay" aria-label="Přehrát">${A.SPK}</button></div>
 <div class="dnav"><button class="btn ghost" id="dprev" ${i ? "" : "disabled"} aria-label="Předchozí">←</button><span class="ddots">${items.map((_, k) => `<i class="${k === i ? "on" : k < i ? "ok" : ""}"></i>`).join("")}</span>${i < N - 1 ? `<button class="btn" id="dnext" aria-label="Další">→</button>` : `<button class="btn" id="dgo">${bi({ en: "Next", es: "Siguiente", cs: "Dál" })} →</button>`}</div>`;
     A.say(it.say || it.w[0]);
     root.querySelector(".dsay").onclick = () => A.say(it.say || it.w[0]);

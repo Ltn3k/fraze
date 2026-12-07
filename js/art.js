@@ -199,6 +199,7 @@ function pic(p, en, cs) {
     return `<span class="pmany n${mm[2]}">${pic(mm[1], cardSrc(mm[1]) ? mm[1] : "", "").repeat(+mm[2])}</span>`;
   {
     const col = colorOf(cs);
+    if (col && cardSrc("color-" + col)) return `<img class="cimg pimg" src="${cardSrc("color-" + col)}" alt="" loading="lazy" decoding="async">`;
     if (col) return swatch(COLOR_HEX[col], "pimg");
     const abs = ABSTRACT.test(String(en || "").toLowerCase());
     // 6. 12. (Jakub): emoji zadané autorem (👩, 🐘 …) dostane kartičku z galerie i u abstraktních slov (ona, velký)

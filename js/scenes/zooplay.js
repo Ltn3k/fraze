@@ -125,7 +125,7 @@ function showCard(id) {
     next = rows.findIndex((r, i) => i < n && !f[i]),
     tag = n >= 6 && f[5] ? rows[5].tag : null;
   openModal(
-    `<div class="zcard2">${cpic(a.en1, a.e, "zbig")}<div class="zname"><b>${esc(a[Lg + "1"])}</b><small>${esc(a.cs)}${tag ? ` · <span class="ztag">${esc(tag[Lg])} · ${esc(tag.cs)}</span>` : ""}</small>${cardDone(a) ? `<span class="zbd">📋</span>` : ""}</div>
+    `<div class="zcard2">${animize(cpic(a.en1, a.e, "zbig"))}<div class="zname"><b>${esc(a[Lg + "1"])}</b><small>${esc(a.cs)}${tag ? ` · <span class="ztag">${esc(tag[Lg])} · ${esc(tag.cs)}</span>` : ""}</small>${cardDone(a) ? `<span class="zbd">📋</span>` : ""}</div>
  ${done.length ? `<p class="zdesc">${done.map((r) => esc(r[Lg])).join(" ")}</p><p class="zdesc cs">${done.map((r) => esc(r.cs)).join(" ")}</p>` : `<p class="pokyn">Karta je zatím prázdná – doplň první větu.</p>`}
  ${next >= 0 ? `<button class="btn wide gbtn" data-fill="${next}">${uic("edit")} Doplnit novou větu</button>` : cardDone(a) ? `<p class="pokyn">📋 Karta je hotová${a.farm ? "" : " – +10 % návštěvníků tohoto zvířete"}.</p>` : `<p class="small">Další věta přibude po další kapitole v hlavní budově.</p>`}
  <button class="btn ghost wide" data-close>Zavřít</button></div>`,

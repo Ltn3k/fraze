@@ -86,7 +86,8 @@ const colorOf = (cs) => {
 function picFor(w) {
   if (!w) return null;
   const col = colorOf(w.cs);
-  if (col) return { color: COLOR_HEX[col], key: col };
+  // 7. 12. (Jakub): barvy jako namalovaná skvrna barvy (img/cards/color-<barva>.webp), jinak puntík
+  if (col) return cardSrc("color-" + col) ? { src: cardSrc("color-" + col), key: col } : { color: COLOR_HEX[col], key: col };
   let en = String(w.en || w.k || "")
     .split("|")[0]
     .toLowerCase()
@@ -96,6 +97,10 @@ function picFor(w) {
     const m = enOf(w.cs);
     en = m ? m.en.toLowerCase() : "";
   }
+  // 7. 12. (Jakub): čísla jako kartička s číslicí, časy jako ciferník – vykresleno v kódu, vždy přesné
+  const ck = clockOf(en);
+  if (ck) return { clock: ck, key: en };
+  if (NUMV[en] != null) return { num: NUMV[en], key: en };
   if (!en || ABSTRACT.test(en) || (NUMWORD.test(en) && !/^one /.test(en))) return null;
   en = en.replace(/^one /, "");
   const src = cardSrc(en);
@@ -121,10 +126,33 @@ function CONCRETE() {
   [...CONC].forEach((k) => ABSTRACT.test(k) && CONC.delete(k));
   return CONC;
 }
+const NUMV = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, "a hundred": 100, "one hundred": 100 };
+function clockOf(en) {
+  const m = String(en).match(/^(\w+) o'clock$/) || String(en).match(/^half past (\w+)$/);
+  if (!m || NUMV[m[1]] == null || NUMV[m[1]] > 12) return null;
+  return [NUMV[m[1]], /^half/.test(en) ? 30 : 0];
+}
+const clockSVG = ([h, m]) => {
+  const a = ((h % 12) + m / 60) * 30 * (Math.PI / 180),
+    b = m * 6 * (Math.PI / 180),
+    tk = [...Array(12)].map((_, i) => {
+      const t = (i * 30 * Math.PI) / 180;
+      return `<line x1="${50 + 36 * Math.sin(t)}" y1="${50 - 36 * Math.cos(t)}" x2="${50 + 41 * Math.sin(t)}" y2="${50 - 41 * Math.cos(t)}" class="ckt" stroke-width="${i % 3 ? 2 : 4}" stroke-linecap="round"/>`;
+    }).join("");
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="ckf" stroke-width="5"/>${tk}<line x1="50" y1="50" x2="${50 + 22 * Math.sin(a)}" y2="${50 - 22 * Math.cos(a)}" class="ckh" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="${50 + 33 * Math.sin(b)}" y2="${50 - 33 * Math.cos(b)}" class="ckm" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" class="ckc"/></svg>`;
+};
+// 7. 12. (Jakub): pár zvířat s jemnou animací (mrknutí, ocas) – img/anim/<en>.webp, jen na velkých kartičkách
+const ANIM = new Set(["dog", "cat", "fox", "bear", "lion", "elephant", "monkey", "giraffe"]);
+const animize = (html) =>
+  String(html || "").replace(/img\/cards\/(dog|cat|fox|bear|lion|elephant|monkey|giraffe)\.webp/g, (m, k) => (ANIM.has(k) ? `img/anim/${k}.webp` : m));
 const swatch = (hex, cls = "") => `<span class="cswatch ${cls}" style="--c:${hex}"></span>`;
 const picHTML = (pc, cls = "") =>
   !pc
     ? ""
+    : pc.num != null
+      ? `<span class="cnum ${cls}"><b>${pc.num}</b></span>`
+      : pc.clock
+        ? `<span class="cclock ${cls}">${clockSVG(pc.clock)}</span>`
     : pc.color
       ? swatch(pc.color, cls)
       : pc.src
