@@ -34,3 +34,9 @@ Dnešní změny bez úkolů Z (ověřeno vlastním skriptem, Pixel 5 a 360×740)
 12. playthrough.md – „Kap. 2 · L1 Jeden a víc (celý průchod)“ (a stejně kap. 8 a 11 L1) je v logu dvakrát. Před testem kapitoly N je napsáno „Kap. N−1: budova …“, což mate. Opravit popisky v logu.
 13. Názvy levelů – mazlíček má „Colours“, trh „Colors“. Sjednotit na jeden pravopis (americký, jako zbytek hry). Trh, Barvy: tlačítko „Jak se tvoří množné číslo“ u levelu s barvami nesedí, dát výklad k barvám nebo žádný.
 14. Trh L3 – „It is one kilo.“ je nepřirozené. Lépe „It is a kilo.“ / „One kilo, please.“ (es „Un kilo, por favor.“). U obchodu: „hat“ = „čepice“ a zároveň „klobouk“ – položku „hat“ přejmenovat česky na „klobouk“, beanie = čepice.
+
+## Rozhodnutí Jakuba (7. 12. po testu, k převedení na úkoly)
+- **Hra dne:** bude spíš dobrovolná a bude u truhly. Nemá být krokem průvodce dnem, nález 2 se tím mění na „odebrat hru dne z průvodce“. Pozor: dnešní změna brainstormu „otevřená truhla = jen Zavřít, bez Pexesa“ jde proti tomu, hra má být právě u truhly.
+- **Oblečení:** šatník se teprve dodělává. V obchodě zatím nechat jen jeden druh (zimní oblečení), na tom se oblékání otestuje, a další druhy přidávat až potom. Ostatní kusy oblečení z obchodu zatím stáhnout (nález 9).
+- **Obojek:** barva na kartičce i popis musí odpovídat tomu, co mazlíček po koupi dostane (nález 8). Přidat víc barev obojku (každá jako vlastní položka s kartičkou a variantou scény, která pixelově sedí).
+- **Tempo:** počítat řádově s až ~100 dny učení (hrubý odhad, ne přesné číslo). Slova a gramatiku rozvrhnout tak, aby to vyšlo zhruba na tento počet dnů; dnes podle pace_sim končí kapitola 11 v den 43. Upřesnit, zda se 100 dnů týká jen A1 (11 kapitol), nebo i dalších úrovní.
