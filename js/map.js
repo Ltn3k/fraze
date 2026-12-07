@@ -244,7 +244,7 @@ function mapSVG(pick, walkTo) {
       );
   });
   out.push(
-    `<g class="tap" data-act="main" transform="translate(200,168)"><rect x="-46" y="-54" width="92" height="88" fill="transparent"/></g>`,
+    `<g class="tap" data-act="home" transform="translate(200,168)"><rect x="-46" y="-54" width="92" height="88" fill="transparent"/></g>`,
   );
   // Z-165 psí bouda z obchodu: výřez v perspektivě budov vedle domu (kočka má košík ve scéně mazlíčka)
   if (c.own && c.own.home && c.pet && c.pet.kind !== "cat")
@@ -269,7 +269,7 @@ function mapSVG(pick, walkTo) {
           // 6. 12. (Jakub): na počítači menší klikací plocha postavy, ať nepřekrývá budovy kolem
           innerWidth >= 900 && innerWidth > innerHeight
             ? `<rect x="-20" y="-66" width="40" height="72" fill="transparent"/>`
-            : `<rect x="-48" y="-86" width="96" height="112" fill="transparent"/>`
+            : `<rect x="-16" y="-86" width="44" height="112" fill="transparent"/>` // 7. 12.: i na telefonu užší, ať nepřekrývá dům
         }</g></g>`,
       );
     if (c.pet) {

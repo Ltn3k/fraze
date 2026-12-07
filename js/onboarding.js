@@ -210,7 +210,7 @@ function onbPointer() {
   const target = () =>
     o === 1
       ? document.querySelector('#cityBody .mico[data-act="main"]') ||
-        document.querySelector('#cityBody svg.map [data-act="main"]')
+        document.querySelector('#cityBody svg.map [data-act="home"]')
       : document.querySelector('#cityBody svg.map [data-act="me"]') ||
         document.querySelector('#cityBody .mico[data-act="me"]');
   // Z-106 c: bublina vždy se šipkou na cíl; když by zakryla mince, posune se do strany nebo pod cíl

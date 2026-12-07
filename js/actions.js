@@ -4,7 +4,8 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("#cityBody")) return;
   const t = e.target.closest("[data-act],[data-go]");
   if (!t) return;
-  const a = t.dataset.act || t.dataset.go;
+  let a = t.dataset.act || t.dataset.go;
+  if (a === "home") a = homeAct(); // 7. 12. dům + hlavní budova = jeden objekt
   // 7. 12. (Jakub): bublina kroku průvodce dnem zmizí po prvním klepnutí na budovu toho kroku
   if (view === "map" && typeof gdCur === "function") {
     const g = gdCur();

@@ -832,7 +832,7 @@ svg g.wig{transform-box:fill-box;transform-origin:50% 100%}
 @media(max-width:380px){.holdl{font-size:11px;padding:3px 8px}}
 .cs.hrow{display:flex;align-items:center;gap:10px}
 /* ── Z-91 seznámení ── */
-body[data-onb="1"] #cityBody .mapwrap svg g[data-act]:not([data-act="main"]),body[data-onb="1"] #cityBody .mico:not([data-act="main"]),body[data-onb="2"] #cityBody .mico:not([data-act="me"]):not([data-act="main"]){filter:grayscale(.7) brightness(.85);opacity:.55}
+body[data-onb="1"] #cityBody .mapwrap svg g[data-act]:not([data-act="main"]):not([data-act="home"]),body[data-onb="1"] #cityBody .mico:not([data-act="main"]),body[data-onb="2"] #cityBody .mico:not([data-act="me"]):not([data-act="main"]){filter:grayscale(.7) brightness(.85);opacity:.55}
 body[data-onb="1"] .hud .hb:not([data-act="snd"]):not([data-act="settings"]):not([data-act="guide"]):not([data-act="exit"]){opacity:.45}
 .onbm{text-align:center}.onbe{font-size:64px}
 .tip1{position:fixed;z-index:9991;pointer-events:none;max-width:280px;background:var(--cream);color:var(--qink);border:2px solid var(--gold1);border-radius:14px;padding:10px 12px;font:700 15px/1.35 "Nunito",sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35)}
@@ -1896,3 +1896,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .gbub{color:#1F4D3A}
 /* 7. 12. (Jakub): oranžové puntíky na mapě už vůbec ne – úkol ukazují jen jiskry kolem objektu (tlačítko zůstává jako neviditelná plocha pro klepnutí) */
 .mico.todo>span,.mico.todo2>span{opacity:0}
+/* 7. 12. (Jakub): i na telefonu užší klikací plocha postavy, ať klepnutí na pravou část domu neotevře kluka */
+.mhit[data-act=me]{width:44px;height:84px;border-radius:40%;margin-left:4px}
+@media(min-width:900px) and (orientation:landscape){.mhit[data-act=me]{width:56px;height:76px;margin-left:0}}

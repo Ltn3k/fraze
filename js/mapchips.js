@@ -127,6 +127,15 @@ function bchip(id, x, y, lab) {
     ? mtodo(x, y, id, act[0], act[1], act[2] ? `${esc(lab)} · ${act[2]}` : esc(lab))
     : mmini(x, y, id, st.lock ? "🔒" : "✓");
 }
+// 7. 12. (Jakub): hlavní budova + dům = jeden objekt. Kam vede klepnutí: podle průvodce dnem,
+// jinak nejdřív slova (dům), potom gramatika (hlavní budova).
+function homeAct() {
+  const g = typeof gdCur === "function" ? gdCur() : null;
+  if (g && (g.act === "house" || g.act === "main")) return g.act;
+  const hs = bStatus("living");
+  if (hs.todo && !bldLocked()) return "house";
+  return "main";
+}
 // Z-50 na mapě jen malé kulaté ikonky v pravém horním rohu: ❗ = něco čeká, šedý 🔒 = teď nic; podrobnosti až po klepnutí
 // Z-50/Z-60 ikonky na mapě: jen jedna nejdůležitější ❗ pulzuje, ostatní ❗ jsou menší bez pulzu; 🔒 jen u budov
 function mico(x, y, act, st, what, go, extra = "") {
@@ -154,17 +163,16 @@ function mapChips(picking) {
   const mainTodo = (c.lv <= LV.length && !tp && !mainLocked()) || (tp && !testBlockers().length),
     hs = bStatus("living"),
     houseNow = hs.todo && !bldLocked();
+  // 7. 12. (Jakub): hlavní budova = jeden objekt, jedna ikonka. Nejdřív slova (dům), pak gramatika.
+  const hAct = homeAct();
   items.push({
     x: 236,
     y: 126,
-    act: mainTodo ? "main" : houseNow ? "house" : "main",
-    pri: mainTodo ? 0 : houseNow ? 4 : 9,
-    what: mainTodo ? "Hlavní budova – čeká lekce" : houseNow ? "Dům – nový level" : "Hlavní budova",
+    act: hAct,
+    pri: hAct === "house" ? (mainTodo ? 0 : 4) : mainTodo ? 0 : 9,
+    what: hAct === "house" ? "Dům – nový level" : mainTodo ? "Hlavní budova – čeká lekce" : "Hlavní budova",
     coin: coin("main"),
   });
-  // obojí čeká (např. den 2: gramatika i dům L1) → dům jako druhá ikonka vedle
-  if (mainTodo && houseNow)
-    items.push({ x: 196, y: 150, act: "house", pri: 4, what: "Dům – nový level" });
   if (P().g) {
     const bs = bStatus("body");
     // 6. 12. (Jakub): průvodce „jdi za postavou“ (onb 2) jen dokud level 1 postavy není hotový – jinak jiskry svítily bez úkolu

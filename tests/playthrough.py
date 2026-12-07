@@ -311,7 +311,7 @@ async def run(args):
             if st["test"]:
                 note(f"- Test kapitoly {st['test']}")
                 tch = st["test"]
-                await pg.evaluate("()=>document.querySelector('#cityBody [data-act=main]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
+                await pg.evaluate("()=>document.querySelector('#cityBody [data-act=main],#cityBody [data-act=home]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
                 await pg.wait_for_timeout(300)
                 await pg.evaluate("()=>document.querySelector('#cmodal #tgo')?.click()")
                 await pg.wait_for_timeout(300)
@@ -331,7 +331,7 @@ async def run(args):
                 break
             if lvinfo["li"] == 1 or lvinfo["li"] == 3:
                 note(f"- Kap. {lvinfo['ch']} · L{lvinfo['li']} {lvinfo['t']} (celý průchod)")
-                await pg.evaluate("()=>document.querySelector('#cityBody [data-act=main]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
+                await pg.evaluate("()=>document.querySelector('#cityBody [data-act=main],#cityBody [data-act=home]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
                 await pg.wait_for_timeout(400)
                 await close_modals(pg, "lekce")
                 for _ in range(10):

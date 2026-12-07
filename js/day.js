@@ -492,7 +492,21 @@ function dayPlan() {
       e: c.pet.kind === "cat" ? "🐱" : "🐶",
       t: `Nakrmit: ${c.pet.name} · zopakovat 5 slov`,
     });
-  // Z-160 pořadí: nakrmit → gramatika (1 level hlavní budovy, na konci kapitoly i test) → slova (2 levely budov) → hra dne
+  const left = bldLocked() ? 0 : DAY_BLD - (dayS().nb || 0),
+    bts = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop").slice(0, left);
+  bts.forEach((bt, n) => {
+    const act = BKEY[bt.k] || bt.k,
+      nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
+    s.push({
+      k: "b" + n,
+      act,
+      e: BIC[act] || "🏠",
+      t: `Slova: ${nm} – „${TOPIC[bt.k][bt.i].t.cs}“`,
+      bk: bt.k,
+      bi: bt.i,
+    });
+  });
+  // 7. 12. (Jakub) pořadí: nakrmit → slova (2 levely budov) → gramatika (1 level hlavní budovy, na konci kapitoly i test) → hra dne
   const endCh = c.lv <= LV.length && CHEND.includes(c.lv);
   if (testPending())
     s.push({
@@ -513,20 +527,6 @@ function dayPlan() {
       lv: c.lv,
       test: endCh ? 1 : 0,
     });
-  const left = bldLocked() ? 0 : DAY_BLD - (dayS().nb || 0),
-    bts = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop").slice(0, left);
-  bts.forEach((bt, n) => {
-    const act = BKEY[bt.k] || bt.k,
-      nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
-    s.push({
-      k: "b" + n,
-      act,
-      e: BIC[act] || "🏠",
-      t: `Slova: ${nm} – „${TOPIC[bt.k][bt.i].t.cs}“`,
-      bk: bt.k,
-      bi: bt.i,
-    });
-  });
   const sn = typeof stNew === "function" ? stNew() : [];
   if (sn.length && s.length < 4)
     s.push({
