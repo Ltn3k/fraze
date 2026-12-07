@@ -1894,3 +1894,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .lfo span+span::before{content:none}
 /* 7. 12. bublina kroku na mapě: bílé pozadí → vždy tmavě zelený text (i v tmavém režimu, jinak světlý text na bílé) */
 .gbub{color:#1F4D3A}
+/* 7. 12. (Jakub): oranžové puntíky na mapě už vůbec ne – úkol ukazují jen jiskry kolem objektu (tlačítko zůstává jako neviditelná plocha pro klepnutí) */
+.mico.todo>span,.mico.todo2>span{opacity:0}

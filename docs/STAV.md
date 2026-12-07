@@ -286,3 +286,4 @@ OK
 - 7. 12. 10:50 – Bublina kroku průvodce dnem na mapě (např. „🏛️ Gramatika: …“) zmizí po prvním klepnutí na budovu toho kroku (c.gd.bubOff); jiskry u budovy zůstávají. Text bubliny vždy tmavě zelený (v tmavém režimu byl světlý na bílé).
 
 - 7. 12. (brainstorm): ranní okno „Dobré ráno“ (a příjezdy) se kontrolovalo jen 700 ms po vykreslení mapy. Když v tu chvíli bylo otevřené jiné okno (truhla, výběr…), přeskočilo se a vyskočilo až při dalším render() – např. po přepnutí dev režimu. Nově closeModal() na mapě po 400 ms zkusí arrivals() znovu (js/ui.js). VER 12071120.
+- 7. 12. (brainstorm): mapa bez oranžových puntíků i u budov bez jisker (průvodce dnem jiskří jen u aktuálního kroku, ostatní úkoly měly dřív puntík). Platí telefon i počítač. VER 12071130.
