@@ -5,6 +5,15 @@ document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act],[data-go]");
   if (!t) return;
   const a = t.dataset.act || t.dataset.go;
+  // 7. 12. (Jakub): bublina kroku průvodce dnem zmizí po prvním klepnutí na budovu toho kroku
+  if (view === "map" && typeof gdCur === "function") {
+    const g = gdCur();
+    if (g && g.act === a) {
+      const gd = C().gd;
+      (gd.bubOff || (gd.bubOff = {}))[g.k] = 1;
+      save();
+    }
+  }
   if (
     ONB() < 3 &&
     view === "map" &&

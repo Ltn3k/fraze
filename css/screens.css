@@ -1892,3 +1892,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .lfo .lalt{font-size:14px;font-weight:700;color:var(--ink,#1F4D3A);opacity:.75}
 .lfo .lalt small{font-weight:600;margin-right:3px}
 .lfo span+span::before{content:none}
+/* 7. 12. bublina kroku na mapě: bílé pozadí → vždy tmavě zelený text (i v tmavém režimu, jinak světlý text na bílé) */
+.gbub{color:#1F4D3A}

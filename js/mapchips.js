@@ -288,7 +288,7 @@ function mapChips(picking) {
           ? spkFor(i.act)
           : "";
       const bub =
-        g && sk
+        g && sk && !((C().gd || {}).bubOff || {})[g.k]
           ? `<div class="gbub gbdn" style="${pc(i.x, i.y + 16)}">${g.e} ${esc(g.t)}</div>`
           : ""; // Z-157 bublina kroku; Z-164 b pod budovou (mince jsou nad ní)
       return (
