@@ -6,7 +6,7 @@ Web: https://ltn3k.github.io/fraze/ · Repozitář: Ltn3k/fraze · Výchozí sta
 - **Frázový trenér** – 300 frází, kategorie A–E × 20 levelů po 3 větách; čeština → angličtina / španělština (japonština odložena). Kontrola odpovědí, nápověda podržením, 2× správně = postup.
 - **Slovník** – 300 slovíček (`words.js`).
 - **Hra „Moje město“** (`js/`, `content/`, `curriculum.js`) – ilustrovaná mapa, postava, mazlíček, mince.
-  - **Hlavní budova = gramatika A1**: 10 kapitol × 4 levely, „Jak se to tvoří“, skládání vět, test na konci kapitoly.
+  - **Hlavní budova = gramatika A1**: 11 kapitol × 4 levely (Jakub 7. 12.: zůstává 11), „Jak se to tvoří“, skládání vět, test na konci kapitoly.
     1 Já a ty · 2 Kdo, co, kde · 3 My a oni · 4 Rodina a mít · 5 Kde to je · 6 Popis · 7 Chci a mám rád · 8 Můj den · 9 Ve městě · 10 Umím a můžu
   - **Budovy se slovíčky**: dům (místnosti po levelech), zoo (po kapitole 1, čísla), obchod (po kapitole 2, barvy, nákup nábytku cestou s mazlíčkem), mazlíček jako odměna za kapitolu 4.
   - Učení nové látky: ukázat → spojit přetažením → napsat 2×.
@@ -27,7 +27,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `fonts/` | písma Baloo 2 a Nunito (místní) |
 | `data.js`, `words.js` | fráze a slovník trenéru |
 | `grammar.js` | karty gramatiky (Jak se to tvoří) |
-| `curriculum.js` | osnova hlavní budovy A1 (10 kapitol × 4 levely) |
+| `curriculum.js` | osnova hlavní budovy A1 (11 kapitol × 4 levely) |
 | `sound.js` | přehrávání zvuků |
 | `dict.js` | slovník (obrazovka) |
 | `js/text.js` | úprava textu pro kontrolu odpovědí (společné pro trenér i hru) |
@@ -150,6 +150,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 7. 12. 17:50 – Rozhodnutí Jakuba: osnova A1 zůstává 11 kapitol (CHEND 4–44); průchod hrou i testy počítají s 11.
 - 7. 12. 17:45 – Z-166 (upravitelný obývák: prázdný pokoj + 8 míst × 3 styly, polička Nábytek a Podlaha, okno Zařídit obývák), Z-167 (outfit jen mimo lekci, prodej jen zimního oblečení, barvy obojků s přepínáním, záložky obchodu s ikonami, hat = klobouk), Z-168 (testy prohlídky a postavy, klepání u domu, odznaky 🎮 bez překryvů, průchod s novým dnem po každém testu, odložené oslavy), Z-169 (přídavná jména bez obrázků, Colors, bez výkladu množného čísla u barev, „It is a kilo.“).
 - 7. 12. 04:10 – Z-165 obchod pro mazlíčka (pelíšek, košík, škrabadlo, hračky, vodítko, krmivo ve scéně; obojek jako varianta scény; psí bouda na mapě) a oblečení (polička Oblečení, šatník, zimní oblečení se dá obléct a svléct, bonus Oblečení 2).
 - 7. 12. 03:20 – Z-141 (průchod celou osnovou 11 kapitol, krmení psaním; oprava: Nakrmit bez slov k opakování mazlíčka nenakrmilo), Z-142 f (trh jako dům: přepínač levelů a učení pod scénou), Z-161 (zoo po testu kap. 1 – den 4, zlomkové brány v každé kapitole, plán dnů 1–15 výš v Tempu hry), Z-162 (speak_check na krok Řekni a mikrofon u pole, rušivé možnosti v testu ze stejného druhu), Z-163 (nic dřív, než se naučilo: výklady zájmen, členů, množného čísla, mazlíček L1, postava Jak vypadám; zoo Čísla „I see…“; Slova kapitoly s 1–2 slovy jen kartička; 6 bonusových slov bez matoucích emoji), Z-164 (kalendář na monitoru, mince a 🎮 na mapě, včerejší oslava přes Dobré ráno).
