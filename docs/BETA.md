@@ -1,50 +1,63 @@
-Beta test 05. 12. 2026 01:59, verze 12050113, commit 122a19e
+Beta test 07. 12. 2026 00:59, verze 12070002, commit 2afb631
 
-Všechny automatické testy jsou zelené (osnova 0 nálezů, CI zelená), ale průchod hrou ve skutečnosti odehraje jen kapitoly 1–3, ostatní přeskočí přes dev, takže „10 kapitol prošlo“ neplatí. Z 21 úkolů je 18 OK a 3 vracím (Z-132, Z-133, Z-138). Opravy brainstormu ze 4.–5. 12. fungují až na jednu chybu v tmavém režimu. K tomu mám 15 nových nálezů. (Testy běžely na Pixel 5 a desktopu 1280×800, en i es, světlý i tmavý režim. Denní porci, závěrečnou hru, bonusy, pexeso a klávesnici jsem ověřil vlastním playwright skriptem.)
+Průchod hrou (en a es na Pixel 5, en na 360×740) prošel 10 kapitol a 10 testů, ale kapitola 11 se nehraje. Z 23 úkolů je 20 OK a 3 vracím. Mám 15 nových nálezů. Tři testy jsou červené: speak_check padá, osnova hlásí 1 nález a malý telefon hlásí chybu JS se schránkou.
 
 ## Ověření úkolů
-- Z-106 – OK (bublina „Tohle jsi ty!“ je pod postavou, šipka míří na ni, mince nezakrývá – en i es)
-- Z-118 – OK (po zadání jména žádné okno, úvodní bubliny jen hlavní budova a 📖)
-- Z-121 – OK
-- Z-122 – OK (Rodina 7 slov)
-- Z-123 – OK
-- Z-124 – OK (titulky se neusekávají, Čísla 1–10 mají tečky vedle číslic, viz ale nález 5)
-- Z-125 – OK
-- Z-126 – OK
-- Z-127 – OK (902 ukazuje dům, 903–905 zoo, obchod a trh)
-- Z-128 – OK
-- Z-129 – OK (screen_check klepá na postavu i puntík)
-- Z-130 – OK
-- Z-132 – VRÁTIT: (g) pace_sim nejdřív dodělá celou kapitolu a levely budov do denní porce vůbec nepočítá. Hra ale před každým testem chce hotové otevřené levely budov (před testem kap. 3 jsou to 4: House L3, Zoo L1, Market L1, Pet L2). Skutečné tempo je tak výrazně pomalejší, než ukazuje výpis (obchod „den 11“). Simulace má počítat i levely budov a bránu testu. Karta konce dne má jen mužský tvar („Dnes ses naučil“, „nahlas řekl“) i pro hráčku s dívkou – tvar řídit podle postavy. Zbytek funguje: zámek po 2 levelech, den 1 bez limitu, háček „přes noc“ na kartě.
-- Z-133 – VRÁTIT: obsah bonusových slov: „umbrella / deštník“ je v balíčku „V kuchyni“; „watermelon“ je česky „meloun“ stejně jako „melon“ na trhu L1; „boots“ ≠ „holínky“ (spíš „boty / kozačky“); lettuce i spinach mají stejný obrázek 🥬; pštros je v Poznej jen pírko 🪶 a pásek uzel 🪢. Balíček „Věci doma“ se nabízí už první den, ještě než hráč dům otevřel (bonusOpen pro house vrací vždy true). Minihry a průchod balíčkem (kartičky → poznej → spoj → napiš) fungují.
-- Z-134 – OK
-- Z-135 – OK
-- Z-136 – OK (nabídka Malá/Střední/Velká, „Dnes už ne“, Střední = pexeso 10 dvojic, poslední volba zvýrazněná). Chyba v tmavém režimu viz nález 2. Automatický test chybí.
-- Z-137 – OK (nábytek bez čtverců, viz ale nález 13)
-- Z-138 – VRÁTIT: odznaky 🎮 postavy a mazlíčka mají pevné místo (gpos me/pet), ale postava i mazlíček na mapě chodí. Odznak pak visí na prázdné parcele daleko od nich (Ch2 a Ch3 na Pixel 5, mapa na monitoru). Odznak u domu je velký zlatý kruh přímo přes obrázek domu. Odznak má jít za postavou a mazlíčkem (nebo být v jejich štítku) a být menší, vedle štítku budovy.
-- Z-139 – OK (51 px, viz ale nález 4)
-- Z-140 – OK (speak_check s podvrženým SpeechRecognition 7/7: správně, špatně, 3× chyba, „Teď nemůžu mluvit“, bez podpory). Viz ale nález 14.
-- Brainstorm 5. 12. – nápověda v políčku – OK (část slova i celé slovo vpravo v políčku, nic neposkočí; s klávesnicí – okno 393×470 – je políčko na 242–293 px a OK na 363–409 px, oboje vidět; 💡 nebere fokus). Ve španělštině viz nález 3.
-- Brainstorm 5. 12. – tmavý režim – OK (psaný text v políčku po nápovědě světlý na tmavém, truhla, karty bonusů, pexeso i hlavní tlačítko s tmavým písmem). Jediná výjimka viz nález 2.
-- Brainstorm 5. 12. – pexeso bez emoji u zájmen a tázacích slov – OK (I, you, we, who, what, where i yo, tú, quién… jsou dvojice slovo ↔ ČESKY se štítkem, viz ale nález 15)
-- Brainstorm 4. 12. – 💡 v okně psaní (krmení) – OK (slovo k opsání v políčku, „Výborně! A teď ještě jednou zpaměti.“, pak se okno zavře)
-- Brainstorm 4. 12. – větší postava a mazlíček na mapě, ✨ místo 👆 v bublině – OK
-- Brainstorm 5. 12. – ikona reproduktoru v Poznej – OK (36 px, vidět ve všech režimech)
-- Brainstorm 5. 12. – hra „Kam to patří?“ odstraněná – OK (GAMES: pexeso, listen, spell, find, catch, clock)
+- Z-132 – OK (pace_sim počítá levely budov i bránu testu, karta konce dne má „naučila / naučil“ podle postavy)
+- Z-133 – OK (deštník, meloun, kozačky a ředkvička jsou opravené, bonus jen pro otevřené budovy; k emoji viz nález 12)
+- Z-138 – OK (odznak 🎮 je u postavy a mazlíčka a u domu je menší; mince ho ale občas překrývají, viz nález 14)
+- Z-141 – VRÁTIT: run_all.sh spouští `--chapters 10`, ale osnova má 11 kapitol, takže kap. 11 ani její test se nikdy nehrají. Kontrola „proběhly všechny testy“ to nepozná. Krmení mazlíčka v průchodu volá dev_next, a ten přeskočí kap. 3 L1 „Jsi…?“: v en i es se v logu objeví rovnou „Kap. 3 · L2“, takže L1 se nikdy neotestuje.
+- Z-142 – VRÁTIT: (f) Trh na monitoru (905 a vlastní snímek 1366×768) má pořád jen scénu a malý štítek „Level 2/3 Colors“. Chybí přepínač levelů i učení jako u domu. Na telefonu je to samé: pod scénou je půl obrazovky prázdné a začátečník neví, co dělat. Čipy v hlavičce trhu na telefonu jsou useknuté. Body a–e jsou OK.
+- Z-143 – OK (štítek „česky“ ve Spoj a Kartičkách, „Sí, lo somos.“, „dobrá kamarádka“; k větě „Je vedle domu.“ viz nález 6)
+- Z-144 – OK
+- Z-145 – OK (postava a mazlíček stojí a plocha 88 px sedí; ptáčka a veverku jsem viděl jen v kódu)
+- Z-146 – OK (zadání 173 px)
+- Z-147 – OK (záložka „For your pet“ v obchodě, u mazlíčka už se nenakupuje)
+- Z-148 – OK
+- Z-149 – OK
+- Z-150 – OK
+- Z-151 – VRÁTIT: (c) Dům, postava i mazlíček jsou na monitoru (1366×768) pořád jeden úzký sloupec uprostřed rozmazané mapy, ne dva sloupce (vlevo scéna, vpravo panel). U domu je spodní karta useknutá pod tlačítkem Next. (b) Trh viz Z-142. Rám 16:9 a žádný posuvník jsou OK.
+- Z-152 – OK (výklad před množným číslem jde přeskočit až od Shrnutí; k obsahu výkladů viz nález 5)
+- Z-153 – OK
+- Z-154 – OK
+- Z-155 – OK (u mazlíčka zešedlá scéna, Procvičovat a Hry)
+- Z-156 – OK
+- Z-157 – OK (4 kroky bez posouvání)
+- Z-158 – OK (curriculum_check má 1 nález, viz nález 5)
+- Z-159 – OK
+- Z-160 – OK (unit testy i pace_sim prošly; k tempu viz nález 4)
 
 ## Nové nálezy
-1. tests/playthrough.py – průchod (en, es i small) po kap. 3 vůbec nehraje: „budova pet/body/farm/market“ nemají ani jeden snímek, protože se budova neotevřela (open_view nenašla [data-act=pet], pravděpodobně kvůli chůzi postavy a mazlíčka). dev_next pak klepe „›“ na mapě a přeskočí 12 levelů hlavní budovy, takže testy kap. 3–10 zůstanou zamčené (okna „Chapter 4–10 test“ se zámkem) a log přesto napíše „dokončeno 10 kapitol, žádné problémy“. Den se navíc nikdy neposune (devNoDay), takže zoo, trh, farma a obchod zůstanou lešením a ranní přivítání nikdo netestuje. – V do_building ověřit, že je budova otevřená, jinak zapsat problém. Na konci kontrolovat, že prošlo všech 10 testů. Po stavbě klepnout ☀️.
-2. Závěrečná hra dne v tmavém režimu – „✨ Dnes nová hra: 🃏 Pexeso!“ je světle šedé písmo na krémovém štítku (.newgame), skoro nečitelné. contrast_check tohle okno nekontroluje. – .newgame dát barvu přes :where() jako ostatní světlé karty a okno přidat do auditu kontrastu.
-3. Nápověda části slova ve španělštině – u slov se členem ukáže jen člen („el …“, „la …“), takže hráči nic neprozradí. – U španělštiny počítat část slova až za členem („el ko…“).
-4. Budovy, zamčený další level (lockban) – pod „🔒 Level 2 · Otevře se po kapitole 4“ je přes celou šířku zelené tlačítko jen s 🏛️ a začátečník neví, co udělá (vrátí na mapu). – Malé tlačítko „← Mapa“ na stejném řádku, nebo ho vynechat (Zpět je nahoře).
-5. Mazlíček, hlavička – tlačítko „Krm…“ vedle jména Rex je z větší části schované pod čipem „🎮 4 · ⭐ 0/12“ (Pixel 5). – Čip her dát na samostatný řádek nebo zkrátit, krmení nesmí být překryté.
-6. Mapa, překryvy – od kap. 3 čip mincí „0 +4/h“ přečnívá přes tlačítko zvuku 🔊. Štítek „Hotovo zítra ráno“ zakrývá bublina s mincemi („Hotovo zí“ + 150) a na monitoru i postava. – Čip zúžit, bublinu mincí a postavu odsunout od štítků lešení.
-7. Karta konce dne – je delší než obrazovka: „Hotovo“ je na Pixel 5 na 884 px při výšce 727 px a i na monitoru 1280×800 je pod okrajem (849 px). Cesta městem je useknutá vpravo („Obc…“) bez náznaku, že jde posunout. – Zkrátit (Cestu městem jen jako aktuální a další milník), tlačítka připnout dole.
-8. Banner „New building: Market/Farm!“ – vedle ikony košíku a traktoru je prázdný bílý obdélník (vypadá jako nenačtený obrázek). V průchodu banner farmy visí přes mapu od kap. 3 do kap. 7. – Prázdné pole odstranit nebo do něj dát obrázek budovy. Banner zmenšit, když hráč stavbu odkládá.
-9. Trh na monitoru (905) – scéna stánku zabírá horní třetinu, pod ní je prázdno a není vidět přepínač levelů ani tlačítko k učení, jen malý štítek „Level 1/3 Fruit“. – Doplnit přepínač levelů a tlačítko jako u domu a postavy.
-10. Uznávané odpovědi – „¿Somos niños? Sí, somos.“ není přirozená španělština (správně „Sí, lo somos.“). „Kde je dívka? Je vedle domu.“ uznává „It is…“. „Je to dobrý kamarád.“ uznává „She is…“, i když je kamarád mužský rod. – Hlavní odpověď „Sí, lo somos.“, u dívky jen She, u kamaráda jen He (pro She přidat „Je to dobrá kamarádka.“).
-11. Kartičky „Chapter 3: words“ – pod „we“ je česky „my“ bez označení a začátečník si ho splete s anglickým „my“ (v pexesu už to řeší štítek ČESKY). – U slov, která existují v obou jazycích (my, to…), přidat i na kartičky a do Spoj malý štítek „česky“.
-12. Kap. 1, test – volba překladu „ty“ má možnosti girl / house / man / you, takže zájmeno je jen jedno a odpověď se dá uhodnout. – Rušivé možnosti brát ze stejné skupiny (I, he, she, you).
-13. Dům, obývák (Z-137) – zlatý přerušovaný ovál „koupeno“ u kytky je posunutý vlevo vedle kytky. Barva na zeď (např. modrá) obarví jen pruh u stropu, ne zeď. – Opravit souřadnice oválu a polygon LIV_WALL podle obrázku scény.
-14. 🎤 Řekni to v kap. 1–2 – mluví se i jednoslabičná slova jako „we“, a ta rozpoznávání bere nespolehlivě (we / wee / V). Začátečník pak zbytečně dostane „Slyšel jsem…“. – Mluvicí krok vybírat až od dvou slabik nebo z krátkých frází (Hello, Thank you, I am a boy).
-15. Pexeso – hello ↔ „ahoj“ a bye ↔ „ahoj (na rozloučenou)“ jsou ve stejné hře, ve španělštině hola / adiós stejně. Na malé kartě je doplněk skoro nečitelný, takže dvojice jsou zaměnitelné. – Zapsat je do CONFUSE (nedávat do jedné hry), nebo „bye“ přeložit jako „na shledanou“.
+1. **tests/speak_check.py** – Test padá: `Timeout 30000ms` při čekání na `.spkbtn`, v druhém kontextu („špatně“). Tím je run_all červený a mluvení se neověří. – Po posledních změnách mikrofonu (2. kolo bez mikrofonu, nové tlačítko) upravit výběr levelu s mluvicím krokem nebo samotný test.
+2. **Test kapitoly, Vyber překlad** – Rušivé možnosti jsou z jiných kategorií, takže odpověď se dá uhodnout. „to“ má možnosti it / My name is Tester. / Good morning! / Good afternoon!, „mezi“ má dresses / between / he / she. U „mezi“ je navíc obrázek ⇕. – Rušivé možnosti brát ze stejného druhu slov (zájmena, předložky, členy) a ⇕ u „mezi“ nahradit.
+3. **Mazlíček L1 Body (pes)** – Štítek „paw / tlapka“ ukazuje na misku, ne na tlapku. Platí to na telefonu i na monitoru. – Opravit bod v content/buildings/pet.js:21 (65, 345) na přední tlapku.
+4. **Tempo (pace_sim)** – Dny 4–6 mají jen 1 level gramatiky (6 vět, pár minut), protože mezi testem kap. 1 a koncem kap. 2 není otevřený žádný level budovy. Zoo a trh vyjdou až na den 8, farma na den 12 a obchod na den 24. – Otevřít jeden level budovy na bránu 1.25–1.5 (např. living L3 nebo pet L2), nebo pustit 2 levely gramatiky, když budovy nic nenabízejí.
+5. **Pořadí látky** – Několik míst používá gramatiku nebo slova, která ještě nebyla:
+   - pet L2: „The dog is brown and white.“ má „and“ (curriculum_check);
+   - pet L1: hlavní tvar „It is the _.“ před členy v kap. 2;
+   - výklad zájmen (1_2): příklady „I am a man“ před slovesem být (1_3);
+   - výklad členů: „The dog is not a cat“ před záporem;
+   - výklad množného čísla: fox a fish, které jsou ze zoo;
+   - postava Looks: shoes a T-shirt před levelem Clothes.
+   
+   – Opravit tyto příklady a bránu pet L1 na „It is a _.“.
+6. **Uznávané odpovědi (curriculum.js)**:
+   - „Je to muž?“ uznává jen „Is he a man?“, i když „Je to…?“ jinde znamená „Is it…?“. Změnit na „Je on muž?“.
+   - „Je vedle domu.“ uznává jen She. Bez kontextu to nejde poznat, takže dát „Ona je vedle domu.“.
+   - „Kdo je tvoje matka?“ neuznává mum.
+   - „Kolik psů je tam?“ je česky nepřirozený slovosled; má být „Kolik je tam psů?“.
+   - „dívky“ se jinde nepoužívá; jinde jsou „holky“.
+7. **Španělština** – Doplnit varianty:
+   - „Dobrý den!“ v obchodě → přidat ¡Buenos días!;
+   - „el mueble de cocina“ → el armario (de cocina);
+   - „el váter“ → přidat el inodoro;
+   - „el cuenco“ → přidat el comedero;
+   - „Ella no es una mamá“ → přidat i „no es mamá“.
+8. **Zoo L Numbers (content/zoo/levels.js)** – „They are nine dolphins.“ a „Yes, they are eight crabs.“ je nepřirozená angličtina. Rodilý mluvčí by řekl „There are…“, které přijde až v kap. 7. Čísla ve větách možná nesedí s počtem zvířat na obrázku. – Zkontrolovat, jestli sedí, a věty změnit (např. „I see nine dolphins.“), nebo level posunout za there is/are.
+9. **Krmení mazlíčka (opakování)** – Jako položka k napsání vyjde „pes / kočka“ (otázka z výběru mazlíčka, snímek 033), takže začátečník neví, co psát. – Do opakování dávat jen slovo podle mazlíčka hráče (dog nebo cat).
+10. **„Chapter 2: words“, „Chapter 8: words“** – Celý pětikrokový drill (Kartičky → … → Napiš) běží pro jediné slovo „not“ (v kap. 8 pro dvě slova, much…). To je zdlouhavé a „not = ne“ je zavádějící. – Při 1–2 slovech jen kartička, nebo slovo zařadit do první lekce. U „not“ psát „ne (zápor: není, nejsem)“.
+11. **Výběr postavy po kap. 1 L1 (Pixel 5, snímek 005)** – Zadání je třikrát („Představ se…“, „Write in English / Napiš anglicky“) a podtitulek „Chlapec, nebo dívka?“ nesedí s kartami „kluk / holka“. Tlačítka Zavřít a OK jsou useknutá u spodního okraje. – Nechat jednu větu pokynu, použít „Kluk, nebo holka?“ a okno zkrátit, aby byla tlačítka vidět.
+12. **Bonusová slova (content/bonus.js)** – Na 34 z 35 slov chybí obrázky. Emoji místo nich zavádějí: curtain 🪟 vypadá jako window, hoodie 👕 jako T-shirt, shelf je 📚, pot 🍲 a sweater 🧶. – Do vygenerování obrázků dát u těchto slov jen text (jako u pštrosa), nebo emoji, které se nedá splést.
+13. **Dům, Kalendář na monitoru (902)** – Štítky se překrývají: spring je pod year, autumn pod April a winter pod July, takže se nedají přečíst ani klepnout. – Rozmístit štítky jako na telefonu, nebo měsíce dát pod obdélníky ročních období.
+14. **Mapa a okna** – Bubliny mincí („75“, „80“) leží přes odznak 🎮 u domu. Bublina úkolu „Slova: Dům – Kuchyň“ zakrývá mince 155. Po ☀️ se přes „Dobré ráno“ ještě ukáže oslava „Stavba začala – hotovo zítra ráno“ ze včerejška (snímky 032, 048, 083). – Bubliny mincí a odznaky od sebe odsunout. Oslavu stavby, která zůstala ve frontě, při novém dni zahodit.
+15. **js/screenid.js:53** – `navigator.clipboard.writeText` bez ošetření hodí na malém telefonu chybu JS „Write permission denied“ (playthrough-en-small). – Volat přes `.catch(()=>{})` v try/catch.
