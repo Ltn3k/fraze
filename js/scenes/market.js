@@ -8,8 +8,10 @@ function renderMarket() {
   const Lg = L(),
     i = tCur("market"),
     T = TOPIC.market[i];
-  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}<div class="bscene mk"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt="">${slab("market", "market", "")}</div>${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
-  document.body.classList.toggle("lfs", LFS === "market");
+  // Z-142 f (beta 7. 12.): jako dům – pod scénou přepínač levelů a učení, ne skryté okno za štítkem
+  LFS = null;
+  document.body.classList.remove("lfs");
+  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt=""></div>${lvNav("market")}<div id="game"></div>`;
   const locked = lockCard("market"); // Z-155 zamčený level: zešedlá scéna s důvodem
   topicGame($("#game"), {
     locked,

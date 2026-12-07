@@ -578,6 +578,9 @@ const morningDue = () => {
   );
 };
 function morningWin() {
+  // Z-164 c: včerejší oslava („Stavba začala…“) se přes „Dobré ráno“ už neukáže – zahodit i s tím, co měla spustit
+  const old = $("#lvl");
+  if (old) old.remove();
   const c = C(),
     seen = c.arrSeen || (c.arrSeen = {}),
     z = c.zoo2,

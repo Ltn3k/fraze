@@ -18,9 +18,9 @@ t python3 tests/emoji_check.py
 t python3 tests/screen_check.py
 t python3 tests/contrast_check.py
 t python3 tests/speak_check.py
-t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device pixel5
-t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang es --device pixel5
-t python3 tests/playthrough.py --chapters "${CHAPTERS:-10}" --lang en --device small
+t python3 tests/playthrough.py ${CHAPTERS:+--chapters $CHAPTERS} --lang en --device pixel5
+t python3 tests/playthrough.py ${CHAPTERS:+--chapters $CHAPTERS} --lang es --device pixel5
+t python3 tests/playthrough.py ${CHAPTERS:+--chapters $CHAPTERS} --lang en --device small
 echo "Hotovo: tests/out/curriculum.md, typing.md, state.md, emoji.md, playthrough.md (en, Pixel 5), playthrough-es-pixel5.md, playthrough-en-small.md, shots*/"
 [ $FAIL = 0 ] && echo "✅ všechny testy prošly" || echo "❌ některé testy selhaly"
 exit $FAIL

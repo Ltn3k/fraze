@@ -29,7 +29,9 @@ const SR = {
       k = SR.key(answers[0]);
     if (!k) return;
     const now = CLOCK.now(),
-      w = db[k] || (db[k] = { cs, a: answers.slice(0, 4), b: 0, d: now, e: 0, wk: 0, s: 0, n: 0, t0: now }); // t0: kdy poprvé (Z-136)
+      w =
+        db[k] ||
+        (db[k] = { cs, a: answers.slice(0, 4), b: 0, d: now, e: 0, wk: 0, s: 0, n: 0, t0: now }); // t0: kdy poprvé (Z-136)
     if (pic && !w.p) w.p = pic;
     w.n++;
     w.seen = now;
@@ -130,8 +132,11 @@ function srsReview(n, done) {
   ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
   if (!ws.length) {
     ws = pickWords(5);
-    if (ws.length < 3)
+    if (ws.length < 3) {
+      // Z-141 (7. 12.): krmení mazlíčka nesmí uvíznout, když ještě není co opakovat – nakrmí se rovnou
+      if (done) return done();
       return A.toast("Zatím nemáš co opakovat. Nejdřív se nauč pár slov v lekcích a budovách.");
+    }
   }
   ws = ws.slice(0, n || ECO.SRS.REVIEW_N);
   let i = 0,

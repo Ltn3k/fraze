@@ -1,10 +1,14 @@
 // Z-134 a: jediný zdroj odpovědí „po které kapitole se X otevře / je už otevřené?“ (data v content/story.js).
 // Brány levelů uvnitř budov jsou v TGATE (content/buildings.js), hodiny v js/clock.js.
-// Z-160 postup: hotové kapitoly; v kapitole 1 i zlomky (0.25 = po L1, 0.5 = po L2, 0.75 = po L3)
+// Z-160/Z-161 postup: hotové kapitoly + zlomek rozjeté kapitoly (1.25 = kap. 1 hotová a 1 level kap. 2).
+// Zlomek nikdy nedosáhne celé kapitoly – ta je celá až po testu.
 const progV = () => {
-  const c = C();
-  if ((c.ch || 0) >= 1) return c.ch;
-  return Math.max(0, Math.min((c.lv || 1) - 1, CHEND[0] - 1) / CHEND[0]); // max 0.75 – celá 1 až po testu
+  const c = C(),
+    ch = c.ch || 0;
+  if (ch >= CHEND.length) return ch;
+  const st = ch ? CHEND[ch - 1] : 0,
+    n = CHEND[ch] - st;
+  return ch + Math.max(0, Math.min((c.lv || 1) - 1 - st, n - 1)) / n;
 };
 const PROG = {
   gate: (id) => {

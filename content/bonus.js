@@ -47,8 +47,8 @@ const BONUSW = [
     t: "Věci doma",
     e: "🕯️",
     w: [
-      ["shelf", "la estantería", "police", "📚"],
-      ["curtain", "la cortina", "závěs", "🪟"],
+      ["shelf", "la estantería", "police", ""], // Z-163 d emoji se plete – jen slovo
+      ["curtain", "la cortina", "závěs", ""], // Z-163 d emoji se plete – jen slovo
       ["vase", "el jarrón", "váza", "🏺"],
       ["candle", "la vela", "svíčka", "🕯️"],
       ["drawer", "el cajón", "šuplík", "🗄️"],
@@ -61,9 +61,9 @@ const BONUSW = [
     e: "🫖",
     w: [
       ["pan", "la sartén", "pánev", "🍳"],
-      ["pot", "la olla", "hrnec", "🍲"],
+      ["pot", "la olla", "hrnec", ""], // Z-163 d emoji se plete – jen slovo
       ["kettle", "el hervidor", "konvice", "🫖"],
-      ["apron", "el delantal", "zástěra", "🧑‍🍳"],
+      ["apron", "el delantal", "zástěra", ""], // Z-163 d emoji se plete – jen slovo
       ["spoon", "la cuchara", "lžíce", "🥄"],
     ],
   },
@@ -86,8 +86,8 @@ const BONUSW = [
     t: "Na doma i ven",
     e: "🥾",
     w: [
-      ["sweater", "el suéter", "svetr", "🧶"],
-      ["hoodie", "la sudadera", "mikina", "👕"],
+      ["sweater", "el suéter", "svetr", ""], // Z-163 d emoji se plete – jen slovo
+      ["hoodie", "la sudadera", "mikina", ""], // Z-163 d emoji se plete – jen slovo
       ["pajamas", "el pijama", "pyžamo", "🛌"],
       ["raincoat", "el impermeable", "pláštěnka", "🧥"],
       ["sandals", "las sandalias", "sandály", "🩴"],

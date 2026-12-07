@@ -36,6 +36,29 @@ function chWords(ch) {
     .slice(0, 12);
 }
 const chFirst = (ch) => LV.findIndex((l) => l.ch === ch) + 1;
+// Z-163 c: kapitola s 1–2 pomocnými slovy (kap. 2 jen „not“) – žádný pětikrokový drill: jen kartička
+// a slovo se přimíchá do první lekce kapitoly (jako položka lekce, ne povinná)
+const CHW_FEW = 2;
+const chwFew = (ch) => {
+  const n = chWords(ch).length;
+  return n > 0 && n <= CHW_FEW;
+};
+function chwLessonItems() {
+  const c = C(),
+    l = LV[c.lv - 1];
+  if (!l || c.lv !== chFirst(l.ch) || !chwFew(l.ch)) return [];
+  return (CHW[l.ch] || [])
+    .filter((r) => L() !== "es" || r[1])
+    .map((r, i) => ({
+      t: "w",
+      id: `chw${l.ch}_${i}`,
+      cs: r[2],
+      en: [r[0]],
+      es: r[1] ? [r[1]] : [],
+      pic: "",
+      lv: c.lv,
+    }));
+}
 function needChWords() {
   const c = C();
   if (c.lv > LV.length) return 0;
@@ -81,6 +104,18 @@ function chWordsRun(ch) {
   // málo slov (1–2 pomocná) → do Poznej a Spoj se přimíchají 2 známá slova z dřívějška, ať je z čeho vybírat
   const older = dOlderLV(chFirst(ch));
   // 5. 12. (Jakub): rozpracovaný krok se ukládá (c.cwStep[ch]), po návratu z mapy se pokračuje od něj
+  if (items.length <= CHW_FEW) {
+    // Z-163 c: jen kartička, slovo pak potkáš v první lekci kapitoly
+    return drillCards(
+      root,
+      head.replace(
+        /<small>Slova kapitoly[^<]*<\/small>/,
+        "<small>Nové slovo – potkáš ho hned v 1. lekci</small>",
+      ),
+      items,
+      fin,
+    );
+  }
   const steps = [
     (nx) => drillCards(root, head + bar(0), items, nx),
     (nx) => drillRecog(root, head + bar(1), items, older, nx, { modes: ["a", "b"] }),

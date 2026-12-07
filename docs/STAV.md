@@ -118,74 +118,39 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 
 Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `img/cards/<anglické slovo>.webp`. Do té doby hra ukazuje emoji. Seznam (content/bonus.js):
 
-34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička)
+34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička; Z-163 d nově i police, závěs, hrnec, zástěra, svetr, mikina – emoji se pletla. Přednost: tyhle obrázky vygenerovat první)
 
-## Tempo hry (Z-132, `node tests/node/pace_sim.js [dní] [porce]`)
+## Tempo hry (Z-160, Z-161 · `node tests/node/pace_sim.js [dní]`)
 
-Simulace na skutečném obsahu: hráč dělá denně porci nových levelů, nejdřív hlavní budovu, pak levely budov, které hra chce hotové před testem kapitoly (bTodo: otevřené podle TGATE, jen v postavených budovách; stavba trvá přes noc). Test kapitoly je zdarma.
+Den 1: startovní slova (Pozdravy, Lidé), prohlídka, kap. 1 L1–L2, mazlíček. Od dne 2 denně max. 1 level gramatiky (hlavní budova) a 2 levely slov v budovách, test kapitoly se nepočítá. Brány levelů budov jsou kapitoly hlavní budovy, zlomek = levely rozjeté kapitoly (1.5 = kap. 1 hotová + 2 levely kap. 2, `progV()` v js/progress.js). Levely otevřené během kapitoly test neblokují (`testBlockers`). Zoo se staví po testu kap. 1 (den 3), trh po kap. 2, farma po kap. 3.
 
-Porovnání porcí (dnes je v js/day.js `DAY_NEW = 2`):
-
-```
-porce 2: Milníky: pet den 1, zoo den 6, market den 6, farm den 11, shop den 21, cafe den 30
-porce 2: Kapitoly hotové: 1: den 1, 2: den 5, 3: den 10, 4: den 15, 5: den 20, 6: den 25, 7: den 29, 8: den 33, 9: den 36, 10: den 38
-porce 3: Milníky: pet den 1, zoo den 5, market den 5, farm den 8, shop den 15, cafe den 21
-porce 3: Kapitoly hotové: 1: den 1, 2: den 4, 3: den 7, 4: den 10, 5: den 14, 6: den 17, 7: den 20, 8: den 23, 9: den 24, 10: den 26
-porce 4: Milníky: pet den 1, zoo den 4, market den 4, farm den 7, shop den 12, cafe den 16
-porce 4: Kapitoly hotové: 1: den 1, 2: den 3, 3: den 6, 4: den 8, 5: den 11, 6: den 13, 7: den 15, 8: den 17, 9: den 19, 10: den 20
-```
-
-Plán ze zadání (zoo den 4, farma den 7, obchod den 8–10) odpovídá porci zhruba 4 levelů denně. S porcí 2 je zoo den 6, farma den 11, obchod den 21. Rozhodnutí pro brainstorm: zvýšit porci (např. 3 = hlavní budova + 1 budova), ubrat levely budov před testy (TGATE) nebo přijmout pomalejší tempo.
-
-Výpis s porcí 2:
+Plán dnů 1–15 (výstup simulace na skutečném obsahu):
 
 ```
-## Tempo (porce 2 nové levely denně, i levely budov před testem)
-den 1: startovní slova, prohlídka, kap. 1 (4 levelů + test), mazlíček · přes noc: mazlíček bude mít hlad
-den 2: kap. 2 L1, kap. 2 L2 · přes noc: mazlíček ráno hladový
-den 3: kap. 2 L3, kap. 2 L4 · přes noc: mazlíček ráno hladový
-den 4: living L1, living L2 · přes noc: mazlíček ráno hladový
-den 5: body L1, pet L1, test kap. 2 · přes noc: mazlíček ráno hladový, stavba Zoo, stavba Trh
-den 6: otevřít zoo, otevřít market, kap. 3 L1, kap. 3 L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 7: kap. 3 L3, kap. 3 L4 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 8: kap. 3 L5, living L3 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 9: pet L2, zoo L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 10: zoo L2, market L1, test kap. 3 · přes noc: mazlíček ráno hladový, stavba Farma, zvíře na cestě
-den 11: otevřít farm, kap. 4 L1, kap. 4 L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 12: kap. 4 L3, kap. 4 L4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 13: living L4, living L5 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 14: zoo L3, market L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 15: farm L1, test kap. 4, kap. 5 L1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 16: kap. 5 L2, kap. 5 L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 17: kap. 5 L4, living L6 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 18: body L2, body L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 19: pet L3, zoo L4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 20: market L3, farm L2, test kap. 5 · přes noc: mazlíček ráno hladový, stavba Obchod, zvíře na cestě, pole zraje
-den 21: otevřít shop, kap. 6 L1, kap. 6 L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 22: kap. 6 L3, kap. 6 L4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 23: body L4, pet L4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 24: zoo L5, farm L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 25: shop L1, test kap. 6, kap. 7 L1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 26: kap. 7 L2, kap. 7 L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 27: kap. 7 L4, living L7 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 28: body L5, pet L5 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 29: zoo L6, shop L2, test kap. 7 · přes noc: mazlíček ráno hladový, stavba Kavárna, zvíře na cestě, pole zraje
-den 30: otevřít cafe, kap. 8 L1, kap. 8 L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 31: kap. 8 L3, kap. 8 L4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 32: living L8, zoo L7 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 33: shop L3, shop L4, test kap. 8 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 34: kap. 9 L1, kap. 9 L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 35: kap. 9 L3, kap. 9 L4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 36: living L9, test kap. 9, kap. 10 L1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 37: kap. 10 L2, kap. 10 L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 38: kap. 10 L4, living L10, test kap. 10 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+## Tempo (den 1: kap. 1 L1–L2 + mazlíček; pak 1 gramatika + 2 levely slov denně)
+den 1: startovní slova (Pozdravy, Lidé), prohlídka, kap. 1 L1, L2, mazlíček · přes noc: mazlíček bude mít hlad
+den 2: ⭐ Rodina, Doma a zvířata, kap. 1 L3, living L1, body L1 · přes noc: mazlíček ráno hladový
+den 3: ⭐ Ve hře, kap. 1 L4, test kap. 1, living L2, pet L1 · přes noc: mazlíček ráno hladový, stavba Zoo
+den 4: otevřít zoo, kap. 2 L1, zoo L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 5: kap. 2 L2, zoo L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 6: kap. 2 L3, living L3, pet L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 7: kap. 2 L4, test kap. 2 · přes noc: mazlíček ráno hladový, stavba Trh, zvíře na cestě
+den 8: otevřít market, kap. 3 L1, market L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 9: kap. 3 L2, living L4, market L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 10: kap. 3 L3, living L5 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 11: kap. 3 L4, test kap. 3, zoo L3 · přes noc: mazlíček ráno hladový, stavba Farma, zvíře na cestě
+den 12: otevřít farm, kap. 4 L1, farm L1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 13: kap. 4 L2, body L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 14: kap. 4 L3, body L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 15: kap. 4 L4, test kap. 4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
 
-Milníky: pet den 1, zoo den 6, market den 6, farm den 11, shop den 21, cafe den 30
-Kapitoly hotové: 1: den 1, 2: den 5, 3: den 10, 4: den 15, 5: den 20, 6: den 25, 7: den 29, 8: den 33, 9: den 36, 10: den 38
+Milníky: pet den 1, zoo den 4, market den 8, farm den 12, shop den 24, cafe den 32
+Kapitoly hotové: 1: den 3, 2: den 7, 3: den 11, 4: den 15, 5: den 19, 6: den 23, 7: den 27, 8: den 31, 9: den 35, 10: den 39, 11: den 43
 OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 7. 12. 03:20 – Z-141 (průchod celou osnovou 11 kapitol, krmení psaním; oprava: Nakrmit bez slov k opakování mazlíčka nenakrmilo), Z-142 f (trh jako dům: přepínač levelů a učení pod scénou), Z-161 (zoo po testu kap. 1 – den 4, zlomkové brány v každé kapitole, plán dnů 1–15 výš v Tempu hry), Z-162 (speak_check na krok Řekni a mikrofon u pole, rušivé možnosti v testu ze stejného druhu), Z-163 (nic dřív, než se naučilo: výklady zájmen, členů, množného čísla, mazlíček L1, postava Jak vypadám; zoo Čísla „I see…“; Slova kapitoly s 1–2 slovy jen kartička; 6 bonusových slov bez matoucích emoji), Z-164 (kalendář na monitoru, mince a 🎮 na mapě, včerejší oslava přes Dobré ráno).
 - 6. 12. 23:30 – Z-160 kratší dny: den 1 = startovní slova (Pozdravy, Lidé) + kap. 1 L1–L2 + mazlíček; pak denně 1 level gramatiky + 2 levely slov. Simulace (pace_sim): den 2 kap. 1 L3, dům L1, tělo L1 · den 3 kap. 1 L4, test kap. 1, dům L2, mazlíček L1 · dny 4–6 jen 1 level kap. 2 (žádný level budovy otevřený – brány beze změny) · den 7 kap. 2 L4 + test. Milníky: mazlíček den 1, zoo a trh den 8, farma den 12, obchod den 24, kavárna den 32; kap. 11 hotová den 43.
 - 6. 12. – Z-154 až Z-159: okno a připomínka nové budovy, zešedlý zamčený level s důvodem, nová osnova (11 kapitol, kap. 1–4 nové pořadí, budovy přepsané), množné číslo na jiných slovech se 3 obrázky, ranní okno a průvodce dnem, konec dne bez posouvání.
 - 5. 12. 23:00 (Jakub v chatu): **konec dne = klid.** Po dnešní porci (`dayEnd` v mapChips) se na mapě ukazuje jen péče: hladový mazlíček (nově i když nebyl dnes nakrmen, `petHungry`), hlad v zoo, sklizeň na farmě. Ostatní úkoly (nové levely, karty, nákupy) bez ikonky, **jiskry jen u jedné věci** (nejdůležitější), odznaky 🎮 schované. Nápis „Pro dnešek hotovo“: zvýrazněné „Rex má hlad – nakrm ho ještě dnes“ a **„☀️ Ráno tě čeká:“** (mazlíček, zoo, farma, stavby / zvířata na cestě), dole „Nové levely zítra · dnes už jen 🔁 opakování“. Cíl: hráč má pocit hotového dne a háček na ráno, ne proklikávání.

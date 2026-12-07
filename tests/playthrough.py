@@ -8,7 +8,7 @@ obrazovky a hlídá chyby.
 
 Výstup: tests/out/playthrough.md + tests/out/shots/*.png (en, Pixel 5); jiný jazyk / zařízení: playthrough-<lang>-<device>.md
 Spuštění: python3 tests/playthrough.py [--lang en|es] [--device pixel5|small] [--chapters N]
-Spuštění: python3 tests/playthrough.py [--chapters 10] [--lang en|es]
+Bez --chapters hraje všechny kapitoly osnovy.
 """
 import argparse, asyncio, json, os, re, sys, time
 from playwright.async_api import async_playwright
@@ -213,6 +213,14 @@ async def run(args):
         await pg.wait_for_timeout(500)
         await close_modals(pg)
         await snap(pg, "mapa start", force=True)
+        # Z-141 (beta 7. 12.): bez --chapters hraje celou osnovu (dnes 11 kapitol), méně jen výslovně
+        total = await pg.evaluate("()=>CHEND.length")
+        if args.chapters <= 0:
+            args.chapters = total
+        elif args.chapters < total:
+            note(f"Zkrácený průchod: {args.chapters} z {total} kapitol osnovy")
+        elif args.chapters > total:
+            problems.append(f"--chapters {args.chapters}, ale osnova má jen {total} kapitol")
 
         counts = {}
         tests_run = set()
@@ -233,14 +241,25 @@ async def run(args):
                     problems.append(f"Po ☀️ zůstalo lešení: {', '.join(still)}")
                 if not fed_checked and await pg.evaluate("()=>petHungry()"):
                     fed_checked = True
+                    # Z-141 (beta 7. 12.): opakování odpovídat psaním – › by posunul hlavní level (přeskočená kap. 3 L1)
+                    await pg.evaluate("()=>{if(!window.__aw){window.__aw=askWord;window.askWord=(o)=>{window.__ans=o.answers;return window.__aw(o)}}}")
+                    lv0 = await pg.evaluate("()=>C().lv")
                     await pg.evaluate("()=>petFeed()")
                     await pg.wait_for_timeout(500)
+                    answered = 0
                     for _ in range(12):
-                        if await pg.evaluate("()=>window.CityDebug.view()==='map' && document.querySelector('#cmodal').hidden"):
+                        if not await pg.locator("#cmodal .ain").count():
                             break
-                        await dev_next(pg)
+                        answered += 1
+                        await pg.fill("#cmodal .ain", await pg.evaluate("()=>window.__ans[0]"))
+                        await pg.evaluate("()=>document.querySelector('#cmodal #aok')?.click()")  # po správném slově se okno samo posune
+                        await pg.wait_for_timeout(300)
+                    await close_modals(pg)
+                    if await pg.evaluate("()=>C().lv") != lv0:
+                        problems.append("Krmení mazlíčka posunulo hlavní level")
                     if await pg.evaluate("()=>petHungry()"):
-                        problems.append("Krmení mazlíčka (opakování 5 slov) ho nenakrmilo")
+                        h2 = await pg.evaluate("()=>document.querySelector('#cmodal:not([hidden]) h2')?.textContent||''")
+                        problems.append(f"Krmení mazlíčka (opakování 5 slov) ho nenakrmilo (odpovědí {answered}, okno „{h2}“)")
                     else:
                         note("- mazlíček nakrmen opakováním")
                 continue
@@ -374,7 +393,7 @@ async def run(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--chapters", type=int, default=10)
+    ap.add_argument("--chapters", type=int, default=0)  # 0 = všechny kapitoly osnovy
     ap.add_argument("--lang", default="en", choices=["en", "es"])
     ap.add_argument("--device", default="pixel5", choices=["pixel5", "small"], help="pixel5 = Pixel 5, small = 360×740")
     asyncio.run(run(ap.parse_args()))

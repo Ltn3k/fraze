@@ -57,6 +57,26 @@ function testInfo() {
     },
   );
 }
+// Z-162 b: rušivé možnosti ze stejného druhu – nejdřív ze stejného levelu (zájmena se zájmeny, předložky
+// s předložkami), pak ze stejné kapitoly; fráze s frázemi, jednotlivá slova se slovy
+function tOpts(it) {
+  const Lg = L(),
+    a0 = tx(it, Lg)[0],
+    ph = (x) => /\s|[.!?¡¿]/.test(tx(x, Lg)[0]),
+    chOf = (x) => (LV[x.lv - 1] || {}).ch,
+    pool = ALL.filter((x) => x.t === it.t && x.lv < C().lv && tx(x, Lg)[0] !== a0),
+    sc = (x) =>
+      (x.lv === it.lv ? 0 : chOf(x) === chOf(it) ? 1 : 2) +
+      (ph(x) === ph(it) ? 0 : 10) +
+      Math.random(),
+    seen = new Set([a0.toLowerCase()]),
+    out = noConf([it, ...pool.sort((x, y) => sc(x) - sc(y))])
+      .slice(1)
+      .map((x) => tx(x, Lg)[0])
+      .filter((w) => !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()))
+      .slice(0, 3);
+  return shuffle([a0, ...out]);
+}
 // Z-82 opakovaný pokus: jen položky s chybou, správné zůstávají splněné (c.tret ukládá rozpracovaný test)
 const itemById = (id) => ALL.find((x) => x.id === id);
 function startRetry() {
@@ -69,16 +89,7 @@ function startRetry() {
       if (!it) return null;
       const q = { it, mode: o.mode };
       if (q.mode === "c") {
-        const pool = ALL.filter(
-          (x) => x.t === it.t && x.lv < C().lv && tx(x, L())[0] !== tx(it, L())[0],
-        );
-        q.opts = shuffle(
-          [tx(it, L())[0]].concat(
-            noConf([it, ...shuffle(pool.slice())])
-              .slice(1, 4)
-              .map((x) => tx(x, L())[0]),
-          ),
-        );
+        q.opts = tOpts(it);
       }
       q.learn = (R.fails[o.id] || 0) >= 2;
       return q;
@@ -116,16 +127,7 @@ function startTest(fresh) {
     qs = ordered.map((it, k) => ({ it, mode: k < g.choice ? "c" : "t" }));
   qs.forEach((q) => {
     if (q.mode === "c") {
-      const pool = ALL.filter(
-        (x) => x.t === q.it.t && x.lv < C().lv && tx(x, L())[0] !== tx(q.it, L())[0],
-      );
-      q.opts = shuffle(
-        [tx(q.it, L())[0]].concat(
-          noConf([q.it, ...shuffle(pool.slice())])
-            .slice(1, 4)
-            .map((x) => tx(x, L())[0]),
-        ),
-      );
+      q.opts = tOpts(q.it);
     }
   });
   TS = { ch, qs, i: 0, ok: 0, wrong: [], ans: null };
@@ -150,16 +152,7 @@ function startPrurez(ch) {
   const qs = words.concat(sents).map((it, k) => ({ it, mode: k < 6 ? "c" : "t" }));
   qs.forEach((q) => {
     if (q.mode !== "c") return;
-    const pl = ALL.filter(
-      (x) => x.t === q.it.t && x.lv < C().lv && tx(x, L())[0] !== tx(q.it, L())[0],
-    );
-    q.opts = shuffle(
-      [tx(q.it, L())[0]].concat(
-        noConf([q.it, ...shuffle(pl.slice())])
-          .slice(1, 4)
-          .map((x) => tx(x, L())[0]),
-      ),
-    );
+    q.opts = tOpts(q.it);
   });
   TS = { ch, qs, i: 0, ok: 0, wrong: [], ans: null, prac: 1 };
   view = "test";

@@ -2,10 +2,13 @@
 
 // ── budovy: co je otevřené a nehotové (bez toho nejde test kapitoly) ──
 const shopOpen = (i) => (SGATE[i] || 1) <= (C().ch || 0);
-// Z-160 levely budov, které musí být hotové před testem kapitoly (ty otevřené už během kap. 1 – brána < 1 – test neblokují)
+// Z-160/Z-161 levely budov, které musí být hotové před testem kapitoly. Ty, které se otevřely až během
+// rozjeté kapitoly (zlomková brána nad počtem hotových kapitol), test neblokují.
 const testBlockers = () =>
   bTodo().filter(
-    (x) => x.k === "shop" || (TGATE[x.k] && TGATE[x.k][x.i] != null ? TGATE[x.k][x.i] : 1) >= 1,
+    (x) =>
+      x.k === "shop" ||
+      Math.max(1, TGATE[x.k] && TGATE[x.k][x.i] != null ? TGATE[x.k][x.i] : 1) <= (C().ch || 0),
   );
 function bTodo() {
   const c = C(),
@@ -285,7 +288,9 @@ function mapChips(picking) {
           ? spkFor(i.act)
           : "";
       const bub =
-        g && sk ? `<div class="gbub" style="${pc(i.x, i.y - 18)}">${g.e} ${esc(g.t)}</div>` : ""; // Z-157 bublina kroku
+        g && sk
+          ? `<div class="gbub gbdn" style="${pc(i.x, i.y + 16)}">${g.e} ${esc(g.t)}</div>`
+          : ""; // Z-157 bublina kroku; Z-164 b pod budovou (mince jsou nad ní)
       return (
         mico(
           i.x,
@@ -308,7 +313,8 @@ function mapChips(picking) {
     );
   });
   // Z-138 a: odznak 🎮 u budovy, kde je dnes co hrát
-  const gpos = { house: [236, 128], me: [290, 150], pet: [182, 150] }; // Z-138: u štítku domu, u hlavy postavy / mazlíčka
+  // Z-164 b: pevná místa – mince vpravo nahoře (nad budovou), odznak 🎮 vlevo nahoře, úkol pod budovou
+  const gpos = { house: [186, 132], me: [290, 150], pet: [182, 150] }; // Z-138: u domu, u hlavy postavy / mazlíčka
   // 5. 12.: na počítači odznak blíž k budově
   const gd = innerWidth >= 860 ? [-20, -34] : [-34, -52];
   ["zoo", "market", "farm"].forEach(

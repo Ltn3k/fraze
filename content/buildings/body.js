@@ -72,13 +72,12 @@ TOPIC.body.push(
   },
   {
     t: { en: "Looks", es: "Aspecto", cs: "Jak vypadám" },
-    // Z-113 na lidském těle žádné velký/malý – jen vlasy, barva očí a oblečení
+    // Z-113 na lidském těle žádné velký/malý – jen vlasy, barva očí a pusy (Z-163 oblečení až v levelu Clothes)
     look: { shirt: "#e0614f", eye: "#3b6fd8" },
     targets: (g) => [
       TW(g === "f" ? "long" : "short", g === "f" ? 205 : 140, g === "f" ? 110 : 24, 50, 22),
       TW("brown", 131, 77, 35, 100),
-      TW("white", 150, 180, 265, 160),
-      TW("orange", 180, 362, 265, 300),
+      TW("red", 148, 104, 265, 110), // Z-163 a: bez bot a trička (oblečení je až level Clothes)
     ],
     sents: [
       SX(
@@ -101,23 +100,13 @@ TOPIC.body.push(
       ),
       SX(
         "b2_2",
-        3,
-        "Moje boty jsou oranžové.",
-        E("My shoes are orange."),
-        ["Mis zapatos son naranjas.", "Mis zapatos son naranja."],
-        ["My shoes are _.", ["orange"]],
-        ["Mis zapatos son _.", ["naranjas", "naranja"]],
-        { en: "Shoes = boty (víc bot → are).", es: "Los zapatos = boty, víc věcí → son." },
-      ),
-      SX(
-        "b2_4",
         2,
-        "Moje tričko je bílé.",
-        E("My T-shirt is white.", "My shirt is white."),
-        ["Mi camiseta es blanca."],
-        ["My T-shirt is _.", ["white"]],
-        ["Mi camiseta es _.", ["blanca"]],
-        { en: "T-shirt = tričko.", es: "Camiseta = tričko, la camiseta → blanca." },
+        "Moje pusa je červená.",
+        E("My mouth is red."),
+        ["Mi boca es roja."],
+        ["My mouth is _.", ["red"]],
+        ["Mi boca es _.", ["roja"]],
+        { es: "La boca → roja (ženský rod)." },
       ),
     ],
   },

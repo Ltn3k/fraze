@@ -131,7 +131,7 @@ function gWords(bid, dev) {
 }
 const lockOf = (tk, i) => {
   try {
-    return !!(TGATE[tk] && C().ch < (TGATE[tk][i] || 0));
+    return !!(TGATE[tk] && progV() < (TGATE[tk][i] || 0)); // Z-161 zlomkové brány
   } catch (e) {
     return false;
   }

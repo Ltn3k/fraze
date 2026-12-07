@@ -82,16 +82,22 @@ function mapVB() {
   return (VB = { x: 0, y: Math.min(MH - h, Math.max(0, 643 - h / 2)), w: MW, h });
 }
 const mpos = (x, y) => [MOX + MS * x, MOY + MS * y];
+// Z-161 zlomková brána: „po kapitole 2, levelu 1 – …“ (n = 1.25 = kap. 1 hotová + 1 level kap. 2)
+const gateLv = (n) => {
+  const c0 = Math.floor(n),
+    st = c0 ? CHEND[c0 - 1] : 0;
+  return st + Math.round((n - c0) * (CHEND[c0] - st));
+};
 const unlockTxt = (n) =>
   n >= 99
     ? "brzy"
-    : n < 1
-      ? `Otevře se po kapitole 1, levelu ${Math.round(n * CHEND[0])} – ${LV[Math.round(n * CHEND[0]) - 1].t.cs}` // Z-160
+    : n % 1
+      ? `Otevře se po kapitole ${Math.floor(n) + 1}, levelu ${gateLv(n) - (Math.floor(n) ? CHEND[Math.floor(n) - 1] : 0)} – ${LV[gateLv(n) - 1].t.cs}`
       : `Otevře se po kapitole ${n} – ${CHS[n - 1] ? CHS[n - 1].t.cs : ""}`;
 const IMPL = ["zoo", "shop", "farm", "market"];
 const avail = (pl) =>
   IMPL.includes(pl.id) && (C().ch >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null));
-// Z-90 zoo až po mazlíčkovi (kap. 2)
+// Z-161 zoo po testu kap. 1 (STORY), trh po kap. 2
 function slots() {
   const c = C();
   if (!c.slots) {

@@ -170,15 +170,16 @@ const AMB = [
 ];
 
 const UNLOCK = {
+  // Z-161 mazlíček je od dne 1 (Z-160), po kap. 1 se staví zoo, po kap. 2 trh
   1: {
-    en: "Your reward: a pet!",
-    es: "Tu premio: ¡una mascota!",
-    cs: "Odměna: mazlíček! Vyber si psa, nebo kočku.",
+    en: "Your reward: a zoo!",
+    es: "Tu premio: ¡un zoo!",
+    cs: "Odměna: zoo – postav ji na mapě!",
   },
   2: {
-    en: "The zoo and the market are open!",
-    es: "¡El zoo y el mercado abren!",
-    cs: "Otevírá se zoo a trh! Přetáhni je na mapu.",
+    en: "The market is open!",
+    es: "¡El mercado abre!",
+    cs: "Otevírá se trh! Přetáhni ho na mapu.",
   },
   3: {
     en: "The market needs goods – build a farm!",
@@ -250,7 +251,10 @@ const WD = {
   five: ["pět", "five", "cinco"],
 };
 
-const TW = (k, ax, ay, lx, ly, ar) => ({ ...T3(k, WD[k][0], WD[k][1], WD[k][2], ax, ay, lx, ly), ...(ar ? { ar } : {}) }); // ar = klikací oblast (část těla), kde je barva
+const TW = (k, ax, ay, lx, ly, ar) => ({
+  ...T3(k, WD[k][0], WD[k][1], WD[k][2], ax, ay, lx, ly),
+  ...(ar ? { ar } : {}),
+}); // ar = klikací oblast (část těla), kde je barva
 // zkratky pro zápis cíle na obrázku zoo / mazlíčka (pozice ze ZP, ZP2 v hotspots.js)
 const ZQ = (x, y, k, cs, en, es, emo, n = 1) => ({
   ...T3(k, cs, en, es, x, y + 22, x, y + 56),
@@ -356,10 +360,10 @@ const TOPIC = {
 // která kapitola hlavní budovy musí být hotová, aby šel level budovy otevřít
 const TGATE = {
   living: [1, 2, 3, 5, 7],
-  body: [0.75, 5, 5, 6, 7], // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
-  pet: [1, 2, 5, 6, 7], // Z-160 L1 den 3 (po testu kap. 1, stejný den)
-  zoo: [2, 2, 3, 5, 6, 7, 8],
-}; // Z-90 mazlíček po kap. 1, zoo po kap. 2
+  body: [0.75, 3.5, 3.75, 6, 7], // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
+  pet: [1, 1.75, 5, 6, 7], // Z-160 L1 den 3 (po testu kap. 1, stejný den); Z-161 L2 den 6
+  zoo: [1, 1.5, 3, 5, 6, 7, 8], // Z-161 zoo po testu kap. 1 (postaví se den 3, L1 den 4), L2 den 5
+}; // brány: kapitoly hlavní budovy, zlomek = levely rozjeté kapitoly (1.5 = kap. 1 + 2 levely kap. 2)
 
 const FURN = {
   sofa: {

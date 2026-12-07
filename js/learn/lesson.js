@@ -51,7 +51,7 @@ function roundItems(practice) {
     );
   const nw = LV[c.lv - 1][c.part],
     older = LV.slice(0, c.lv - 1).flatMap((l) => l[c.part]);
-  return shuffle(peopleFamilyApart(noConf(nw.concat(weighted(older, REVIEW)))));
+  return shuffle(peopleFamilyApart(noConf(nw.concat(chwLessonItems(), weighted(older, REVIEW))))); // Z-163 c
 }
 // ── nápověda k ovládání (poprvé) ──
 // 6. 12. (Jakub): hned tady se ověří reproduktor a mikrofon (povolení prohlížeče), ať od teď zvuk plně funguje.

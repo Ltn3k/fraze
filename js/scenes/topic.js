@@ -54,7 +54,7 @@ function topicGame(
       ) <
         h * 0.11;
   const scene = (ghost, frame, noLines) =>
-    `<div class="scene${dense ? " dense" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
+    `<div class="scene${dense ? " dense" : ""}${targets.length >= 8 ? " crowd" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
       .map((t, i) => {
         const f = frame(t, i);
         return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
@@ -97,7 +97,12 @@ function topicGame(
   const btn = (id, cls, html) => `<button class="btn ${cls}" id="${id}">${html}</button>`;
   // kompaktní zadání pro otevřenou klávesnici: malý obrázek vedle českého slova
   const ktask = (t, cs) => {
-    const pc = picFor({ cs: t.cs, en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo });
+    const pc = picFor({
+      cs: t.cs,
+      en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k,
+      es: t.es,
+      emo: t.emo,
+    });
     return `<div class="ktask">${picHTML(pc, "kpic")}<b>${esc(cs || t.cs)}</b></div>`;
   };
   const draw = () =>
@@ -110,7 +115,12 @@ function topicGame(
     say: t.label,
     pic: picOK(
       picHTML(
-        picFor({ cs: t.cs, en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k, es: t.es, emo: t.emo }),
+        picFor({
+          cs: t.cs,
+          en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k,
+          es: t.es,
+          emo: t.emo,
+        }),
         "kpic",
       ),
     ),
@@ -128,7 +138,17 @@ function topicGame(
           w: [Lg === "es" ? String(t.es || "").split("|")[0] : t.en || t.k].filter(Boolean),
           cs: t.cs,
           say: Lg === "es" ? String(t.es || "").split("|")[0] : t.en,
-          pic: picOK(picHTML(picFor({ cs: t.cs, en: (t.pk && cardSrc(t.pk) && t.pk) || t.en || t.k, es: t.es, emo: t.emo }), "kpic")),
+          pic: picOK(
+            picHTML(
+              picFor({
+                cs: t.cs,
+                en: (t.pk && cardSrc(t.pk) && t.pk) || t.en || t.k,
+                es: t.es,
+                emo: t.emo,
+              }),
+              "kpic",
+            ),
+          ),
         })),
       ),
     )

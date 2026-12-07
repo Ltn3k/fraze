@@ -21,7 +21,7 @@ const NCH = G.CHS.length;
 const chLv = (ch) => G.LV.filter((l) => l.ch === ch).length;
 let ch = 0, // hotové kapitoly (po testu)
   done = 0; // hotové levely rozpracované kapitoly
-const prog = () => (ch >= 1 ? ch : Math.min(done, chLv(1) - 1) / chLv(1));
+const prog = () => (ch >= NCH ? ch : ch + Math.min(done, chLv(ch + 1) - 1) / chLv(ch + 1)); // jako progV (Z-161 zlomky každé kapitoly)
 const bDone = { living: 0, body: 0, pet: 0, zoo: 0, market: 0, farm: 0, shop: 0 };
 const readyDay = {}; // budova -> den, kdy je stavba hotová
 const when = {},
@@ -32,7 +32,7 @@ const gate = (k, i) => (k === "shop" ? G.SGATE[i] : G.TGATE[k][i]) ?? 1;
 const has = (k, day) =>
   ["living", "body"].includes(k) || (k === "pet" ? !!when.pet : readyDay[k] && readyDay[k] <= day);
 // otevřené nehotové levely budov (bTodo, bez obchodu)
-const todoT = (day) => todo(day).filter((k) => gate(k, bDone[k]) >= 1); // test blokují jen levely s bránou ≥ 1
+const todoT = (day) => todo(day).filter((k) => Math.max(1, gate(k, bDone[k])) <= ch); // jako testBlockers: levely otevřené během kapitoly test neblokují
 const todo = (day) =>
   Object.keys(bDone).filter(
     (k) => k !== "shop" && has(k, day) && bDone[k] < levels(k) && gate(k, bDone[k]) <= prog(),
@@ -87,7 +87,7 @@ for (let day = 2; day <= DAYS && ch < NCH; day++) {
 }
 console.log(
   `## Tempo (den 1: kap. 1 L1–L2 + mazlíček; pak ${G.DAY_MAIN} gramatika + ${G.DAY_BLD} levely slov denně)\n` +
-    lines.slice(0, 12).join("\n"),
+    lines.slice(0, 15).join("\n"), // Z-161 d: plán dnů 1–15
 );
 console.log(
   "\nMilníky: " +
@@ -105,4 +105,11 @@ assert.match(lines[1], /body L1/);
 assert.match(lines[1], /living L1/);
 assert.match(lines[2], /kap\. 1 L4.*pet L1.*test kap\. 1|kap\. 1 L4.*test kap\. 1/);
 assert.deepEqual(bad, [], "každý den musí končit háčkem přes noc");
+// Z-161: zoo den 4 a ve dnech 4–15 aspoň 1 level slov denně (kromě dne testu)
+assert.equal(when.zoo, 4);
+lines
+  .slice(3, 15)
+  .forEach(
+    (l) => /test kap\./.test(l) || assert.match(l, /(living|body|pet|zoo|market|farm) L\d/, l),
+  );
 console.log("OK");

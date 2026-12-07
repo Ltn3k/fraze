@@ -23,9 +23,9 @@ const EXPLAIN = {
             "Angličtina to neumí. Proto <b>vždycky</b> řekne, kdo to je: <b>I</b> (já), <b>he</b> (on)…",
           ],
           ex: [
-            ["man", "{I} am a man.", "(Já) jsem muž."],
-            ["woman", "{She} is a woman.", "(Ona) je žena."],
-          ],
+            ["man", "{he}", "on – muž"],
+            ["woman", "{she}", "ona – žena"],
+          ], // Z-163 a: bez „I am a man“ – být je až v dalším levelu
         },
         {
           k: "rule",
@@ -62,8 +62,8 @@ const EXPLAIN = {
             "Jen když mluvíš o svém mazlíčkovi, můžeš říct <b>he</b> nebo <b>she</b>.",
           ],
           ex: [
-            ["dog", "{It} is a dog.", "To je pes."],
-            ["house", "{It} is a house.", "To je dům."],
+            ["dog", "{it}", "to – pes"],
+            ["house", "{it}", "to – dům"],
           ],
         },
         {
@@ -86,11 +86,11 @@ const EXPLAIN = {
         lead: "Podívej se na obrázek a klepni na správné slovo.",
         opts: ["he", "she", "it", "I"],
         q: [
-          { p: "man", w: "{?} is a man.", cz: "On je muž.", a: "he", why: "muž → he" },
-          { p: "girl", w: "{?} is a girl.", cz: "Ona je holka.", a: "she", why: "holka → she" },
-          { p: "cat", w: "{?} is a cat.", cz: "To je kočka.", a: "it", why: "zvíře → it" },
-          { p: "boy", w: "{?} am a boy.", cz: "Já jsem kluk.", a: "I", why: "am patří k I" },
-          { p: "house", w: "{?} is a house.", cz: "To je dům.", a: "it", why: "věc → it" },
+          { p: "man", w: "{?}", cz: "on (muž)", a: "he", why: "muž → he" },
+          { p: "girl", w: "{?}", cz: "ona (holka)", a: "she", why: "holka → she" },
+          { p: "cat", w: "{?}", cz: "to (kočka)", a: "it", why: "zvíře → it" },
+          { p: "🙋", w: "{?}", cz: "já", a: "I", why: "já → I" },
+          { p: "house", w: "{?}", cz: "to (dům)", a: "it", why: "věc → it" },
         ],
       },
     },
@@ -104,9 +104,9 @@ const EXPLAIN = {
             "<b>Soy</b> = (já) jsem. Slovo <b>yo</b> (já) říkáš, jen když ho chceš zdůraznit.",
           ],
           ex: [
-            ["man", "{Soy} un hombre.", "Jsem muž."],
-            ["woman", "{Yo} soy una mujer.", "Já jsem žena."],
-          ],
+            ["man", "{él}", "on – muž"],
+            ["woman", "{ella}", "ona – žena"],
+          ], // Z-163 a: tvary slovesa být až v dalším levelu
         },
         {
           k: "rule",
@@ -172,17 +172,11 @@ const EXPLAIN = {
         lead: "Podívej se na obrázek a klepni na správné slovo.",
         opts: ["él", "ella", "yo", "tú"],
         q: [
-          { p: "man", w: "{?} es un hombre.", cz: "On je muž.", a: "él", why: "muž → él" },
-          { p: "girl", w: "{?} es una niña.", cz: "Ona je holka.", a: "ella", why: "holka → ella" },
-          { p: "boy", w: "{?} soy un niño.", cz: "Já jsem kluk.", a: "yo", why: "soy patří k yo" },
-          { p: "woman", w: "{?} es una mujer.", cz: "Ona je žena.", a: "ella", why: "žena → ella" },
-          {
-            p: "girl",
-            w: "{?} eres una niña.",
-            cz: "Ty jsi holka.",
-            a: "tú",
-            why: "eres patří k tú",
-          },
+          { p: "man", w: "{?}", cz: "on (muž)", a: "él", why: "muž → él" },
+          { p: "girl", w: "{?}", cz: "ona (holka)", a: "ella", why: "holka → ella" },
+          { p: "🙋", w: "{?}", cz: "já", a: "yo", why: "já → yo" },
+          { p: "woman", w: "{?}", cz: "ona (žena)", a: "ella", why: "žena → ella" },
+          { p: "👉", w: "{?}", cz: "ty", a: "tú", why: "ty → tú" },
         ],
       },
     },
@@ -286,9 +280,19 @@ const EXPLAIN = {
           ex: [
             ["boy", "{un} niño", "kluk"],
             ["girl", "{una} niña", "holka"],
-            ["man", "Es {un} hombre.", "Je to muž. (hombre končí na -e, ale je mužského rodu)", "Es un hombre."],
+            [
+              "man",
+              "Es {un} hombre.",
+              "Je to muž. (hombre končí na -e, ale je mužského rodu)",
+              "Es un hombre.",
+            ],
             ["woman", "Es {una} mujer.", "Je to žena. (mujer je ženského rodu)", "Es una mujer."],
-            ["dog", "{Es} un perro.", "To je pes. (bez „ello“ – zájmeno se vynechá)", "Es un perro."],
+            [
+              "dog",
+              "{Es} un perro.",
+              "To je pes. (bez „ello“ – zájmeno se vynechá)",
+              "Es un perro.",
+            ],
           ],
         },
         {
@@ -545,10 +549,10 @@ const EXPLAIN = {
           k: "rule",
           h: "Koncovka -es po s, x, ch, sh",
           letters: ["s", "x", "ch", "sh"],
-          f: "fox + {es}",
+          f: "dress + {es}",
           fs: "samotné „s“ by se nedalo vyslovit",
-          ex: [["fox", "fox{es}", "lišky"]],
-          tip: "💡 <b>Proč?</b> Zkus říct „foxs“ – nejde to. Proto se přidá <b>-es</b> a čte se „foksiz“.",
+          ex: [["dress", "dress{es}", "šaty (víc kusů)"]], // Z-163 a: bez fox a fish (jsou až ze zoo)
+          tip: "💡 <b>Proč?</b> Zkus říct „dresss“ – nejde to. Proto se přidá <b>-es</b> a čte se „dresiz“.",
         },
         {
           k: "rule",
@@ -568,18 +572,16 @@ const EXPLAIN = {
           ex: [
             ["man", "man → {men}", "muž → muži", "men"],
             ["woman", "woman → wo{men}", "žena → ženy", "women"],
-            ["fish", "fish → {fish}", "ryba → ryby (stejné!)", "fish"],
           ],
-          tip: "💡 <b>fish</b> zůstává stejné. Později potkáš i <b>sheep</b> a <b>deer</b> – fungují stejně.",
+          tip: "💡 Takových slov je jen pár – naučíš se je postupně.",
         },
         {
           k: "sum",
           rows: [
             ["skoro vždy", "dog{s}"],
-            ["po s, x, ch, sh", "fox{es}"],
+            ["po s, x, ch, sh", "dress{es}"],
             ["souhláska + y", "bab{ies}"],
             ["výjimky", "men, women"],
-            ["beze změny", "fish"],
           ],
           tip: "✅ Teď si to rychle vyzkoušíš – 5 obrázků, žádný stres.",
         },
@@ -587,13 +589,27 @@ const EXPLAIN = {
       prac: {
         h: "Doplň koncovku",
         lead: "Podívej se na obrázek a klepni na správný konec slova.",
-        opts: ["s", "es", "ies", "—"],
+        opts: ["s", "es", "ies"],
         q: [
-          { p: "fox*3", w: "fox{?}", cz: "lišky", a: "es", why: "x na konci → -es", say: "foxes" },
+          {
+            p: "dress*3",
+            w: "dress{?}",
+            cz: "šaty (víc kusů)",
+            a: "es",
+            why: "s na konci → -es",
+            say: "dresses",
+          },
           { p: "dog*3", w: "dog{?}", cz: "psi", a: "s", why: "obyčejně jen -s", say: "dogs" },
           { p: "baby*3", w: "bab{?}", cz: "miminka", a: "ies", why: "b + y → -ies", say: "babies" },
           { p: "boy*3", w: "boy{?}", cz: "kluci", a: "s", why: "o + y → jen -s", say: "boys" },
-          { p: "fish*3", w: "fish{?}", cz: "ryby", a: "—", why: "fish se nemění", say: "fish" },
+          {
+            p: "house*3",
+            w: "house{?}",
+            cz: "domy",
+            a: "s",
+            why: "obyčejně jen -s",
+            say: "houses",
+          },
         ],
       },
     },
@@ -633,9 +649,9 @@ const EXPLAIN = {
         {
           k: "warn",
           h: "Změna z na c",
-          f: "pe{z} → pe{ces}",
+          f: "nari{z} → nari{ces}",
           fs: "z se změní na c a přidá se -es",
-          ex: [["fish", "pe[z]{ces}", "ryby", "peces"]],
+          ex: [["nose", "nari[z]{ces}", "nosy", "narices"]], // Z-163 a: bez ryby (zoo)
           tip: "💡 Ve španělštině nikdy nenapíšeš „ze“ ani „zi“ – vždy <b>ce</b> a <b>ci</b>.",
         },
         {
@@ -643,7 +659,7 @@ const EXPLAIN = {
           rows: [
             ["na samohlásku", "casa{s}"],
             ["na souhlásku", "mujer{es}"],
-            ["na -z", "pe{ces}"],
+            ["na -z", "nari{ces}"],
             ["člen", "el → {los}, la → {las}"],
           ],
           tip: "✅ Teď si to rychle vyzkoušíš – 5 obrázků, žádný stres.",
@@ -663,7 +679,7 @@ const EXPLAIN = {
             why: "r na konci → -es",
             say: "mujeres",
           },
-          { p: "fish*3", w: "pe{?}", cz: "ryby", a: "ces", why: "z → ces", say: "peces" },
+          { p: "nose*3", w: "nari{?}", cz: "nosy", a: "ces", why: "z → ces", say: "narices" },
           { p: "house*3", w: "casa{?}", cz: "domy", a: "s", why: "a na konci → -s", say: "casas" },
           { p: "girl*3", w: "niña{?}", cz: "holky", a: "s", why: "a na konci → -s", say: "niñas" },
         ],
@@ -993,12 +1009,12 @@ const EXPLAIN = {
         {
           k: "rule",
           h: "Kdy a, kdy the",
-          f: "It is {a} dog. {The} dog is not a cat.",
+          f: "It is {a} dog. · It is {the} dog.",
           fs: "poprvé „a“ · podruhé už „the“",
           ex: [
             ["house", "It is {a} house.", "Je to (nějaký) dům."],
-            ["dog", "{The} dog is not a cat.", "Ten pes není kočka."],
-          ],
+            ["dog", "It is {the} dog.", "Je to ten (náš) pes."],
+          ], // Z-163 a: bez záporu (not je až v dalším levelu)
         },
         {
           k: "rule",

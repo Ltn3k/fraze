@@ -326,6 +326,20 @@ def main():
                 if l["type"] != "s":
                     add(k, it.get("all", ""))  # slovíčko se učí se všemi variantami (to = it / this / that)
         known_main[ch] = set(k)
+    # Z-161 zlomková brána (1.25 = kap. 1 hotová + 1 level kap. 2): slova jen z levelů hotových do té chvíle
+    def main_at(g):
+        c0 = int(g)
+        k2 = set(known_main.get(min(c0, D["nch"]), set()))
+        if g > c0 and c0 < D["nch"]:
+            for r in D.get("chw", {}).get(str(c0 + 1), []):  # Slova kapitoly jsou před jejím 1. levelem
+                add(k2, r[0])
+            ls = main_by_ch.get(c0 + 1, [])
+            for l in ls[: round((g - c0) * len(ls))]:
+                for it in l["items"]:
+                    add(k2, it["en"])
+                    if l["type"] != "s":
+                        add(k2, it.get("all", ""))
+        return k2
     bgate = {}
     for x in D["bld"]:
         bgate.setdefault(__import__("math").ceil(x["gate"]), []).append(x)  # Z-160 zlomky kap. 1 (0.75) patří k bráně 1
@@ -423,8 +437,8 @@ def main():
     # budovy
     for x in sorted(D["bld"], key=lambda x: (x["gate"], x["b"], x["i"])):
         g = x["gate"]
-        gi = __import__("math").ceil(g)  # Z-160 brána 0.75 = během kap. 1: slova kapitoly 1
-        allowed = known_main.get(min(gi, D["nch"]), set()) | known_b.get(gi - 1, set())
+        gi = __import__("math").ceil(g)
+        allowed = main_at(g) | known_b.get(gi - 1, set())
         own = set()
         for y in D["bld"]:  # štítky téže budovy z levelů otevřených nejpozději po stejné kapitole
             if y["b"] == x["b"] and y["gate"] <= g:

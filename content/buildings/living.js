@@ -74,7 +74,16 @@ TOPIC.living.push(
     scene: "kitchen",
     targets: [
       T3("fridge", "lednice", "fridge", "la nevera", 18, 180, 35, 378),
-      T3("cupboard", "skříňka", "cupboard", "el mueble de cocina|el armario|el armario de cocina", 258, 165, 258, 22), // Z-125 g: skříň = el armario
+      T3(
+        "cupboard",
+        "skříňka",
+        "cupboard",
+        "el mueble de cocina|el armario|el armario de cocina",
+        258,
+        165,
+        258,
+        22,
+      ), // Z-125 g: skříň = el armario
       T3("cup", "hrnek", "cup", "la taza", 58, 86, 110, 22),
       T3("oven", "trouba", "oven", "el horno", 75, 215, 110, 378),
       T3("sink", "dřez", "sink", "el fregadero", 162, 178, 185, 378),
@@ -117,7 +126,13 @@ TOPIC.living.push(
         1,
         "To je skříňka.",
         E("It is a cupboard.", "This is a cupboard.", "It is the cupboard."),
-        ["Es un mueble de cocina.", "Es el mueble de cocina.", "Es un armario.", "Es el armario.", "Es un armario de cocina."],
+        [
+          "Es un mueble de cocina.",
+          "Es el mueble de cocina.",
+          "Es un armario.",
+          "Es el armario.",
+          "Es un armario de cocina.",
+        ],
         ["It is a _.", ["cupboard"]],
         ["Es un _.", ["mueble de cocina"]],
       ),
@@ -754,5 +769,5 @@ TOPIC.living.push({
     },
   ];
   TOPIC.living = [L0[0], NW[0], L0[1], L0[2], NW[1], L0[3], L0[4], NW[2], NW[3], NW[4]];
-  TGATE.living = [0.75, 1, 2, 3, 3, 5, 7, 8, 9, 10]; // Z-160 L1 Věci den 2 (po kap. 1 L3 – „It is“; L3 je ráno první krok)
+  TGATE.living = [0.75, 1, 1.75, 2.5, 2.75, 5, 7, 8, 9, 10]; // Z-160 L1 Věci den 2 (po kap. 1 L3 – „It is“; L3 je ráno první krok)
 }

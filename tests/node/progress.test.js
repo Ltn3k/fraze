@@ -33,13 +33,21 @@ const fresh = (c, extra = {}) =>
 
 test("brány budov a mazlíčka z jednoho místa", () => {
   const G = fresh({ ch: 2, lv: 9 });
-  assert.equal(G.PROG.gate("zoo"), 2);
+  assert.equal(G.PROG.gate("zoo"), 1); // Z-161 zoo po testu kap. 1
   assert.equal(G.PROG.gate("farm"), 3);
   assert.equal(G.PROG.open("market"), true);
   assert.equal(G.PROG.open("farm"), false);
   assert.equal(G.PROG.next().id, "farm");
   assert.equal(G.needLv({ id: "shop" }), 6); // Z-158 kap. 4+ posunuté
   assert.equal(G.needLv({ id: "nic" }), 99);
+});
+
+test("Z-161 postup se zlomky v každé kapitole", () => {
+  assert.equal(fresh({ ch: 0, lv: 3 }).progV(), 0.5);
+  assert.equal(fresh({ ch: 1, lv: 5 }).progV(), 1); // kap. 2 ještě bez hotového levelu
+  assert.equal(fresh({ ch: 1, lv: 7 }).progV(), 1.5);
+  assert.equal(fresh({ ch: 1, lv: 9 }).progV(), 1.75); // všechny 4 levely, test ještě ne → max 0.75
+  assert.equal(fresh({ ch: 2, lv: 9 }).progV(), 2);
 });
 
 test("hodiny: dnešní den a dev posun na další den", () => {

@@ -3,7 +3,7 @@
 // Odpovědi „je X otevřené?“ dává js/progress.js (PROG), ne natvrdo psaná čísla v kódu.
 const STORY = [
   { id: "pet", ch: 0.5, kind: "pet", cs: "Mazlíček", over: "mazlíček má každé ráno hlad" },
-  { id: "zoo", ch: 2, kind: "build", cs: "Zoo", over: "stavba zoo, zvířata přijedou druhý den" },
+  { id: "zoo", ch: 1, kind: "build", cs: "Zoo", over: "stavba zoo, zvířata přijedou druhý den" },
   { id: "market", ch: 2, kind: "build", cs: "Trh", over: "stavba trhu" },
   { id: "farm", ch: 3, kind: "build", cs: "Farma", over: "stavba farmy, pole dozraje přes noc" },
   { id: "shopgoods", ch: 5, kind: "goods", cs: "Zboží", over: "" }, // zboží v obchodě s nábytkem

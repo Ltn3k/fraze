@@ -86,7 +86,7 @@ const CHW = {
     ["are", "eres", "(ty) jsi"],
     ["friends", "amigos", "kamarádi"],
   ],
-  2: [["not", "no", "ne"]],
+  2: [["not", "no", "ne (zápor: není, nejsem)"]], // Z-163 c
   4: [
     ["at home", "en casa", "doma"],
     ["at", "en", "v, na"],

@@ -31,7 +31,7 @@ def st(lang="en", **kw):
 
 NEW = dict(ch=1, lv=3, pet={"kind": "dog", "name": "Rex", "t": 0}, b={}, slots={}, quiz={}, zoo2=None, stSkip=1, pend={"main": 5})
 VIEWS = ["map", "farm", "zoo", "house", "market", "me", "petv"]
-INNER0 = {"map", "farm", "zoo", "market"}  # tady se nesmí posouvat ani obsah
+INNER0 = {"map", "farm", "zoo"}  # tady se nesmí posouvat ani obsah (trh má od Z-142 f učení pod scénou)
 
 
 async def page(b, dev, s):
@@ -175,7 +175,7 @@ async def main():
         # Z-129 postava s puntíkem: klepnutí (tap) na střed postavy i na puntík otevře postavu
         for dev in ("pixel5", "small"):
             for where in ("svg [data-act=me]", ".mico[data-act=me]"):
-                ctx, pg = await page(b, dev, st(**{**NEW, "lv": 2, "onb": 1}))
+                ctx, pg = await page(b, dev, st(**{**NEW, "lv": 2, "onb": 1, "slots": {"zoo": 1}}))  # Z-161 po kap. 1 by se jinak vybírala parcela pro zoo
                 await pg.evaluate("()=>{C().onbSeen={1:1,2:1,c1:1};render()}")
                 await pg.wait_for_timeout(700)
                 c = await center(pg, "#cityBody " + where)

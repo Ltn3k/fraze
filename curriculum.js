@@ -619,7 +619,7 @@ window.A1 = [
           ["vedle", "next to", "al lado de", "↔️"],
           ["za", "behind", "detrás de", "behind"],
           ["před", "in front of", "delante de", "front"],
-          ["mezi", "between", "entre", "↕️"],
+          ["mezi", "between", "entre", ""], // Z-162 b ⇕ se plete – jen text
           ["blízko", "near|close to", "cerca de", "📍"],
           ["uvnitř", "inside|in", "dentro|dentro de", "🏠"],
         ],

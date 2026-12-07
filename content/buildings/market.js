@@ -228,4 +228,4 @@ TOPIC.market = [
   },
 ];
 
-TGATE.market = [2, 3, 5];
+TGATE.market = [2, 2.5, 5];

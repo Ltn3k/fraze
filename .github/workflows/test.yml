@@ -1,6 +1,6 @@
 # Z-105 automatické testy hry „Moje město“ při každém nahrání na main.
 # Rychlé testy: unit testy v node, osnova, ekonomika, emoji, poškozené stavy, psaní na telefonu, obrazovka bez posouvání.
-# Průchod hrou: Pixel 5, angličtina, 10 kapitol. Španělština a malý telefon v noci nebo ručně (Run workflow).
+# Průchod hrou: Pixel 5, angličtina, všechny kapitoly. Španělština a malý telefon v noci nebo ručně (Run workflow).
 name: Testy
 
 on:
@@ -91,9 +91,9 @@ jobs:
         run: |
           pip install playwright
           python3 -m playwright install --with-deps chromium
-      - name: Průchod 10 kapitol
+      - name: Průchod celou hrou (všechny kapitoly)
         if: steps.run.outputs.go == 'true'
-        run: python3 tests/playthrough.py --chapters 10 --lang ${{ matrix.lang }} --device ${{ matrix.device }}
+        run: python3 tests/playthrough.py --lang ${{ matrix.lang }} --device ${{ matrix.device }}
       - name: Screenshoty a zápis
         if: always() && steps.run.outputs.go == 'true'
         uses: actions/upload-artifact@v4
