@@ -36,8 +36,9 @@ function chooseAvatar() {
   });
 }
 const partsOf = (a) => a.map(([en, cs, es, x, y, r]) => ({ en, cs, es, x, y, r }));
+// 7. 12. outfit ve scéně Já až po všech levelech těla (při učení vlasy, nohy… nesmí zakrývat čepice / kabát)
 const meScene = (g, ward) =>
-  `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}.webp?v=${SCENE_V}" width="300" height="400"/>${(
+  `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}${typeof OUTFITS !== "undefined" && OUTFITS[g === "f" ? "girl" : "boy"].includes(P().outfit) && (TOPIC.body || []).every((_, i) => tDone("body", i)) ? "-" + P().outfit : ""}.webp?v=${SCENE_V}" width="300" height="400"/>${(
     ward || []
   )
     .map((k) => {

@@ -94,6 +94,8 @@ function ambSpawn() {
 
 // ── Z-145 postava a mazlíček „žijí“ na místě: náhodné krátké činnosti s pauzami, nikdy dál než ~30 px ──
 // 5. 12.: klidové animace (img/map/idle-*.webp, 9 snímků 192 px): 0 klid, ostatní jemné činnosti
+// 7. 12. outfity, ke kterým existují obrázky (pás snímků na mapu + scéna Já)
+const OUTFITS = { boy: ["winter"], girl: [] };
 const LIVE = {
   boy: { fw: 109, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
   girl: { fw: 128, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
@@ -120,7 +122,9 @@ function liveInit() {
       i.style.backgroundPosition = `${-cur * fw}px 0`;
     };
     el._fit(px);
-    i.style.backgroundImage = `url(img/map/${L_.src || "anim"}-${el.dataset.live}.webp?v=${MAPV})`;
+    // 7. 12. outfit postavy (zatím jen zimní pro kluka) – vlastní pás snímků img/map/idle-boy-<outfit>.webp
+    const of = (el.dataset.live === "boy" || el.dataset.live === "girl") && OUTFITS[el.dataset.live].includes(P().outfit) ? "-" + P().outfit : "";
+    i.style.backgroundImage = `url(img/map/${L_.src || "anim"}-${el.dataset.live}${of}.webp?v=${MAPV})`;
     const frame = (f) => ((cur = f), (i.style.backgroundPosition = `${-f * fw}px 0`));
     frame(L_.idle);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
