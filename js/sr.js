@@ -127,18 +127,23 @@ const SR = {
 };
 const pickWords = (n, pool) => SR.pick(n, pool);
 // opakování dnešních slov (ukazatel 🔁 N na mapě)
-function srsReview(n, done) {
+function srsReview(n, done, minN) {
   let ws = SR.dueList();
   ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
+  // 7. 12. (Jakub): na konci dne opakování aspoň minN slov – doplnit naučenými (slabá a nejstarší první)
+  if (minN && ws.length && ws.length < minN) {
+    const have = new Set(ws.map((w) => SR.key((Array.isArray(w.a) ? w.a : [w.a])[0])));
+    ws = ws.concat(pickWords(minN * 2).filter((w) => !have.has(SR.key((Array.isArray(w.a) ? w.a : [w.a])[0])))).slice(0, minN);
+  }
   if (!ws.length) {
-    ws = pickWords(5);
+    ws = pickWords(minN || 5);
     if (ws.length < 3) {
       // Z-141 (7. 12.): krmení mazlíčka nesmí uvíznout, když ještě není co opakovat – nakrmí se rovnou
       if (done) return done();
       return A.toast("Zatím nemáš co opakovat. Nejdřív se nauč pár slov v lekcích a budovách.");
     }
   }
-  ws = ws.slice(0, n || ECO.SRS.REVIEW_N);
+  ws = ws.slice(0, Math.max(n || ECO.SRS.REVIEW_N, minN || 0));
   let i = 0,
     ok = 0;
   const next = () => {

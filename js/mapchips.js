@@ -334,6 +334,11 @@ function mapChips(picking) {
           `<button class="mgame" data-act="games-${bid}" data-gb="${bid}" style="${pc(x, y)}" aria-label="Hry – ${esc(GB[bid].cs)}">🎮</button>`,
         );
     });
+  // 7. 12. (Jakub): po konci dne vždy 1 minihra u hlavní budovy (jen pro radost, bez odměny)
+  if (dayEnd)
+    out.push(
+      `<button class="mgame" data-act="dayfun" style="${pc(...gpos.house)}" aria-label="Minihra – jen pro radost">🎮</button>`,
+    );
   // Z-129 velká klepací plocha (88×88 px) přes postavu a mazlíčka, nad vším ostatním na mapě
   // Z-145 postava a mazlíček: živé animace ze snímků img/map/anim-*.webp (9 snímků), na místě (±30 px)
   if (P().g && ONB() >= 2)

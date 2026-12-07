@@ -85,6 +85,7 @@ const CHW = {
     ["am", "soy", "(já) jsem"],
     ["are", "eres", "(ty) jsi"],
     ["friends", "amigos", "kamarádi"],
+    ["is", "es", "(on, ona) je"], // 7. 12. (Jakub): min. 4 slova
   ],
   2: [["not", "no", "ne (zápor: není, nejsem)"]], // Z-163 c
   4: [
@@ -98,12 +99,15 @@ const CHW = {
     ["has", "tiene", "má"],
     ["many", "muchos", "mnoho"],
     ["do", null, "(do v otázce: Do you have…? = máš…?)"],
+    ["you have", "tienes", "(ty) máš"], // 7. 12. min. 4 slova (i španělsky)
   ],
   6: [["there is", "hay", "je tam"]],
   7: [
     ["color", "color", "barva"],
     ["very", "muy", "velmi"],
     ["like", null, "jaký (What is he like? = jaký je?)"],
+    ["what color", "qué color", "jaká barva"], // 7. 12. min. 4 slova
+    ["beautiful", "bonito", "hezký"],
   ],
   8: [
     ["much", "cuánto", "kolik (cena)"],

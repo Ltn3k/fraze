@@ -136,7 +136,7 @@ function dailyModal() {
    .join("")}</div>
  <div class="dchest">${cpic(d.opened ? "chest-open" : big ? "chest-big" : "chest", "🎁", "chimg")}<p>${d.opened ? "Dnešní truhla je otevřená. Zítra tě čekají nové úkoly." : all ? "Truhla je připravená!" : `Splň všechny úkoly a otevři truhlu.${big ? " Dnes je 7. den série – velká truhla!" : ""}`}</p>${d.streak ? `<p class="small">🔥 Série: ${d.streak} ${d.streak === 1 ? "den" : d.streak < 5 ? "dny" : "dní"} · jeden vynechaný den v týdnu sérii nepřeruší</p>` : ""}</div>
  ${all && !d.opened ? `<button class="btn wide pulse" id="dopen">🎁 Otevřít truhlu</button>` : ""}
- <div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn ghost" id="dpex">🃏 Pexeso</button></div>`,
+ ${d.opened ? `<button class="btn wide" data-close>Zavřít</button>` : `<div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn ghost" id="dpex">🃏 Pexeso</button></div>`}`, // 7. 12. (Jakub): po otevření truhly žádné hry, jen Zavřít
     (b) => {
       b.querySelectorAll("[data-dt]").forEach(
         (x) =>
@@ -146,10 +146,12 @@ function dailyModal() {
       );
       const o = b.querySelector("#dopen");
       if (o) o.onclick = openChest;
-      b.querySelector("#dpex").onclick = () => {
-        closeModal();
-        pexStart();
-      };
+      const px = b.querySelector("#dpex");
+      if (px)
+        px.onclick = () => {
+          closeModal();
+          pexStart();
+        };
     },
   );
 }

@@ -153,7 +153,7 @@ ${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${
           (x.onclick = () => {
             closeModal();
             const g = x.dataset.go;
-            if (g === "srs") return srsReview();
+            if (g === "srs") return srsReview(8, null, 8); // 7. 12. (Jakub): na konci dne aspoň 8 slov
             if (g === "games") return afterGames();
             if (g === "daily") return dailyModal();
             const P = bonusNext();

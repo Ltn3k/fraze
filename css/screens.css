@@ -1882,3 +1882,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 }
 /* Z-164 b: bublina kroku dne pod budovou, ne přes mince */
 .gbub.gbdn{translate:-50% 0}
+/* 7. 12. (Jakub): výběr obrázku poslechem (bez psaní, bez klávesnice) – obrázky v dlaždicích větší, místo dole je volné */
+.dopts.a{--pic-opt:clamp(100px,min(40vw,24vh),230px)}
+.dopts.a .dopt{padding:6px}
+.dopts.a .dopic.dtxt,.dopts.a .dopic.dtxt *{font-size:clamp(24px,7vw,34px)}

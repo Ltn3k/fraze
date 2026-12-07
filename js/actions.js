@@ -52,6 +52,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "exit") return $("#cBack").click();
   if (a === "guide") return showGuide();
+  if (a === "dayfun") return afterGames(); // 7. 12. minihra po konci dne
   if (a.startsWith("games-")) return gamesMenu(a.slice(6));
   if (a === "snd") {
     SND.set(!SND.on);
