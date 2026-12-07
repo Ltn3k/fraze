@@ -18,6 +18,13 @@ function closeModal() {
   modal.hidden = true;
   modal.className = "";
   mbody.innerHTML = "";
+  // ranní okno / příjezdy se kontrolují jen při vykreslení mapy – když tehdy bylo otevřené jiné okno,
+  // přeskočily se a ukázaly se až po dalším render() (třeba přepnutí dev režimu). Teď se zkusí znovu po zavření okna.
+  if (typeof arrivals === "function" && view === "map")
+    setTimeout(() => {
+      const lv = $("#lvl");
+      if (view === "map" && modal.hidden && !lv) arrivals();
+    }, 400);
 }
 modal.addEventListener("click", (e) => {
   if (modal.classList.contains("lock") && !e.target.closest("[data-close]")) return;
