@@ -87,6 +87,7 @@ function adopt() {
           }),
           top: `<div class="petpick"><img src="img/cards/dog.webp" alt="dog"><img src="img/cards/cat.webp" alt="cat"></div>`,
           cs: "pes / kočka",
+          srsOff: true, // 7. 12. (beta): „pes / kočka“ nepatří do opakování (krmení), jen slovo mazlíčka
           answers: ans.dog.concat(ans.cat),
           okHtml: `${ui("adopt")} 🎁`,
           onOk: (r) => {

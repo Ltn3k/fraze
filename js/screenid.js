@@ -50,8 +50,8 @@ function screenCodeUpd() {
       el.title = "Kód obrazovky – klepni pro zkopírování";
       el.onclick = () => {
         try {
-          navigator.clipboard.writeText(el.textContent);
-          A.toast("📋 Kód obrazovky zkopírovaný");
+          const pr = navigator.clipboard && navigator.clipboard.writeText(el.textContent);
+          if (pr && pr.then) pr.then(() => A.toast("📋 Kód obrazovky zkopírovaný")).catch(() => {}); // 7. 12. (beta): bez chyby, když schránka nejde
         } catch (e) {}
       };
       document.body.appendChild(el);

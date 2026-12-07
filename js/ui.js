@@ -117,14 +117,14 @@ function hintTip(el) {
       "💡 Nevíš? <b>Podrž</b> žárovku: poprvé uvidíš první 2 písmena, podruhé celé slovo. Pustíš = zmizí.",
     );
 }
-function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff }) {
+function askWord({ title, top = "", cs, answers, strip = true, okHtml, onOk, srsOff, noPokyn }) {
   // tries = chybné pokusy; hl = úroveň nápovědy (0 nic, 1 začátek slova, 2 celé slovo);
   // po celém slově se musí napsat ještě jednou zpaměti (again)
   let tries = 0,
     hl = 0,
     again = false;
   openModal(
-    `${top}<h2>${title}</h2><p class="pokyn">${bi(writeIn())}</p><b class="qtext ask">${esc(cs)}</b>
+    `${top}<h2>${title}</h2>${noPokyn ? "" : `<p class="pokyn">${bi(writeIn())}</p>`}<b class="qtext ask">${esc(cs)}</b>
 <div class="ainw"><textarea rows="1" class="ain" lang="${L()}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="hintv" hidden></p><button type="button" class="hbi" aria-label="Nápověda">💡</button></div>
 <p class="amsg"></p><div class="row3"><button class="btn ghost" data-close>${ui("close")}</button><button class="btn ghost" id="ahb">💡 Nápověda</button><button class="btn" id="aok">${okHtml || ui("ok")}</button></div>`,
     (b) => {

@@ -1851,3 +1851,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .stepbar .stback:hover{border-color:var(--gold1)}
 :root[data-theme=dark] .stepbar .stback{background:#1f2430;color:#e8f3ec}
 .sthub .stg.lk{opacity:.55;filter:grayscale(.7);cursor:default}
+/* 7. 12. (beta): výběr postavy na telefonu – obrázky menší podle výšky, ať jsou vidět tlačítka Zavřít / OK */
+.avpick img{max-height:26vh;width:auto!important;max-width:min(36vw,230px)}

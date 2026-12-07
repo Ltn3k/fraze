@@ -13,10 +13,12 @@ function chooseAvatar() {
           f: ["girl", "I am a girl", "I'm a girl", "woman", "I am a woman", "I'm a woman"],
         };
   askWord({
-    title: bi({ en: "Boy or girl?", es: "¿Niño o niña?", cs: "Chlapec, nebo dívka?" }),
+    title: bi({ en: "Boy or girl?", es: "¿Niño o niña?", cs: "Kluk, nebo holka?" }),
     // 6. 12. (Jakub): větší obrázky s popisky, ať je hned jasné, co se po hráči chce
     top: `<div class="petpick avpick"><figure><img src="img/map/boy.webp" alt="boy"><figcaption>kluk</figcaption></figure><figure><img src="img/map/girl.webp" alt="girl"><figcaption>holka</figcaption></figure></div><p class="avlead">Představ se: napiš <b>${L() === "es" ? "španělsky" : "anglicky"}</b>, jestli jsi kluk, nebo holka.</p>`,
     cs: "kluk / holka", // Z-158 stejná slova jako startovní („kluk“, „holka“)
+    noPokyn: true, // 7. 12. (beta): pokyn jen jednou (věta pod obrázky), ne ještě „Napiš anglicky“
+    srsOff: true,
     answers: ans.m.concat(ans.f),
     onOk: (r) => {
       P().g = ans.f.includes(r.a) ? "f" : "m";

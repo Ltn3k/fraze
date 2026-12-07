@@ -18,7 +18,7 @@ TOPIC.pet.push(
             { ...T3("nose", "nos", "nose", "la nariz", 65, 95, 40, 22), pk: "dog-nose" },
             { ...T3("ear", "ucho", "ear", "la oreja", 35, 110, 35, 210), pk: "dog-ear" },
             T3("tail", "ocas", "tail", "la cola", 245, 140, 265, 230),
-            T3("paw", "tlapka", "paw", "la pata", 65, 345, 150, 378),
+            T3("paw", "tlapka", "paw", "la pata", 62, 312, 150, 378),
           ],
     sents: [
       SX(
@@ -148,13 +148,13 @@ TOPIC.pet.push(
             T3("collar", "obojek", "collar", "el collar", 100, 182, 35, 150),
             T3("ball", "míč", "ball", "la pelota", 265, 360, 265, 300),
             T3("fur", "srst", "fur", "el pelo", 170, 240, 265, 170),
-            T3("bowl", "miska", "bowl", "el cuenco", 55, 362, 40, 300),
+            T3("bowl", "miska", "bowl", "el cuenco|el comedero", 55, 362, 40, 300),
           ]
         : [
             T3("collar", "obojek", "collar", "el collar", 110, 160, 35, 210),
             T3("bone", "kost", "bone", "el hueso", 190, 355, 265, 300),
             T3("fur", "srst", "fur", "el pelo", 180, 205, 265, 170),
-            T3("bowl", "miska", "bowl", "el cuenco", 65, 375, 40, 300),
+            T3("bowl", "miska", "bowl", "el cuenco|el comedero", 65, 375, 40, 300),
           ],
     sents: [
       SX(

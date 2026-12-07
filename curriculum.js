@@ -244,7 +244,7 @@ window.A1 = [
           [
             "Ona není máma.",
             "She is not a mum.|She isn't a mum.|She is not a mom.|She isn't a mom.",
-            "Ella no es una mamá.|No es una mamá.",
+            "Ella no es una mamá.|No es una mamá.|Ella no es mamá.|No es mamá.",
             "👩",
           ],
           [
@@ -340,7 +340,7 @@ window.A1 = [
             "house",
           ],
           ["Je to kočka?", "Is it a cat?|Is this a cat?", "¿Es un gato?|¿Es esto un gato?", "cat"],
-          ["Je to muž?", "Is he a man?", "¿Es un hombre?|¿Es él un hombre?|¿Él es un hombre?", "m"],
+          ["Je on muž?", "Is he a man?", "¿Es un hombre?|¿Es él un hombre?|¿Él es un hombre?", "m"],
           [
             "Je ona žena?",
             "Is she a woman?",
@@ -586,7 +586,7 @@ window.A1 = [
           ],
           [
             "Kdo je tvoje matka?",
-            "Who is your mother?|Who is your mom?",
+            "Who is your mother?|Who is your mom?|Who is your mum?",
             "¿Quién es tu madre?|¿Quién es tu mamá?",
             "👩",
           ],
@@ -633,7 +633,7 @@ window.A1 = [
         it: [
           ["V domě je pes.", "There is a dog in the house.", "Hay un perro en la casa.", "🐶"],
           [
-            "Ve škole jsou dvě dívky.",
+            "Ve škole jsou dvě holky.",
             "There are two girls in the school.",
             "Hay dos niñas en la escuela.",
             "🏫",
@@ -666,11 +666,11 @@ window.A1 = [
           es: "¿Dónde está…? – Está al lado de… Je tam…? = ¿Hay…? Kolik jich tam je? = ¿Cuántos … hay?",
         },
         it: [
-          ["Kde je dívka?", "Where is the girl?", "¿Dónde está la niña?", "👧"],
-          ["Je vedle domu.", "She is next to the house.", "Está al lado de la casa.", "house"],
+          ["Kde je holka?", "Where is the girl?", "¿Dónde está la niña?", "👧"],
+          ["Ona je vedle domu.", "She is next to the house.", "Ella está al lado de la casa.|Está al lado de la casa.", "house"],
           ["Je tam pes?", "Is there a dog?", "¿Hay un perro?", "🐶"],
           ["Ano, je tam pes.", "Yes, there is a dog.", "Sí, hay un perro.", "🐶"],
-          ["Kolik psů je tam?", "How many dogs are there?", "¿Cuántos perros hay?", "🔢"],
+          ["Kolik je tam psů?", "How many dogs are there?", "¿Cuántos perros hay?", "🔢"],
           ["Kde jsou psi?", "Where are the dogs?", "¿Dónde están los perros?", "🐶"],
         ],
       },

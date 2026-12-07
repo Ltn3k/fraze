@@ -74,7 +74,7 @@ TOPIC.living.push(
     scene: "kitchen",
     targets: [
       T3("fridge", "lednice", "fridge", "la nevera", 18, 180, 35, 378),
-      T3("cupboard", "skříňka", "cupboard", "el mueble de cocina", 258, 165, 258, 22), // Z-125 g: skříň = el armario
+      T3("cupboard", "skříňka", "cupboard", "el mueble de cocina|el armario|el armario de cocina", 258, 165, 258, 22), // Z-125 g: skříň = el armario
       T3("cup", "hrnek", "cup", "la taza", 58, 86, 110, 22),
       T3("oven", "trouba", "oven", "el horno", 75, 215, 110, 378),
       T3("sink", "dřez", "sink", "el fregadero", 162, 178, 185, 378),
@@ -117,7 +117,7 @@ TOPIC.living.push(
         1,
         "To je skříňka.",
         E("It is a cupboard.", "This is a cupboard.", "It is the cupboard."),
-        ["Es un mueble de cocina.", "Es el mueble de cocina."],
+        ["Es un mueble de cocina.", "Es el mueble de cocina.", "Es un armario.", "Es el armario.", "Es un armario de cocina."],
         ["It is a _.", ["cupboard"]],
         ["Es un _.", ["mueble de cocina"]],
       ),
@@ -223,7 +223,7 @@ TOPIC.living.push(
       T3("towel", "ručník", "towel", "la toalla", 100, 112, 110, 22),
       T3("bath", "vana", "bath", "la bañera", 60, 258, 40, 378),
       T3("soap", "mýdlo", "soap", "el jabón", 226, 210, 185, 378),
-      T3("toilet", "záchod", "toilet", "el váter", 262, 245, 260, 378),
+      T3("toilet", "záchod", "toilet", "el váter|el inodoro", 262, 245, 260, 378),
     ],
     sents: [
       SX(
@@ -250,7 +250,7 @@ TOPIC.living.push(
         5,
         "Kde je záchod?",
         E("Where is the toilet?"),
-        ["¿Dónde está el váter?", "¿Dónde está el baño?"],
+        ["¿Dónde está el váter?", "¿Dónde está el baño?", "¿Dónde está el inodoro?"],
         ["Where is the _?", ["toilet"]],
         ["¿Dónde está el _?", ["váter", "baño"]],
       ),

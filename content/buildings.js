@@ -137,7 +137,7 @@ const SHOPB = [
       [
         "Dobrý den! Můžu vám pomoct?",
         "Hello! Can I help you?",
-        "¡Hola! ¿En qué puedo ayudarle?|¡Hola! ¿Puedo ayudarle?",
+        "¡Hola! ¿En qué puedo ayudarle?|¡Hola! ¿Puedo ayudarle?|¡Buenos días! ¿En qué puedo ayudarle?|¡Buenos días! ¿Puedo ayudarle?",
         "🙋",
       ],
       [
