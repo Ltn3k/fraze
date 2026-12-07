@@ -73,12 +73,25 @@ function renderStore() {
       return `<div class="slide"><div class="pv">${furnPreview(f, c.paint)}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${has ? `<span class="owned">✓ ${bi({ en: "At home", es: "En casa", cs: "Doma" })}</span>` : `<span class="price">${f.price} 🪙</span>${shopLv() >= SHOPB.length ? `<button class="btn" data-act="fbuy-${id}">${bi({ en: "Buy", es: "Comprar", cs: "Koupit" })}</button>` : `<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`;
     });
   else if (cat === "pet")
-    slides = ["collar", "home"].map((id) => {
-      const f = petItem(id),
-        src = cardSrc(id === "collar" ? "collar" : c.pet.kind === "cat" ? "bed" : "house");
-      return `<div class="slide"><div class="pv">${src ? `<img class="cimg fpimg" src="${src}" alt="" loading="lazy">` : `<span class="cemo fpimg">${id === "collar" ? "🦮" : "🏠"}</span>`}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${own[id] ? `<span class="owned">✓ ${esc(c.pet.name)}</span>` : `<span class="price">${f.price} 🪙</span><button class="btn" data-act="pbuy-${id}">${bi({ en: "Buy", es: "Comprar", cs: "Koupit" })}</button>`}</div></div>`;
+    // Z-165 věci pro mazlíčka (content/petshop.js): po koupi ve scéně mazlíčka, bouda na mapě
+    slides = petShop(c.pet.kind).map((f) => {
+      const id = f.id,
+        src = cardSrc(id === "home" ? "kennel" : id);
+      return `<div class="slide"><div class="pv">${src ? `<img class="cimg fpimg" src="${src}" alt="" loading="lazy">` : `<span class="cemo fpimg">🐾</span>`}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${own[id] ? `<span class="owned">✓ ${esc(c.pet.name)}</span>` : `<span class="price">${f.price} 🪙</span><button class="btn" data-act="pbuy-${id}">${bi({ en: "Buy", es: "Comprar", cs: "Koupit" })}</button>`}</div></div>`;
     });
-  else if (cat === "paint")
+  else if (cat === "clothes") {
+    // Z-165 c oblečení: koupené je v šatníku na obrazovce Já; zimní oblečení se rovnou oblékne
+    const clo = P().clo || {};
+    slides = clothesFor(P().g).map((f) => {
+      // zimní oblečení: náhled oblečené postavy, ne kartička „zima“
+      const src = cardSrc(f.id),
+        pv =
+          f.id === "winter"
+            ? `<img src="img/scenes/me-boy-winter.webp?v=${SCENE_V}" alt="" style="height:100%;width:auto;max-width:100%;object-fit:contain;display:block;margin:auto">`
+            : "";
+      return `<div class="slide"><div class="pv">${pv ? pv : src ? `<img class="cimg fpimg" src="${src}" alt="" loading="lazy">` : `<span class="cemo fpimg">👕</span>`}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${clo[f.id] ? `<span class="owned">✓ ${bi({ en: "In the wardrobe", es: "En el armario", cs: "V šatníku" })}</span>` : `<span class="price">${f.price} 🪙</span><button class="btn" data-act="cbuy-${f.id}">${bi({ en: "Buy", es: "Comprar", cs: "Koupit" })}</button>`}</div></div>`;
+    });
+  } else if (cat === "paint")
     slides = PAINT.map((p) => {
       const on = (c.paint || "#f6efe3") === p[0];
       return `<div class="slide"><div class="pv"><svg viewBox="0 0 300 400">${roomSVG(own, false, p[0], 0)}</svg></div><div class="pinfo"><div><b>${Lg === "es" ? { white: "blanco", blue: "azul", green: "verde", red: "rojo" }[p[1]] : p[1]}</b><small>${esc({ white: "bílá", blue: "modrá", green: "zelená", red: "červená" }[p[1]] || "")}</small></div>${on ? `<span class="owned">✓ ${bi({ en: "On the walls", es: "En las paredes", cs: "Na zdech" })}</span>` : `<span class="price">0 🪙</span>${shopLv() >= SHOPB.length ? `<button class="btn" data-act="paint-${p[0]}">${bi({ en: "Paint", es: "Pintar", cs: "Vymalovat" })}</button>` : `<button class="btn ghost" data-act="shopb-go">🔒 Otevře se po 4. levelu obchodu</button>`}`}</div></div>`;

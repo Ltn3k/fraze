@@ -39,7 +39,7 @@ function converse(item, onBought, practice) {
           `^((hello|hi|good morning|good afternoon|good evening) )?(i want to buy|i would like to buy|id like to buy|i want|i would like|id like|can i have|can i buy|i need)( (a|an|the|some))? ${NM}( please)?$`,
         )
       : new RegExp(
-          `^((hola|buenos dias|buenas tardes|buenas) )?(quiero comprar|quisiera comprar|me gustaria comprar|quiero|quisiera|me gustaria|necesito)( (un|una|el|la))? ${NM}( por favor)?$`,
+          `^((hola|buenos dias|buenas tardes|buenas) )?(quiero comprar|quisiera comprar|me gustaria comprar|quiero|quisiera|me gustaria|necesito)( (un|una|unos|unas|el|la|los|las))? ${NM}( por favor)?$`,
         );
   const T2 =
     Lg === "en"

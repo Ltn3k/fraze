@@ -159,40 +159,9 @@ const PAL2 = {
   leg: "#a86f3a",
   tail: "#b87a40",
 };
+// Z-165 věci pro mazlíčka (content/petshop.js)
 function petItem(id) {
-  const k = C().pet && C().pet.kind;
-  if (id === "collar")
-    return {
-      id,
-      price: 40,
-      cs: "obojek",
-      cs4: "obojek",
-      en: ["collar"],
-      es: ["collar"],
-      esA: "un",
-      esD: "el",
-    };
-  return k === "cat"
-    ? {
-        id,
-        price: 120,
-        cs: "pelíšek",
-        cs4: "pelíšek",
-        en: ["cat bed", "pet bed", "bed"],
-        es: ["cama para gatos", "cama"],
-        esA: "una",
-        esD: "la",
-      }
-    : {
-        id,
-        price: 120,
-        cs: "psí bouda",
-        cs4: "psí boudu",
-        en: ["dog house", "kennel", "doghouse"],
-        es: ["caseta", "caseta para perros"],
-        esA: "una",
-        esD: "la",
-      };
+  return PETSHOP.find((x) => x.id === id) || PETSHOP[0];
 }
 function renderPetV() {
   const c = C(),
@@ -254,7 +223,7 @@ function renderPetV() {
   });
   // Z-147 nákup věcí pro mazlíčka je v Obchodě (polička „Pro mazlíčka“); tady se jen ukazují
   const cards = [];
-  const got = ["collar", "home"].filter((id) => own[id]).map(petItem);
+  const got = petShop(p.kind).filter((x) => own[x.id]);
   if (got.length)
     cards.push(
       `<div class="ccard slim"><div><b>${bi({ en: `${p.name}'s things`, es: `Cosas de ${p.name}`, cs: `Věci, které ${p.name} má` })}</b><span>${got.map((f) => esc(f.cs)).join(", ")}</span></div></div>`,

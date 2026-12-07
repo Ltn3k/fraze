@@ -38,7 +38,7 @@ function chooseAvatar() {
 const partsOf = (a) => a.map(([en, cs, es, x, y, r]) => ({ en, cs, es, x, y, r }));
 // 7. 12. outfit ve scéně Já až po všech levelech těla (při učení vlasy, nohy… nesmí zakrývat čepice / kabát)
 const meScene = (g, ward) =>
-  `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}${typeof OUTFITS !== "undefined" && OUTFITS[g === "f" ? "girl" : "boy"].includes(P().outfit) && (TOPIC.body || []).every((_, i) => tDone("body", i)) ? "-" + P().outfit : ""}.webp?v=${SCENE_V}" width="300" height="400"/>${(
+  `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}${typeof OUTFITS !== "undefined" && OUTFITS[g === "f" ? "girl" : "boy"].includes(P().outfit) ? "-" + P().outfit : ""}.webp?v=${SCENE_V}" width="300" height="400"/>${(
     ward || []
   )
     .map((k) => {
@@ -46,8 +46,22 @@ const meScene = (g, ward) =>
       return sticker(k, "", x, y, 52);
     })
     .join("")}`;
-const petScene = (k) =>
-  `<image href="img/scenes/pet-${k === "cat" ? "cat" : "dog"}.webp?v=${SCENE_V}" width="300" height="400"/>`;
+// Z-165 koupené věci: obojek = jiná varianta scény, ostatní výřezy img/petfurn/ na pevných místech na podlaze
+const petScene = (k) => {
+  const own = C().own || {},
+    kk = k === "cat" ? "cat" : "dog",
+    col = own.collar ? (kk === "cat" ? "-green" : "-blue") : "";
+  return (
+    `<image href="img/scenes/pet-${kk}${col}.webp?v=${SCENE_V}" width="300" height="400"/>` +
+    petShop(kk)
+      .filter((x) => x.at && own[x.id])
+      .map(
+        (x) =>
+          `<image class="pfurn" href="img/petfurn/${x.id}.webp?v=${SCENE_V}" x="${x.at[0]}" y="${x.at[1]}" width="${x.at[2]}" height="${x.at[2]}"/>`,
+      )
+      .join("")
+  );
+};
 const nounLevel = (tg) => tg.every((x) => /^(el|la|los|las) /i.test(String(x.es || "")));
 // šatník: naučené (level Oblečení) a získané (truhla) oblečení jako kartičky
 function wardrobe() {
@@ -66,6 +80,11 @@ function wardrobe() {
   if (lk.glasses && !out.some((x) => x[0] === "glasses")) out.push(["glasses", "brýle"]);
   if (lk.shirt && !out.some((x) => x[0] === "t-shirt")) out.push(["t-shirt", "tričko"]);
   if (lk.shoes && !out.some((x) => x[0] === "shoes")) out.push(["shoes", "boty"]);
+  // Z-165 oblečení koupené v obchodě (oblékne se na postavu, až budou snímky – dnes jen Zimní oblečení)
+  Object.keys(p.clo || {}).forEach((id) => {
+    const it = SHOPCLO.find((x) => x.id === id);
+    if (it && !out.some((x) => x[0] === id)) out.push([id, it.cs]);
+  });
   return out;
 }
 function renderMe() {
@@ -122,7 +141,17 @@ function renderMe() {
       ),
   });
   const w = wardrobe();
+  // Z-165 zimní oblečení: koupené se dá obléct a zase svléct (vrátit původní)
+  const win = (p.clo || {}).winter,
+    wearing = p.outfit === "winter",
+    wbtn = win
+      ? `<button class="btn sm ${wearing ? "ghost" : ""}" data-act="outfit-winter" type="button">${wearing ? "Svléct zimní oblečení" : "🧥 Obléct zimní oblečení"}</button>`
+      : "";
+  const nm = (k) => {
+    const it = SHOPCLO.find((x) => x.id === k);
+    return it ? it[Lg][0] : k === "t-shirt" ? "T-shirt" : k;
+  };
   $("#minfo").innerHTML = w.length
-    ? `<div class="ccard slim"><div><b>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</b><div class="wardr">${w.map(([k, cs]) => `<div class="wi">${cpic(k, "👕", "wimg")}<b>${esc(k === "t-shirt" ? "T-shirt" : k)}</b><small>${esc(cs)}</small></div>`).join("")}</div></div></div>`
+    ? `<div class="ccard slim"><div><b>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</b><div class="wardr">${w.map(([k, cs]) => `<div class="wi">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<b>${esc(nm(k))}</b><small>${esc(cs)}</small></div>`).join("")}</div>${wbtn}</div></div>`
     : "";
 }

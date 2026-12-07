@@ -161,6 +161,14 @@ function C() {
     if (c.lv > 1) c.stSkip = 1;
     A.save();
   }
+  if (!c.v13) {
+    c.v13 = 1;
+    // Z-165 kočka: dřívější „home“ (pelíšek na mapě) je teď košík ve scéně mazlíčka; bouda na mapě jen pro psa
+    if (c.own && c.own.home && c.pet && c.pet.kind === "cat") {
+      delete c.own.home;
+      c.own["cat-bed"] = true;
+    }
+  }
   if (!c.v12) {
     c.v12 = 1;
     // Z-158 nové pořadí kapitol 1–4 (11 kapitol): rozehraná hra se vrátí na začátek kapitoly, ve které je.

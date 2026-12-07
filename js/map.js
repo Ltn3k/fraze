@@ -246,9 +246,10 @@ function mapSVG(pick, walkTo) {
   out.push(
     `<g class="tap" data-act="main" transform="translate(200,168)"><rect x="-46" y="-54" width="92" height="88" fill="transparent"/></g>`,
   );
-  if (c.own && c.own.home)
+  // Z-165 psí bouda z obchodu: výřez v perspektivě budov vedle domu (kočka má košík ve scéně mazlíčka)
+  if (c.own && c.own.home && c.pet && c.pet.kind !== "cat")
     out.push(
-      `<g transform="translate(128,210)">${c.pet && c.pet.kind === "cat" ? `<ellipse cy="10" rx="18" ry="7" fill="#e86f9a"/><ellipse cy="7" rx="12" ry="4.5" fill="#f7d3e4"/>` : `<g transform="scale(.45)">${bld({ w: 30, h: 20, dx: 10, dy: 7, rh: 10, wall: "#c98b4f", side: "#a86f3a", front: `<path d="M-6 0v-9a6 6 0 0 1 12 0v9z" fill="#3a2a1a"/>` })}</g>`}</g>`,
+      `<image class="kennel" href="img/map/kennel.webp?v=${MAPV}" x="78" y="166" width="36" height="36"/>`,
     );
   if (c.pet)
     out.push(

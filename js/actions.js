@@ -199,6 +199,23 @@ document.addEventListener("click", (e) => {
       c.newFurn = (c.newFurn || []).concat(id);
     });
   }
+  // Z-165 oblečení z obchodu (šatník); zimní oblečení se rovnou oblékne
+  if (a.startsWith("cbuy-")) {
+    const id = a.slice(5),
+      it = SHOPCLO.find((x) => x.id === id);
+    if (!it) return;
+    return converse(it, () => {
+      const p = P();
+      (p.clo || (p.clo = {}))[id] = true;
+      if (id === "winter") p.outfit = "winter";
+    });
+  }
+  if (a === "outfit-winter") {
+    const p = P();
+    p.outfit = p.outfit === "winter" ? "" : "winter";
+    save();
+    return render();
+  }
   if (a.startsWith("pbuy-")) {
     const id = a.slice(5);
     return converse(petItem(id), () => {

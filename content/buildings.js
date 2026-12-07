@@ -80,6 +80,7 @@ const CATS = [
     items: ["picture", "plant", "rug"],
   },
   { id: "paint", en: "Wall paint", es: "Pintura", cs: "Barva na zeď" },
+  { id: "clothes", en: "Clothes", es: "Ropa", cs: "Oblečení" }, // Z-165
   { id: "food", en: "Food", es: "Comida", cs: "Potraviny" },
 ];
 

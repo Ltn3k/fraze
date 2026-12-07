@@ -93,4 +93,18 @@ const BONUSW = [
       ["sandals", "las sandalias", "sandály", "🩴"],
     ],
   },
+  {
+    // Z-165 c: oblečení z obchodu (kartičky img/cards/)
+    id: "me3",
+    b: "me",
+    t: "Oblečení 2",
+    e: "👗",
+    w: [
+      ["skirt", "la falda", "sukně", ""],
+      ["shirt", "la camisa", "košile", ""],
+      ["coat", "el abrigo", "kabát", ""],
+      ["jeans", "los vaqueros", "džíny", ""],
+      ["hat", "el sombrero", "klobouk", ""],
+    ],
+  },
 ];
