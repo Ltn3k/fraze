@@ -20,6 +20,17 @@ const ROOMKIT = {
       dining: "stůl a židle",
       tv: "televize",
     },
+    // 8. 12. (beta): nadpisy v obchodě i anglicky / španělsky
+    slotfg: {
+      curtains: ["curtains", "las cortinas"],
+      picture: ["picture", "el cuadro"],
+      plant: ["plant", "la planta"],
+      lamp: ["lamp", "la lámpara"],
+      sofa: ["sofa", "el sofá"],
+      rug: ["rug", "la alfombra"],
+      dining: ["table and chairs", "la mesa y las sillas"],
+      tv: ["TV", "la televisión"],
+    },
     price: {
       curtains: 40,
       picture: 30,
@@ -108,7 +119,7 @@ const ROOMKIT = {
           "obraz se zámkem",
           "obraz se zámkem",
           "castle picture",
-          "cuadro del castillo",
+          "cuadro de un castillo",
           "un",
           "el",
           "",
@@ -150,12 +161,12 @@ const ROOMKIT = {
       },
       sofa: {
         s1: ["žlutá pohovka", "žlutou pohovku", "yellow sofa", "sofá amarillo", "un", "el", ""],
-        s2: ["šedá pohovka", "šedou pohovku", "grey sofa", "sofá gris", "un", "el", ""],
+        s2: ["šedá pohovka", "šedou pohovku", "gray sofa", "sofá gris", "un", "el", ""],
         s3: ["zelená pohovka", "zelenou pohovku", "green sofa", "sofá verde", "un", "el", ""],
       },
       rug: {
         s1: ["kulatý koberec", "kulatý koberec", "round rug", "alfombra redonda", "una", "la", ""],
-        s2: ["šedý koberec", "šedý koberec", "grey rug", "alfombra gris", "una", "la", ""],
+        s2: ["šedý koberec", "šedý koberec", "gray rug", "alfombra gris", "una", "la", ""],
         s3: ["růžový koberec", "růžový koberec", "pink rug", "alfombra rosa", "una", "la", ""],
       },
       dining: {
@@ -181,7 +192,7 @@ const ROOMKIT = {
           "růžový stůl a židle",
           "růžový stůl a židle",
           "pink table and chairs",
-          "mesa rosa y sillas",
+          "mesa y sillas rosas",
           "una",
           "la",
           "",
@@ -220,7 +231,7 @@ const FLOORS = [
   {
     id: "grey",
     cs: "šedé dřevo",
-    en: "grey wood floor",
+    en: "gray wood floor",
     es: "suelo de madera gris",
     fill: "#8a8a8a",
     blend: "color",

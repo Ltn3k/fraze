@@ -1,3 +1,17 @@
+// 8. 12. (beta): náhled kusu na výřezu prázdného pokoje – okraje výřezů (kousky okna, listí) pak splynou s pokojem
+function rstPic(R, st, slot) {
+  const p = R.pos && R.pos[st] && R.pos[st][slot],
+    src = `${R.dir}/${st}/${slot}.webp?v=${SCENE_V}`;
+  if (!p || !R.empty) return `<img src="${src}" alt="" loading="lazy">`;
+  const [x, y, w, h] = p,
+    m = 3;
+  return `<svg viewBox="${x - m} ${y - m} ${w + 2 * m} ${h + 2 * m}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="${R.empty}?v=${SCENE_V}" x="0" y="0" width="300" height="400"/><image href="${src}" x="${x}" y="${y}" width="${w}" height="${h}"/></svg>`;
+}
+// 8. 12. (beta): název místa anglicky / španělsky + česky (jako jinde ve hře)
+const slotT = (R, slot) => {
+  const fg = R.slotfg && R.slotfg[slot];
+  return fg ? bi({ en: fg[0], es: fg[1], cs: R.slotcs[slot] }) : esc(R.slotcs[slot]);
+};
 // Z-166 upravitelný obývák: štítky levelu Věci podle nábytku, zařizování pokoje, polička Nábytek a Podlaha v obchodě.
 
 // level Věci (living L1): stůl a židle podle stylu na místě „dining“, podlaha na volném místě (Z-168 d)
@@ -5,9 +19,9 @@ function roomTargets(arr) {
   return arr.map((t) => {
     if (t.k === "table" || t.k === "chair") {
       const [ax, ay] = roomAnchor(t.k);
-      return { ...t, ax, ay, lx: t.k === "chair" ? 38 : 120 };
+      return { ...t, ax, ay, lx: t.k === "chair" ? 34 : 134 }; // 8. 12. (beta) štítky chair a table dál od sebe
     }
-    if (t.k === "floor") return { ...t, ax: 168, ay: 330, lx: 204, ly: 378 };
+    if (t.k === "floor") return { ...t, ax: 168, ay: 336, lx: 236, ly: 378 };
     return t;
   });
 }
@@ -46,12 +60,12 @@ function roomSlotMenu(room, slot) {
     Lg = L(),
     have = R.styles.filter((st) => own[`${room}.${slot}.${st}`]);
   openModal(
-    `<h2>${esc(R.slotcs[slot])}</h2><div class="rstyles">${R.styles
+    `<h2>${slotT(R, slot)}</h2><div class="rstyles">${R.styles
       .map((st) => {
         const it = roomItem(room, slot, st),
           on = sel[slot] === st,
           got = have.includes(st);
-        return `<button type="button" class="rst${on ? " on" : ""}${got ? "" : " no"}" data-act="${got ? `rset-${room}-${slot}-${st}` : "go-store-furn"}"><img src="${R.dir}/${st}/${slot}.webp?v=${SCENE_V}" alt=""><b>${esc(it[Lg][0])}</b><small>${got ? (on ? "✓ teď" : esc(it.cs)) : `${it.price} 🪙 v obchodě`}</small></button>`;
+        return `<button type="button" class="rst${on ? " on" : ""}${got ? "" : " no"}" data-act="${got ? `rset-${room}-${slot}-${st}` : "go-store-furn"}">${rstPic(R, st, slot)}<b>${esc(it[Lg][0])}</b><small>${got ? (on ? "✓ teď" : esc(it.cs)) : `${it.price} 🪙 v obchodě`}</small></button>`;
       })
       .join(
         "",
@@ -68,12 +82,12 @@ function roomShopSlides(room = "living") {
     canBuy = shopLv() >= SHOPB.length;
   return R.slots.map(
     (slot) =>
-      `<div class="slide"><div class="rshop"><b class="rsh">${esc(R.slotcs[slot])}</b><div class="rstyles">${R.styles
+      `<div class="slide"><div class="rshop"><b class="rsh">${slotT(R, slot)}</b><div class="rstyles">${R.styles
         .map((st) => {
           const it = roomItem(room, slot, st),
             got = own[`${room}.${slot}.${st}`],
             on = sel[slot] === st;
-          return `<div class="rst${on ? " on" : ""}"><img src="${R.dir}/${st}/${slot}.webp?v=${SCENE_V}" alt="" loading="lazy"><b>${esc(it[Lg][0])}</b><small>${esc(it.cs)}</small>${
+          return `<div class="rst${on ? " on" : ""}">${rstPic(R, st, slot)}<b>${esc(it[Lg][0])}</b><small>${esc(it.cs)}</small>${
             got
               ? on
                 ? `<span class="owned">✓ ${bi({ en: "At home", es: "En casa", cs: "Doma" })}</span>`

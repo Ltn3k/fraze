@@ -98,6 +98,7 @@ const PL_NOUN_NO = () =>
       "purple",
       "morado",
       "grey",
+      "gray",
       "gris",
     ]
       .filter(Boolean)

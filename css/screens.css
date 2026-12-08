@@ -1941,3 +1941,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .rst .btn.sm{padding:5px 10px;font-size:13px;min-height:0}
 /* 8. 12.: „🔇 Nemůžu poslouchat“ vedle nápovědy */
 .dhrow .nohear{margin-left:6px}
+/* 8. 12. (beta): náhled kusu nábytku na výřezu pokoje */
+.rst svg[aria-hidden]{width:100%;height:84px;border-radius:10px}

@@ -303,7 +303,7 @@ window.A1 = [
             "¿Eres una niña?|¿Tú eres una niña?|¿Eres tú una niña?",
             "👧",
           ],
-          ["Jsem muž?", "Am I a man?", "¿Soy un hombre?|¿Soy yo un hombre?", "m"],
+          ["Jsi kamarád?", "Are you a friend?", "¿Eres un amigo?|¿Eres amigo?|¿Tú eres un amigo?|¿Eres una amiga?|¿Eres amiga?", "👥"], // 8. 12. (beta) místo nepřirozeného „Am I a man?“
           [
             "Jste muži?",
             "Are you men?",
@@ -433,7 +433,7 @@ window.A1 = [
         t: ["Places", "Lugares", "Místa"],
         it: [
           ["tady", "here", "aquí", "👇"],
-          ["tam", "there", "allí|ahí|allá", "👉"],
+          ["tam", "there", "allí|ahí|allá", ""], // 8. 12. bez obrázku (stejný 👉 jako „tvůj“)
           ["škola", "school", "la escuela|el colegio", "🏫"],
           ["obchod", "shop|store", "la tienda", "🏪"],
           ["ulice", "street", "la calle", "🛣️"],
@@ -505,9 +505,9 @@ window.A1 = [
   {
     t: ["Family and have", "Familia y tener", "Rodina a mít"],
     story: [
-      "Family – and the verb have. Then a pet and a shop!",
-      "La familia y el verbo tener. ¡Luego una mascota y una tienda!",
-      "Rodina a sloveso mít. Pak mazlíček a obchod!",
+      "Family – and the verb have. Soon a shop for your home!",
+      "La familia y el verbo tener. ¡Pronto una tienda para tu casa!",
+      "Rodina a sloveso mít. Brzy i obchod pro tvůj dům!",
     ],
     lv: [
       {
@@ -524,8 +524,8 @@ window.A1 = [
       {
         t: ["My, your", "Mi, tu", "Můj, tvůj"],
         it: [
-          ["můj", "my", "mi", "🙋"],
-          ["tvůj", "your", "tu", "👉"],
+          ["můj", "my", "mi", ""], // 8. 12. zájmena bez obrázku
+          ["tvůj", "your", "tu", ""],
           ["jeho", "his", "su", "👨"],
           ["její", "her", "su", "👩"],
           ["náš", "our", "nuestro|nuestra", "👥"],

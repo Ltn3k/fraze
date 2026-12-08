@@ -43,7 +43,7 @@ function testInfo() {
   openModal(
     `<h2>🎓 ${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Závěrečný test kapitoly ${ch}` })}</h2>
 <p class="pokyn">Ukáže, jestli už umíš všechno z této kapitoly. ${cont ? `Máš už ${R.ok} z ${R.N} správně, zbývají jen ${R.left.length} – ty, ve kterých se to minule spletlo.` : `Čeká tě ${testCount(ch)} otázek: vybereš překlad nebo napíšeš větu. Na postup potřebuješ ${Math.round(g.pass * 100)} %.`}</p>
-<p class="pokyn"><b>Bez nápovědy</b> – teď už to máš umět ${P().g === "f" ? "sama" : "sám"}. Když něco spleteš, nevadí: po testu si zopakuješ jen chyby a zkusíš je znovu. Za úspěšný test se otevře další kapitola a nové budovy.</p>
+<p class="pokyn"><b>Bez nápovědy</b> – teď už to máš umět ${P().g === "f" ? "sama" : "sám"}. Když něco spleteš, nevadí: po testu si zopakuješ jen chyby a zkusíš je znovu. ${ch >= CHS.length ? "Za úspěšný test máš hotovou celou úroveň A1!" : "Za úspěšný test se otevře další kapitola a nové budovy."}</p>
 <div class="tbtns"><button class="btn wide gold" id="tgo">✍️ ${cont ? "Pokračovat v testu" : "Spustit test"}</button><button class="fgb" id="tprac"><i>🔁</i><b>Nejdřív průřez s nápovědou</b><small>Nejsi si ${P().g === "f" ? "jistá" : "jistý"}? Zopakuj si všechno z kapitol 1–${ch}.</small></button></div>`,
     (b) => {
       b.querySelector("#tgo").onclick = () => {

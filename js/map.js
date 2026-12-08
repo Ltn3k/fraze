@@ -249,7 +249,7 @@ function mapSVG(pick, walkTo) {
   // Z-165 psí bouda z obchodu: výřez v perspektivě budov vedle domu (kočka má košík ve scéně mazlíčka)
   if (c.own && c.own.home && c.pet && c.pet.kind !== "cat")
     out.push(
-      `<image class="kennel" href="img/map/kennel.webp?v=${MAPV}" x="78" y="166" width="36" height="36"/>`,
+      `<image class="kennel" href="img/map/kennel.webp?v=${MAPV}" x="62" y="186" width="36" height="36"/>`,
     );
   if (c.pet)
     out.push(

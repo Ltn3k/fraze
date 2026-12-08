@@ -546,7 +546,7 @@ const ZW = {
     yellow: ["yellow", ["amarillo", "amarilla"], ["žlutý", "žlutá"]],
     bw: ["black and white", ["blanco y negro", "blanca y negra"], ["černobílý", "černobílá"]],
     brown: ["brown", ["marrón", "marrón"], ["hnědý", "hnědá"]],
-    grey: ["grey", ["gris", "gris"], ["šedý", "šedá"]],
+    grey: ["gray", ["gris", "gris"], ["šedý", "šedá"]],
     orange: ["orange", ["naranja", "naranja"], ["oranžový", "oranžová"]],
     black: ["black", ["negro", "negra"], ["černý", "černá"]],
     white: ["white", ["blanco", "blanca"], ["bílý", "bílá"]],

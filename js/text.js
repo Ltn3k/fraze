@@ -38,6 +38,7 @@ function norm(s) {
     .replace(/['’‘`´"“”„«»\-‐–—]/g, "")
     .replace(/[?？¿¡.,!;:…]/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/\bgrey\b/g, "gray") // 8. 12.: americký pravopis, britské grey se uznává
     .trim();
   return { t, q };
 }

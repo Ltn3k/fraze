@@ -148,7 +148,8 @@ const SEAS = [
   ["❄️", 155, 205, "#e3eefb", [12, 1, 2]],
 ];
 
-const mCell = (q, j) => [SEAS[q][1] + 29 + j * 40, SEAS[q][2] + 115];
+// 8. 12. (beta): bod štítku na spodní hraně čtverečku, ať čára nepřeškrtne číslo
+const mCell = (q, j) => [SEAS[q][1] + 29 + j * 40, SEAS[q][2] + 131];
 
 const SLAB = {
   farm: { land: [0.515, 0.28], port: [0.47, 0.165] },
