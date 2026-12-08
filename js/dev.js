@@ -225,7 +225,7 @@ function devBar() {
     document.body.appendChild(b);
   }
   document.body.classList.add("devon");
-  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span>${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button>`;
+  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span data-dev="diag" title="Ťukni: stav dne (proč je / není noc)">${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button>`;
   b.querySelectorAll("[data-dev]").forEach(
     (x) =>
       (x.onclick = () => {
@@ -234,6 +234,7 @@ function devBar() {
         if (v === "reset") return askReset();
         if (v === "games") return devGamesMenu();
         if (v === "reload") return devReload();
+        if (v === "diag") return devDiag();
         if (v === "step") return devStep();
         if (v === "day") {
           CLOCK.skip(1);
@@ -252,6 +253,26 @@ async function devReload() {
     await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "reload" });
   } catch (e) {}
   location.replace(location.pathname + "?r=" + Date.now() + location.hash);
+}
+// 9. 12. (Jakub): ťuknutí na popisek v dev liště – proč je / není den uzavřený (noc)
+function devDiag() {
+  const c = C(),
+    d = dayS(),
+    g = c.gd || {},
+    yn = (v) => (v ? "✅ ano" : "❌ ne"),
+    st = (g.s || []).map((x) => `${gdStepDone(x) ? "✅" : "⬜"} ${x.e || ""} ${esc(x.t || x.k)}`).join("<br>") || "–",
+    bt = (typeof bTodo === "function" ? bTodo() : []).map((x) => `${x.k} L${x.i + 1}`).join(", ") || "–";
+  openModal(
+    `<h2>🌙 Stav dne</h2><p style="font:600 14px/1.5 Nunito,sans-serif;text-align:left">
+Herní den: <b>${esc(CLOCK.today())}</b> · verze ${esc(window.VER || "")}<br>
+<b>Noc (den uzavřený): ${yn(dayLocked())}</b><br>
+1. den: ${yn(day1())} · mazlíček má hlad: ${yn(petHungry())}<br>
+Hlavní budova dnes: ${d.nm || 0} · zamčená: ${yn(mainLocked())}<br>
+Budovy dnes: ${d.nb || 0} (${esc((d.bk || []).join(", ") || "–")}) · zamčené: ${yn(bldLocked())}<br>
+Otevřené levely budov: ${esc(bt)}<br>
+Zámek dne: ${yn(d.lock)} · plán hotový: ${yn(planDone())}<br>
+<b>Průvodce (${esc(g.d || "–")}):</b><br>${st}</p><button class="btn wide" data-close>Zavřít</button>`,
+  );
 }
 function devToggle() {
   const S = A.S;
