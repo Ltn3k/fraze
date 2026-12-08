@@ -127,7 +127,7 @@ const SR = {
 };
 const pickWords = (n, pool) => SR.pick(n, pool);
 // opakování dnešních slov (ukazatel 🔁 N na mapě)
-function srsReview(n, done, minN) {
+function srsReview(n, done, minN, nSent) {
   let ws = SR.dueList();
   ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
   // 7. 12. (Jakub): na konci dne opakování aspoň minN slov – doplnit naučenými (slabá a nejstarší první)
@@ -144,6 +144,17 @@ function srsReview(n, done, minN) {
     }
   }
   ws = ws.slice(0, Math.max(n || ECO.SRS.REVIEW_N, minN || 0));
+  // 8. 12. (Jakub): krmení mazlíčka = 10 položek, slova i věty, které už umíme (věty z hotových levelů hlavní budovy)
+  if (nSent) {
+    const ss = shuffle(
+      LV.slice(0, Math.max(0, C().lv - 1))
+        .flatMap((l) => l.w)
+        .filter((x) => x.t === "s"),
+    )
+      .slice(0, nSent)
+      .map((x) => ({ cs: x.cs, a: tx(x, L()), s: 1 }));
+    if (ss.length) ws = ws.slice(0, Math.max(ws.length, n || 0) - ss.length).concat(ss);
+  }
   let i = 0,
     ok = 0;
   const next = () => {
@@ -160,7 +171,7 @@ function srsReview(n, done, minN) {
     }
     const w = ws[i];
     askWord({
-      title: `🔁 ${i + 1}/${ws.length}${w.wk ? " · slabé slovo" : ""}`,
+      title: `🔁 ${i + 1}/${ws.length}${w.wk ? " · slabé slovo" : w.s ? " · věta" : ""}`,
       cs: w.cs,
       answers: w.a,
       onOk: (r) => {

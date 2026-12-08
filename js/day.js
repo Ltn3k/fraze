@@ -58,10 +58,10 @@ function bStartBuild(id) {
 }
 // zvíře objednané dnes přijede zítra ráno
 const zArrived = (id) => tomorrowOk((zoo2().bought || {})[id] || 0);
-// mazlíček má každé ráno hlad, krmí se opakováním 5 slov (nikdy není smutný ani neuteče)
+// mazlíček má každé ráno hlad, krmí se opakováním 10 položek – slova i věty (8. 12.), nikdy není smutný ani neuteče
 const petHungry = () => !!C().pet && C().pet.fed !== CLOCK.today();
 function petFeed(done) {
-  srsReview(5, () => {
+  srsReview(10, () => {
     const p = C().pet;
     p.fed = CLOCK.today();
     p.h = 100;
@@ -71,7 +71,7 @@ function petFeed(done) {
     A.toast(`🐾 ${p.name}: Mňam! Díky.`);
     render();
     done && done();
-  });
+  }, 10, 4);
 }
 // co se děje přes noc (pro kartu konce dne)
 function overnight() {
@@ -490,7 +490,7 @@ function dayPlan() {
       k: "pet",
       act: "pet",
       e: c.pet.kind === "cat" ? "🐱" : "🐶",
-      t: `Nakrmit: ${c.pet.name} · zopakovat 5 slov`,
+      t: `Nakrmit: ${c.pet.name} · zopakovat 10 slov a vět`,
     });
   const left = bldLocked() ? 0 : DAY_BLD - (dayS().nb || 0),
     bts = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop").slice(0, left);

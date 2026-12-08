@@ -3,7 +3,7 @@
 // ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
 ECO.DAILY = { N: 3, COINS: [20, 30, 40, 50], BIG: 7 };
 const DTASK = {
-  pet: { e: "🐾", cs: "Nakrm mazlíčka (zopakuj 5 slov)", en: "Feed your pet" },
+  pet: { e: "🐾", cs: "Nakrm mazlíčka (zopakuj 10 slov a vět)", en: "Feed your pet" },
   review: { e: "🔁", cs: "Zopakuj dnešní slova", en: "Review" },
   harvest: { e: "🧺", cs: "Skliď úrodu na farmě", en: "Harvest" },
   card: { e: "✏️", cs: "Doplň řádek karty zvířete", en: "Animal card" },

@@ -126,8 +126,8 @@ function petModal() {
     `<div class="petpick"><img src="img/map/${p.kind === "cat" ? "cat" : "dog"}.webp" alt="" class="${h < 40 ? "" : "happy"}"></div><h2>${esc(p.name)}</h2>
 ${
   fed
-    ? `<p class="pokyn">${esc(p.name)} má ráno hlad. Nakrmíš ho tím, že zopakuješ 5 slov (asi 3 minuty).</p>
-<button class="btn wide" data-f="review">🐾 Nakrmit – zopakovat 5 slov</button>`
+    ? `<p class="pokyn">${esc(p.name)} má ráno hlad. Nakrmíš ho tím, že zopakuješ 10 slov a vět (asi 5 minut).</p>
+<button class="btn wide" data-f="review">🐾 Nakrmit – zopakovat 10 slov a vět</button>`
     : `<p>${bi({ en: "Your pet is happy.", es: "Tu mascota está feliz.", cs: "Mazlíček je spokojený." })}</p>`
 }
 <button class="btn ghost wide" data-close style="margin-top:12px">${ui("close")}</button>`,
@@ -136,7 +136,7 @@ ${
         (btn) =>
           (btn.onclick = () => {
             closeModal();
-            petFeed(); // Z-132 krmení = opakování 5 slov
+            petFeed(); // Z-132 krmení = opakování 10 slov a vět
           }),
       );
     },
@@ -175,7 +175,7 @@ function renderPetV() {
   }
   const i = tCur("pet"),
     T = TOPIC.pet[i];
-  body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${petHungry() ? `<button class="feedbar" data-act="feed" type="button"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${esc(p.name)} má hlad · zopakuj 5 slov</small></span></button>` : ""}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
+  body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${petHungry() ? `<button class="feedbar" data-act="feed" type="button"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${esc(p.name)} má hlad · zopakuj 10 slov a vět</small></span></button>` : ""}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
   const locked = lockCard("pet"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {

@@ -38,7 +38,7 @@ function finishRun(key) {
 }
 // Z-26 jen celá čísla: dolů na celé, malá odměna se ukáže jako „<1“
 const fmt = (v) => (v > 0 && v < 1 ? "<1" : String(Math.floor(v + 1e-9)));
-// Z-132: mazlíček má hlad každé ráno (nakrmí se opakováním 5 slov), nikdy není smutný ani neumře
+// Z-132: mazlíček má hlad každé ráno (nakrmí se opakováním 10 slov a vět), nikdy není smutný ani neumře
 function hunger() {
   return petHungry() ? 35 : 100;
 }
