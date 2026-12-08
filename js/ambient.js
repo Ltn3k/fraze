@@ -95,7 +95,7 @@ function ambSpawn() {
 // ── Z-145 postava a mazlíček „žijí“ na místě: náhodné krátké činnosti s pauzami, nikdy dál než ~30 px ──
 // 5. 12.: klidové animace (img/map/idle-*.webp, 9 snímků 192 px): 0 klid, ostatní jemné činnosti
 // 7. 12. outfity, ke kterým existují obrázky (pás snímků na mapu + scéna Já)
-const OUTFITS = { boy: ["winter"], girl: [] };
+const OUTFITS = { boy: ["winter"], girl: ["winter"] }; // 8. 12. zimní i pro holku
 const LIVE = {
   boy: { fw: 109, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
   girl: { fw: 128, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },

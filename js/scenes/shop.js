@@ -100,7 +100,7 @@ function renderStore() {
       const src = cardSrc(f.id),
         pv =
           f.id === "winter"
-            ? `<img src="img/scenes/me-boy-winter.webp?v=${SCENE_V}" alt="" style="height:100%;width:auto;max-width:100%;object-fit:contain;display:block;margin:auto">`
+            ? `<img src="img/scenes/me-${P().g === "f" ? "girl" : "boy"}-winter.webp?v=${SCENE_V}" alt="" style="height:100%;width:auto;max-width:100%;object-fit:contain;display:block;margin:auto">`
             : "";
       return `<div class="slide"><div class="pv">${pv ? pv : src ? `<img class="cimg fpimg" src="${src}" alt="" loading="lazy">` : `<span class="cemo fpimg">👕</span>`}</div><div class="pinfo"><div><b>${esc(f[Lg][0])}</b><small>${esc(f.cs)}</small></div>${clo[f.id] ? `<span class="owned">✓ ${bi({ en: "In the wardrobe", es: "En el armario", cs: "V šatníku" })}</span>` : `<span class="price">${f.price} 🪙</span><button class="btn" data-act="cbuy-${f.id}">${bi({ en: "Buy", es: "Comprar", cs: "Koupit" })}</button>`}</div></div>`;
     });
