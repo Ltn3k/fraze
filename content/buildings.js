@@ -358,7 +358,7 @@ const TGATE = {
   living: [1, 2, 3, 5, 7],
   body: [0.75, 3.5, 3.75, 6, 7], // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
   pet: [1, 1.75, 5, 6, 7], // Z-160 L1 den 3 (po testu kap. 1, stejný den); Z-161 L2 den 6
-  zoo: [1, 1.5, 3, 5, 6, 7, 8], // Z-161 zoo po testu kap. 1 (postaví se den 3, L1 den 4), L2 den 5
+  zoo: [1, 3.75, 4, 5, 6, 7, 8], // Z-161 zoo po testu kap. 1 (postaví se den 3, L1 den 4); 9. 12. (Jakub) Safari až po těle L2 („Jak vypadám“, 3.5) – nejdřív lidské tělo, pak další zvířata
 }; // brány: kapitoly hlavní budovy, zlomek = levely rozjeté kapitoly (1.5 = kap. 1 + 2 levely kap. 2)
 
 const FURN = {

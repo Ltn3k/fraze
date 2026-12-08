@@ -769,5 +769,5 @@ TOPIC.living.push({
     },
   ];
   TOPIC.living = [L0[0], NW[0], L0[1], L0[2], NW[1], L0[3], L0[4], NW[2], NW[3], NW[4]];
-  TGATE.living = [0.75, 1, 1.75, 2.5, 2.75, 5, 7, 8, 9, 10]; // Z-160 L1 Věci den 2 (po kap. 1 L3 – „It is“; L3 je ráno první krok)
+  TGATE.living = [0.75, 1, 1.5, 2.5, 2.75, 5, 7, 8, 9, 10]; // Z-160 L1 Věci den 2 (po kap. 1 L3 – „It is“; L3 je ráno první krok) 9. 12.: Kuchyň 1.5 (den 5 místo Safari)
 }
