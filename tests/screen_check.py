@@ -288,9 +288,10 @@ async def main():
             cc["tips"] = tips
         ctx, pg = await page(b, "pixel5", sg)
         await pg.wait_for_timeout(2500)
-        badge = await pg.evaluate("()=>!!document.querySelector('#cityBody .mgame[data-gb=house]')")
+        # 8. 12. (Jakub): žádné 🎮 u budov – hry jsou jen u truhly
+        badge = await pg.evaluate("()=>!!document.querySelector('#cityBody .mgame')")
         bub = await pg.evaluate("()=>document.querySelector('.tourb p')?.textContent||''")
-        ok(badge and "Tady jsou hry" in bub, f"[pixel5] po L1 domu odznak 🎮 ({badge}) a bublina „{bub[:30]}“")
+        ok(not badge, f"[pixel5] na mapě žádný odznak 🎮 ({badge})")
         if bub:
             await pg.click("#tourok")
             await pg.wait_for_timeout(300)

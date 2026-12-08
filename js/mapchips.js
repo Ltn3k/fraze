@@ -341,7 +341,8 @@ function mapChips(picking) {
   // 5. 12. (Jakub): 🎮 až po seznámení (konec kap. 1) – tehdy se ukáže i bublina, co odznak znamená
   // Z-168 c: jeden odznak na budovu a nikdy dva přes sebe – blízký další se odsune
   const placed = [];
-  if (ONB() >= 3 && !dayEnd)
+  // 8. 12. (Jakub po betě): žádné 🎮 u budov – hry jsou jen u truhly 🎁 (mapa byla přeplněná)
+  if (false)
     Object.entries(gpos).forEach(([bid, [x, y]]) => {
       if ((bid === "me" && !(P().g && ONB() >= 2)) || (bid === "pet" && !c.pet)) return;
       if (!gBadge(bid)) return;

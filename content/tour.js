@@ -44,7 +44,7 @@ const TOUR = [
     id: "chest",
     at: "map",
     sel: ['#cityBody [data-act="daily"]'],
-    t: "🎁 <b>Truhla a úkoly dne</b> – každý den 3 malé úkoly. Když je splníš, otevřeš truhlu.",
+    t: "🎁 <b>Truhla a úkoly dne</b> – každý den 3 malé úkoly. Když je splníš, otevřeš truhlu. Najdeš tu i 🎮 <b>Hru dne</b> se slovy, která už znáš.",
   },
   {
     id: "srs",
