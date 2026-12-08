@@ -78,7 +78,7 @@ TOPIC.living.push(
         "cupboard",
         "skříňka",
         "cupboard",
-        "el mueble de cocina|el armario|el armario de cocina",
+        "el armario|el armario de cocina|el mueble de cocina|la alacena", // 9. 12. (Jakub) jednoslovné, stejné jako skříň v ložnici
         258,
         165,
         258,
@@ -127,14 +127,14 @@ TOPIC.living.push(
         "To je skříňka.",
         E("It is a cupboard.", "This is a cupboard.", "It is the cupboard."),
         [
-          "Es un mueble de cocina.",
-          "Es el mueble de cocina.",
           "Es un armario.",
           "Es el armario.",
           "Es un armario de cocina.",
+          "Es un mueble de cocina.",
+          "Es el mueble de cocina.",
         ],
         ["It is a _.", ["cupboard"]],
-        ["Es un _.", ["mueble de cocina"]],
+        ["Es un _.", ["armario"]],
       ),
       SX(
         "k1_4",
