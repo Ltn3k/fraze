@@ -70,7 +70,12 @@ function topicGame(
   }
   // Z-116 c level hotový: zapsat a uložit hned, odměna a oslava přijdou v onDone
   const markDone = () => {
-    if (!q[key]) dayCount("b"); // Z-132 / Z-160 nový level budovy
+    if (!q[key]) {
+      dayCount("b"); // Z-132 / Z-160 nový level budovy
+      const d = dayS(),
+        bk = Object.keys(TOPIC).find((t) => TOPIC[t].some((_, j) => tKey(t, j) === key));
+      if (bk) (d.bk || (d.bk = [])).includes(bk) || d.bk.push(bk); // 8. 12. střídání budov
+    }
     q[key] = true;
     delete qs[key];
     save();

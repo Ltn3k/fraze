@@ -1950,3 +1950,10 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .ccard.warn .hungbtn{align-self:center;min-width:220px;margin-top:10px}
 .ccard.warn:has(.hungbtn)>div{flex:none} /* ve sloupci by flex-basis 220px dělal z textu 220px vysoký blok */
 .ccard.warn:has(.hungbtn){gap:4px;padding:12px 14px}
+/* 8. 12. (Jakub): zvíře na cestě – zlaté výrazné oznámení v zoo */
+.onway{display:flex;align-items:center;gap:14px;margin:8px 12px;padding:12px 16px;border-radius:18px;background:linear-gradient(180deg,#F2D675,#C9A227);border:2px solid #FFF8EC;box-shadow:0 6px 18px rgba(201,162,39,.45);color:#1F4D3A}
+.onway .owpic{flex:none;width:84px;height:84px;border-radius:16px;background:#FFF8EC;display:grid;place-items:center;overflow:hidden;animation:owBob 1.6s ease-in-out infinite}
+.onway .owpic img{width:100%;height:100%;object-fit:contain}
+.onway b{display:block;font:800 clamp(18px,4.8vw,24px)/1.2 "Baloo 2",sans-serif;color:#1F4D3A}
+.onway span:not(.owpic){font:700 15px/1.3 Nunito,sans-serif;color:#1F4D3A}
+@keyframes owBob{50%{transform:translateY(-4px) rotate(-2deg)}}

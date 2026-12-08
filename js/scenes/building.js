@@ -29,6 +29,12 @@ function lockWhy(k, i = tCur(k)) {
       t: `Nejdřív dokonči level ${first + 1}${bldLocked() ? ` – půjde to ${dayAt()}` : ""}.`,
       s: "",
     };
+  if (bToday(k) && !bldLocked())
+    return {
+      ic: "🌙",
+      t: "Tady už máš dnešní level hotový.",
+      s: `Další level tady ${dayAt()}. Dnes se nauč něco v jiné budově – nebo tu procvičuj a hraj hry.`,
+    };
   if (bldLocked())
     return {
       ic: "🌙",

@@ -2,7 +2,8 @@
 
 const INNER = [0, 1, 2, 3, 4, 5],
   OUTER = { 6: { id: "doctor", ch: 10 }, 7: { id: "bus", ch: 10 } };
-let PORT = false;
+let PORT = false,
+  mapFitT = 0;
 // Z-65 na výšku: otevřená klávesnice zmenší výšku okna, ale telefon je pořád na výšku
 // Z-78 orientace se NEurčuje z innerWidth/innerHeight: s interactive-widget=resizes-content je otevřená klávesnice zmenší a telefon na výšku by vypadal naležato
 const typingNow = () => {
@@ -368,6 +369,22 @@ function renderMap() {
       );
   }
   requestAnimationFrame(layoutChips);
+  // 8. 12. (Jakub): mapa se počítá podle výšky plochy v okamžiku vykreslení – když se plocha mezitím zvětší
+  // (zavřená oslava, klávesnice, přechod z lekce), zůstala mapa uříznutá. Po chvíli zkontrolovat a překreslit.
+  clearTimeout(mapFitT);
+  const vh0 = VB.h, vw0 = VB.w;
+  mapFitT = setTimeout(function chk(n = 0) {
+    if (view !== "map") return;
+    const bd = document.getElementById("cityBody"),
+      sv = document.querySelector("#cityBody svg.map");
+    if (!bd || !sv) return;
+    const gap = bd.clientHeight - sv.getBoundingClientRect().height;
+    if (gap > 24 && !document.body.classList.contains("kbd")) {
+      if (!$("#cmodal").hidden) return n < 20 && (mapFitT = setTimeout(() => chk(n + 1), 600));
+      mapVB();
+      if (VB.h !== vh0 || VB.w !== vw0) render();
+    }
+  }, 900);
   setTimeout(liveInit, 60); // Z-145
   setTimeout(spkRun, 80); // 5. 12. jiskry u úkolů
   if (isPort()) ambSchedule(true);

@@ -206,7 +206,7 @@ function pic(p, en, cs) {
     const src =
       (abs ? null : cardSrc(en)) ||
         (typeof p === "string" && !/^[\x00-\x7f]*$/.test(p) && (!abs || EMO_SAFE.has(p)) ? cardSrc(emoCard(p)) : null) ||
-        (p === "dog" || p === "cat" ? cardSrc(p) : null);
+        (typeof p === "string" && /^[a-z][a-z-]*$/.test(p) ? cardSrc(p) : null); // 8. 12.: klíč kartičky zadaný autorem („egg“, „house“)
     if (src) return `<img class="cimg pimg" src="${src}" alt="" loading="lazy" decoding="async">`;
   }
   // 6. 12. (Jakub): muž / žena z galerie vygenerovaných kartiček, ne kreslená postavička

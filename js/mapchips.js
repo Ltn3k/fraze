@@ -21,7 +21,7 @@ function bTodo() {
   if (c.pet) ks.push("pet");
   ks.forEach((k) => {
     const i = TOPIC[k].findIndex((_, j) => !tDone(k, j));
-    if (i >= 0 && tOpen(k, i)) out.push({ k, i, n: TOPIC[k].length });
+    if (i >= 0 && tOpen(k, i) && !bToday(k)) out.push({ k, i, n: TOPIC[k].length }); // 8. 12. dnes už tu level byl
   });
   if (c.b.shop && slots().shop != null && bReady("shop")) {
     const n = shopLv();
@@ -48,7 +48,7 @@ function bStatus(k) {
   const T = TOPIC[k],
     i = T.findIndex((_, j) => !tDone(k, j));
   if (i < 0) return { done: 1, n: T.length };
-  if (tOpen(k, i)) return { todo: 1, i, n: T.length };
+  if (tOpen(k, i)) return bToday(k) ? { today: 1, i, n: T.length } : { todo: 1, i, n: T.length };
   return { lock: TGATE[k][i], i, n: T.length };
 }
 const pc = (x, y) => {

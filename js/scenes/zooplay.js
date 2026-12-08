@@ -204,10 +204,15 @@ function renderZoo() {
     T = TOPIC.zoo[i];
   const fo = [0, 1, 2, 3, 4, 5, 6, 7].filter(enclOpen),
     fa =
-      fo.length && !owned().length
+      fo.length && !owned().length && !onWay().length
         ? ZA.find((x) => x.encl === fo[0] && x.sz === "S") || ZA.find((x) => x.encl === fo[0])
         : null;
-  body().innerHTML = `${bhead("zoo", "Zoo", "")}${fa ? `<div class="buildhint">${cpic(fa.en1, fa.e, "e")}<div><b>Kup první zvíře – ${esc(fa.cs)} (${esc(fa[L() + "1"])}) za ${ECO.ZOO.SIZE[fa.sz].price} 🪙</b>Klepni na výběh ${esc(ENCL[fa.encl].cs)}. Zvířata přivádějí návštěvníky a ti platí vstupné.</div></div>` : ""}${zooScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${ZPOS[farmOri()].w / ZPOS[farmOri()].h}">` + slab("zoo", "zoo", zooHungry() ? "⚠️ zvířata mají hlad" : `🐾 ${owned().length} · ${Math.floor(zooVisitorsH())} návštěvníků/h`))}${learnFS("zoo", "Zoo")}`;
+  // 8. 12. (Jakub): koupené zvíře je na cestě – výrazné zlaté oznámení s obrázkem (u některých animace), ať se dítě těší
+  const ow = onWay(),
+    owH = ow.length
+      ? `<div class="onway"><span class="owpic">${animize(cpic(ow[0].en1, ow[0].e, "e"))}</span><div><b>🚚 ${ow.length > 1 ? `Na cestě jsou ${ow.map((a) => esc(a.cs)).join(", ")}!` : `${esc(ow[0].cs[0].toUpperCase() + ow[0].cs.slice(1))} (${esc(ow[0][Lg + "1"])}) je na cestě!`}</b><span>Přijede zítra ráno – už se těš! 🎉</span></div></div>`
+      : "";
+  body().innerHTML = `${bhead("zoo", "Zoo", "")}${owH}${fa ? `<div class="buildhint">${cpic(fa.en1, fa.e, "e")}<div><b>Kup první zvíře – ${esc(fa.cs)} (${esc(fa[L() + "1"])}) za ${ECO.ZOO.SIZE[fa.sz].price} 🪙</b>Klepni na výběh ${esc(ENCL[fa.encl].cs)}. Zvířata přivádějí návštěvníky a ti platí vstupné.</div></div>` : ""}${zooScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${ZPOS[farmOri()].w / ZPOS[farmOri()].h}">` + slab("zoo", "zoo", zooHungry() ? "⚠️ zvířata mají hlad" : `🐾 ${owned().length} · ${Math.floor(zooVisitorsH())} návštěvníků/h`))}${learnFS("zoo", "Zoo")}`;
   document.body.classList.toggle("lfs", LFS === "zoo");
   body()
     .querySelectorAll("[data-encl]")

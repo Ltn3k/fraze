@@ -27,6 +27,8 @@ const day1 = () => !C().pet;
 // Z-160 hlavní budova: 1 nový level denně; budovy: 2 nové levely denně (den 1 bez limitu, končí mazlíčkem)
 const mainLocked = () => !daySkip() && (!!dayS().lock || (!day1() && (dayS().nm || 0) >= DAY_MAIN));
 const bldLocked = () => !daySkip() && (!!dayS().lock || (!day1() && (dayS().nb || 0) >= DAY_BLD));
+// 8. 12. (Jakub): v jedné budově nejvýš jeden nový level za den – budovy se střídají (tělo, dům, mazlíček, zoo…)
+const bToday = (k) => !daySkip() && !day1() && (dayS().bk || []).includes(k);
 const bldAny = () => typeof bTodo === "function" && bTodo().some((x) => x.k !== "shop");
 // den je hotový: hlavní budova vyčerpaná a buď vyčerpané budovy, nebo žádný level budovy otevřený
 function dayLocked() {
