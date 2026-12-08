@@ -25,8 +25,13 @@ const wordsToday = () =>
   SR.entries().filter(([, w]) => w.t0 && CLOCK.today(w.t0) === CLOCK.today()).length;
 const day1 = () => !C().pet;
 // Z-160 hlavní budova: 1 nový level denně; budovy: 2 nové levely denně (den 1 bez limitu, končí mazlíčkem)
-const mainLocked = () => !daySkip() && (!!dayS().lock || (!day1() && (dayS().nm || 0) >= DAY_MAIN));
-const bldLocked = () => !daySkip() && (!!dayS().lock || (!day1() && (dayS().nb || 0) >= DAY_BLD));
+const mainLocked = () => !daySkip() && (planDone() || !!dayS().lock || (!day1() && (dayS().nm || 0) >= DAY_MAIN));
+// 8. 12. (Jakub): průvodce dnem má všechny kroky hotové → den je uzavřený (noc, jen opakování a minihry)
+const planDone = () => {
+  const g = C().gd;
+  return !daySkip() && !day1() && !!g && g.d === CLOCK.today() && !!g.done && !!(g.s && g.s.length) && !petHungry();
+};
+const bldLocked = () => !daySkip() && (planDone() || !!dayS().lock || (!day1() && (dayS().nb || 0) >= DAY_BLD));
 // 8. 12. (Jakub): v jedné budově nejvýš jeden nový level za den – budovy se střídají (tělo, dům, mazlíček, zoo…)
 const bToday = (k) => !daySkip() && !day1() && (dayS().bk || []).includes(k);
 const bldAny = () => typeof bTodo === "function" && bTodo().some((x) => x.k !== "shop");
@@ -36,6 +41,7 @@ function dayLocked() {
   const d = dayS();
   if (d.lock) return true;
   if (day1()) return false;
+  if (planDone()) return true;
   return mainLocked() && (bldLocked() || !bldAny());
 }
 // po dokončení nového levelu: kind „main“ (hlavní budova) nebo „b“ (budova)
@@ -452,7 +458,8 @@ function dayBanner() {
   if (!c.pet || !dayLocked()) return "";
   const p = c.pet,
     pe = p.kind === "cat" ? "🐱" : "🐶",
-    am = [`${pe} ${esc(p.name)}: krmení`];
+    am0 = [`${pe} ${esc(p.name)}: krmení`];
+  let am = am0;
   try {
     if (slots().zoo != null && owned().length) am.push("🦁 Zoo: nakrmit zvířata");
   } catch (e) {}
@@ -469,7 +476,19 @@ function dayBanner() {
   const now = petHungry()
     ? `<em>${pe} ${esc(p.name)} má hlad – nakrm ${p.kind === "cat" ? "ji" : "ho"} ještě dnes</em>`
     : "";
-  return `<button class="dayban" data-act="dayend" type="button"><b>🌙 Pro dnešek hotovo</b>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování</small></button>`;
+  // 8. 12. (Jakub): zlatý pruh dole – velký obrázek toho, na co se ráno těšit (zvíře na cestě, jinak mazlíček)
+  let ow = [];
+  try {
+    ow = onWay();
+  } catch (e) {}
+  const big = ow.length
+      ? `<span class="dbpic">${animize(cpic(ow[0].en1, ow[0].e, "e"))}</span>`
+      : `<span class="dbpic"><img src="img/map/${p.kind === "cat" ? "cat" : "dog"}.webp" alt=""></span>`,
+    head = ow.length
+      ? `🚚 Ráno přijde ${esc(ow[0].cs)} (${esc(ow[0][L() + "1"])})!`
+      : `${pe} Ráno se těš na ${esc(p.name)}!`;
+  if (ow.length) am = am.filter((x) => !/^🚚/.test(x)); // zvíře na cestě je už v nadpisu
+  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování a 🎮 minihry u truhly</small></span></button>`;
 }
 
 // ── Z-157 ranní okno a průvodce dnem (od 2. herního dne) ──
@@ -558,6 +577,7 @@ function gdCur() {
   const st = g.s.find((x) => !gdStepDone(x));
   if (!st) {
     g.on = 0;
+    g.done = 1; // 8. 12. všechny kroky dne hotové → den se uzavře (noc)
     save();
     return null;
   }

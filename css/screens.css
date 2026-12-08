@@ -1957,3 +1957,18 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .onway b{display:block;font:800 clamp(18px,4.8vw,24px)/1.2 "Baloo 2",sans-serif;color:#1F4D3A}
 .onway span:not(.owpic){font:700 15px/1.3 Nunito,sans-serif;color:#1F4D3A}
 @keyframes owBob{50%{transform:translateY(-4px) rotate(-2deg)}}
+/* 8. 12. (Jakub): konec dne – zlatý pruh dole (jako „zvíře na cestě“ v zoo), mapa v noci */
+.dayban.gold{top:auto !important;bottom:calc(env(safe-area-inset-bottom) + 92px);flex-direction:row;align-items:center;text-align:left;gap:12px;background:linear-gradient(180deg,#F2D675,#C9A227);border:2px solid #FFF8EC;box-shadow:0 8px 22px rgba(0,0,0,.4);width:min(94%,520px)}
+.dayban.gold .dbpic{flex:none;width:76px;height:76px;border-radius:16px;background:#FFF8EC;display:grid;place-items:center;overflow:hidden;animation:owBob 1.6s ease-in-out infinite}
+.dayban.gold .dbpic img{width:100%;height:100%;object-fit:contain}
+.dayban.gold .dbtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dayban.gold b{color:#1F4D3A;font-size:19px}
+.dayban.gold .dbhead{font:800 16px/1.25 "Baloo 2",sans-serif;color:#1F4D3A}
+.dayban.gold .dbm{color:#1F4D3A;margin-top:2px}
+.dayban.gold .dbl{justify-content:flex-start}
+.dayban.gold .dbl i{background:#FFF8EC;color:#1F4D3A;border-color:#1F4D3A33;font-size:13px}
+.dayban.gold small{color:#1F4D3A;opacity:.85}
+.dayban.gold em{background:#1F4D3A;color:#F2D675}
+.dayban.gold .dbl i{font-size:12px;padding:2px 8px}
+.dayban.gold{padding:10px 12px}
+.dayban.gold small{font-size:11px}
