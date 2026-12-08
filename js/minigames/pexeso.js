@@ -100,7 +100,7 @@ function renderPexeso() {
     const w = P_.ws[c.p],
       up = P_.open.includes(i) || P_.found.has(c.p);
     const inner = c.pic
-      ? `${w.pic.txt ? `<small class="pxlab">česky</small><b class="pxcs" style="--n:${Math.max(4, ...String(w.pic.txt).split(" ").map((x) => x.length))}">${esc(w.pic.txt)}</b>` : w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe${/^\d+$/.test(w.pic.e) ? " pnum" : ""}">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
+      ? `${w.pic.txt ? `<small class="pxlab">česky</small><b class="pxcs" style="--n:${Math.max(4, ...String(w.pic.txt).split(" ").map((x) => x.length))}">${esc(w.pic.txt)}</b>` : w.pic.num != null || w.pic.clock ? picHTML(w.pic, "pxnum") /* 8. 12. čísla a hodiny kreslené v kódu */ : w.pic.color ? swatch(w.pic.color, "pxsw") : w.pic.src ? `<img src="${w.pic.src}" alt="" loading="lazy">` : `<span class="pe${/^\d+$/.test(w.pic.e) ? " pnum" : ""}">${w.pic.e}</span>`}${P_.kid && up ? `<i>${esc(w.a[0])}</i>` : ""}`
       : `<b style="--n:${Math.max(
           4,
           Math.max(

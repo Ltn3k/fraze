@@ -190,6 +190,14 @@ const dPic = (it, cls = "dpic") =>
   it.pic
     ? `<span class="${cls}">${it.pic}</span>`
     : `<span class="${cls} dtxt"><b>${esc(it.cs)}</b></span>`;
+// 8. 12. (Jakub): před odpovědí jen pravidlo z poznámky („+s“, „výjimka“), ne celý příklad „1 fresa → 3 fresas“ – ten
+// prozradí odpověď. Celá poznámka se ukáže po odpovědi (info níže).
+function noteRule(n) {
+  if (!n) return "";
+  if (!/^1 .+ → 3 /.test(n)) return n;
+  const m = n.match(/\(([^)]+)\)\s*$/);
+  return m ? `množné číslo: ${m[1]}` : "";
+}
 function startLesson(practice) {
   const c = C();
   if (!practice && (pending() || c.lv > LV.length || testPending())) return;
@@ -260,7 +268,7 @@ function renderLesson() {
       ec = () => (isNew || LS.practice ? st(it.id).c : rvm[it.id] || 0);
     el.className = "card cc";
     el.innerHTML = `<div class="crow"><div class="cpic">${pic(it.pic, it.t === "w" ? tx(it, "en")[0] : "", it.t === "w" ? tx(it, "cs") : "")}</div><div class="cs">${esc(tx(it, "cs"))}</div>${HOLDL}</div><div class="meta"><span class="dots">${[...Array(NEED).keys()].map((k) => `<i class="${k < ec() ? "on" : ""}"></i>`).join("")}</span>${ec() >= 1 ? NOMIC : ""}${isNew ? `<span class="tag new">${ui("new")}</span>` : ""}${L() === "es" && ec() >= 1 ? `<span class="tag st">přesně s diakritikou</span>` : ""}${ans.length > 1 ? `<span class="tag">${ans.length} ${ans.length >= 5 ? "variant" : "varianty"}</span>` : ""}</div>
-<div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info">${it.n && it.n[Lg] ? `<span class="dnote">💡 ${esc(it.n[Lg])}</span>` : ""}</div>`;
+<div class="field"><textarea rows="1" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></textarea><div class="reveal">${revHTML(ans)}</div><button class="say" aria-label="Play">${A.SPK}</button></div><div class="msg"></div><div class="mini"></div><div class="info">${noteRule(it.n && it.n[Lg]) ? `<span class="dnote">💡 ${esc(noteRule(it.n[Lg]))}</span>` : ""}</div>`;
     list.appendChild(el);
     setTimeout(() => tourTick("lesson"), 900); // Z-118 bublina 💡, až nápověda poprvé uvidí
     const inp = el.querySelector("textarea"),

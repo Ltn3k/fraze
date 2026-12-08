@@ -2,7 +2,8 @@
 // bere čas odsud. V dev režimu jde čas posunout („⏭ Další den“) – posun se ukládá do A.S.devT.
 const CLOCK = {
   // posun v ms (jen dev režim)
-  off: () => (typeof A !== "undefined" && A.S && A.S.dev && A.S.devT) || 0,
+  // 8. 12. (Jakub): posun platí i po vypnutí dev režimu – jinak se hra vrátí do „včerejška“ (stavby nedokončené, jiný den)
+  off: () => (typeof A !== "undefined" && A.S && A.S.devT) || 0,
   now: () => Date.now() + CLOCK.off(),
   date: () => new Date(CLOCK.now()),
   // 5. 12. (Jakub): nový herní den začíná ve 4:00 místního času zařízení (ne o půlnoci) – „ráno“ je pak opravdu ráno

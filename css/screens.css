@@ -1943,3 +1943,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .dhrow .nohear{margin-left:6px}
 /* 8. 12. (beta): náhled kusu nábytku na výřezu pokoje */
 .rst svg[aria-hidden]{width:100%;height:84px;border-radius:10px}
+/* 8. 12.: bublina kroku průvodce na telefonu pod městem – větší a čitelná, budovu ukazují jiskry */
+.gbub.gbfix{max-width:260px;font-size:15px;padding:6px 14px}
