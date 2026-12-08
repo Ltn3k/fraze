@@ -419,6 +419,8 @@ function lstepBackBind() {
     if (!LS.learn) {
       const lv = SRC().lv;
       LS.learn = lv.w[0].t === "w" ? 5 : 6;
+      // 8. 12.: s „🙊 Teď nemůžu mluvit“ se krok Řekni sám přeskočí – Zpět z Napiš proto rovnou na krok před ním
+      if (typeof speakCan === "function" && !speakCan()) LS.learn--;
     } else if (LS.learn > 1) LS.learn--;
     else return;
     LS.solved = null;
