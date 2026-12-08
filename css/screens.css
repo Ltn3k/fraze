@@ -1977,3 +1977,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .scene>.frame b,.scene>.frame small{overflow-wrap:break-word}
 .scene[data-fs="1"]>.frame{scale:.9}
 .scene[data-fs="2"]>.frame{scale:.8}
+/* 9. 12. (Jakub): pexeso – čísla a hodiny měly nulovou šířku (container-type), ukazoval se jen žlutý rámeček */
+.pxc .cnum,.pxc .cclock{width:78%;height:auto}
