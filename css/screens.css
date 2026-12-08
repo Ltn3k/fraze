@@ -1945,3 +1945,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .rst svg[aria-hidden]{width:100%;height:84px;border-radius:10px}
 /* 8. 12.: bublina kroku průvodce na telefonu pod městem – větší a čitelná, budovu ukazují jiskry */
 .gbub.gbfix{max-width:260px;font-size:15px;padding:6px 14px}
+/* 8. 12.: karta „má hlad“ na mapě – tlačítko zlaté a na střed */
+.ccard.warn:has(.hungbtn){flex-direction:column;align-items:stretch;text-align:center}
+.ccard.warn .hungbtn{align-self:center;min-width:220px;margin-top:10px}

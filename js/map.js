@@ -331,7 +331,7 @@ function renderMap() {
     );
   if (c.pet && hunger() < 40)
     cards.push(
-      `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn" data-go="pet">Nakrmit</button></div>`,
+      `<div class="ccard warn"><div><b>${bi({ en: `${c.pet.name} is hungry!`, es: `¡${c.pet.name} tiene hambre!`, cs: `${c.pet.name} má hlad!` })}</b></div><button class="btn gold hungbtn" data-act="feed">🍖 Nakrmit</button></div>`, // 8. 12. (Jakub): zlaté, na střed, rovnou krmení – první krok dne
     );
   const hint = picking
     ? `<div class="buildhint${(C().bhint || {})[pk.id] > 1 ? " mini" : ""}"><img class="e btile ready" data-bdrag="${pk.id}" src="img/map/${pk.id}.webp?v=${MAPV}" alt="${esc(PIC[pk.id])}" draggable="false"><div><b>${bi({ en: `New building: ${pk.en}!`, es: `Nuevo edificio: ${pk.es}!`, cs: `Nová budova: ${BNAME[pk.id] ? BNAME[pk.id].cs.toLowerCase() : pk.id}!` })}</b>Přetáhni ji odsud nebo z rozzářené ikonky vpravo dole na volné místo na mapě, nebo na volné místo klepni.</div></div>`
