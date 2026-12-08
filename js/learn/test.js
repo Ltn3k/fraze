@@ -330,6 +330,8 @@ function chapterDone(ch, pct) {
   if (ch === 1) c.unfog = true;
   const v = pay(10, "T" + ch);
   c.walkPend = 1;
+  // 8. 12. (Jakub): úspěšný test kapitoly uzavírá den (pak už jen stavba nové budovy, která bude hotová zítra ráno)
+  if (c.pet && typeof daySkip === "function" && !daySkip()) dayS().lock = 1;
   save();
   TS = null;
   view = "map";
