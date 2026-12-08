@@ -1939,3 +1939,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .rst b{font-size:13px;line-height:1.15}
 .rst small{font-size:11px;color:var(--mute);line-height:1.15}
 .rst .btn.sm{padding:5px 10px;font-size:13px;min-height:0}
+/* 8. 12.: „🔇 Nemůžu poslouchat“ vedle nápovědy */
+.dhrow .nohear{margin-left:6px}

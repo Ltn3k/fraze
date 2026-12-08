@@ -85,19 +85,20 @@ function drillHearSent(root, top, items, onDone) {
     const o = shuffle([right].concat(wrong));
     root.innerHTML =
       top +
-      `<p class="small dhint">${q.m === "a" ? "Poslouchej a klepni na větu, kterou slyšíš." : `Která věta je správně ${Lg === "es" ? "španělsky" : "anglicky"}? Pozor na tvary!`} <b>${k + 1}/${qs.length}</b></p>
+      `<p class="small dhint">${q.m === "a" ? (NOHEAR ? "Přečti si, co věta znamená, a klepni na správnou větu." : "Poslouchej a klepni na větu, kterou slyšíš.") : `Která věta je správně ${Lg === "es" ? "španělsky" : "anglicky"}? Pozor na tvary!`} <b>${k + 1}/${qs.length}</b></p>
 <div class="dq">${
         q.m === "a"
-          ? `<button class="btn ghost dqs" id="dqs" aria-label="Přehrát znovu">${uic("sound-on", "dqsi")}</button>`
+          ? `<button class="btn ghost dqs" id="dqs" aria-label="Přehrát znovu">${uic("sound-on", "dqsi")}</button>${NOHEAR ? `<b class="dqcs">${esc(it.cs)}</b>` : ""}` // bez zvuku: český význam (stejná věta by byla jen opsání)
           : `${it.pic ? dPic(it, "dqpic") : ""}<b class="dqcs">${esc(it.cs)}</b>`
       }</div>
-<p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button></p>
+<p class="dhrow"><button class="hintb3" type="button" id="dHint">💡 Nápověda</button>${q.m === "a" ? noHearBtn() : ""}</p>
 <div class="dopts sent">${o.map((x, j) => `<button class="dopt" data-j="${j}">${esc(x)}</button>`).join("")}</div>`;
     root._bind && root._bind();
     if (q.m === "a") {
-      A.say(it.say || right);
+      if (!NOHEAR) A.say(it.say || right);
       root.querySelector("#dqs").onclick = () => A.say(it.say || right);
     }
+    noHearBind(root, one);
     root.querySelector("#dHint").onclick = () => {
       const r = root.querySelectorAll(".dopt")[o.indexOf(right)];
       if (r) r.classList.add("hint");

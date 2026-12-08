@@ -9,6 +9,7 @@ function render() {
     renderInner();
     CRASH = 0;
     if (view === "map") partyFlush(); // Z-168 f odložené oslavy
+    if (view === "map" && typeof NOHEAR !== "undefined") NOHEAR = false; // 8. 12. „Nemůžu poslouchat“ jen pro jednu lekci
     // Z-107 jiná obrazovka začíná nahoře (obsah se posouvá uvnitř #cityBody, ne stránka)
     if (RVIEW !== view) {
       RVIEW = view;
