@@ -135,7 +135,7 @@ document.addEventListener("click", (e) => {
   if (a.startsWith("orders-")) return ordersModal(a.slice(7));
   if (a.startsWith("review-")) return review(a.slice(7));
   if (a === "help") return showHelp();
-  if (a === "feed") return petModal();
+  if (a === "feed") return petHungry() ? petFeed() : petModal(); // 8. 12. (Jakub): rovnou krmení, mezikrok s okny byl zbytečný
   if (a.startsWith("plotlock-")) {
     const k = +a.slice(9);
     if (OUTER[k]) {
