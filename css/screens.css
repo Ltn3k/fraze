@@ -1972,3 +1972,8 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .dayban.gold .dbl i{font-size:12px;padding:2px 8px}
 .dayban.gold{padding:10px 12px}
 .dayban.gold small{font-size:11px}
+/* 9. 12. (Jakub): štítky ve scénách nesmí přetékat ani se překrývat – js/labelfit.js postupně zmenší písmo (data-fs) a pak je rozestoupí */
+.scene>.frame{width:max-content;max-width:46%}
+.scene>.frame b,.scene>.frame small{overflow-wrap:break-word}
+.scene[data-fs="1"]>.frame{scale:.9}
+.scene[data-fs="2"]>.frame{scale:.8}

@@ -38,8 +38,8 @@ function topicGame(
   };
   const lines = targets
     .map(
-      (t) =>
-        `<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".5"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.4 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>`,
+      (t, i) =>
+        `<line data-i="${i}" x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".5"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.4 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>`,
     )
     .join("");
   // Z-124 b: štítky blízko pod sebou (čísla 1–10) = jednořádkové, ať se nepřekrývají
