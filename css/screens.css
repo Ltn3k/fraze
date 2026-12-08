@@ -1979,3 +1979,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .scene[data-fs="2"]>.frame{scale:.8}
 /* 9. 12. (Jakub): pexeso – čísla a hodiny měly nulovou šířku (container-type), ukazoval se jen žlutý rámeček */
 .pxc .cnum,.pxc .cclock{width:78%;height:auto}
+/* 9. 12. (Jakub): text u truhly na světle žlutém pozadí byl světlý (tmavý režim) – vždy tmavě zelený */
+.dchest p,.dchest p *{color:#1F4D3A !important;font-weight:700}
