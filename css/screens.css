@@ -1981,3 +1981,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .pxc .cnum,.pxc .cclock{width:78%;height:auto}
 /* 9. 12. (Jakub): text u truhly na světle žlutém pozadí byl světlý (tmavý režim) – vždy tmavě zelený */
 .dchest p,.dchest p *{color:#1F4D3A !important;font-weight:700}
+/* 9. 12.: přeškrtnutý obrázek u záporu („není to pes“) */
+.xneg{position:relative;width:fit-content!important;margin-inline:auto}
+.xneg::after{content:"";position:absolute;inset:6%;background:linear-gradient(to top right,transparent calc(50% - 3px),#D8432F calc(50% - 3px),#D8432F calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to top left,transparent calc(50% - 3px),#D8432F calc(50% - 3px),#D8432F calc(50% + 3px),transparent calc(50% + 3px));border-radius:12px;opacity:.85;pointer-events:none}

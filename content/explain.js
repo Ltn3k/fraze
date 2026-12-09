@@ -414,7 +414,7 @@ const EXPLAIN = {
           p: [
             "<b>Sí, es un perro.</b> = Ano, je to pes. <b>No, no es un gato.</b> = Ne, není to kočka. Tady je „no“ dvakrát!",
           ],
-          ex: [["cat", "No, {no} es un gato.", "Ne, není to kočka."]],
+          ex: [["!cat", "No, {no} es un gato.", "Ne, není to kočka."]],
         },
         {
           k: "sum",
@@ -435,7 +435,7 @@ const EXPLAIN = {
           { p: "dog", w: "{?}Es un perro?", cz: "Je to pes?", a: "¿", why: "otázka začíná ¿" },
           { p: "boy", w: "¿Eres un niño{?}", cz: "Jsi kluk?", a: "?", why: "a končí ?" },
           {
-            p: "cat",
+            p: "!cat",
             w: "No, {?} es un gato.",
             cz: "Ne, není to kočka.",
             a: "no",
@@ -826,7 +826,7 @@ const EXPLAIN = {
           ],
           ex: [
             ["boy", "He is a boy.", "On je kluk."],
-            ["man", "He is {not} a boy.", "On není kluk."],
+            ["!boy", "He is {not} a boy.", "On není kluk."],
           ],
         },
         {
@@ -835,8 +835,8 @@ const EXPLAIN = {
           f: "I am {not} · he is {not} · they are {not}",
           fs: "nejsem · není · nejsou",
           ex: [
-            ["girl", "I am {not} a girl.", "Nejsem holka."],
-            ["dog*3", "They are {not} dogs.", "Nejsou to psi."],
+            ["!girl", "I am {not} a girl.", "Nejsem holka."],
+            ["!dog*3", "They are {not} dogs.", "Nejsou to psi."],
           ],
           tip: "💡 V písničkách a filmech uslyšíš i krátké tvary: <b>isn't</b>, <b>aren't</b>. Znamenají totéž.",
         },
@@ -846,7 +846,7 @@ const EXPLAIN = {
           p: [
             "<b>No</b> je odpověď „ne“. <b>Not</b> je „ne“ uvnitř věty. Často jsou obě v jedné větě:",
           ],
-          ex: [["cat", "{No}, it is {not} a cat.", "Ne, není to kočka."]],
+          ex: [["!cat", "{No}, it is {not} a cat.", "Ne, není to kočka."]],
         },
         {
           k: "sum",
@@ -865,29 +865,29 @@ const EXPLAIN = {
         opts: ["not", "No"],
         q: [
           {
-            p: "boy",
+            p: "!girl",
             w: "He is {?} a girl.",
             cz: "On není holka.",
             a: "not",
             why: "uvnitř věty → not",
           },
           {
-            p: "cat",
+            p: "!dog",
             w: "{?}, it is not a dog.",
             cz: "Ne, není to pes.",
             a: "No",
             why: "odpověď → No",
           },
-          { p: "dog", w: "I am {?} a dog.", cz: "Nejsem pes.", a: "not", why: "za am → not" },
+          { p: "!dog", w: "I am {?} a dog.", cz: "Nejsem pes.", a: "not", why: "za am → not" },
           {
-            p: "dog*3",
+            p: "!cat*3",
             w: "They are {?} cats.",
             cz: "Nejsou to kočky.",
             a: "not",
             why: "za are → not",
           },
           {
-            p: "girl",
+            p: "!woman",
             w: "{?}, she is not a mum.",
             cz: "Ne, není to máma.",
             a: "No",
@@ -906,7 +906,7 @@ const EXPLAIN = {
           ],
           ex: [
             ["boy", "Él es un niño.", "On je kluk."],
-            ["man", "Él {no} es un niño.", "On není kluk."],
+            ["!boy", "Él {no} es un niño.", "On není kluk."],
           ],
         },
         {
@@ -915,8 +915,8 @@ const EXPLAIN = {
           f: "{no} + soy / es / son",
           fs: "nejsem · není · nejsou",
           ex: [
-            ["dog", "{No} soy un perro.", "Nejsem pes."],
-            ["dog*3", "{No} son perros.", "Nejsou to psi."],
+            ["!dog", "{No} soy un perro.", "Nejsem pes."],
+            ["!dog*3", "{No} son perros.", "Nejsou to psi."],
           ],
         },
         {
@@ -925,7 +925,7 @@ const EXPLAIN = {
           p: [
             "Když odpovídáš „ne“, řekneš <b>no</b> dvakrát: jednou jako odpověď, jednou jako zápor.",
           ],
-          ex: [["cat", "{No}, {no} es un gato.", "Ne, není to kočka."]],
+          ex: [["!cat", "{No}, {no} es un gato.", "Ne, není to kočka."]],
         },
         {
           k: "sum",
@@ -944,7 +944,7 @@ const EXPLAIN = {
         opts: [],
         q: [
           {
-            p: "dog",
+            p: "!dog",
             w: "{?} un perro.",
             cz: "Nejsem pes.",
             a: "No soy",
@@ -952,7 +952,7 @@ const EXPLAIN = {
             why: "no před sloveso",
           },
           {
-            p: "man",
+            p: "!boy",
             w: "Él {?} un niño.",
             cz: "On není kluk.",
             a: "no es",
@@ -960,7 +960,7 @@ const EXPLAIN = {
             why: "no před sloveso",
           },
           {
-            p: "dog*3",
+            p: "!cat*3",
             w: "{?} gatos.",
             cz: "Nejsou to kočky.",
             a: "No son",
@@ -968,7 +968,7 @@ const EXPLAIN = {
             why: "no před sloveso",
           },
           {
-            p: "cat",
+            p: "!dog",
             w: "No, {?} un perro.",
             cz: "Ne, není to pes.",
             a: "no es",
@@ -976,7 +976,7 @@ const EXPLAIN = {
             why: "„no“ dvakrát",
           },
           {
-            p: "girl",
+            p: "!girl",
             w: "{?} una niña.",
             cz: "Není to holka.",
             a: "No es",

@@ -20,7 +20,10 @@ const xPlain = (s) =>
   String(s)
     .replace(/\{([^}]*)\}/g, "$1")
     .replace(/\[[^\]]*\]/g, "");
+// 9. 12. (Jakub): „!pes“ = přeškrtnutý obrázek – u záporu ukazujeme to, čím to NENÍ (dřív kočka u „není to pes“ mátla)
 function xPic(p, cls = "xp") {
+  const neg = /^!/.test(String(p || ""));
+  if (neg) return xPic(String(p).slice(1), cls + " xneg");
   const [k, n0] = String(p || "").split("*"),
     n = +n0 || 1,
     src = cardSrc(k);
