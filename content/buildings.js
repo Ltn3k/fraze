@@ -236,6 +236,7 @@ const WD = {
   red: ["červená", "red", "rojo"],
   orange: ["oranžová", "orange", "naranja"],
   pink: ["růžová", "pink", "rosa"],
+  yellow: ["žlutá", "yellow", "amarillo"], // 9. 12. hračky v pokoji mazlíčka
   big: ["velký", "big", "grande"],
   small: ["malý", "small", "pequeño"],
   long: ["dlouhý", "long", "largo"],
