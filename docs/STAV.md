@@ -312,3 +312,4 @@ OK
 - 9. 12. (Jakub): kuchyň L3 – skříňka es „el armario“ (jednoslovné, stejně jako skříň v ložnici); „el mueble de cocina“, „el armario de cocina“, „la alacena“ se dál uznávají. VER 12090040.
 - 9. 12. (Jakub): pexeso – kartička s číslem / hodinami měla nulovou šířku (container-type u .cnum), byl vidět jen žlutý rámeček; teď .pxc .cnum/.cclock šířka 78 %. Ověřeno pexesem s čísly 1–6. VER 12090045.
 - 9. 12. (Jakub): okno truhly – text „Dnešní truhla je otevřená…“ (i ostatní texty pod truhlou) tmavě zelený na světle žlutém pozadí, dřív v tmavém režimu světlý. VER 12090050.
+- 9. 12. 8:10 (Jakub): posun času z dev režimu je v celých dnech (A.S.devD), hodiny zůstávají skutečné → ráno ve hře = ráno podle hodinek. Dřív posun v ms (A.S.devT) – po „☀️ Další den“ večer začínal další herní den až večer. Starý devT se jednou převede na celé dny (zaokrouhlení nahoru, čas jde jen dopředu). js/clock.js. VER 12090810.

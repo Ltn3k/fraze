@@ -1,9 +1,18 @@
 // Z-134 b: jedny hodiny hry. Všechno, co závisí na čase (příjem, farma, opakování, „přes noc“),
 // bere čas odsud. V dev režimu jde čas posunout („⏭ Další den“) – posun se ukládá do A.S.devT.
 const CLOCK = {
-  // posun v ms (jen dev režim)
-  // 8. 12. (Jakub): posun platí i po vypnutí dev režimu – jinak se hra vrátí do „včerejška“ (stavby nedokončené, jiný den)
-  off: () => (typeof A !== "undefined" && A.S && A.S.devT) || 0,
+  // 9. 12. (Jakub): posun z dev režimu je v CELÝCH DNECH (A.S.devD) – hodiny zůstávají skutečné, takže ráno ve hře
+  // je ráno podle hodinek (dřív posun v ms → po „☀️ Další den“ večer začínal další herní den až večer).
+  // Platí i po vypnutí dev režimu (8. 12.). Starý posun A.S.devT se jednou převede na celé dny (zaokrouhlí nahoru = jen dopředu).
+  off: () => {
+    if (typeof A === "undefined" || !A.S) return 0;
+    if (A.S.devT && A.S.devD == null) {
+      A.S.devD = Math.ceil(A.S.devT / 864e5);
+      delete A.S.devT;
+      A.save && A.save();
+    }
+    return (A.S.devD || 0) * 864e5;
+  },
   now: () => Date.now() + CLOCK.off(),
   date: () => new Date(CLOCK.now()),
   // 5. 12. (Jakub): nový herní den začíná ve 4:00 místního času zařízení (ne o půlnoci) – „ráno“ je pak opravdu ráno
@@ -27,12 +36,10 @@ const CLOCK = {
     d.setHours(CLOCK.DAY_H, 0, 0, 0);
     return d.getTime();
   },
-  // dev: posunout čas o n dní (na začátek dalšího herního dne + 1 min, ať se „přes noc“ hned projeví)
+  // dev: posunout herní den o n dní (hodiny zůstanou skutečné, nový den začne hned)
   skip: (days = 1) => {
-    const d = new Date(CLOCK.nextDay(CLOCK.now()));
-    d.setMinutes(1);
-    d.setDate(d.getDate() + days - 1);
-    A.S.devT = (A.S.devT || 0) + (d.getTime() - CLOCK.now());
+    CLOCK.off(); // případný převod starého posunu
+    A.S.devD = (A.S.devD || 0) + days;
     A.save();
   },
 };
