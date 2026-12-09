@@ -271,7 +271,9 @@ Hlavní budova dnes: ${d.nm || 0} · zamčená: ${yn(mainLocked())}<br>
 Budovy dnes: ${d.nb || 0} (${esc((d.bk || []).join(", ") || "–")}) · zamčené: ${yn(bldLocked())}<br>
 Otevřené levely budov: ${esc(bt)}<br>
 Zámek dne: ${yn(d.lock)} · plán hotový: ${yn(planDone())}<br>
-<b>Průvodce (${esc(g.d || "–")}):</b><br>${st}</p><button class="btn wide" data-close>Zavřít</button>`,
+<b>Průvodce (${esc(g.d || "–")}):</b><br>${st}<br>
+Aktuální krok: ${esc(JSON.stringify(typeof gdCur === "function" ? gdCur() : null))}<br>
+Mazlíček: ${esc(JSON.stringify(bStatus("pet")))} · hlad ${typeof hunger === "function" ? hunger() : "?"} · jiskry na mapě: ${document.querySelectorAll("#cityBody .spkd").length}</p><button class="btn wide" data-close>Zavřít</button>`,
   );
 }
 function devToggle() {
