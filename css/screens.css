@@ -1984,3 +1984,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 9. 12.: přeškrtnutý obrázek u záporu („není to pes“) */
 .xneg{position:relative;width:fit-content!important;margin-inline:auto}
 .xneg::after{content:"";position:absolute;inset:6%;background:linear-gradient(to top right,transparent calc(50% - 3px),#D8432F calc(50% - 3px),#D8432F calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to top left,transparent calc(50% - 3px),#D8432F calc(50% - 3px),#D8432F calc(50% + 3px),transparent calc(50% + 3px));border-radius:12px;opacity:.85;pointer-events:none}
+/* 9. 12.: krátké vysvětlení shody barvy s rodem (es) v krocích levelu */
+.agtip{margin:6px 0 8px;padding:8px 12px;border-radius:14px;background:#FFF8EC;border:2px solid #F2D675;color:#1F4D3A;font:600 14px/1.45 Nunito,sans-serif}
+.agtip b{color:#1F4D3A}.agtip span{white-space:nowrap}.agtip small{display:block;margin-top:2px;font-size:12.5px;color:#1F4D3A;opacity:.85}

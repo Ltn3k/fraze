@@ -29,12 +29,17 @@ function topicGame(
     { en: "Fill in", es: "Completa", cs: "Doplň" },
     { en: "Sentences", es: "Frases", cs: "Věty" },
   ];
+  // 9. 12. (Jakub): u přídavných jmen (barvy…) ve španělštině vysvětlit shodu s rodem přímo v krocích, ne až po odpovědi
+  const agTip = () =>
+    Lg === "es" && (sents || []).some((x) => x.n && x.n.es)
+      ? `<div class="agtip">💡 <b>Barva nebo vlastnost se mění podle slova:</b> <span><b>el</b> perro → negr<b>o</b></span> · <span><b>la</b> nariz → negr<b>a</b></span><small>Tak i blanco/blanca, rojo/roja, pequeño/pequeña. Slova jako rosa, naranja, marrón, azul, verde, grande se nemění.</small></div>`
+      : "";
   const bar = () => {
     if (done) return "";
     const k = Math.max(1, step) - 1,
       s0 = SN[k];
     // 6. 12. (Jakub): z každého kroku jde zpět na předchozí (znovu si projít slova)
-    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${k}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>`;
+    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${k}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>${agTip()}`;
   };
   const lines = targets
     .map(
