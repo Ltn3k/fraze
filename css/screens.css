@@ -1987,3 +1987,28 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 9. 12.: krátké vysvětlení shody barvy s rodem (es) v krocích levelu */
 .agtip{margin:6px 0 8px;padding:8px 12px;border-radius:14px;background:#FFF8EC;border:2px solid #F2D675;color:#1F4D3A;font:600 14px/1.45 Nunito,sans-serif}
 .agtip b{color:#1F4D3A}.agtip span{white-space:nowrap}.agtip small{display:block;margin-top:2px;font-size:12.5px;color:#1F4D3A;opacity:.85}
+/* Z-171 souhrn dne a odznaky za dny (zlatá medaile s číslem, bez obrázků) */
+.medal{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;flex:0 0 auto;font:900 17px/1 system-ui,sans-serif;color:#5a3d00;background:radial-gradient(circle at 35% 30%,#fff6c4 0 14%,#ffd54a 15% 62%,#e0a400 63% 100%);box-shadow:0 0 0 3px #c58a00 inset,0 2px 4px rgba(0,0,0,.25)}
+.medal.sm{width:34px;height:34px;font-size:13px;box-shadow:0 0 0 2px #c58a00 inset,0 1px 3px rgba(0,0,0,.25)}
+.dsum{text-align:center;margin:2px 0 6px;padding:6px 10px;border-radius:16px;background:color-mix(in srgb,#ffd54a 22%,var(--card));color:var(--ink)}
+.dsum .dsbig{font-size:21px;font-weight:900;line-height:1.15}
+.dsum .dsw{font-size:14px;margin-top:2px}
+.dsum .dspr{font-size:14px;font-weight:700;margin-top:3px;color:color-mix(in srgb,#1f8a4c 70%,var(--ink))}
+.dsum .dsbad{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:14px}
+.dayban .dbdays{display:block;font-weight:800;font-size:14px;margin:2px 0}
+.badges{margin:10px 0 4px}
+.badges>small{display:block;font-weight:700;margin-bottom:6px}
+.bdrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.bdg{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.bdg b{font-size:12px;line-height:1.15}
+.bdg small{font-size:11px;color:var(--mute)}
+.bdg.off .medal{filter:grayscale(1);opacity:.45}
+#lvl.nx.badge .nx-card{transform:scale(.8)}
+#lvl.nx.badge .nx-big .medal{width:84px;height:84px;font-size:30px}
+/* Z-170 b: posuvná lišta záložek obchodu – vpravo přechod do ztracena a šipka, dokud jde posouvat */
+.dmodes.cats{position:relative}
+.dmodes.cats.more{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
+.dmodes.cats.start.more{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 78%,transparent)}
+.dmodes.cats.start:not(.more){-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%);mask-image:linear-gradient(90deg,transparent,#000 8%)}
+/* Z-170 c karta A1 hotovo */
+.a1c .a1l{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0 10px}

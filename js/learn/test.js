@@ -364,6 +364,7 @@ function chapterDone(ch, pct) {
       );
     }
     if (view !== "map") return;
+    if (ch >= CHEND.length && !c.a1Seen) return a1Card(); // Z-170 c konec úrovně A1
     const pend = pending();
     if (pend === "avatar") return chooseAvatar();
     if (pend === "pet") return adopt();
@@ -408,4 +409,34 @@ function levelDone() {
     if (pend === "pet") return adopt(); // Z-160 mazlíček po kap. 1 L2 (den 1 končí jeho pojmenováním)
     storyModal(c.lv);
   });
+}
+
+// Z-170 c: po testu poslední kapitoly – co dělat dál (opakování, hry u truhly, nakupování, zvířata)
+function a1Card() {
+  const c = C();
+  c.a1Seen = 1;
+  save();
+  const jaz = L() === "es" ? "španělštiny" : "angličtiny",
+    pr = P().g === "f" ? "Prošla jsi" : "Prošel jsi";
+  openModal(
+    `<div class="a1c"><h2>🎉 A1 hotovo – co teď?</h2><p class="pokyn">${pr} celou úroveň A1 ${jaz}: všech ${CHEND.length} kapitol hlavní budovy. Teď si to, co umíš, upevni – hra pokračuje každý den.</p>
+<div class="aftr a1l"><button class="fgb" data-go="srs"><i>🔁</i><b>Opakování</b><small>každý den pár slov a vět, ať nic nezapomeneš</small></button><button class="fgb" data-go="games"><i>🎮</i><b>Hry u truhly</b><small>minihry se slovy, která umíš</small></button><button class="fgb" data-go="shop"><i>🛍️</i><b>Nakupování</b><small>za mince vybav obývák, mazlíčka a postavu</small></button><button class="fgb" data-go="zoo"><i>🦁</i><b>Zvířata</b><small>krm zvířata v zoo a kupuj nová</small></button></div>
+<button class="btn wide" data-close>Na mapu</button></div>`,
+    (b) =>
+      b.querySelectorAll("[data-go]").forEach(
+        (x) =>
+          (x.onclick = () => {
+            closeModal();
+            const g = x.dataset.go;
+            if (g === "srs") return srsReview(10, null, 10);
+            if (g === "games") return afterGames();
+            if (g === "shop") {
+              view = "store";
+              return render();
+            }
+            view = "zoo";
+            render();
+          }),
+      ),
+  );
 }

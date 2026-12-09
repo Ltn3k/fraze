@@ -161,6 +161,18 @@ function C() {
     if (c.lv > 1) c.stSkip = 1;
     A.save();
   }
+  if (!c.v16) {
+    c.v16 = 1;
+    // Z-171 počet dokončených dnů: rozehraná hra začne odhadem (dny od prvního herního dne, jinak dřívější počet dnů s truhlou)
+    if (c.daysDone == null) {
+      const t = CLOCK.today(),
+        d1 =
+          c.d1 && c.d1 !== "2000-01-01"
+            ? Math.round((Date.parse(t) - Date.parse(c.d1)) / 864e5)
+            : 0;
+      c.daysDone = Math.max(0, d1, (c.daily && c.daily.streak) || 0);
+    }
+  }
   if (!c.v15) {
     c.v15 = 1;
     // Z-166 obývák ze stylů: záclony, koberec, kytka a stůl se židlemi byly ve scéně vždy → styl s1;

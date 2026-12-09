@@ -81,6 +81,7 @@ const dTaskDone = (d, i) => {
 };
 const dDoneN = (d) => d.tasks.filter((_, i) => dTaskDone(d, i)).length;
 function dailyMark(k) {
+  if (k === "review" && typeof dayS === "function") dayS().rv = 1; // Z-170 c krok „Opakování“ v plánu po A1
   if (!dailyOn()) return;
   const d = daily(),
     need = d.tasks.filter((x) => x === k).length;
@@ -123,7 +124,7 @@ function dailyModal() {
   const d = daily(),
     n = dDoneN(d),
     all = n >= d.tasks.length,
-    big = (d.streak + 1) % ECO.DAILY.BIG === 0 && !d.opened;
+    big = dayOrdinal() % 7 === 0 && !d.opened; // Z-171 velká truhla každý 7. dokončený den (bez „série“)
   openModal(
     `<h2>🎁 Úkoly dne <small>${n}/${d.tasks.length}</small></h2>
  <div class="dlist">${d.tasks
@@ -134,7 +135,7 @@ function dailyModal() {
      return `<button class="dtask${ok ? " ok" : ""}" data-dt="${k}" data-di="${i}"><span class="e">${ok ? "✅" : T.e}</span><span><b>${esc(k === "review" && !due ? "Zopakuj 5 slov" : T.cs)}</b>${k === "review" && due ? `<small>${due} slov na dnes</small>` : ""}</span>${ok ? "" : `<span class="go">▶</span>`}</button>`;
    })
    .join("")}</div>
- <div class="dchest">${cpic(d.opened ? "chest-open" : big ? "chest-big" : "chest", "🎁", "chimg")}<p>${d.opened ? "Dnešní truhla je otevřená. Zítra tě čekají nové úkoly." : all ? "Truhla je připravená!" : `Splň všechny úkoly a otevři truhlu.${big ? " Dnes je 7. den série – velká truhla!" : ""}`}</p>${d.streak ? `<p class="small">🔥 Série: ${d.streak} ${d.streak === 1 ? "den" : d.streak < 5 ? "dny" : "dní"} · jeden vynechaný den v týdnu sérii nepřeruší</p>` : ""}</div>
+ <div class="dchest">${cpic(d.opened ? "chest-open" : big ? "chest-big" : "chest", "🎁", "chimg")}<p>${d.opened ? "Dnešní truhla je otevřená. Zítra tě čekají nové úkoly." : all ? "Truhla je připravená!" : `Splň všechny úkoly a otevři truhlu.${big ? ` Dnes je tvůj ${dayOrdinal()}. den – velká truhla!` : ""}`}</p></div>
  ${all && !d.opened ? `<button class="btn wide pulse" id="dopen">🎁 Otevřít truhlu</button>` : ""}
  ${`<div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn ghost" id="dpex">🎮 Hra dne</button></div>`}`, // 7. 12. (Jakub po betě): hra dne je dobrovolná a je u truhly (před i po otevření)
     (b) => {
@@ -201,15 +202,7 @@ function openChest() {
   if (d.opened) return;
   SND.play("chest");
   const today = dayStart(),
-    gap = d.last ? Math.round((today - d.last) / DAYMS) : 0,
-    wk = Math.floor((today / DAYMS + 3) / 7);
-  if (gap === 1) d.streak++;
-  else if (gap === 2 && d.skipWk !== wk) {
-    d.streak++;
-    d.skipWk = wk;
-  } else if (gap !== 0) d.streak = 1;
-  if (!d.streak) d.streak = 1;
-  const big = d.streak % ECO.DAILY.BIG === 0;
+    big = dayOrdinal() % 7 === 0; // Z-171 každý 7. dokončený den; řada / série se nepočítá
   d.opened = true;
   d.last = today;
   const rw = chestReward(big);

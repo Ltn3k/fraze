@@ -25,13 +25,23 @@ const wordsToday = () =>
   SR.entries().filter(([, w]) => w.t0 && CLOCK.today(w.t0) === CLOCK.today()).length;
 const day1 = () => !C().pet;
 // Z-160 hlavní budova: 1 nový level denně; budovy: 2 nové levely denně (den 1 bez limitu, končí mazlíčkem)
-const mainLocked = () => !daySkip() && (planDone() || !!dayS().lock || (!day1() && (dayS().nm || 0) >= DAY_MAIN));
+const mainLocked = () =>
+  !daySkip() && (planDone() || !!dayS().lock || (!day1() && (dayS().nm || 0) >= DAY_MAIN));
 // 8. 12. (Jakub): průvodce dnem má všechny kroky hotové → den je uzavřený (noc, jen opakování a minihry)
 const planDone = () => {
   const g = C().gd;
-  return !daySkip() && !day1() && !!g && g.d === CLOCK.today() && !!g.done && !!(g.s && g.s.length) && !petHungry();
+  return (
+    !daySkip() &&
+    !day1() &&
+    !!g &&
+    g.d === CLOCK.today() &&
+    !!g.done &&
+    !!(g.s && g.s.length) &&
+    !petHungry()
+  );
 };
-const bldLocked = () => !daySkip() && (planDone() || !!dayS().lock || (!day1() && (dayS().nb || 0) >= DAY_BLD));
+const bldLocked = () =>
+  !daySkip() && (planDone() || !!dayS().lock || (!day1() && (dayS().nb || 0) >= DAY_BLD));
 // 8. 12. (Jakub): v jedné budově nejvýš jeden nový level za den – budovy se střídají (tělo, dům, mazlíček, zoo…)
 const bToday = (k) => !daySkip() && !day1() && (dayS().bk || []).includes(k);
 const bldAny = () => typeof bTodo === "function" && bTodo().some((x) => x.k !== "shop");
@@ -69,17 +79,22 @@ const zArrived = (id) => tomorrowOk((zoo2().bought || {})[id] || 0);
 // mazlíček má každé ráno hlad, krmí se opakováním 10 položek – slova i věty (8. 12.), nikdy není smutný ani neuteče
 const petHungry = () => !!C().pet && C().pet.fed !== CLOCK.today();
 function petFeed(done) {
-  srsReview(10, () => {
-    const p = C().pet;
-    p.fed = CLOCK.today();
-    p.h = 100;
-    p.ts = CLOCK.now();
-    save();
-    dailyMark("pet");
-    A.toast(`🐾 ${p.name}: Mňam! Díky.`);
-    render();
-    done && done();
-  }, 10, 4);
+  srsReview(
+    10,
+    () => {
+      const p = C().pet;
+      p.fed = CLOCK.today();
+      p.h = 100;
+      p.ts = CLOCK.now();
+      save();
+      dailyMark("pet");
+      A.toast(`🐾 ${p.name}: Mňam! Díky.`);
+      render();
+      done && done();
+    },
+    10,
+    4,
+  );
 }
 // co se děje přes noc (pro kartu konce dne)
 function overnight() {
@@ -132,6 +147,7 @@ function roadHTML() {
 function dayEndCard() {
   const d0 = dayS();
   if (!d0.fg && !d0.lock && !daySkip()) return finalOffer(); // Z-136 nejdřív závěrečná hra (jde přeskočit)
+  dayClose(); // Z-171 započítat dokončený den (jednou)
   const d = dayS(),
     nw = wordsToday(),
     ov = overnight();
@@ -147,7 +163,7 @@ function dayEndCard() {
   openModal(
     `<div class="dayend"><h2>🌙 Pro dnešek hotovo</h2>
 ${chest >= 0 ? `<button class="dchest" data-go="daily"><i>🎁</i><span><b>Ještě máš dnešní truhlu</b><small>${chest >= dd.tasks.length ? "Všechny úkoly hotové – otevři ji!" : `Splň úkoly ${chest}/${dd.tasks.length} a otevři ji`}</small></span><em>›</em></button>` : ""}
-<p class="pokyn">Zítra pokračujeme. Dnes ses ${P().g === "f" ? "naučila" : "naučil"} <b>${nSlov(nw)}</b>, celkem znáš <b>${nSlov(wordsTotal())}</b>.${d.spoke ? ` Nahlas ${d.spoke === 1 ? "1 věta" : `${d.spoke} ${d.spoke < 5 ? "věty" : "vět"}`} ${MICI}.` : ""}</p>
+${daySummaryHTML()}${d.spoke ? `<p class="pokyn">Nahlas ${d.spoke === 1 ? "1 věta" : `${d.spoke} ${d.spoke < 5 ? "věty" : "vět"}`} ${MICI}.</p>` : ""}
 ${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${o.e}</i><span>${esc(o.t)}</span></div>`).join("")}</div>` : ""}
 <div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen pro radost · bez odměny</small></button>${
       bonusNext()
@@ -419,6 +435,7 @@ function bonusPack(P) {
 }
 // minihry po porci: jen naučená slova, podle chytrého opakování, malá odměna
 function afterGames() {
+  dayS().gp = 1; // Z-170 c krok „Hra u truhly“ v plánu po A1
   const ws = fgWords();
   const g = ws.filter(gPic).length >= 6 ? "pexeso" : ws.length >= 4 ? "listen" : null;
   if (!g) return A.toast("Na minihry potřebuješ aspoň 6 naučených slov s obrázkem.");
@@ -456,6 +473,7 @@ function dayCardSoon(n = 0) {
 function dayBanner() {
   const c = C();
   if (!c.pet || !dayLocked()) return "";
+  if (c.ddDay !== CLOCK.today()) setTimeout(dayClose, 0); // Z-171 den je uzavřený → započítat (mimo vykreslování)
   const p = c.pet,
     pe = p.kind === "cat" ? "🐱" : "🐶",
     am0 = [`${pe} ${esc(p.name)}: krmení`];
@@ -488,7 +506,7 @@ function dayBanner() {
       ? `🚚 Ráno přijde ${esc(ow[0].cs)} (${esc(ow[0][L() + "1"])})!`
       : `${pe} Ráno se těš na ${esc(p.name)}!`;
   if (ow.length) am = am.filter((x) => !/^🚚/.test(x)); // zvíře na cestě je už v nadpisu
-  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování a 🎮 minihry u truhly</small></span></button>`;
+  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbdays">📅 ${nDni(c.ddDay === CLOCK.today() ? daysDone() : daysDone() + 1)} za tebou · umíš ${nSlov(wordsTotal())} (dnes +${wordsToday()})</span><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování a 🎮 minihry u truhly</small></span></button>`;
 }
 
 // ── Z-157 ranní okno a průvodce dnem (od 2. herního dne) ──
@@ -548,6 +566,14 @@ function dayPlan() {
       lv: c.lv,
       test: endCh ? 1 : 0,
     });
+  // Z-170 c: po celé A1 (žádná gramatika ani test) ráno opakování a hra u truhly, ne jen krmení
+  if (c.lv > LV.length && !testPending())
+    s.splice(
+      s[0] && s[0].k === "pet" ? 1 : 0,
+      0,
+      { k: "rev", act: "srs", e: "🔁", t: "Opakování: 10 slov a vět (🔁 vlevo dole)" },
+      { k: "games", act: "games", e: "🎮", t: "Hra u truhly 🎁 – pro radost" },
+    );
   const sn = typeof stNew === "function" ? stNew() : [];
   if (sn.length && s.length < 4)
     s.push({
@@ -566,7 +592,8 @@ function gdStepDone(st) {
     return st.tonly ? !testPending() : c.lv > st.lv && !(st.test && testPending());
   if (st.k[0] === "b") return tDone(st.bk, st.bi) || bldLocked();
   if (st.k === "st") return STARTER.every((g) => !stAvail(g) || stDone()[g.id]);
-  if (st.k === "games") return !!dayS().fg;
+  if (st.k === "games") return !!dayS().fg || !!dayS().gp;
+  if (st.k === "rev") return !!dayS().rv; // Z-170 c
   return true;
 }
 // aktuální krok průvodce (nebo null): jiskry na mapě jen u něj

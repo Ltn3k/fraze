@@ -438,3 +438,52 @@ function layoutChips() {
     if (!moved) break;
   }
 }
+
+// Z-170 a: bublina mincí nesmí ležet přes cizí budovu (klepnutí tam má otevřít budovu) ani mimo obrazovku.
+// Po vykreslení mapy změří bubliny a budovy a bublinu posune nahoru / do strany, dokud nic cizího nepřekrývá.
+function coinsFit() {
+  const body = document.getElementById("cityBody");
+  if (!body || view !== "map") return;
+  const own = { main: "home", house: "home" },
+    blds = [...body.querySelectorAll("svg [data-act]")]
+      .map((e) => ({ a: e.dataset.act, r: e.getBoundingClientRect() }))
+      .filter((b) => b.r.width > 30 && !/^plotlock|^plot-|^why/.test(b.a)),
+    W = window.innerWidth,
+    hit = (r, b) =>
+      r.left < b.right - 2 && r.right > b.left + 2 && r.top < b.bottom - 2 && r.bottom > b.top + 2;
+  body.querySelectorAll(".micoin").forEach((c) => {
+    c.style.translate = "";
+    const id = (c.dataset.act || "").replace(/^collect-/, ""),
+      mine = own[id] || id,
+      r0 = c.getBoundingClientRect();
+    let dx = 0,
+      dy = 0;
+    if (r0.right > W - 4) dx = W - 4 - r0.right;
+    if (r0.left + dx < 4) dx = 4 - r0.left;
+    const at = (dx2, dy2) => ({
+        left: r0.left + dx2,
+        right: r0.right + dx2,
+        top: r0.top + dy2,
+        bottom: r0.bottom + dy2,
+      }),
+      bad = (dx2, dy2) => blds.some((b) => b.a !== mine && hit(at(dx2, dy2), b.r));
+    if (bad(dx, dy)) {
+      const tries = [];
+      for (let k = 1; k <= 8; k++)
+        tries.push(
+          [dx, -8 * k],
+          [dx, 8 * k],
+          [dx + 8 * k, 0],
+          [dx - 8 * k, 0],
+          [dx + 6 * k, -6 * k],
+          [dx - 6 * k, -6 * k],
+        ); // dolů = na vlastní budovu
+      const ok = tries.find(([x, y]) => {
+        const r = at(x, y);
+        return r.left >= 4 && r.right <= W - 4 && !bad(x, y);
+      });
+      if (ok) [dx, dy] = ok;
+    }
+    if (dx || dy) c.style.translate = `calc(-50% + ${Math.round(dx)}px) ${Math.round(dy)}px`; // základ v CSS je -50% 0
+  });
+}

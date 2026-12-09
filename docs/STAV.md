@@ -150,6 +150,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 9. 12. 23:59 – Z-170 (mince jen nad vlastní budovou, Potraviny skryté, lišta záložek s přechodem do ztracena, karta A1 hotovo a ranní plán po A1), Z-171 (dokončené dny bez řady, souhrn dne s pochvalou, odznaky za dny se sbírkou v knížce).
 - 7. 12. 17:50 – Rozhodnutí Jakuba: osnova A1 zůstává 11 kapitol (CHEND 4–44); průchod hrou i testy počítají s 11.
 - 7. 12. 17:45 – Z-166 (upravitelný obývák: prázdný pokoj + 8 míst × 3 styly, polička Nábytek a Podlaha, okno Zařídit obývák), Z-167 (outfit jen mimo lekci, prodej jen zimního oblečení, barvy obojků s přepínáním, záložky obchodu s ikonami, hat = klobouk), Z-168 (testy prohlídky a postavy, klepání u domu, odznaky 🎮 bez překryvů, průchod s novým dnem po každém testu, odložené oslavy), Z-169 (přídavná jména bez obrázků, Colors, bez výkladu množného čísla u barev, „It is a kilo.“).
 - 7. 12. 04:10 – Z-165 obchod pro mazlíčka (pelíšek, košík, škrabadlo, hračky, vodítko, krmivo ve scéně; obojek jako varianta scény; psí bouda na mapě) a oblečení (polička Oblečení, šatník, zimní oblečení se dá obléct a svléct, bonus Oblečení 2).

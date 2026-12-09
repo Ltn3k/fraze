@@ -198,9 +198,9 @@ function partyFlush() {
   const f = PARTYQ.shift();
   setTimeout(f, 250);
 }
-function party(label, big, sub, art, ms = 4200) {
+function party(label, big, sub, art, ms = 4200, cls = "") {
   if (partyBusy())
-    return new Promise((res) => PARTYQ.push(() => party(label, big, sub, art, ms).then(res)));
+    return new Promise((res) => PARTYQ.push(() => party(label, big, sub, art, ms, cls).then(res)));
   const old = $("#lvl");
   if (old) old.remove();
   const col = ["#ff5c8a", "#ffd23f", "#4cc26a", "#2b5bd7", "#ff8a3d", "#9b5cff"];
@@ -226,7 +226,7 @@ function party(label, big, sub, art, ms = 4200) {
           d = 110 + Math.random() * 80;
         return `<i class="nx-sp" style="--s:${(14 + Math.random() * 14) | 0}px;--x:${(Math.cos(a) * d) | 0}px;--y:${(Math.sin(a) * d - 20) | 0}px;--d:${(0.35 + Math.random() * 0.5).toFixed(2)}s"></i>`;
       }).join("");
-    o.className = "nx";
+    o.className = "nx" + (cls ? " " + cls : ""); // Z-171 „badge“ = menší zlatá oslava odznaku
     o.innerHTML = `<div class="nx-card">${conf}<div class="nx-stage"><div class="nx-rays"></div><div class="nx-halo"></div><div class="nx-shadow"></div><div class="nx-hero">${hero}</div>${pet}${sp}</div><div class="nx-ribbon">${label}</div><div class="nx-say">${esc(pick(EXCL[L()]))}</div><div class="nx-big">${big}</div><div class="nx-sub">${sub}</div><button class="nx-go">Pokračovat →</button></div>`;
     ms += 1200;
   } else

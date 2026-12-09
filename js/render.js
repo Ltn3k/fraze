@@ -8,7 +8,10 @@ function render() {
     lvNames(); // Z-158 jméno hráče ve větách osnovy
     renderInner();
     CRASH = 0;
-    if (view === "map") partyFlush(); // Z-168 f odložené oslavy
+    if (view === "map") {
+      partyFlush(); // Z-168 f odložené oslavy
+      setTimeout(coinsFit, 700); // Z-170 a bubliny mincí jen nad vlastní budovou (po animaci objevení)
+    }
     if (view === "map" && typeof NOHEAR !== "undefined") NOHEAR = false; // 8. 12. „Nemůžu poslouchat“ jen pro jednu lekci
     // Z-107 jiná obrazovka začíná nahoře (obsah se posouvá uvnitř #cityBody, ne stránka)
     if (RVIEW !== view) {

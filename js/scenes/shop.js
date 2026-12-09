@@ -55,7 +55,8 @@ const CATICO = {
   room: "🏠",
   floor: "🪵",
 };
-const shopCats = () => (C().pet ? CATS.concat(PETCAT) : CATS);
+// Z-170 b: Potraviny zatím nic neprodávají → záložka se neukazuje, dokud nebude k ničemu
+const shopCats = () => (C().pet ? CATS.concat(PETCAT) : CATS).filter((k) => catOpen(k.id));
 function furnPreview(f, wall) {
   const src = cardSrc(f.id);
   if (src) return `<img class="cimg fpimg" src="${src}" alt="" loading="lazy">`;
@@ -118,7 +119,7 @@ function renderStore() {
     idx = Math.min((c.storeIdx || {})[cat] || 0, N - 1);
   body().innerHTML = `${topHead(Lg === "es" ? "La tienda" : "The shop", "Obchod", coinPill())}
  <div class="shopk small2"><div class="sk">${A.CRIT[1]}</div><div class="bub">${bi(greet)}</div></div>
- <div class="dmodes cats">${cats.map((k) => `<button class="${k.id === cat ? "on" : ""}" ${catOpen(k.id) ? `data-act="scat-${k.id}"` : "disabled"}><span class="cico">${catOpen(k.id) ? CATICO[k.id] || "🛍️" : "🔒"}</span>${esc(k[Lg])}<small>${esc(k.cs)}</small></button>`).join("")}</div>
+ <div class="dmodes cats" onscroll="catsEdge(this)">${cats.map((k) => `<button class="${k.id === cat ? "on" : ""}" ${catOpen(k.id) ? `data-act="scat-${k.id}"` : "disabled"}><span class="cico">${catOpen(k.id) ? CATICO[k.id] || "🛍️" : "🔒"}</span>${esc(k[Lg])}<small>${esc(k.cs)}</small></button>`).join("")}</div>
  <div class="carw"><button class="ib carb l" data-car="-1" aria-label="Předchozí">‹</button><div class="car" id="car">${slides.join("")}</div><button class="ib carb r" data-car="1" aria-label="Další">›</button></div>
  <div class="cardots">${slides.map((_, i) => `<i class="${i === idx ? "on" : ""}"></i>`).join("")}</div>
  ${(c.newFurn || []).length ? `<p class="small" style="text-align:center">🛍️ ${esc(c.newFurn.map((id) => FURN[id][Lg][0]).join(", "))}</p>` : ""}
@@ -127,6 +128,7 @@ function renderStore() {
   const car = $("#car"),
     dots = [...body().querySelectorAll(".cardots i")];
   car.scrollLeft = idx * car.clientWidth;
+  document.querySelectorAll(".dmodes.cats").forEach(catsEdge); // Z-170 b
   let raf;
   car.addEventListener("scroll", () => {
     cancelAnimationFrame(raf);
@@ -288,4 +290,18 @@ ${knowPrice ? "" : `<button class="btn ghost wide" id="askPrice">💬 ${ui("ask"
       );
     },
   );
+}
+
+// Z-170 b: lišta záložek jde posunout → u okraje přechod do ztracena, na konci zmizí; vybraná záložka vždy vidět
+function catsEdge(el) {
+  if (!el.__seen) {
+    el.__seen = 1;
+    const cur = el.querySelector("button.on"),
+      r = cur ? cur.offsetLeft + cur.offsetWidth - el.clientWidth : 0;
+    if (r > 0) el.scrollLeft = r + 16;
+  }
+  const more = el.scrollWidth > el.clientWidth + 4,
+    end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+  el.classList.toggle("more", more && !end);
+  el.classList.toggle("start", el.scrollLeft > 4);
 }

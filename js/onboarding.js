@@ -7,7 +7,7 @@ function guideHTML(first) {
   // Z-159 f: Cesta městem („co nás čeká dál“) jako horní lištička knížky místo tlačítka 🛤️ na mapě
   const road =
     !first && C().pet
-      ? `<div class="groad"><small>🛤️ Co nás čeká dál</small>${roadHTML()}</div>`
+      ? `<div class="groad"><small>🛤️ Co nás čeká dál</small>${roadHTML()}</div>${badgesHTML()}` // Z-171 sbírka odznaků
       : "";
   return `<div class="guide">${first ? "" : `<button class="btn ghost sm" id="greset2" style="float:right;margin:0 0 6px 8px">🔄 Od začátku</button>`}<h2>📖 ${first ? "Vítej ve hře" : "Průvodce hrou"}</h2>${road}<p>Učíš se ${lng} a z každého levelu roste tvoje městečko.</p>
  <h3>🏛️ Hlavní budova = gramatika</h3><p>Uprostřed mapy je <b>hlavní budova</b> – klepni na ni a vstoupíš do lekcí. Oranžová tečka u ní ukazuje, že čeká lekce. Učíš se v ní po <b>kapitolách</b>, každá má několik levelů a na konci test. Kapitola určuje, jakou gramatiku už umíš: nejdřív „I am“, pak otázky, my a oni, mít, předložky, popis… později i časy. Slovíčka jako čísla nebo barvy se učíš v budovách.</p>
