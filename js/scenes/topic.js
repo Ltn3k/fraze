@@ -138,7 +138,11 @@ function topicGame(
     if (!k0 || !TOPIC[k0] || !i0) return [];
     return shuffle(
       TOPIC[k0].slice(0, i0).flatMap((T) =>
-        (T.targets || []).map((t) => ({
+        // 9. 12. (Jakub, chyba „Další nereaguje“): cíle mazlíčka a postavy jsou funkce (pes/kočka, kluk/holka)
+        (typeof T.targets === "function"
+          ? T.targets(k0 === "pet" ? (C().pet && C().pet.kind) || "dog" : P().g) || []
+          : T.targets || []
+        ).map((t) => ({
           id: k0 + ":" + t.k,
           w: [Lg === "es" ? String(t.es || "").split("|")[0] : t.en || t.k].filter(Boolean),
           cs: t.cs,

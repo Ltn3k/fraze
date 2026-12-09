@@ -87,11 +87,15 @@ TOPIC.pet.push(
             TW("orange", 250, 160, 265, 230, "tail"),
             TW("white", 78, 310, 150, 378, "paw"),
             TW("pink", 65, 123, 35, 150, "nose"),
+            TW("black", 102, 118, 150, 22, "eye"), // 9. 12. (Jakub) víc barev
+            TW("brown", 55, 340, 40, 378, "food"),
           ]
         : [
             TW("brown", 35, 110, 35, 210, "ear"),
             TW("white", 65, 310, 150, 378, "paw"),
             TW("black", 65, 93, 40, 22, "nose"),
+            TW("pink", 76, 132, 160, 30, "mouth"), // 9. 12. (Jakub) víc barev – jazyk
+            TW("red", 65, 358, 40, 378, "bowl"),
           ],
     sents: [
       SX(
