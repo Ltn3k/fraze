@@ -10,7 +10,10 @@ const daySkip = () => typeof A !== "undefined" && A.S.dev && A.S.devNoDay; // pr
 function dayS() {
   const c = C(),
     t = CLOCK.today();
-  if (!isObj(c.day) || c.day.d !== t) c.day = { d: t, nl: 0, nm: 0, nb: 0, w0: wordsTotal() };
+  if (!isObj(c.day) || c.day.d !== t) {
+    if (isObj(c.day) && c.day.d && c.day.d < t) c.prevDay = c.day.d; // Z-172 poslední den, kdy se hrálo
+    c.day = { d: t, nl: 0, nm: 0, nb: 0, w0: wordsTotal() };
+  }
   if (!c.d1) c.d1 = c.pet ? "2000-01-01" : t; // Z-160 první herní den (rozehrané hry s mazlíčkem: dávno)
   return c.day;
 }
@@ -77,24 +80,89 @@ function bStartBuild(id) {
 // zvíře objednané dnes přijede zítra ráno
 const zArrived = (id) => tomorrowOk((zoo2().bought || {})[id] || 0);
 // mazlíček má každé ráno hlad, krmí se opakováním 10 položek – slova i věty (8. 12.), nikdy není smutný ani neuteče
-const petHungry = () => !!C().pet && C().pet.fed !== CLOCK.today();
+// Z-173 a: po „Pokračovat hned“ má mazlíček hlad jen ráno – krmení platí celý kalendářní den (calToday)
+const petHungry = () => {
+  const p = C().pet;
+  return !!p && p.fed !== CLOCK.today() && p.fedCal !== calToday();
+};
+// Z-172 kolik herních dnů hráč vynechal (od posledního dne, kdy hru otevřel)
+function missedDays() {
+  const c = C();
+  dayS();
+  if (!c.prevDay) return 0;
+  return Math.max(0, Math.round((Date.parse(CLOCK.today()) - Date.parse(c.prevDay)) / 864e5) - 1);
+}
+// Z-172 b velikost krmení: běžně 10, po pauze 16–20 (podle délky pauzy)
+const feedSize = () => {
+  const m = missedDays();
+  return m ? Math.min(20, 14 + 2 * m) : 10;
+};
 function petFeed(done) {
-  srsReview(
-    10,
-    () => {
-      const p = C().pet;
-      p.fed = CLOCK.today();
-      p.h = 100;
-      p.ts = CLOCK.now();
-      save();
-      dailyMark("pet");
-      A.toast(`🐾 ${p.name}: Mňam! Díky.`);
-      render();
-      done && done();
-    },
-    10,
-    4,
-  );
+  const fin = () => {
+    const p = C().pet;
+    p.fed = CLOCK.today();
+    p.fedCal = calToday();
+    p.h = 100;
+    p.ts = CLOCK.now();
+    save();
+    dailyMark("pet");
+    A.toast(`🐾 ${p.name}: Mňam! Díky.`);
+    render();
+    done && done();
+  };
+  const n = feedSize();
+  if (n <= 10) return srsReview(10, fin, 10, 4);
+  // Z-172 b po pauze: 1. slova z místa, kde se hra přerušila (Poskládej slovo), 2. věty z posledních levelů
+  const ws = feedWords(),
+    nw = Math.min(8, ws.filter(spellable).length);
+  const sents = () => srsReview(n - nw, fin, n - nw, n - nw, feedSents());
+  if (nw >= 3) {
+    A.toast(`🐾 Velký hlad: ${n} slov a vět – nejdřív slova`);
+    return gStart(
+      "spell",
+      null,
+      false,
+      ws,
+      () => {
+        view = "map";
+        render();
+        sents();
+      },
+      nw,
+    );
+  }
+  srsReview(n, fin, n, Math.round(n / 2), feedSents());
+}
+// slova naposled probraná (nejnovější první) – „kde se hra přerušila“
+function feedWords() {
+  const db = SR.db(),
+    Lg = L(),
+    seen = new Set(),
+    lv = C().lv - 1,
+    // slova z posledních hotových levelů hlavní budovy
+    main = LV.slice(Math.max(0, lv - 3), Math.max(0, lv))
+      .reverse()
+      .flatMap((l) => l.w)
+      .filter((x) => x.t !== "s")
+      .map((x) => {
+        const a = tx(x, Lg);
+        return { cs: tx(x, "cs"), a, label: a[0], en: tx(x, "en")[0] };
+      }),
+    // a z budov, nejnověji naučené první
+    bld = fgWords()
+      .slice()
+      .sort((p, q) => ((db[SR.key(q.a[0])] || {}).t0 || 0) - ((db[SR.key(p.a[0])] || {}).t0 || 0));
+  return main
+    .concat(bld)
+    .filter((w) => w.a && w.a[0] && !seen.has(SR.key(w.a[0])) && seen.add(SR.key(w.a[0])))
+    .slice(0, 12);
+}
+// věty z posledních hotových levelů hlavní budovy (nejvýš 3 levely zpět)
+function feedSents() {
+  const lv = C().lv - 1;
+  return LV.slice(Math.max(0, lv - 3), Math.max(0, lv))
+    .flatMap((l) => l.w)
+    .filter((x) => x.t === "s");
 }
 // co se děje přes noc (pro kartu konce dne)
 function overnight() {
@@ -440,8 +508,14 @@ function afterGames() {
   const g = ws.filter(gPic).length >= 6 ? "pexeso" : ws.length >= 4 ? "listen" : null;
   if (!g) return A.toast("Na minihry potřebuješ aspoň 6 naučených slov s obrázkem.");
   const end = () => {
-    // Z-159 d: po konci dne jen pro radost, bez odměny
-    A.toast("🎮 Hotovo – jen pro radost");
+    // Z-159 d / Z-173 c: po konci dne neomezeně, jen pro radost; malá odměna jen 1× za kalendářní den
+    const c = C();
+    if (c.gpCal !== calToday()) {
+      c.gpCal = calToday();
+      c.coins += 5;
+      save();
+      A.toast("🎮 Hotovo! +5 🪙 (odměna za hru jednou denně)");
+    } else A.toast("🎮 Hotovo – jen pro radost");
     view = "map";
     render();
   };
@@ -506,7 +580,7 @@ function dayBanner() {
       ? `🚚 Ráno přijde ${esc(ow[0].cs)} (${esc(ow[0][L() + "1"])})!`
       : `${pe} Ráno se těš na ${esc(p.name)}!`;
   if (ow.length) am = am.filter((x) => !/^🚚/.test(x)); // zvíře na cestě je už v nadpisu
-  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbdays">📅 ${nDni(c.ddDay === CLOCK.today() ? daysDone() : daysDone() + 1)} za tebou · umíš ${nSlov(wordsTotal())} (dnes +${wordsToday()})</span><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování a 🎮 minihry u truhly</small></span></button>`;
+  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbdays">📅 ${nDni(dayOrdinal())} za tebou · umíš ${nSlov(wordsTotal())} (dnes +${wordsToday()})</span><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování a minihry</small><span class="dbplay" data-act="play-games">🎮 Zahrát si</span></span></button>`; // Z-173 c hry kdykoli
 }
 
 // ── Z-157 ranní okno a průvodce dnem (od 2. herního dne) ──
@@ -529,7 +603,7 @@ function dayPlan() {
       k: "pet",
       act: "pet",
       e: c.pet.kind === "cat" ? "🐱" : "🐶",
-      t: `Nakrmit: ${c.pet.name} · zopakovat 10 slov a vět`,
+      t: `Nakrmit: ${c.pet.name} · zopakovat ${feedSize()} slov a vět`,
     });
   const left = bldLocked() ? 0 : DAY_BLD - (dayS().nb || 0),
     bts = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop").slice(0, left);
@@ -668,15 +742,42 @@ function morningWin() {
     c.farm2.f.some((f) => f && f.t && tomorrowOk(f.t) && !f.h)
   )
     night.push("🌾 Na farmě dozrálo pole");
-  if (c.pet) night.push(`${c.pet.kind === "cat" ? "🐱" : "🐶"} ${c.pet.name} má hlad`);
-  const plan = dayPlan(),
+  if (c.pet && petHungry())
+    night.push(
+      `${c.pet.kind === "cat" ? "🐱" : "🐶"} ${c.pet.name} ${missedDays() ? "má velký hlad – dlouho nejedl" + (c.pet.kind === "cat" ? "a" : "") : "má hlad"}`,
+    ); // Z-172 b jemně, bez výčitek
+  // Z-172 a: rozdělaný plán z minulého herního dne se nepřepisuje – pokračuje se v něm (ráno jen krmení navíc)
+  const pg = c.gd,
+    left =
+      pg && pg.d && pg.d < CLOCK.today() && !pg.done && Array.isArray(pg.s)
+        ? pg.s.filter((st) => st.k !== "pet" && !gdStepDone(st))
+        : [],
+    plan = left.length
+      ? (petHungry()
+          ? [
+              {
+                k: "pet",
+                act: "pet",
+                e: c.pet.kind === "cat" ? "🐱" : "🐶",
+                t: `Nakrmit: ${c.pet.name} · zopakovat ${feedSize()} slov a vět`,
+              },
+            ]
+          : []
+        ).concat(left)
+      : dayPlan(),
     learn = [
-      c.lv <= LV.length ? LV[c.lv - 1].t.cs : "",
+      c.lv <= LV.length && plan.some((x) => x.k === "main") ? LV[c.lv - 1].t.cs : "",
       ...plan.filter((x) => x.k[0] === "b").map((x) => TOPIC[x.bk][x.bi].t.cs),
     ].filter(Boolean),
     nw = c.lv <= LV.length ? LV[c.lv - 1].w.length : 0;
   c.morn = CLOCK.today();
-  c.gd = { d: CLOCK.today(), s: plan, on: 1, cur: "" };
+  c.gd = {
+    d: CLOCK.today(),
+    s: plan,
+    on: 1,
+    cur: "",
+    ...(left.length ? { carry: pg.carry || pg.d } : {}),
+  };
   save();
   openModal(
     `<div class="morn"><h2>☀️ Dobré ráno, ${esc(P().name || "")}!</h2>

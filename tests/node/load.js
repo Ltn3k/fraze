@@ -33,6 +33,8 @@ module.exports = function load(state) {
     querySelector: () => null,
     querySelectorAll: () => [],
     dataset: {},
+    remove() {},
+    appendChild() {},
   });
   const sb = {
     console,

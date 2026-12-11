@@ -127,13 +127,17 @@ const SR = {
 };
 const pickWords = (n, pool) => SR.pick(n, pool);
 // opakování dnešních slov (ukazatel 🔁 N na mapě)
-function srsReview(n, done, minN, nSent) {
+function srsReview(n, done, minN, nSent, sentPool) {
   let ws = SR.dueList();
   ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
   // 7. 12. (Jakub): na konci dne opakování aspoň minN slov – doplnit naučenými (slabá a nejstarší první)
   if (minN && ws.length && ws.length < minN) {
     const have = new Set(ws.map((w) => SR.key((Array.isArray(w.a) ? w.a : [w.a])[0])));
-    ws = ws.concat(pickWords(minN * 2).filter((w) => !have.has(SR.key((Array.isArray(w.a) ? w.a : [w.a])[0])))).slice(0, minN);
+    ws = ws
+      .concat(
+        pickWords(minN * 2).filter((w) => !have.has(SR.key((Array.isArray(w.a) ? w.a : [w.a])[0]))),
+      )
+      .slice(0, minN);
   }
   if (!ws.length) {
     ws = pickWords(minN || 5);
@@ -146,13 +150,13 @@ function srsReview(n, done, minN, nSent) {
   ws = ws.slice(0, Math.max(n || ECO.SRS.REVIEW_N, minN || 0));
   // 8. 12. (Jakub): krmení mazlíčka = 10 položek, slova i věty, které už umíme (věty z hotových levelů hlavní budovy)
   if (nSent) {
-    const ss = shuffle(
-      LV.slice(0, Math.max(0, C().lv - 1))
-        .flatMap((l) => l.w)
-        .filter((x) => x.t === "s"),
-    )
-      .slice(0, nSent)
-      .map((x) => ({ cs: x.cs, a: tx(x, L()), s: 1 }));
+    // Z-172 b po pauze věty z posledních levelů (sentPool), jinak ze všech hotových
+    const all = LV.slice(0, Math.max(0, C().lv - 1))
+      .flatMap((l) => l.w)
+      .filter((x) => x.t === "s");
+    let pool = shuffle((sentPool || []).slice());
+    if (pool.length < nSent) pool = pool.concat(shuffle(all.filter((x) => !pool.includes(x))));
+    const ss = pool.slice(0, nSent).map((x) => ({ cs: x.cs, a: tx(x, L()), s: 1 }));
     if (ss.length) ws = ws.slice(0, Math.max(ws.length, n || 0) - ss.length).concat(ss);
   }
   let i = 0,

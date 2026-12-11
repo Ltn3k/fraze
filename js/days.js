@@ -13,7 +13,8 @@ const nDni = (n) => `${n} ${n === 1 ? "den" : n >= 2 && n <= 4 ? "dny" : "dní"}
 // kolik dní hráč dokončil (zahrnuje i dnešek, pokud už je uzavřený)
 const daysDone = () => C().daysDone || 0;
 // kolikátý dokončený den by byl dnešek (pro velkou truhlu každý 7. dokončený den)
-const dayOrdinal = () => (C().ddDay === CLOCK.today() ? daysDone() : daysDone() + 1);
+const dayCounted = () => C().ddDay === CLOCK.today() || C().ddCal === calToday();
+const dayOrdinal = () => (dayCounted() ? daysDone() : daysDone() + 1);
 // uzavření dne – volat kdykoli, započítá se jen jednou za herní den a jen když je den opravdu uzavřený
 function dayClose() {
   const c = C(),
@@ -26,6 +27,12 @@ function dayClose() {
   )
     return null;
   c.ddDay = t;
+  // Z-173 b: druhé kolo téhož kalendářního dne (Pokračovat hned) se do dnů nepočítá
+  if (c.ddCal === calToday()) {
+    save();
+    return null;
+  }
+  c.ddCal = calToday();
   c.daysDone = (c.daysDone || 0) + 1;
   const n = c.daysDone,
     got = (c.badges = c.badges || {});

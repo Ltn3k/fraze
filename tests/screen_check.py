@@ -340,6 +340,34 @@ async def main():
             badr = {k: v for k, v in rs.items() if abs(v[0] - w0) > 2 or abs(v[1] - h0) > 2 or v[2]}
             ok(not badr and abs(w0 / h0 - 16 / 9) < 0.01, f"[{W}×{H}] rám hry {w0}×{h0} na všech obrazovkách, bez posuvníku stránky{': ' + str(badr) if badr else ''}")
             await ctx.close()
+        # Z-172 návrat po pauze: velký hlad (karta mazlíčka, ranní okno) a Z-173 okno truhly před / po „Pokračovat hned“
+        for dev in ("pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=3, lv=13))
+            fit = """()=>{const box=document.getElementById('cmodalBody');const m=document.querySelector('#cmodal:not([hidden])');if(!m)return null;
+              const out=[...m.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.bottom>innerHeight+1||r.right>innerWidth+1||r.left<-1)}).length;
+              return {scroll:box.scrollHeight>box.clientHeight+2,out,txt:m.textContent}}"""
+            pa = await pg.evaluate("""async()=>{const c=C();closeModal();c.pet={kind:'dog',name:'Rex',fed:'2000-01-01'};dayS();c.prevDay=addDays(CLOCK.today(),-3);delete c.morn;save();view='map';render();
+              await new Promise(r=>setTimeout(r,1300));return {n:feedSize(),morn:document.querySelector('#cmodal:not([hidden]) .morn')?.textContent||''}}""")
+            mf = await pg.evaluate(fit)
+            ok(pa["n"] == 18 and "velký hlad" in pa["morn"] and mf and not mf["scroll"] and mf["out"] == 0, f"[{dev}] ranní okno po pauze: krmení {pa['n']}, „velký hlad“ {'ano' if 'velký hlad' in pa['morn'] else 'ne'}, {mf and {k: mf[k] for k in ('scroll', 'out')}}")
+            fb = await pg.evaluate("""async()=>{closeModal();CityDebug.go('petv');await new Promise(r=>setTimeout(r,500));const f=document.querySelector('#cityBody .feedbar');if(!f)return null;
+              const r=f.getBoundingClientRect();return {t:f.textContent,cut:r.right>innerWidth+1||f.scrollWidth>f.clientWidth+2}}""")
+            ok(fb and "18 slov" in fb["t"] and not fb["cut"], f"[{dev}] krmení po pauze v pokoji mazlíčka: {fb}")
+            # truhla: den uzavřený → „Pokračovat hned“; po použití „Zase zítra“
+            await pg.evaluate("""()=>{closeModal();const c=C();c.pet.fed=CLOCK.today();c.pet.fedCal=calToday();delete A.S.contCal;dayS().lock=1;dayS().fg=1;dayS().card=1;save();view='map';render();dailyModal()}""")
+            await pg.wait_for_timeout(400)
+            c1 = await pg.evaluate(fit)
+            has = await pg.evaluate("()=>!!document.querySelector('#cmodal #dcont')")
+            ok(has and c1 and not c1["scroll"] and c1["out"] == 0, f"[{dev}] truhla po uzavřeném dni: „⏩ Pokračovat hned“ {has}, {c1 and {k: c1[k] for k in ('scroll', 'out')}}")
+            await pg.evaluate("()=>{const d0=daysDone();window.__d0=d0;contGo();}")
+            await pg.wait_for_timeout(1500)
+            st2 = await pg.evaluate("()=>({morn:!!document.querySelector('#cmodal:not([hidden]) .morn'),hungry:petHungry(),dd:daysDone()-window.__d0})")
+            await pg.evaluate("()=>{closeModal();const d=dayS();d.lock=1;save();render();dailyModal()}")
+            await pg.wait_for_timeout(400)
+            c2 = await pg.evaluate(fit)
+            off = await pg.evaluate("()=>document.querySelector('#cmodal .cont.off')?.textContent||''")
+            ok(st2["morn"] and not st2["hungry"] and st2["dd"] == 0 and "Zase zítra" in off and c2 and not c2["scroll"] and c2["out"] == 0, f"[{dev}] po „Pokračovat hned“: ranní okno {st2['morn']}, hlad {st2['hungry']}, daysDone +{st2['dd']}, tlačítko „{off.strip()}“")
+            await ctx.close()
         await b.close()
     os.makedirs(OUT, exist_ok=True)
     bad = [x for x in res if x.startswith("❌")]

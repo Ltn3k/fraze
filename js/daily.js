@@ -30,7 +30,8 @@ function dailyAvail() {
 function daily() {
   const c = C(),
     d = c.daily || (c.daily = { streak: 0 }),
-    today = dayStart();
+    // Z-173: truhla patří kalendářnímu dni – druhé kolo dne (Pokračovat hned) nedá novou truhlu
+    today = dayStart(new Date(CLOCK.now() - ((A.S && A.S.contD) || 0) * 864e5));
   // Z-61 vždy 3 úkoly; když je činností málo, typ se opakuje (2× lekce) a nová činnost během dne nahradí opakovaný typ
   const av = dailyAvail(),
     fill = (arr) => {
@@ -137,7 +138,7 @@ function dailyModal() {
    .join("")}</div>
  <div class="dchest">${cpic(d.opened ? "chest-open" : big ? "chest-big" : "chest", "🎁", "chimg")}<p>${d.opened ? "Dnešní truhla je otevřená. Zítra tě čekají nové úkoly." : all ? "Truhla je připravená!" : `Splň všechny úkoly a otevři truhlu.${big ? ` Dnes je tvůj ${dayOrdinal()}. den – velká truhla!` : ""}`}</p></div>
  ${all && !d.opened ? `<button class="btn wide pulse" id="dopen">🎁 Otevřít truhlu</button>` : ""}
- ${`<div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn ghost" id="dpex">🎮 Hra dne</button></div>`}`, // 7. 12. (Jakub po betě): hra dne je dobrovolná a je u truhly (před i po otevření)
+ ${`<div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn ghost" id="dpex">🎮 ${typeof dayLocked === "function" && dayLocked() ? "Zahrát si" : "Hra dne"}</button></div>`}${contBtn()}`, // 7. 12. (Jakub po betě): hra dne je dobrovolná a je u truhly (před i po otevření); Z-173 a Pokračovat hned
     (b) => {
       b.querySelectorAll("[data-dt]").forEach(
         (x) =>
@@ -147,6 +148,8 @@ function dailyModal() {
       );
       const o = b.querySelector("#dopen");
       if (o) o.onclick = openChest;
+      const cb = b.querySelector("#dcont");
+      if (cb) cb.onclick = contAsk;
       const px = b.querySelector("#dpex");
       if (px)
         px.onclick = () => {
@@ -221,4 +224,34 @@ function openChest() {
     },
   );
   render();
+}
+
+// ── Z-173 a „⏩ Pokračovat hned“: po uzavřeném dni hned další herní den (stavby, příjezdy, ranní okno, nový plán),
+// nejvýš 1× za kalendářní den. Herní hodiny se posunou o den (A.S.contD, stejně jako dev ☀️ – dev = normál 1:1);
+// kalendářní den (calToday) zůstává → daysDone, krmení a truhla se za druhé kolo nepočítají znovu.
+const contUsed = () => A.S.contCal === calToday(); // pro všechny jazyky (hodiny jsou společné)
+const contCan = () =>
+  !!C().pet && !day1() && typeof dayLocked === "function" && dayLocked() && !contUsed();
+function contBtn() {
+  if (!C().pet || day1() || !dayLocked()) return "";
+  return contUsed()
+    ? `<button class="btn wide ghost cont off" disabled>⏩ Zase zítra</button>`
+    : `<button class="btn wide gold cont" id="dcont">⏩ Pokračovat hned</button>`;
+}
+function contAsk() {
+  if (!contCan()) return;
+  openModal(
+    `<h2>⏩ Otevřít další den hned?</h2><p class="pokyn">Dnes už jen jednou. Dokončí se stavby a přijedou zvířata jako přes noc a otevřou se nové levely. Mazlíček má hlad zase až ráno.</p><div class="row2"><button class="btn ghost" data-close>Ne, počkám</button><button class="btn gold" id="cgo">⏩ Ano, pokračovat</button></div>`,
+    (b) => (b.querySelector("#cgo").onclick = contGo),
+  );
+}
+function contGo() {
+  if (!contCan()) return closeModal();
+  A.S.contCal = calToday(); // zapsat dřív, než se posunou hodiny
+  A.S.contD = (A.S.contD || 0) + 1;
+  CLOCK.skip(1);
+  save();
+  closeModal();
+  view = "map";
+  render(); // ranní okno (morningDue) se ukáže samo, jako ráno
 }

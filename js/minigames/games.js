@@ -208,7 +208,7 @@ function gamesMenu(bid, dev = false) {
       ),
   );
 }
-function gStart(id, bid, dev, wsX, onEnd) {
+function gStart(id, bid, dev, wsX, onEnd, nItems) {
   const ws = wsX || gWords(bid, dev);
   if (bid && GB[bid]) (A.S.gDay || (A.S.gDay = {}))[bid] = CLOCK.today(); // Z-138
   GM = { id, bid, dev, t0: CLOCK.now(), err: 0, ok: 0, onEnd };
@@ -227,7 +227,10 @@ function gStart(id, bid, dev, wsX, onEnd) {
       opts: listenOpts(w, pics),
     }));
   }
-  if (id === "spell") GM.items = pick(6, ws.filter(spellable)).map((w) => ({ w, s: spellable(w) }));
+  if (id === "spell")
+    GM.items = (nItems ? ws.filter(spellable).slice(0, nItems) : pick(6, ws.filter(spellable))).map(
+      (w) => ({ w, s: spellable(w) }),
+    ); // Z-172 krmení po pauze: daná slova v pořadí
   if (id === "find") {
     const f =
       bid === "house"

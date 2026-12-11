@@ -43,6 +43,10 @@ const CLOCK = {
     A.save();
   },
 };
+// Z-173 kalendářní den hráče: herní den bez dnů přidaných tlačítkem „⏩ Pokračovat hned“ (A.S.contD).
+// Dev posun (☀️) se počítá i sem – dev = normál 1:1. Za kalendářní den se počítá daysDone a krmení.
+const calToday = () =>
+  CLOCK.today(CLOCK.now() - ((typeof A !== "undefined" && A.S && A.S.contD) || 0) * 864e5);
 
 // 5. 12.: hra si změny dne všimne, i když je otevřená (návrat do okna, jednou za minutu).
 // Překreslí se jen mapa/budova bez otevřeného okna, rozehrané učení se nepřerušuje.

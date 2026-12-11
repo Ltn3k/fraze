@@ -2012,3 +2012,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .dmodes.cats.start:not(.more){-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%);mask-image:linear-gradient(90deg,transparent,#000 8%)}
 /* Z-170 c karta A1 hotovo */
 .a1c .a1l{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0 10px}
+/* Z-173 Pokračovat hned + hry kdykoli */
+.btn.cont{margin-top:8px}
+.btn.cont.off{opacity:.6}
+.dayban .dbplay{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:999px;background:#2e6b4f;color:#fff;font-weight:800;font-size:14px;cursor:pointer}

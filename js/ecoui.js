@@ -217,12 +217,12 @@ function review(id) {
 }
 function welcomeBack() {
   const e = eco();
-  if (!e.welcome || e.wbShown) return;
-  e.wbShown = 1;
-  save();
-  openModal(
-    `<h2>👋 Vítej zpět!</h2><p>Město na tebe počkalo. Mince se mezitím nasbíraly ve skladech budov (nejvýš za 24 hodin) – klepni na ně na mapě.</p><button class="btn wide" data-close>Jdu na to</button>`,
-  );
+  // Z-172 a: po pauze žádné „Vítej zpět“ – návrat má být jako běžné ráno (ranní okno), bez zmínek o pauze.
+  // Mince nasbírané ve skladech dál čekají u budov na mapě.
+  if (e.welcome && !e.wbShown) {
+    e.wbShown = 1;
+    save();
+  }
 }
 // doprava: nákup dalšího stupně = napsat jeho slovíčko + zaplatit
 function buyTransport() {
