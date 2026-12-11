@@ -320,3 +320,5 @@ OK
 - 9. 12. (Jakub): pokoj mazlíčka – hračky výrazných barev na podlaze (Higgsfield 4 kredity, 2× 2k high; do všech variant scény včetně obojků vložena jen oblast hraček, zbytek pixelově beze změny): pes žlutá kachnička, modrý míček, zelená žabka; kočka modrá myška, žlutá kachnička, zelený míček. Level Barvy má teď 8 barev (+ yellow ve WD, nové oblasti duck/ball/frog, mouse/duck/gball v AREAS). VER 12091340.
 - 9. 12. (Jakub): mazlíček Barvy – na telefonu se 8 štítků překrývalo → 6 barev a nové rozmístění štítků (štítky hraček nad hračkami, ne přes ně). Pes: hnědá, bílá, černá, červená, žlutá, modrá; kočka: oranžová, bílá, růžová, modrá, žlutá, zelená (barvy z vět levelu zůstávají). VER 12091400.
 - 9. 12. (Jakub): rozhodnutí k úspěchům – hlavní číslo jsou dokončené dny učení (nikdy neklesá), řada/série se hráči neukazuje vůbec, souhrn na konci každého dne. Zadání Z-171.
+
+- 11. 12. (brainstorm): do ZADANI zapsány Z-172 (návrat po pauze – rozdělaný den se dodělá, větší dvoudílné krmení) a Z-173 (⏩ Pokračovat hned u truhly 1× denně + hry kdykoli). Ověřeno: příjezdy staveb a zvířat jsou podle času zadání, nezávisí na uzavření dne.
