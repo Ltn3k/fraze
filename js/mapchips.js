@@ -382,6 +382,14 @@ function mapChips(picking) {
     out.push(
       `<button class="mhit" data-act="pet" style="${pc(148, 186)}" aria-label="Mazlíček"></button>`,
     );
+  // 12. 12. (Jakub): 📚 lekce ze zásobníku není ikona na mapě – v plánu dne ji spustí zlatá bublina kroku, po uzavření dne je v kartě konce dne
+  {
+    const g = gdCur();
+    if (g && g.k.startsWith("wl"))
+      out.push(
+        `<button class="gbub gbdn gbtn${PORT ? " gbfix" : ""}" data-act="wl" type="button" style="left:50%;top:${PORT ? 84 : 86}%">${g.e} ${esc(g.t)} ›</button>`,
+      );
+  }
   return `<div class="mchips">${out.join("")}</div>`;
 }
 function layoutIcons() {

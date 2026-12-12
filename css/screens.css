@@ -2020,3 +2020,6 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .bfbub{position:fixed;right:12px;bottom:96px;z-index:30;display:flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid #fff;border-radius:16px;background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A;font-family:Nunito,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9c7a14;animation:feedGlow 1.8s ease-in-out infinite}.bfbub .fbi{font-size:24px;line-height:1}.bfbub b{display:block;font:800 17px/1 'Baloo 2',Nunito,sans-serif}.bfbub small{display:block;font-size:12px}
 .bchip.feed{font-size:18px}
 .hb.wlb small{font-size:12px;opacity:.85}.hb.wlb.gold{background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A}
+/* 12. 12. zlatá bublina kroku „lekce ze zásobníku“ – klepací (místo ikony 📚 na mapě) */
+.gbub.gbtn{pointer-events:auto;cursor:pointer;background:linear-gradient(#FFE89A,#F5C542);border-color:#B8860B;color:#3A2A00;animation:gbp 1.6s ease-in-out infinite}
+@keyframes gbp{50%{box-shadow:0 0 0 6px rgba(245,197,66,.35),0 4px 10px rgba(0,0,0,.2)}}
