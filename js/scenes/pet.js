@@ -175,7 +175,7 @@ function renderPetV() {
   }
   const i = tCur("pet"),
     T = TOPIC.pet[i];
-  body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${petHungry() ? `<button class="feedbar" data-act="feed" type="button"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${esc(p.name)} má ${missedDays() ? "velký " : ""}hlad · zopakuj ${feedSize()} slov a vět</small></span></button>` : ""}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
+  body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${petHungry() ? `<button class="feedbar" data-act="feed" type="button"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${esc(p.name)} má ${missedDays() ? "velký " : ""}hlad · zopakuj ${petN()} slov a vět</small></span></button>` : ""}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
   const locked = lockCard("pet"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {

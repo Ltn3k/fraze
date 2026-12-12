@@ -14,7 +14,14 @@ document.addEventListener("click", (e) => {
       const gd = C().gd;
       (gd.bubOff || (gd.bubOff = {}))[g.k] = 1;
       save();
+      if (g.k === "bf") return bFeed(g.bid); // Z-174 f krok „Nakrmit zvířata“: rovnou krmení
     }
+  }
+  if (a === "wl") {
+    // Z-174 c lekce ze zásobníku slov (krok plánu nebo lekce navíc)
+    const g = typeof gdCur === "function" ? gdCur() : null,
+      P = g && g.pid ? BONUSW.find((x) => x.id === g.pid) : null;
+    return stashLesson(P && !bonusDone()[P.id] ? P : stashNext());
   }
   if (
     ONB() < 3 &&

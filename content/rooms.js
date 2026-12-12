@@ -247,7 +247,7 @@ const FLOORS = [
     op: 0.55,
   },
 ];
-const FLOOR_PRICE = 40;
+const FLOOR_PRICE = 65; // Z-175 e (dřív 40, poměr 5 : 3)
 // zboží pro rozhovor v obchodě (converse): místo + styl
 function roomItem(room, slot, st) {
   const R = ROOMKIT[room],

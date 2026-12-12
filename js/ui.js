@@ -93,6 +93,7 @@ function holdBulb(btns, scope, word, onLevel) {
     if (st.on) return;
     st.on = true;
     st.lv = Math.min(st.lv + 1, 2);
+    honHint(); // Z-175 c
     swapPrompt(scope, st.lv >= 2 ? w : w.slice(0, hintN(w)) + "…");
     onLevel && onLevel(st.lv);
     if (st.lv >= 2)
@@ -426,6 +427,7 @@ const HOLDL = "";
 let HB = null,
   HBt = 0;
 function hintShow(row, html) {
+  honHint(); // Z-175 c nápověda snižuje odměnu
   clearTimeout(HBt);
   if (!HB) {
     HB = document.createElement("div");

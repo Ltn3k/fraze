@@ -59,13 +59,7 @@ function harvestField(i) {
       e.food.stock += inf.y;
       e.food.prod = (e.food.prod || 0) + inf.y;
       f.seen[cr.id] = 1;
-      if (!inf.spoiled) {
-        const day = CLOCK.dayStr();
-        if (e.farmStarDay !== day) {
-          e.farmStarDay = day;
-          addStar("farm", 1);
-        }
-      }
+      // Z-174 g: ⭐ za farmu jen po krmení i sklizni (🍖 Nakrmit zvířata) – samotná sklizeň hvězdu nedává
       // Z-46 automaticky znovu zasít stejnou plodinou
       const T = ECO.FARM.TIER[cr.tier],
         rep = (f.fields[i].rep || 0) + 1;
@@ -118,7 +112,7 @@ function animTap(k) {
       `<h2>${cpic(k, A_.e, "hico")} ${Lg === "es" ? { cow: "la vaca", sheep: "la oveja", hen: "la gallina" }[k] : { cow: "cow", sheep: "sheep", hen: "hen" }[k]} <small>${esc(A_.cs)}</small></h2>${cpic(k, A_.e, "mpic")}<p>Koupit za <b>${A_.price} 🪙</b>? Pak ji krmíš (krmivo ${A_.feed} 🪙) a každých ${A_.h} h dá ${A_.y}× ${A_.p.e} ${A_.p.cs}${A_.food ? " (jídlo)" : " – prodáš do obchodu za mince"}.</p><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ab">Koupit</button></div>`,
       (b) =>
         (b.querySelector("#ab").onclick = () => {
-          if (c.coins < A_.price) return A.toast(`Potřebuješ ${A_.price} 🪙.`);
+          if (c.coins < A_.price) return A.toast(`${A_.price} 🪙 · ${shortTxt(A_.price)}`);
           c.coins -= A_.price;
           f.anim[k] = { own: 1 };
           save();
@@ -132,7 +126,7 @@ function animTap(k) {
       (b) =>
         (((b.querySelector("#fcard").onclick = () => showCard(k)), b.querySelector("#fb")).onclick =
           () => {
-            if (c.coins < A_.feed) return A.toast("Nemáš dost mincí.");
+            if (c.coins < A_.feed) return A.toast(shortTxt(A_.feed));
             SND.play("sow");
             SND.animal(k);
             c.coins -= A_.feed;
@@ -256,7 +250,7 @@ function renderFarm() {
     Lg = L(),
     i = tCur("farm"),
     T = TOPIC.farm[i];
-  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + slab("farm", "farm", `Pole ${fieldsOpen()}/8${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
+  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${bfBar("farm")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + slab("farm", "farm", `Pole ${fieldsOpen()}/8${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
   document.body.classList.toggle("lfs", LFS === "farm");
   body()
     .querySelectorAll("[data-fld]")

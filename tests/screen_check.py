@@ -236,13 +236,13 @@ async def main():
           await new Promise(r=>setTimeout(r,1100));
           return {inp,glow,first:parts[0],syl:syl.length,fin}}""")
         ok(r["inp"] == 0 and r["glow"] == r["first"] and r["syl"] == 5 and r["fin"] == 1, f"[pixel5] Poskládej: bez klávesnice, po 2 chybách svítí „{r['glow']}“, dlouhé slovo {r['syl']} slabik, dokončeno {r['fin']}")
-        # Z-157 ranní okno: dnešní postup max. 4 kroky, bez posouvání; po zavření jiskry jen u prvního kroku
+        # Z-157 ranní okno: dnešní postup max. 5 kroků (Z-174 a: krmení, krmení budovy, 2 sloty, gramatika), bez posouvání; po zavření jiskry jen u prvního kroku
         mo = await pg.evaluate("""async()=>{const c=C();closeModal();c.pet.fed='2000-01-01';delete c.morn;c.ch=3;c.lv=13;save();view='map';render();
           await new Promise(r=>setTimeout(r,1300));const m=document.querySelector('#cmodal:not([hidden]) .morn');if(!m)return {};
           const box=document.getElementById('cmodalBody');const steps=m.querySelectorAll('.mplan li').length,scroll=box.scrollHeight>box.clientHeight+2;
           m.querySelector('[data-close]').click();await new Promise(r=>setTimeout(r,900));
           return {steps,scroll,spk:document.querySelectorAll("#cityBody .spk[data-pts]").length,bub:document.querySelector('#cityBody .gbub')?.textContent||''}}""")
-        ok(mo.get("steps", 0) in (2, 3, 4) and not mo.get("scroll") and mo.get("spk") == 1 and "Nakrmit" in mo.get("bub", ""), f"[pixel5] ranní okno: {mo}")
+        ok(mo.get("steps", 0) in (2, 3, 4, 5) and not mo.get("scroll") and mo.get("spk") == 1 and "Nakrmit" in mo.get("bub", ""), f"[pixel5] ranní okno: {mo}")
         # Z-159 karta konce dne na jednu obrazovku, bez Cesty městem, minihry bez odměny, truhla nahoře
         de = await pg.evaluate("""async()=>{closeModal();const d=dayS();d.lock=1;d.fg=1;save();view='map';render();dayEndCard();await new Promise(r=>setTimeout(r,300));
           const m=document.querySelector('#cmodal:not([hidden]) .dayend');if(!m)return {};const box=document.getElementById('cmodalBody');
@@ -351,8 +351,8 @@ async def main():
             mf = await pg.evaluate(fit)
             ok(pa["n"] == 18 and "velký hlad" in pa["morn"] and mf and not mf["scroll"] and mf["out"] == 0, f"[{dev}] ranní okno po pauze: krmení {pa['n']}, „velký hlad“ {'ano' if 'velký hlad' in pa['morn'] else 'ne'}, {mf and {k: mf[k] for k in ('scroll', 'out')}}")
             fb = await pg.evaluate("""async()=>{closeModal();CityDebug.go('petv');await new Promise(r=>setTimeout(r,500));const f=document.querySelector('#cityBody .feedbar');if(!f)return null;
-              const r=f.getBoundingClientRect();return {t:f.textContent,cut:r.right>innerWidth+1||f.scrollWidth>f.clientWidth+2}}""")
-            ok(fb and "18 slov" in fb["t"] and not fb["cut"], f"[{dev}] krmení po pauze v pokoji mazlíčka: {fb}")
+              const r=f.getBoundingClientRect();return {t:f.textContent,n:petN(),cut:r.right>innerWidth+1||f.scrollWidth>f.clientWidth+2}}""")
+            ok(fb and f"{fb['n']} slov" in fb["t"] and fb["n"] > 10 and not fb["cut"], f"[{dev}] krmení po pauze v pokoji mazlíčka: {fb}")
             # truhla: den uzavřený → „Pokračovat hned“; po použití „Zase zítra“
             await pg.evaluate("""()=>{closeModal();const c=C();c.pet.fed=CLOCK.today();c.pet.fedCal=calToday();delete A.S.contCal;dayS().lock=1;dayS().fg=1;dayS().card=1;save();view='map';render();dailyModal()}""")
             await pg.wait_for_timeout(400)
@@ -367,6 +367,34 @@ async def main():
             c2 = await pg.evaluate(fit)
             off = await pg.evaluate("()=>document.querySelector('#cmodal .cont.off')?.textContent||''")
             ok(st2["morn"] and not st2["hungry"] and st2["dd"] == 0 and "Zase zítra" in off and c2 and not c2["scroll"] and c2["out"] == 0, f"[{dev}] po „Pokračovat hned“: ranní okno {st2['morn']}, hlad {st2['hungry']}, daysDone +{st2['dd']}, tlačítko „{off.strip()}“")
+            await ctx.close()
+        # Z-174 ranní okno s krmením budovy, 🍖 v zoo a na farmě, okno krmení a sklizně (telefon i malý telefon)
+        for dev in ("pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=3, lv=13))
+            fit = """()=>{const box=document.getElementById('cmodalBody');const m=document.querySelector('#cmodal:not([hidden])');if(!m)return null;
+              const out=[...m.querySelectorAll('button,img')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.bottom>innerHeight+1||r.right>innerWidth+1||r.left<-1)}).length;
+              return {scroll:box.scrollHeight>box.clientHeight+2,out,txt:m.textContent}}"""
+            prep = """()=>{const c=C();closeModal();c.pet={kind:'dog',name:'Rex',fed:'2000-01-01'};c.slots=Object.assign(c.slots||{},{zoo:c.slots&&c.slots.zoo!=null?c.slots.zoo:0,farm:c.slots&&c.slots.farm!=null?c.slots.farm:2});
+              c.bt={};const q=c.quiz||(c.quiz={});[['zoo',0],['farm',0],['farm',1]].forEach(([k,i])=>q[tKey(k,i)]=true);const z=zoo2();z.own.fox=1;z.bought={fox:CLOCK.now()-5*864e5};
+              farm2().fields[0]={crop:'potato',t:CLOCK.now()-3*864e5};dayS();delete c.morn;delete c.gd;save();view='map';render()}"""
+            await pg.evaluate(prep)
+            await pg.wait_for_timeout(1300)
+            mo = await pg.evaluate(fit)
+            bf = await pg.evaluate("()=>{const g=C().gd;return g&&g.s.filter(x=>x.k==='bf').map(x=>x.bid)}")
+            ok(mo and bf and len(bf) == 1 and "hlad" in mo["txt"] and not mo["scroll"] and mo["out"] == 0, f"[{dev}] ranní okno s krmením budovy {bf}: {mo and {k: mo[k] for k in ('scroll', 'out')}}")
+            for bid in ("zoo", "farm"):
+                r = await pg.evaluate(f"""async()=>{{closeModal();eco().fedB={{}};CityDebug.go('{bid}');await new Promise(r=>setTimeout(r,700));const f=document.querySelector('#cityBody .bfbub');
+                  const ch=document.querySelector('#cityBody .bchip.feed');if(!f)return {{bar:false,chip:!!ch}};const r=f.getBoundingClientRect();return {{bar:true,chip:!!ch,cut:r.right>innerWidth+1||r.bottom>innerHeight+1||f.scrollWidth>f.clientWidth+2,t:f.textContent}}}}""")
+                ok(r["bar"] and r["chip"] and not r.get("cut"), f"[{dev}] {bid}: bublina 🍖 Nakrmit a čip 🍖: {r}")
+                await pg.evaluate(f"()=>bFeed('{bid}')")
+                await pg.wait_for_timeout(500)
+                m = await pg.evaluate(fit)
+                img = await pg.evaluate("()=>!!document.querySelector('#cmodal:not([hidden]) .mpic')")
+                ok(m and img and not m["scroll"] and m["out"] == 0, f"[{dev}] okno krmení {bid}: obrázek {img}, {m and {k: m[k] for k in ('scroll', 'out')}}")
+            await pg.evaluate("()=>{closeModal();const w=bfCrops()[0];wordRun('🌾 Sklizeň',[w],()=>closeModal())}")
+            await pg.wait_for_timeout(400)
+            m = await pg.evaluate(fit)
+            ok(m and "Sklizeň" in m["txt"] and not m["scroll"] and m["out"] == 0, f"[{dev}] okno sklizně na farmě: {m and {k: m[k] for k in ('scroll', 'out')}}")
             await ctx.close()
         await b.close()
     os.makedirs(OUT, exist_ok=True)

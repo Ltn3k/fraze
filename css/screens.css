@@ -2016,3 +2016,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .btn.cont{margin-top:8px}
 .btn.cont.off{opacity:.6}
 .dayban .dbplay{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:999px;background:#2e6b4f;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+/* Z-174 f 🍖 krmení zvířat v zoo / na farmě, 📚 lekce slov */
+.bfbub{position:fixed;right:12px;bottom:96px;z-index:30;display:flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid #fff;border-radius:16px;background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A;font-family:Nunito,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9c7a14;animation:feedGlow 1.8s ease-in-out infinite}.bfbub .fbi{font-size:24px;line-height:1}.bfbub b{display:block;font:800 17px/1 'Baloo 2',Nunito,sans-serif}.bfbub small{display:block;font-size:12px}
+.bchip.feed{font-size:18px}
+.hb.wlb small{font-size:12px;opacity:.85}.hb.wlb.gold{background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A}

@@ -74,7 +74,7 @@ function buyAnimal(id) {
     z = zoo2(),
     free = a.sz === "S" && (z.free || 0) > 0,
     price = free ? 0 : S.price;
-  if (c.coins < price) return A.toast(`Potřebuješ ${S.price} 🪙 (máš ${c.coins}).`);
+  if (c.coins < price) return A.toast(`${S.price} 🪙 · ${shortTxt(price)}`); // Z-175 g
   const r = cardRows(a)[0];
   const ask = () =>
     askWord({
@@ -212,7 +212,7 @@ function renderZoo() {
     owH = ow.length
       ? `<div class="onway"><span class="owpic">${animize(cpic(ow[0].en1, ow[0].e, "e"))}</span><div><b>🚚 ${ow.length > 1 ? `Na cestě jsou ${ow.map((a) => esc(a.cs)).join(", ")}!` : `${esc(ow[0].cs[0].toUpperCase() + ow[0].cs.slice(1))} (${esc(ow[0][Lg + "1"])}) je na cestě!`}</b><span>Přijede zítra ráno – už se těš! 🎉</span></div></div>`
       : "";
-  body().innerHTML = `${bhead("zoo", "Zoo", "")}${owH}${fa ? `<div class="buildhint">${cpic(fa.en1, fa.e, "e")}<div><b>Kup první zvíře – ${esc(fa.cs)} (${esc(fa[L() + "1"])}) za ${ECO.ZOO.SIZE[fa.sz].price} 🪙</b>Klepni na výběh ${esc(ENCL[fa.encl].cs)}. Zvířata přivádějí návštěvníky a ti platí vstupné.</div></div>` : ""}${zooScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${ZPOS[farmOri()].w / ZPOS[farmOri()].h}">` + slab("zoo", "zoo", zooHungry() ? "⚠️ zvířata mají hlad" : `🐾 ${owned().length} · ${Math.floor(zooVisitorsH())} návštěvníků/h`))}${learnFS("zoo", "Zoo")}`;
+  body().innerHTML = `${bhead("zoo", "Zoo", "")}${bfBar("zoo")}${owH}${fa ? `<div class="buildhint">${cpic(fa.en1, fa.e, "e")}<div><b>Kup první zvíře – ${esc(fa.cs)} (${esc(fa[L() + "1"])}) za ${ECO.ZOO.SIZE[fa.sz].price} 🪙</b>Klepni na výběh ${esc(ENCL[fa.encl].cs)}. Zvířata přivádějí návštěvníky a ti platí vstupné.</div></div>` : ""}${zooScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${ZPOS[farmOri()].w / ZPOS[farmOri()].h}">` + slab("zoo", "zoo", zooHungry() ? "⚠️ zvířata mají hlad" : `🐾 ${owned().length} · ${Math.floor(zooVisitorsH())} návštěvníků/h`))}${learnFS("zoo", "Zoo")}`;
   document.body.classList.toggle("lfs", LFS === "zoo");
   body()
     .querySelectorAll("[data-encl]")

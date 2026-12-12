@@ -96,7 +96,7 @@ function speakBox(host, o, onOk, onType) {
   };
   const fail = (heard) => {
     fails++;
-    SND.play("wrong");
+    SND.play("wrong", undefined, { free: 1 }); // Z-175 c nepoznaná řeč odměnu nesnižuje
     msg.innerHTML = `${heard ? `Slyšel jsem: <b>${esc(heard)}</b>. ` : "Nic jsem neslyšel. "}Správně: <b>${esc(o.answers[0])}</b> – poslechni si to a zkus znovu.`;
     A.say(o.answers[0]);
     mic.classList.remove("on");
@@ -259,7 +259,7 @@ function micField(field, inp, answers, strip) {
               return;
             }
           }
-          SND.play("wrong");
+          SND.play("wrong", undefined, { free: 1 });
           A.toast(alts[0] ? `🎤 Slyšel jsem: „${alts[0]}“ – zkus to znovu, nebo napiš.` : "🎤 Nic jsem neslyšel – zkus to znovu.");
         })
         .catch((e) => {

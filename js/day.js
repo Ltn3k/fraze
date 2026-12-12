@@ -97,6 +97,12 @@ const feedSize = () => {
   const m = missedDays();
   return m ? Math.min(20, 14 + 2 * m) : 10;
 };
+// Z-174 f: mazlíček + krmení budovy v plánu dne dohromady feedSize() položek (mazlíček nejméně 4)
+const petN = () => {
+  const g = C().gd,
+    st = g && g.d === CLOCK.today() && Array.isArray(g.s) ? g.s.find((x) => x.k === "pet") : null;
+  return st && st.n ? st.n : feedSize();
+};
 function petFeed(done) {
   const fin = () => {
     const p = C().pet;
@@ -104,14 +110,15 @@ function petFeed(done) {
     p.fedCal = calToday();
     p.h = 100;
     p.ts = CLOCK.now();
+    earnL(ECO.PAY.pet, "main"); // Z-175 b
     save();
     dailyMark("pet");
     A.toast(`🐾 ${p.name}: Mňam! Díky.`);
     render();
     done && done();
   };
-  const n = feedSize();
-  if (n <= 10) return srsReview(10, fin, 10, 4);
+  const n = petN();
+  if (n <= 10) return srsReview(n, fin, n, Math.min(4, Math.ceil(n / 2)));
   // Z-172 b po pauze: 1. slova z místa, kde se hra přerušila (Poskládej slovo), 2. věty z posledních levelů
   const ws = feedWords(),
     nw = Math.min(8, ws.filter(spellable).length);
@@ -315,9 +322,9 @@ const addDays = (d, n) => CLOCK.today(new Date(d + "T12:00:00").getTime() + n * 
 
 // ── Z-136 závěrečná hra dne: poslední krok porce, před kartou konce dne ──
 const FG = [
-  { id: "s", e: "🟢", cs: "Malá", min: 2, n: 6, c: 10 },
-  { id: "m", e: "🟡", cs: "Střední", min: 4, n: 10, c: 20 },
-  { id: "l", e: "🔴", cs: "Velká", min: 7, n: 15, c: 35 },
+  { id: "s", e: "🟢", cs: "Malá", min: 2, n: 6, c: 5 },
+  { id: "m", e: "🟡", cs: "Střední", min: 4, n: 10, c: 8 },
+  { id: "l", e: "🔴", cs: "Velká", min: 7, n: 15, c: 12 }, // Z-175
 ];
 // slova: dnešní nová napřed, pak podle chytrého opakování; jen naučená (v SR) a s obrázkem
 function fgWords() {
@@ -442,14 +449,16 @@ const bonusOpen = (P) =>
     ? tDone("living", 0)
     : P.b === "me"
       ? ONB() >= 2 && tDone("body", 0)
-      : slots()[P.b] != null && bReady(P.b) && tDone(P.b, 0);
+      : P.b === "shop"
+        ? typeof shopLv === "function" && shopLv() > 0 // Z-174 c balíček obchodu
+        : slots()[P.b] != null && bReady(P.b) && tDone(P.b, 0);
 const bonusDone = () => C().bonus || (C().bonus = {});
 // další balíček pro dnešek (nebo nic: všechno hotové / dnes už 2)
 function bonusNext() {
   const d = dayS(),
     done = bonusDone();
   if ((d.bn || 0) >= BONUS_DAY) return null;
-  return BONUSW.find((P) => !done[P.id] && bonusOpen(P)) || null;
+  return stashList(1)[0] || null; // Z-174 c jedna databáze se zásobníkem slov (jen slova s kartičkou)
 }
 const bonusItems = (P) => {
   const Lg = L();
@@ -475,14 +484,14 @@ function bonusPack(P) {
     bonusDone()[P.id] = CLOCK.today();
     const d = dayS();
     d.bn = (d.bn || 0) + 1;
-    C().coins += 5;
+    const got = earnL(ECO.PAY.stash, P.b); // Z-175 d lekce slov navíc
     save();
     SND.play("level", 0.45, { fade: 2 });
     burst();
     const nx = bonusNext();
     body().innerHTML =
       top +
-      `<div class="ccard stdone"><div><b>⭐ ${esc(P.t)} – hotovo! +5 🪙</b><span>Nová slova jsou ve sbírce a v opakování. Do kapitol se nepočítají.</span></div></div>
+      `<div class="ccard stdone"><div><b>⭐ ${esc(P.t)} – hotovo! +${got} 🪙${WAIT}</b><span>Nová slova jsou ve sbírce a v opakování. Do kapitol se nepočítají.</span></div></div>
 <div class="row2" style="margin-top:12px"><button class="btn ghost" data-act="tomap">← Mapa</button>${nx ? `<button class="btn" id="bnNx">⭐ ${esc(nx.t)} →</button>` : ""}</div>`;
     const n2 = body().querySelector("#bnNx");
     if (n2) n2.onclick = () => bonusPack(nx);
@@ -512,9 +521,9 @@ function afterGames() {
     const c = C();
     if (c.gpCal !== calToday()) {
       c.gpCal = calToday();
-      c.coins += 5;
+      c.coins += ECO.PAY.game; // Z-175 d
       save();
-      A.toast("🎮 Hotovo! +5 🪙 (odměna za hru jednou denně)");
+      A.toast(`🎮 Hotovo! +${ECO.PAY.game} 🪙 (odměna za hru jednou denně)`);
     } else A.toast("🎮 Hotovo – jen pro radost");
     view = "map";
     render();
@@ -595,17 +604,46 @@ const BKEY = {
   shop: "shop",
 };
 const BIC = { house: "🏠", me: "🧒", pet: "🐾", zoo: "🦁", farm: "🌾", market: "🍎", shop: "🛍️" };
+// Z-174 a kostra dne: 🐶 krmení (mazlíček + nejvýš jedna budova, strop opakování) → sloty nového učiva → 🏛️ gramatika.
+// Slotů je DAY_BLD (2), v den testu kapitoly jen 1. Plnění slotu (b): rozdělaný level (Z-172, viz morningWin) →
+// otevřený level budovy (bTodo) → lekce ze zásobníku základních slov → opakování. Slot nikdy nezůstane prázdný.
+const petStep = (n) => {
+  const p = C().pet;
+  return {
+    k: "pet",
+    act: "pet",
+    e: p.kind === "cat" ? "🐱" : "🐶",
+    t: `Nakrmit: ${p.name} · zopakovat ${n} slov a vět`,
+    n,
+  };
+};
+const bfStep = (id) => ({
+  k: "bf",
+  act: id,
+  bid: id,
+  e: "🍖",
+  t:
+    id === "farm"
+      ? `Farma: nakrmit zvířata a sklidit pole · ${bfLoad(id)} slov`
+      : `Zoo: nakrmit zvířata · ${bfLoad(id)} slov`,
+});
+const wlStep = (P, n = 0) => ({
+  k: "wl" + n,
+  act: "wl",
+  e: "📚",
+  t: `Nová slova: ${P.t} · ${nSlov(P.w.length)}`,
+  pid: P.id,
+  pt: P.t,
+});
 function dayPlan() {
   const c = C(),
     s = [];
-  if (c.pet && petHungry())
-    s.push({
-      k: "pet",
-      act: "pet",
-      e: c.pet.kind === "cat" ? "🐱" : "🐶",
-      t: `Nakrmit: ${c.pet.name} · zopakovat ${feedSize()} slov a vět`,
-    });
-  const left = bldLocked() ? 0 : DAY_BLD - (dayS().nb || 0),
+  const bf = c.pet ? bfPick() : null;
+  if (c.pet && petHungry()) s.push(petStep(Math.max(4, feedSize() - bfLoad(bf))));
+  if (bf) s.push(bfStep(bf));
+  const endCh = c.lv <= LV.length && CHEND.includes(c.lv),
+    nSlot = testPending() || endCh ? 1 : DAY_BLD,
+    left = bldLocked() ? 0 : Math.max(0, nSlot - (dayS().nb || 0)),
     bts = (typeof bTodo === "function" ? bTodo() : []).filter((x) => x.k !== "shop").slice(0, left);
   bts.forEach((bt, n) => {
     const act = BKEY[bt.k] || bt.k,
@@ -619,8 +657,19 @@ function dayPlan() {
       bi: bt.i,
     });
   });
-  // 7. 12. (Jakub) pořadí: nakrmit → slova (2 levely budov) → gramatika (1 level hlavní budovy, na konci kapitoly i test) → hra dne
-  const endCh = c.lv <= LV.length && CHEND.includes(c.lv);
+  // volné sloty: lekce ze zásobníku slov, jinak opakování (a hra u truhly)
+  const free = Math.max(0, nSlot - bts.length);
+  if (free && !bldLocked()) {
+    const st = stashList(free);
+    st.forEach((P, n) => s.push({ ...wlStep(P, n), sl: 1 }));
+    const fill = [
+      { k: "rev", act: "srs", e: "🔁", t: "Opakování: 10 slov a vět (🔁 vlevo dole)", sl: 1 },
+      { k: "games", act: "games", e: "🎮", t: "Hra u truhly 🎁 – pro radost", sl: 1 },
+    ];
+    fill.slice(0, free - st.length).forEach((x) => s.push(x));
+  }
+  const slotAt = s.findIndex((x) => x.sl);
+  // 7. 12. (Jakub) pořadí: nakrmit → slova (sloty) → gramatika (1 level hlavní budovy, na konci kapitoly i test)
   if (testPending())
     s.push({
       k: "main",
@@ -640,16 +689,11 @@ function dayPlan() {
       lv: c.lv,
       test: endCh ? 1 : 0,
     });
-  // Z-170 c: po celé A1 (žádná gramatika ani test) ráno opakování a hra u truhly, ne jen krmení
-  if (c.lv > LV.length && !testPending())
-    s.splice(
-      s[0] && s[0].k === "pet" ? 1 : 0,
-      0,
-      { k: "rev", act: "srs", e: "🔁", t: "Opakování: 10 slov a vět (🔁 vlevo dole)" },
-      { k: "games", act: "games", e: "🎮", t: "Hra u truhly 🎁 – pro radost" },
-    );
+  // ráno chybí level budovy do slotu → gramatika napřed (po ní se level budovy často otevře, gdRefill ho dosadí)
+  const mi = s.findIndex((x) => x.k === "main");
+  if (slotAt >= 0 && mi > slotAt) s.splice(slotAt, 0, s.splice(mi, 1)[0]);
   const sn = typeof stNew === "function" ? stNew() : [];
-  if (sn.length && s.length < 4)
+  if (sn.length && s.length < 5)
     s.push({
       k: "st",
       act: "starter",
@@ -657,11 +701,13 @@ function dayPlan() {
       t: `Nová slovíčka: ${sn.map((g) => g.t).join(", ")}`,
     });
   // 7. 12. (Jakub po betě): hra dne není krok průvodce – je dobrovolná u truhly 🎁
-  return s.slice(0, 4);
+  return s.slice(0, 6);
 }
 function gdStepDone(st) {
   const c = C();
   if (st.k === "pet") return !petHungry();
+  if (st.k === "bf") return bfDone(st.bid); // Z-174 f
+  if (st.k.startsWith("wl")) return stashDoneToday(st.pid) || !BONUSW.some((P) => P.id === st.pid); // Z-174 c
   if (st.k === "main")
     return st.tonly ? !testPending() : c.lv > st.lv && !(st.test && testPending());
   if (st.k[0] === "b") return tDone(st.bk, st.bi) || bldLocked();
@@ -670,11 +716,33 @@ function gdStepDone(st) {
   if (st.k === "rev") return !!dayS().rv; // Z-170 c
   return true;
 }
+// Z-174 b: slot vyplněný lekcí ze zásobníku / opakováním se během dne vymění za level budovy, který se mezitím otevřel
+function gdRefill(g) {
+  if (bldLocked() || typeof bTodo !== "function") return;
+  const have = new Set(g.s.filter((x) => x.bk).map((x) => x.bk + x.bi)),
+    nb = (dayS().nb || 0) + g.s.filter((x) => /^b\d/.test(x.k) && !gdStepDone(x)).length;
+  if (nb >= DAY_BLD) return;
+  const bt = bTodo().find((x) => x.k !== "shop" && !have.has(x.k + x.i));
+  const i = g.s.findIndex((x) => x.sl && !gdStepDone(x));
+  if (!bt || i < 0) return;
+  const act = BKEY[bt.k] || bt.k,
+    nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
+  g.s[i] = {
+    k: "b" + (5 + i),
+    act,
+    e: BIC[act] || "🏠",
+    t: `Slova: ${nm} – „${TOPIC[bt.k][bt.i].t.cs}“`,
+    bk: bt.k,
+    bi: bt.i,
+  };
+  save();
+}
 // aktuální krok průvodce (nebo null): jiskry na mapě jen u něj
 function gdCur() {
   const c = C(),
     g = c.gd;
   if (!g || g.d !== CLOCK.today() || !g.on) return null;
+  gdRefill(g);
   const st = g.s.find((x) => !gdStepDone(x));
   if (!st) {
     g.on = 0;
@@ -750,27 +818,32 @@ function morningWin() {
   const pg = c.gd,
     left =
       pg && pg.d && pg.d < CLOCK.today() && !pg.done && Array.isArray(pg.s)
-        ? pg.s.filter((st) => st.k !== "pet" && !gdStepDone(st))
+        ? pg.s.filter((st) => !/^(pet|bf|rev|games)$/.test(st.k) && !gdStepDone(st))
         : [],
+    // Z-174 d po vynechaném dni: 1. větší krmení, 2. lekce ze zásobníku (cca 5 slov), 3. rozdělané z minula
+    wl =
+      left.length && missedDays() && !left.some((x) => x.k.startsWith("wl"))
+        ? stashList(1).map((P) => wlStep(P, 9))
+        : [],
+    bf0 = left.length ? bfPick() : null,
     plan = left.length
-      ? (petHungry()
-          ? [
-              {
-                k: "pet",
-                act: "pet",
-                e: c.pet.kind === "cat" ? "🐱" : "🐶",
-                t: `Nakrmit: ${c.pet.name} · zopakovat ${feedSize()} slov a vět`,
-              },
-            ]
-          : []
-        ).concat(left)
+      ? (petHungry() ? [petStep(Math.max(4, feedSize() - bfLoad(bf0)))] : []).concat(
+          bf0 ? [bfStep(bf0)] : [],
+          wl,
+          left,
+        )
       : dayPlan(),
+    bfT = plan.find((x) => x.k === "bf"),
     learn = [
       c.lv <= LV.length && plan.some((x) => x.k === "main") ? LV[c.lv - 1].t.cs : "",
-      ...plan.filter((x) => x.k[0] === "b").map((x) => TOPIC[x.bk][x.bi].t.cs),
+      ...plan.filter((x) => /^b\d/.test(x.k)).map((x) => TOPIC[x.bk][x.bi].t.cs),
+      ...plan.filter((x) => x.pt).map((x) => x.pt),
     ].filter(Boolean),
     nw = c.lv <= LV.length ? LV[c.lv - 1].w.length : 0;
   c.morn = CLOCK.today();
+  if (bfT) c.bfLast = bfT.bid; // Z-174 f budovy se střídají
+  if (bfT)
+    night.push(bfT.bid === "zoo" ? "🦁 Zvířata v zoo mají hlad" : "🐄 Zvířata na farmě mají hlad"); // Z-174 f
   c.gd = {
     d: CLOCK.today(),
     s: plan,
@@ -781,7 +854,7 @@ function morningWin() {
   save();
   openModal(
     `<div class="morn"><h2>☀️ Dobré ráno, ${esc(P().name || "")}!</h2>
-${night.length ? `<p class="mn"><b>Přes noc:</b> ${night.slice(0, 3).map(esc).join(" · ")}</p>` : ""}
+${night.length ? `<p class="mn"><b>Přes noc:</b> ${night.slice(0, 4).map(esc).join(" · ")}</p>` : ""}
 <h3>Dnešní postup</h3><ol class="mplan">${plan.map((x) => `<li><i>${x.e}</i><span>${esc(x.t)}</span></li>`).join("")}</ol>
 ${learn.length ? `<p class="mlearn"><b>Dnes se naučíš:</b> ${learn.map(esc).join(" · ")}${nw ? ` · ${nw} ${nw < 5 ? "položky" : "položek"} v hlavní budově` : ""}</p>` : ""}
 <button class="btn gold wide" data-close>Jdeme na to</button></div>`,

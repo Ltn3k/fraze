@@ -34,6 +34,11 @@ const ECO = {
   // farma: viz ECO.FARM níže
   STAR0: 2,
   DAY: 864e5,
+  // Z-175 a: pasivní příjem budov (sklad u budov, návštěvníci zoo, údržba) jen jako přilepšení – zlomek dřívějšího
+  PASSIVE: 0.25,
+  // Z-175 b–d: mince hlavně za učení (× poctivost honMult) – level budovy, odpovědi v hlavní budově (násobek RW),
+  // krmení mazlíčka, krmení zvířat budovy, farma (krmení + sklizeň), lekce slov ze zásobníku, hra u truhly 1× denně
+  PAY: { lvB: 6, ans: 0.3, pet: 5, bfeed: 5, farm: 6, stash: 10, game: 10 },
 };
 // Z-72 každá budova začíná na 2 ⭐ z 5
 function eco() {
@@ -59,7 +64,9 @@ function eco() {
   return e;
 }
 const ecoBuilt = () =>
-  Object.keys(ECO.BASE).filter((id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id)); // Z-142 c: lešení zatím nevydělává
+  Object.keys(ECO.BASE).filter(
+    (id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id),
+  ); // Z-142 c: lešení zatím nevydělává
 const starBuilt = () => [...ecoBuilt(), ...(slots().farm != null ? ["farm"] : [])];
 const stars = (id) => {
   const e = eco();
@@ -84,7 +91,8 @@ const rateH = (id, mult) =>
     ? zooVisitorsH() * ECO.ZOO.TICKET * (stars("zoo") / 3)
     : ECO.BASE[id] * (stars(id) / 3) * mult) *
   ECO.UP.MULT[bLevel(id) - 1] *
-  decoMult();
+  decoMult() *
+  ECO.PASSIVE; // Z-175 a pasivní příjem jen přilepšení
 const foodMult = () => 0.5 + 0.5 * (eco().food.cov == null ? 1 : eco().food.cov);
 // jeden výpočet za uplynulý čas: jídlo, příjem do skladu u budov (sklad max. 24 h), údržba
 function ecoTick() {
@@ -118,15 +126,7 @@ function ecoTick() {
     const cov = need ? del / need : 1;
     e.food.cov = cov;
     e.food.need = P * ECO.PORTION_DAY + zooFood4h() * 6;
-    if (
-      hasFarm &&
-      e.food.covA < 0.999 &&
-      owned().length &&
-      e.hungryDay !== CLOCK.dayStr()
-    ) {
-      e.hungryDay = CLOCK.dayStr();
-      addStar("zoo", -1);
-    }
+    // Z-174 f: hladová zvířata se netrestají (dřív −1 ⭐ zoo za den bez jídla z farmy)
     e.food.del = need ? (del / dt) * 24 : 0;
     const day = CLOCK.dayStr();
     if (hasFarm && cov >= 0.999 && e.fullDay !== day && dt < 6) {
@@ -135,12 +135,12 @@ function ecoTick() {
     }
     const mult = 0.5 + 0.5 * cov;
     let maint = 0;
-    maint += ((owned().length * ECO.ZOO.CARE) / 24) * dt;
+    maint += ((owned().length * ECO.ZOO.CARE * ECO.PASSIVE) / 24) * dt;
     ecoBuilt().forEach((id) => {
       const r = rateH(id, mult),
         capB = Math.max(1, r) * ECO.UP.BANK_H[bLevel(id) - 1];
       e.bank[id] = Math.min(capB, (e.bank[id] || 0) + r * dt);
-      maint += id === "zoo" ? 0 : ((ECO.BASE[id] * 24 * ECO.MAINT) / 24) * dt;
+      maint += id === "zoo" ? 0 : ((ECO.BASE[id] * 24 * ECO.MAINT * ECO.PASSIVE) / 24) * dt;
     });
     e.maintAcc = (e.maintAcc || 0) + maint;
     const pay_ = Math.floor(e.maintAcc);

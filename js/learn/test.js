@@ -380,7 +380,7 @@ function levelDone() {
   c.lv++;
   dayCount(); // Z-132
   c.part = "w";
-  earn(BONUS, "main");
+  earnL(BONUS, "main"); // Z-175 c podle poctivosti
   c.walkPend = 1;
   SND.play("level", 0.45, { fade: 2 });
   dailyMark("lesson");

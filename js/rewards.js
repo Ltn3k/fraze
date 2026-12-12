@@ -48,3 +48,25 @@ function pending() {
   if (PROG.open("pet") && !c.pet) return "pet";
   return null;
 }
+
+// ── Z-175 c poctivost: plná odměna za správně napoprvé a bez nápovědy, s chybami / nápovědou méně (nejméně polovina).
+// Počítá se za jedno cvičení: začíná na mapě (render mapy počítadlo vynuluje), chyby = zvuk „wrong“ (kromě nepoznané
+// řeči – tlačítka 🔇 Nemůžu poslouchat / mluvit odměnu nesnižují), nápověda = 💡 (podržení, bublina).
+const HON = { w: 0, h: 0 };
+const honReset = () => {
+  HON.w = 0;
+  HON.h = 0;
+};
+const honHint = () => HON.h++;
+const honMult = () => Math.max(0.5, 1 - 0.1 * (HON.w + HON.h));
+// odměna za učení (level, krmení, sklizeň, lekce slov) podle poctivosti; čeká na mapě jako ostatní (earn)
+const earnL = (v, bid) => earn(Math.max(1, Math.round(v * honMult())), bid);
+function honHook() {
+  if (typeof SND === "undefined" || !SND || SND._hon) return;
+  const p = SND.play;
+  SND.play = (n, v, o) => {
+    if (n === "wrong" && !(o && o.free)) HON.w++;
+    return p(n, v, o);
+  };
+  SND._hon = 1;
+}

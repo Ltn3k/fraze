@@ -87,13 +87,16 @@ let LFS = null;
 const starIc = (n) =>
   `<span class="bst" aria-label="${n} z 5 hvězd">${[0, 1, 2, 3, 4].map((i) => uic(i < n ? "star" : "star-empty", "sti")).join("")}</span>`;
 function bhead(id, title, cs) {
-  const rd = (eco().revDay || {})[id] === CLOCK.dayStr(),
+  const fd = id === "zoo" || id === "farm", // Z-174 f zoo a farma: 🍖 Nakrmit zvířata
+    rd = fd ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr(),
     e = ecoTick(),
     v = Math.floor((e.bank || {})[id] || 0),
     op = ECO.BASE[id] && orderPool(id).length;
   const chips =
     `<span class="bchip" title="Obyvatelé města">${uic("people")}${population()}</span>${id === "farm" ? `<span class="bchip" title="Jídlo na skladě (porce)">🍽️${Math.floor(eco().food.stock)}</span>` : ""}` +
-    `<button class="bchip rv${rd ? " dim" : ""}" data-act="review-${id}" aria-label="Opakovat slova" title="${rd ? "Opakovat slova (dnes už bez odměny)" : "Opakovat slova: +1 ⭐ jednou denně"}">${uic("repeat")}${rd ? "" : "<small>+1⭐</small>"}</button>` +
+    (fd
+      ? `<button class="bchip rv feed${rd ? " dim" : " hun"}" data-act="review-${id}" aria-label="Nakrmit zvířata" title="${rd ? "Nakrmit zvířata (dnes už bez odměny)" : "Nakrmit zvířata: +1 ⭐ jednou denně"}">🍖${rd ? "" : "<small>+1⭐</small>"}</button>`
+      : `<button class="bchip rv${rd ? " dim" : ""}" data-act="review-${id}" aria-label="Opakovat slova" title="${rd ? "Opakovat slova (dnes už bez odměny)" : "Opakovat slova: +1 ⭐ jednou denně"}">${uic("repeat")}${rd ? "" : "<small>+1⭐</small>"}</button>`) +
     (op
       ? `<button class="bchip" data-act="orders-${id}" aria-label="Zakázky"><i class="odot"></i>${ordersFor(id).length}</button>`
       : "") +

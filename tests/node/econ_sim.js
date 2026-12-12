@@ -88,3 +88,60 @@ for (const [name, plan] of [
 }
 assert.equal(fresh(1).ECO.STAR0, 2, "Z-72: budovy začínají na 2 ⭐");
 console.log("\nOK");
+
+// ── Z-175 f, h: mince za den podle stylu hraní (skutečné ECO, ECO.PAY, ECO.DAILY, LV, ecoTick) ──
+console.log("\n## Mince za den (Z-175): poctivý / průměrný / nehrající / s extra úkoly");
+{
+  const G = fresh(5);
+  const P = G.ECO.PAY,
+    RW = { w: 1, p: 1, s: 2 },
+    mainAns = G.LV.reduce((a, l) => a + l.w.reduce((b, x) => b + RW[x.t], 0) * 2, 0) / G.LV.length,
+    chest = G.ECO.DAILY.COINS.reduce((a, b) => a + b, 0) / G.ECO.DAILY.COINS.length,
+    fg = G.FG[0].c;
+  // pasivní příjem za den (skutečný ecoTick: sklad u budov, údržba), kap. 5: trh, zoo, farma
+  const c = G.C(),
+    e = G.eco();
+  e.t = e.active = G.CLOCK.now();
+  c.coins = 1000;
+  let passive = 0;
+  for (let d = 0; d < 7; d++) {
+    const c0 = c.coins;
+    G.CLOCK.skip(1);
+    G.ecoTick();
+    const bank = Object.values(e.bank).reduce((a, b) => a + Math.floor(b), 0);
+    e.bank = {};
+    passive += bank + (c.coins - c0);
+  }
+  passive /= 7;
+  // učení za herní den: krmení mazlíčka, 2 levely budov, gramatika (odpovědi × ECO.PAY.ans + BONUS), krmení budovy
+  // (zoo / farma střídavě), závěrečná hra, truhla; poctivost honMult (průměrný hráč ~0,7 – nápověda, chyby)
+  const learn = (h) =>
+    (P.pet + 2 * P.lvB + G.BONUS + (P.bfeed + P.farm) / 2) * h + mainAns * P.ans + fg + chest;
+  const extra = P.stash + P.game;
+  const style = {
+    poctivý: passive + learn(1),
+    průměrný: passive + learn(0.7),
+    nehrající: passive,
+    "s extra úkoly": passive + learn(1) + extra,
+  };
+  const S = G.ECO.ZOO.SIZE,
+    dn = (v, p) => +(p / v).toFixed(1);
+  Object.entries(style).forEach(([k, v]) =>
+    console.log(
+      `${k}: ~${Math.round(v)} 🪙/den → malé zvíře ${dn(v, S.S.price)} d, střední ${dn(v, S.M.price)} d, velké ${dn(v, S.L.price)} d`,
+    ),
+  );
+  const H = style["poctivý"],
+    X = style["s extra úkoly"];
+  assert.ok(H >= 40 && H <= 65, `poctivý den cca 50 🪙 (${H})`);
+  assert.ok(passive >= 4 && passive <= 16, `den bez hraní cca 10 🪙 (${passive})`);
+  assert.ok(dn(H, S.S.price) <= 1.5, "malé zvíře zhruba za den");
+  assert.ok(dn(H, S.M.price) >= 1.5 && dn(H, S.M.price) <= 2.5, "střední za 2 dny");
+  assert.ok(dn(H, S.L.price) >= 3 && dn(H, S.L.price) <= 5, "velké za 4 dny");
+  assert.ok(dn(H, S.L.price) - dn(X, S.L.price) >= 0.7, "s extra úkoly o 1–2 dny dřív");
+  assert.ok(
+    style["průměrný"] < H && style["průměrný"] > style["nehrající"],
+    "poctivost se vyplatí",
+  );
+}
+console.log("OK");

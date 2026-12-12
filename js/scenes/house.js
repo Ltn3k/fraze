@@ -25,12 +25,12 @@ function topicDone(k, i, title, sub, art) {
   const q = c.quiz || (c.quiz = {});
   q[tKey(k, i)] = true;
   finishRun(tKey(k, i));
-  earn(20, k === "zoo" ? "zoo" : "main");
+  const got = earnL(ECO.PAY.lvB, k === "zoo" ? "zoo" : "main"); // Z-175 b, c
   c.tsel = c.tsel || {};
   delete c.tsel[k];
   save();
   render();
-  party(title, "+20 🪙" + WAIT, sub, art, 3600);
+  party(title, `+${got} 🪙` + WAIT, sub, art, 3600);
 }
 function renderHouse() {
   const c = C(),

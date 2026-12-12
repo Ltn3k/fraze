@@ -62,8 +62,8 @@ test("Z-172 rozdělaný plán přežije 2 vynechané dny, krmení je větší, d
   assert.equal(g.d, G.CLOCK.today());
   assert.equal(
     JSON.stringify(g.s.map((x) => x.k)),
-    '["pet","b0"]',
-    "pokračuje starý plán: krmení + nehotový level",
+    '["pet","wl9","b0"]',
+    "pokračuje starý plán: krmení + lekce ze zásobníku (Z-174 d) + nehotový level",
   );
   assert.equal(g.carry, t0);
   // krmení po pauze: věty z posledních levelů
@@ -77,6 +77,8 @@ test("Z-172 rozdělaný plán přežije 2 vynechané dny, krmení je větší, d
   // dokončit: nakrmit + level budovy → den se uzavře
   G.C().pet.fed = G.CLOCK.today();
   G.C().quiz = { ...(G.C().quiz || {}), [G.tKey("living", 1)]: true };
+  assert.equal(G.gdCur().k, "wl9", "zbývá lekce ze zásobníku");
+  G.bonusDone()[g.s[1].pid] = G.CLOCK.today();
   assert.equal(G.gdCur(), null);
   assert.ok(G.planDone(), "plán hotový → den uzavřený");
   const d0 = G.daysDone();

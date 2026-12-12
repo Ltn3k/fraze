@@ -164,7 +164,7 @@ function sowField(i, id) {
     T = ECO.FARM.TIER[cr.tier],
     fd = f.fields[i];
   const rare = (f.rare || 0) > 0;
-  if (!rare && c.coins < T.seed) return A.toast(`Semínka stojí ${T.seed} 🪙 – nemáš dost mincí.`);
+  if (!rare && c.coins < T.seed) return A.toast(`Semínka stojí ${T.seed} 🪙 · ${shortTxt(T.seed)}`);
   SND.play("sow");
   if (rare) f.rare--;
   else c.coins -= T.seed;

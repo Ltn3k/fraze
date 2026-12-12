@@ -267,7 +267,7 @@ ${knowPrice ? "" : `<button class="btn ghost wide" id="askPrice">💬 ${ui("ask"
             const k = btn.dataset.buy,
               g = GOODS[k];
             if (!knowPrice) return A.toast("Nejdřív se zeptej na cenu.");
-            if (c.coins < g.price) return A.toast(`${g.price} 🪙`);
+            if (c.coins < g.price) return A.toast(`${g.price} 🪙 · ${shortTxt(g.price)}`);
             askWord({
               title: bi({ en: "What would you like?", es: "¿Qué desea?", cs: "Co si přejete?" }),
               cs: BYID[k].cs,

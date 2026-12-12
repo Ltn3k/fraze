@@ -1,7 +1,7 @@
 // Denní truhla (Z-42): 3 úkoly, truhla jednou denně, série.
 
 // ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
-ECO.DAILY = { N: 3, COINS: [20, 30, 40, 50], BIG: 7 };
+ECO.DAILY = { N: 3, COINS: [6, 8, 10, 12], BIG: 7 }; // Z-175 menší truhla (mince hlavně za učení)
 const DTASK = {
   pet: { e: "🐾", cs: "Nakrm mazlíčka (zopakuj 10 slov a vět)", en: "Feed your pet" },
   review: { e: "🔁", cs: "Zopakuj dnešní slova", en: "Review" },

@@ -55,36 +55,85 @@ when.pet = 1;
 lines.push(
   "den 1: startovní slova (Pozdravy, Lidé), prohlídka, kap. 1 L1, L2, mazlíček · přes noc: mazlíček bude mít hlad",
 );
-for (let day = 2; day <= DAYS && ch < NCH; day++) {
+// Z-174: slova levelů (nová slova za den) a zásobník základních slov (lekce po 5 slovech, jen s kartičkou)
+const lvWords = (i) => G.LV[i].w.filter((x) => x.t === "w").length;
+const bWords = (k, i) => {
+  const T = G.TOPIC[k][i],
+    t = typeof T.targets === "function" ? T.targets("dog") : T.targets;
+  return (t || T.w || []).length;
+};
+const stashAll = G.BONUSW.filter((P) => P.w.every((r) => !!G.cardSrc(r[0])));
+const stashUsed = new Set();
+const stashFor = (day) =>
+  stashAll.find(
+    (P) =>
+      !stashUsed.has(P.id) &&
+      (!P.b ||
+        {
+          house: true,
+          me: true,
+          zoo: has("zoo", day),
+          market: has("market", day),
+          farm: has("farm", day),
+        }[P.b]),
+  );
+const stats = []; // {day, nw, slots: [...], stash}
+let stashOut = 0;
+// jeden herní den (den = pořadí herního dne, ne kalendář): kostra dne Z-174 a
+function playDay(day) {
   const hooks = ["mazlíček ráno hladový"],
-    did = [];
+    did = [],
+    slotsF = [];
+  let nw = 0;
   Object.entries(readyDay).forEach(
     ([id, d]) => d === day && ((when[id] = day), did.push(`otevřít ${id}`)),
   );
   if (day === 2) did.push("⭐ Rodina, Doma a zvířata");
   if (day === 3) did.push("⭐ Ve hře");
   tryTest(day, hooks, did);
-  // gramatika
-  if (ch < NCH && done < chLv(ch + 1)) {
-    done++;
-    did.push(`kap. ${ch + 1} L${done}`);
-  }
-  tryTest(day, hooks, did);
-  // slova
-  for (let n = 0; n < G.DAY_BLD; n++) {
+  const testDay = ch < NCH && done === chLv(ch + 1) - 1; // dnešní level hlavní budovy končí kapitolu (+ test)
+  const nSlot = testDay || (ch < NCH && done === chLv(ch + 1)) ? 1 : G.DAY_BLD;
+  // gramatika napřed, když ráno chybí level budovy do slotů (po ní se často otevře – jako dayPlan / gdRefill)
+  const gram = () => {
+    if (ch < NCH && done < chLv(ch + 1)) {
+      nw += lvWords(G.LV.findIndex((l) => l.ch === ch + 1) + done);
+      done++;
+      did.push(`kap. ${ch + 1} L${done}`);
+    }
+  };
+  const early = todo(day).length < nSlot;
+  if (early) gram();
+  // sloty nového učiva: level budovy → lekce ze zásobníku → opakování (nikdy prázdný)
+  for (let n = 0; n < nSlot; n++) {
     const k = todo(day)[0];
-    if (!k) break;
-    bDone[k]++;
-    did.push(`${k} L${bDone[k]}`);
-    tryTest(day, hooks, did);
+    if (k) {
+      nw += bWords(k, bDone[k]);
+      bDone[k]++;
+      did.push(`${k} L${bDone[k]}`);
+      slotsF.push("lv");
+      continue;
+    }
+    const P = stashFor(day);
+    if (P) {
+      stashUsed.add(P.id);
+      nw += P.w.length;
+      did.push(`📚 ${P.id}`);
+      slotsF.push("wl");
+      continue;
+    }
+    if (!stashOut) stashOut = day;
+    did.push("🔁 opakování");
+    slotsF.push("rev");
   }
+  if (!early) gram();
+  tryTest(day, hooks, did);
   if (readyDay.zoo && readyDay.zoo <= day) hooks.push("zvíře na cestě");
   if (readyDay.farm && readyDay.farm <= day) hooks.push("pole zraje");
   if (!hooks.length) bad.push(day);
-  lines.push(
-    `den ${day}: ${did.join(", ") || "jen opakování a hry"} · přes noc: ${[...new Set(hooks)].join(", ")}`,
-  );
+  stats.push({ day, nw, slots: slotsF, nSlot });
+  return `${did.join(", ") || "jen opakování a hry"} · přes noc: ${[...new Set(hooks)].join(", ")}`;
 }
+for (let day = 2; day <= DAYS && ch < NCH; day++) lines.push(`den ${day}: ${playDay(day)}`);
 console.log(
   `## Tempo (den 1: kap. 1 L1–L2 + mazlíček; pak ${G.DAY_MAIN} gramatika + ${G.DAY_BLD} levely slov denně)\n` +
     lines.slice(0, 15).join("\n"), // Z-161 d: plán dnů 1–15
@@ -107,9 +156,127 @@ assert.match(lines[2], /kap\. 1 L4.*pet L1.*test kap\. 1|kap\. 1 L4.*test kap\. 
 assert.deepEqual(bad, [], "každý den musí končit háčkem přes noc");
 // Z-161: zoo den 4 a ve dnech 4–15 aspoň 1 level slov denně (kromě dne testu)
 assert.equal(when.zoo, 4);
+// Z-174: každý slot nového učiva je vyplněný (level budovy, lekce ze zásobníku, nebo opakování)
+stats.forEach((x) => assert.equal(x.slots.length, x.nSlot, `den ${x.day}: prázdný slot`));
 lines
   .slice(3, 15)
   .forEach(
-    (l) => /test kap\./.test(l) || assert.match(l, /(living|body|pet|zoo|market|farm) L\d/, l),
+    (l) => /test kap\./.test(l) || assert.match(l, /(living|body|pet|zoo|market|farm) L\d|📚/, l),
   );
+// Z-174 h: nová slova za den, dokud je zásobník (bez dnů testu kapitoly)
+const live = stats.filter((x) => !stashOut || x.day < stashOut),
+  avg = live.reduce((a, x) => a + x.nw, 0) / live.length;
+console.log(
+  `\nNová slova za den (dny 2–${(stashOut || DAYS) - 1}): průměr ${avg.toFixed(1)}, min ${Math.min(...live.map((x) => x.nw))}, max ${Math.max(...live.map((x) => x.nw))} · zásobník (${stashAll.length} lekcí) došel den ${stashOut || "–"}`,
+);
+assert.ok(avg >= 8 && avg <= 14, "nová slova za den v průměru cca 8–12");
+live.forEach((x) => assert.ok(x.nw >= 5, `den ${x.day}: málo nových slov (${x.nw})`));
+console.log("OK");
+
+// ── Z-174 h: vzorce hraní na skutečném kódu (dayPlan / morningWin / krmení / ⏩ Pokračovat hned) ──
+// každý den · ob den · 3 dny hraní / 4 pauza · každý den s ⏩ Pokračovat hned. Hlídá: slot nového učiva nikdy
+// prázdný, krmení (mazlíček + budova) ≤ 20, příjezd zvířete se ve ranním okně ukáže jen jednou, levely jdou popořadě.
+function pattern(name, play, cont) {
+  const H = load({
+    lang: "en",
+    langs: {},
+    cityP: { name: "T", g: "m" },
+    city2: {
+      en: {
+        v2: 1,
+        v3: 1,
+        v4: 1,
+        v5: 1,
+        v6: 1,
+        v7: 1,
+        v8: 1,
+        v9: 1,
+        v10: 1,
+        v11: 1,
+        v12: 1,
+        v16: 1,
+        onb: 9,
+        stSkip: 1,
+        part: "w",
+        coins: 500,
+        ch: 3,
+        lv: 13,
+        slots: { zoo: 0, market: 1, farm: 2 },
+        b: {},
+        pet: { kind: "dog", name: "Rex", fed: "2000-01-01" },
+      },
+    },
+    srs: {},
+    dev: true,
+  });
+  const c = H.C(),
+    q = c.quiz || (c.quiz = {});
+  [
+    ["zoo", 0],
+    ["farm", 0],
+    ["farm", 1],
+    ["living", 0],
+    ["body", 0],
+  ].forEach(([k, i]) => (q[H.tKey(k, i)] = true));
+  const z = H.zoo2();
+  z.own.zebra = 1;
+  z.bought = { zebra: H.CLOCK.now() }; // přijede přes noc
+  let arr = 0,
+    maxFeed = 0,
+    lvPrev = c.lv,
+    played = 0;
+  const round = () => {
+    H.dayS();
+    const g0 = c.gd;
+    H.morningWin();
+    const s = c.gd.s,
+      p = s.find((x) => x.k === "pet"),
+      bf = s.find((x) => x.k === "bf");
+    if (/zebra/i.test(JSON.stringify(c.arrSeen || {})))
+      arr = Object.keys(c.arrSeen).filter((k) => k === "zzebra").length;
+    maxFeed = Math.max(maxFeed, (p ? p.n : 0) + (bf ? H.bfLoad(bf.bid) : 0));
+    const sl = s.filter((x) => /^(b\d|wl|rev$|games$)/.test(x.k));
+    assert.ok(
+      sl.length >= 1,
+      `${name}: den bez slotu nového učiva ${JSON.stringify(s.map((x) => x.k))}`,
+    );
+    // dohrát den
+    s.forEach((x) => {
+      if (x.k === "pet") ((c.pet.fed = H.CLOCK.today()), (c.pet.fedCal = H.calToday()));
+      if (x.k === "bf") H.bfFed()[x.bid] = H.CLOCK.today();
+      if (x.bk) ((q[H.tKey(x.bk, x.bi)] = true), H.dayCount("b"));
+      if (x.pid) H.bonusDone()[x.pid] = H.CLOCK.today();
+      if (x.k === "rev") H.dayS().rv = 1;
+      if (x.k === "games") H.dayS().gp = 1;
+      if (x.k === "main" && !x.tonly) (c.lv++, H.dayCount());
+    });
+    assert.ok(c.lv >= lvPrev, "levely hlavní budovy jen dopředu");
+    lvPrev = c.lv;
+    c.gd.done = 1;
+    H.dayClose();
+    played++;
+  };
+  for (let d = 0; d < 21; d++) {
+    if (play(d)) {
+      round();
+      if (cont && !H.contUsed()) {
+        H.A.S.contCal = H.calToday();
+        H.A.S.contD = (H.A.S.contD || 0) + 1;
+        H.CLOCK.skip(1);
+        round();
+      }
+    }
+    H.CLOCK.skip(1);
+  }
+  assert.ok(maxFeed <= 20, `${name}: krmení ${maxFeed} > 20`);
+  assert.ok(arr <= 1, `${name}: příjezd zvířete se opakuje`);
+  console.log(
+    `${name}: odehráno ${played} herních dnů, krmení max ${maxFeed}, daysDone ${c.daysDone || 0}`,
+  );
+}
+console.log("\n## Vzorce hraní (Z-174 h)");
+pattern("každý den", () => true);
+pattern("ob den", (d) => d % 2 === 0);
+pattern("3 dny hraní / 4 pauza", (d) => d % 7 < 3);
+pattern("každý den + ⏩ Pokračovat hned", () => true, true);
 console.log("OK");

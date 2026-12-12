@@ -1,0 +1,226 @@
+// Z-174 rozpočet dne: zásobník základních slov (lekce po 5 slovech) a krmení zvířat v budovách (zoo, farma).
+
+// ── zásobník základních slov = balíčky BONUSW (content/bonus.js): jedna databáze s bonusovými slovy truhly ──
+// Jen slovo + jednoznačný obrázek, žádné věty. Co se hráč naučí jedním způsobem (lekce v plánu dne / bonus u truhly),
+// druhý už nenabízí (společné C().bonus). Jen balíčky, kde má každé slovo hotovou kartičku (img/cards).
+const stashOk = (P) => P.w.every((r) => !!cardSrc(r[0]));
+// balíček je „pro hráče“: tematicky k budově, kterou má (bonusOpen), nebo obecný (bez budovy)
+const stashFor = (P) => !P.b || bonusOpen(P);
+// n dalších lekcí ze zásobníku (pořadí v BONUSW = od nejužitečnějších)
+function stashList(n = 1) {
+  const done = bonusDone();
+  return BONUSW.filter((P) => !done[P.id] && stashOk(P) && stashFor(P)).slice(0, n);
+}
+const stashNext = () => stashList(1)[0] || null;
+// lekce ze zásobníku (krok „wl“ plánu dne nebo lekce navíc): kartičky → poznej → spoj → napiš
+function stashLesson(P) {
+  P = P || stashNext();
+  if (!P)
+    return A.toast("📚 Zásobník slov je zatím prázdný – další slova přibudou s novými budovami.");
+  bonusPack(P);
+}
+// krok plánu „wl“ je hotový, když se dnes dokončil právě ten balíček
+const stashDoneToday = (id) => bonusDone()[id] === CLOCK.today();
+
+// ── krmení zvířat v budovách (zoo, farma) ──
+// Do plánu dne nejvýš jedno krmení budovy, budovy se střídají. Strop opakování: mazlíček + budova cca 10 položek
+// (po pauze nejvýš 20) – mazlíček se ten den zkrátí. Hladová zvířata se netrestají (jen 🍖 bublina, nic se neztratí).
+const BF_N = { zoo: 5, farm: 3 }; // farma: 3 krmení + 3 sklizeň
+const BF_H = 3;
+const bfLoad = (id) => (!id ? 0 : id === "farm" ? BF_N.farm + BF_H : BF_N[id] || 0);
+const bfFed = () => {
+  const e = eco();
+  return e.fedB || (e.fedB = {});
+};
+const bfDone = (id) => bfFed()[id] === CLOCK.today();
+// slova zvířat budovy (s obrázkem): zoo = vlastní zvířata a slova hotových levelů; farma = zvířata 2. levelu
+function bfAnimals(id) {
+  const Lg = L(),
+    seen = new Set(),
+    out = [];
+  const add = (x) => {
+    const k = SR.key(x.a[0]);
+    if (!x.a[0] || seen.has(k)) return;
+    seen.add(k);
+    out.push(x);
+  };
+  if (id === "zoo") {
+    owned().forEach((a) => add({ cs: a.cs, a: [a[Lg + "1"], a[Lg]], k: a.en1, e: a.e }));
+    TOPIC.zoo
+      .filter((T, i) => tDone("zoo", i) && T.targets)
+      .flatMap((T) => T.targets)
+      .forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), k: t.k, e: t.emo }));
+  } else if (id === "farm") {
+    TOPIC.farm
+      .filter((T, i) => tDone("farm", i))
+      .flatMap((T) => T.targets)
+      .filter((t) => /^(hen|cow|pig|sheep)$/.test(t.k))
+      .forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), k: t.k, e: t.emo }));
+  }
+  return out;
+}
+// plodiny farmy (naučené v levelech farmy nebo už sklizené)
+function bfCrops() {
+  const Lg = L(),
+    seen = farm2().seen || {},
+    learned = new Set(
+      TOPIC.farm
+        .filter((T, i) => tDone("farm", i))
+        .flatMap((T) => T.targets)
+        .map((t) => t.k),
+    );
+  return CROPS.filter((cr) => learned.has(cr.id) || seen[cr.id]).map((cr) => ({
+    cs: cr.cs,
+    a: [...cr[Lg].split("|"), ...String(cr[Lg + "1"] || "").split("|")].filter(Boolean),
+    k: cr.en,
+    e: cr.e,
+    cr,
+  }));
+}
+// budovy, které jde dnes nakrmit (postavené, a je co opakovat)
+function bfCands() {
+  const ok = (id) => {
+    try {
+      return slots()[id] != null && bReady(id);
+    } catch (e) {
+      return false;
+    }
+  };
+  const out = [];
+  if (ok("zoo") && bfAnimals("zoo").length >= 3) out.push("zoo");
+  if (ok("farm") && bfAnimals("farm").length + bfCrops().length >= 3) out.push("farm");
+  return out;
+}
+// zvíře, které přijelo dnes ráno (přes noc), je taky hladové → ten den se krmí zoo
+const zooNewToday = () => {
+  try {
+    const b = zoo2().bought || {};
+    return owned().some((a) => b[a.id] && CLOCK.today(CLOCK.nextDay(b[a.id])) === CLOCK.today());
+  } catch (e) {
+    return false;
+  }
+};
+// která budova se dnes krmí: střídání (C().bfLast), nové zvíře v zoo má přednost
+function bfPick() {
+  const cs = bfCands();
+  if (!cs.length) return null;
+  if (cs.includes("zoo") && zooNewToday()) return "zoo";
+  return cs.find((id) => id !== C().bfLast) || cs[0];
+}
+// otázky jedna po druhé s obrázkem (askWord); onEnd(správně napoprvé)
+function wordRun(title, items, onEnd, onEach) {
+  let i = 0,
+    ok = 0;
+  const next = () => {
+    if (i >= items.length) return onEnd(ok);
+    const w = items[i];
+    askWord({
+      title: `${title} ${i + 1}/${items.length}`,
+      top: w.k || w.e ? cpic(w.k, w.e || "", "mpic") : "",
+      cs: w.cs,
+      answers: w.a,
+      onOk: (r) => {
+        if (!r.bad) ok++;
+        onEach && onEach(w, r);
+        i++;
+        next();
+      },
+    });
+  };
+  next();
+}
+// tiché sklizení pole (jako harvestField, bez vlastního okna): úroda do skladu, hned znovu zasít, dozraje přes noc
+function fieldHarvestQ(i) {
+  const f = farm2(),
+    inf = fieldInfo(f.fields[i]),
+    cr = inf.cr,
+    e = eco(),
+    c = C();
+  dailyMark("harvest");
+  e.food.stock += inf.y;
+  e.food.prod = (e.food.prod || 0) + inf.y;
+  f.seen[cr.id] = 1;
+  const T = ECO.FARM.TIER[cr.tier],
+    rep = (f.fields[i].rep || 0) + 1;
+  if (c.coins >= T.seed) {
+    c.coins -= T.seed;
+    f.fields[i] = { crop: cr.id, t: CLOCK.now(), rep, last: cr.id, auto: 1 };
+  } else f.fields[i] = { last: cr.id, rep: f.fields[i].rep };
+  return inf.y;
+}
+const readyFields = () =>
+  farm2()
+    .fields.slice(0, fieldsOpen())
+    .map((x, i) => (fieldInfo(x).st === "ready" ? i : -1))
+    .filter((i) => i >= 0);
+// konec krmení budovy: odměna (⭐ + mince) jen jednou za den; u farmy jen po obou částech
+function bfFinish(id, ok, n, extra = "") {
+  const first = !bfDone(id);
+  bfFed()[id] = CLOCK.today();
+  let msg = `🍖 Zvířata jsou nakrmená (${ok}/${n})`;
+  if (first) {
+    addStar(id, 1);
+    const got = earnL(id === "farm" ? ECO.PAY.farm : ECO.PAY.bfeed, id);
+    msg += ` · +1 ⭐ · +${got} 🪙${WAIT}`;
+    const e = eco();
+    (e.revDay || (e.revDay = {}))[id] = CLOCK.dayStr(); // 🔁 u budovy dnes už bez odměny (jako dřív)
+  } else msg += " · dnes už bez odměny";
+  save();
+  closeModal();
+  view = view === "game" ? "map" : view;
+  render();
+  A.toast(msg + extra);
+}
+// 🍖 Nakrmit zvířata (zoo: 5 slov; farma: 1. krmení 3 slova, 2. sklizeň 3 položky – ⭐ jen za obojí)
+function bFeed(id) {
+  if (id === "farm") return farmFeed();
+  const pool = bfAnimals(id);
+  if (pool.length < 3) return A.toast("Nejdřív dokonči aspoň jeden level této budovy.");
+  const items = shuffle(pool.slice()).slice(0, BF_N[id] || 5);
+  wordRun("🍖", items, (ok) => bfFinish(id, ok, items.length));
+}
+function farmFeed() {
+  const an = shuffle(bfAnimals("farm").slice()).slice(0, BF_N.farm),
+    rf = readyFields().slice(0, BF_H),
+    crops = bfCrops(),
+    // 2. část: nejdřív zralá pole (opravdu se sklidí), zbytek doplní slova plodin z pole
+    hv = rf.map((i) => {
+      const cr = fieldInfo(farm2().fields[i]).cr,
+        w = crops.find((x) => x.cr.id === cr.id) || {
+          cs: cr.cs,
+          a: [...cr[L()].split("|"), ...String(cr[L() + "1"] || "").split("|")].filter(Boolean),
+          k: cr.en,
+          e: cr.e,
+        };
+      return { ...w, field: i };
+    });
+  shuffle(crops.filter((c) => !hv.some((h) => h.k === c.k)))
+    .slice(0, Math.max(0, BF_H - hv.length))
+    .forEach((c) => hv.push(c));
+  if (an.length + hv.length < 3) return A.toast("Nejdřív dokonči 1. level farmy.");
+  let food = 0;
+  const part2 = (ok1) =>
+    wordRun(
+      "🌾 Sklizeň",
+      hv,
+      (ok2) => {
+        if (hv.some((x) => x.field != null)) SND.play("harvest");
+        bfFinish(
+          "farm",
+          ok1 + ok2,
+          an.length + hv.length,
+          food ? ` · 🧺 +${food} porcí, pole znovu zaseté` : "",
+        );
+      },
+      (w) => {
+        if (w.field != null) food += fieldHarvestQ(w.field);
+      },
+    );
+  if (!an.length) return part2(0);
+  wordRun("🍖 Krmení", an, part2);
+}
+// 🍖 bublina v zoo / na farmě (plovoucí, nemění rozložení scény), dokud zvířata dnes nedostala najíst (bez trestu – jen připomínka)
+function bfBar(id) {
+  if (!C().pet || bfDone(id) || !bfCands().includes(id)) return "";
+  return `<button class="bfbub" data-act="review-${id}" type="button" aria-label="Nakrmit zvířata"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${bfLoad(id)} slov</small></span></button>`;
+}

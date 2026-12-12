@@ -29,5 +29,15 @@ function hudB() {
     n = dDoneN(d),
     due = SR.dueList().length,
     ready = n >= d.tasks.length && !d.opened;
-  return `<div class="hud b">${Object.keys(SR.db()).length ? `<button class="hb wide${due ? "" : " dim"}" data-act="srs" aria-label="Dnes zopakovat">${uic("repeat")} ${due}</button>` : ""}<button class="hb wide${ready ? " pulse" : ""}" data-act="daily" aria-label="Úkoly dne a truhla">${d.opened ? uic("done") : uic("gift")} ${n}/${d.tasks.length}</button></div>`;
+  // Z-174 c 📚 lekce ze zásobníku slov: krok plánu dne, nebo po uzavření dne lekce navíc (nejvýš BONUS_DAY denně)
+  const g = typeof gdCur === "function" ? gdCur() : null,
+    wlNow = !!(g && g.k.startsWith("wl")),
+    wl =
+      C().pet &&
+      stashNext() &&
+      (wlNow ||
+        ((C().gd || {}).d === CLOCK.today() &&
+          (C().gd.s || []).some((x) => x.k.startsWith("wl") && !gdStepDone(x))) ||
+        (dayLocked() && (dayS().bn || 0) < BONUS_DAY));
+  return `<div class="hud b">${wl ? `<button class="hb wide wlb${wlNow ? " pulse gold" : ""}" data-act="wl" aria-label="Lekce nových slov">📚 <small>5</small></button>` : ""}${Object.keys(SR.db()).length ? `<button class="hb wide${due ? "" : " dim"}" data-act="srs" aria-label="Dnes zopakovat">${uic("repeat")} ${due}</button>` : ""}<button class="hb wide${ready ? " pulse" : ""}" data-act="daily" aria-label="Úkoly dne a truhla">${d.opened ? uic("done") : uic("gift")} ${n}/${d.tasks.length}</button></div>`;
 }

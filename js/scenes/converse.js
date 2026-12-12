@@ -23,7 +23,7 @@ function converse(item, onBought, practice) {
   if (!practice && c.coins < item.price)
     return info(
       bi({ en: "Not enough coins", es: "No tienes suficientes monedas", cs: "Málo mincí" }),
-      `${item.price} 🪙 · ${bi({ en: `You have ${c.coins}.`, es: `Tienes ${c.coins}.`, cs: `Máš ${c.coins}. Procvičuj lekce a štítky, vyděláš si.` })}`,
+      `${item.price} 🪙 · ${bi({ en: `You have ${c.coins}.`, es: `Tienes ${c.coins}.`, cs: `Máš ${c.coins}.` })}<br>${shortTxt(item.price)}`, // Z-175 g
     );
   const stage = Math.min(c.buys || 0, 4),
     nm = item[Lg],

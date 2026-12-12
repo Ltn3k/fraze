@@ -316,7 +316,7 @@ function renderLesson() {
       if (!stt.peek) {
         s.c++;
         if (!isNew && !LS.practice) rvm[it.id] = (rvm[it.id] || 0) + 1;
-        const v = pay(rew, LS.practice ? "practice" : SRC().rk);
+        const v = pay(rew * ECO.PAY.ans, LS.practice ? "practice" : SRC().rk); // Z-175 b
         if (wallet()) fly(el, `+${fmt(v)} 🪙`);
         $("#cRes").innerHTML = resHTML();
       }

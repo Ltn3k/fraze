@@ -120,36 +120,69 @@ Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `
 
 34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička)
 
+## Zásobník základních slov (Z-174 c) – nová slova a kartičky pro brainstorm
+
+Zásobník = balíčky po 5 slovech v `content/bonus.js` (jedna databáze s bonusovými slovy truhly). V plánu dne vyplní volný slot, když není otevřený level budovy. Jen slovo + jednoznačný obrázek, žádné věty, mimo osnovu. Dnes jich hra používá 10 balíčků / 50 slov (všechna mají kartičku). Níže je **70 nových slov ve 14 balíčcích** (pořadí = od nejužitečnějších, k budovám), už jsou v `content/bonus.js`. Hra je začne nabízet samy, jakmile bude mít celý balíček kartičku `img/cards/<anglické slovo>.webp` (mezera → pomlčka). Celkem pak 120 slov. Ověřeno: žádné ze slov není v osnově ani v levelech budov.
+
+**Obrázky připraví brainstorm, generovat až po schválení Jakubem.** Styl jako `img/cards/` (čtverec, světlé pozadí, jeden jednoznačný předmět). ✓ = kartička už je.
+
+- **gen2** (obecné) „Doprava a město“: bike / la bicicleta / kolo · train / el tren / vlak · plane / el avión / letadlo · boat / el barco / loď · bridge / el puente / most
+- **gen3** (obecné) „Počasí a nebe“: sun / el sol / slunce · rain / la lluvia / déšť · snow / la nieve / sníh · cloud / la nube / mrak · moon / la luna / měsíc
+- **gen4** (obecné) „Jídlo“: cheese / el queso / sýr · soup / la sopa / polévka · rice / el arroz / rýže · cake / el pastel / dort · pizza / la pizza / pizza
+- **gen5** (obecné) „Ve škole“: pencil / el lápiz / tužka · backpack / la mochila / batoh · pen / el bolígrafo / propiska · scissors / las tijeras / nůžky · letter / la carta / dopis
+- **gen6** (obecné) „Hračky“: ball / la pelota / míč ✓ · doll / la muñeca / panenka · kite / la cometa / drak · balloon / el globo / balónek · puzzle / el puzle / puzzle
+- **home3** (house) „Koupelna a jídelna“: toothbrush / el cepillo de dientes / kartáček na zuby · toothpaste / la pasta de dientes / zubní pasta · comb / el peine / hřeben · fork / el tenedor / vidlička · knife / el cuchillo / nůž
+- **home4** (house) „Celý dům“: alarm clock / el despertador / budík · slippers / las zapatillas / bačkory · stairs / las escaleras / schody · roof / el tejado / střecha · phone / el teléfono / telefon
+- **me4** (me) „Doplňky“: umbrella / el paraguas / deštník · watch / el reloj / hodinky · ring / el anillo / prsten · necklace / el collar / náhrdelník · sunglasses / las gafas de sol / sluneční brýle ✓
+- **zoo3** (zoo) „Ptáci a malá zvířata“: snail / el caracol / šnek · worm / el gusano / žížala · swan / el cisne / labuť · pigeon / la paloma / holub · stork / la cigüeña / čáp
+- **mk3** (market) „Ovoce a zelenina 2“: cherry / la cereza / třešeň · plum / la ciruela / švestka · cucumber / el pepino / okurka · pepper / el pimiento / paprika · peas / los guisantes / hrášek
+- **farm1** (farm) „Na farmě“: tractor / el tractor / traktor · goat / la cabra / koza · donkey / el burro / osel · rooster / el gallo / kohout · goose / el ganso / husa
+- **farm2** (farm) „Kolem pole“: seeds / las semillas / semínka ✓ · wheat / el trigo / pšenice · bucket / el cubo / kbelík · wool / la lana / vlna ✓ · fence / la valla / plot
+- **shop1** (shop) „V obchodě“: bottle / la botella / láhev · box / la caja / krabice · receipt / el tique / účtenka · purse / el monedero / peněženka ✓ · gift / el regalo / dárek
+- **gen7** (obecné) „Ještě pár slov“: crow / el cuervo / vrána · woodpecker / el pájaro carpintero / datel · spinach / las espinacas / špenát · cauliflower / la coliflor / květák · tie / la corbata / kravata
+
+**Chybí kartičky (65):** bike.webp, train.webp, plane.webp, boat.webp, bridge.webp, sun.webp, rain.webp, snow.webp, cloud.webp, moon.webp, cheese.webp, soup.webp, rice.webp, cake.webp, pizza.webp, pencil.webp, backpack.webp, pen.webp, scissors.webp, letter.webp, doll.webp, kite.webp, balloon.webp, puzzle.webp, toothbrush.webp, toothpaste.webp, comb.webp, fork.webp, knife.webp, alarm-clock.webp, slippers.webp, stairs.webp, roof.webp, phone.webp, umbrella.webp, watch.webp, ring.webp, necklace.webp, snail.webp, worm.webp, swan.webp, pigeon.webp, stork.webp, cherry.webp, plum.webp, cucumber.webp, pepper.webp, peas.webp, tractor.webp, goat.webp, donkey.webp, rooster.webp, goose.webp, wheat.webp, bucket.webp, fence.webp, bottle.webp, box.webp, receipt.webp, gift.webp, crow.webp, woodpecker.webp, spinach.webp, cauliflower.webp, tie.webp
+
 ## Tempo hry (Z-160, Z-161 · `node tests/node/pace_sim.js [dní]`)
 
 Den 1: startovní slova (Pozdravy, Lidé), prohlídka, kap. 1 L1–L2, mazlíček. Od dne 2 denně max. 1 level gramatiky (hlavní budova) a 2 levely slov v budovách, test kapitoly se nepočítá. Brány levelů budov jsou kapitoly hlavní budovy, zlomek = levely rozjeté kapitoly (1.5 = kap. 1 hotová + 2 levely kap. 2, `progV()` v js/progress.js). Levely otevřené během kapitoly test neblokují (`testBlockers`). Zoo se staví po testu kap. 1 (den 3), trh po kap. 2, farma po kap. 3.
 
-Plán dnů 1–15 (výstup simulace na skutečném obsahu):
+Plán dnů 1–15 (výstup simulace na skutečném obsahu; od Z-174 kostra dne: krmení → 2 sloty (level budovy / 📚 lekce ze zásobníku / 🔁) → gramatika, v den testu 1 slot; vzorce hraní na skutečném kódu):
 
 ```
 ## Tempo (den 1: kap. 1 L1–L2 + mazlíček; pak 1 gramatika + 2 levely slov denně)
 den 1: startovní slova (Pozdravy, Lidé), prohlídka, kap. 1 L1, L2, mazlíček · přes noc: mazlíček bude mít hlad
 den 2: ⭐ Rodina, Doma a zvířata, kap. 1 L3, living L1, body L1 · přes noc: mazlíček ráno hladový
-den 3: ⭐ Ve hře, kap. 1 L4, test kap. 1, living L2, pet L1 · přes noc: mazlíček ráno hladový, stavba Zoo
-den 4: otevřít zoo, kap. 2 L1, zoo L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 5: kap. 2 L2, zoo L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 6: kap. 2 L3, living L3, pet L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 7: kap. 2 L4, test kap. 2 · přes noc: mazlíček ráno hladový, stavba Trh, zvíře na cestě
-den 8: otevřít market, kap. 3 L1, market L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 9: kap. 3 L2, living L4, market L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 10: kap. 3 L3, living L5 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 11: kap. 3 L4, test kap. 3, zoo L3 · přes noc: mazlíček ráno hladový, stavba Farma, zvíře na cestě
-den 12: otevřít farm, kap. 4 L1, farm L1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 13: kap. 4 L2, body L2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 14: kap. 4 L3, body L3 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
-den 15: kap. 4 L4, test kap. 4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 3: ⭐ Ve hře, kap. 1 L4, 📚 gen1, test kap. 1 · přes noc: mazlíček ráno hladový, stavba Zoo
+den 4: otevřít zoo, living L2, pet L1, kap. 2 L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 5: kap. 2 L2, living L3, zoo L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 6: kap. 2 L3, pet L2, 📚 zoo1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 7: kap. 2 L4, 📚 zoo2, test kap. 2 · přes noc: mazlíček ráno hladový, stavba Trh, zvíře na cestě
+den 8: otevřít market, kap. 3 L1, body L2, market L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 9: kap. 3 L2, living L4, zoo L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 10: kap. 3 L3, living L5, market L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 11: kap. 3 L4, 📚 mk1, test kap. 3 · přes noc: mazlíček ráno hladový, stavba Farma, zvíře na cestě
+den 12: otevřít farm, kap. 4 L1, farm L1, 📚 mk2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 13: kap. 4 L2, 📚 home1, 📚 home2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 14: kap. 4 L3, body L3, 📚 me1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
+den 15: kap. 4 L4, 📚 me2, test kap. 4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
 
 Milníky: pet den 1, zoo den 4, market den 8, farm den 12, shop den 24, cafe den 32
 Kapitoly hotové: 1: den 3, 2: den 7, 3: den 11, 4: den 15, 5: den 19, 6: den 23, 7: den 27, 8: den 31, 9: den 35, 10: den 39, 11: den 43
+
+Nová slova za den (dny 2–16): průměr 11.7, min 5, max 24 · zásobník (10 lekcí) došel den 17
+OK
+
+## Vzorce hraní (Z-174 h)
+každý den: odehráno 21 herních dnů, krmení max 10, daysDone 21
+ob den: odehráno 11 herních dnů, krmení max 16, daysDone 11
+3 dny hraní / 4 pauza: odehráno 9 herních dnů, krmení max 20, daysDone 9
+každý den + ⏩ Pokračovat hned: odehráno 42 herních dnů, krmení max 10, daysDone 21
 OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 12. 12. 15:30 – Z-174 (kostra dne se stálým rozpočtem: krmení mazlíčka + jedné budovy, 2 sloty nového učiva, gramatika; zásobník základních slov 📚; 🍖 krmení zoo a farmy se sklizní; brány těla a safari dřív), Z-175 (mince hlavně za učení a podle poctivosti, pasivní příjem na čtvrtinu, zvířata 50/100/200 a ostatní ceny ×5/3).
 - 11. 12. 18:40 – Z-172 (návrat po pauze: rozdělaný plán pokračuje, větší krmení 14–20 slov a vět, bez okna „Vítej zpět“), Z-173 (⏩ Pokračovat hned u truhly 1× denně bez přičtení dne, minihry po uzavření dne kdykoli, +5 🪙 jednou denně).
 - 9. 12. 23:59 – Z-170 (mince jen nad vlastní budovou, Potraviny skryté, lišta záložek s přechodem do ztracena, karta A1 hotovo a ranní plán po A1), Z-171 (dokončené dny bez řady, souhrn dne s pochvalou, odznaky za dny se sbírkou v knížce).
 - 7. 12. 17:50 – Rozhodnutí Jakuba: osnova A1 zůstává 11 kapitol (CHEND 4–44); průchod hrou i testy počítají s 11.

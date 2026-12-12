@@ -268,6 +268,7 @@ function mapChips(picking) {
       const care =
         (i.act === "pet" && /hlad/.test(i.what)) ||
         (i.act === "zoo" && zooHungry() && owned().length > 0) ||
+        ((i.act === "zoo" || i.act === "farm") && !bfDone(i.act) && bfCands().includes(i.act)) || // Z-174 f 🍖
         (i.act === "farm" && !!farmState().ready);
       if (!care) i.pri = 9;
     });

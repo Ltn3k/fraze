@@ -66,7 +66,7 @@ function ecoPanel() {
   const rows = ecoBuilt()
     .map((id) => {
       const pl = PLOTS.find((p) => p.id === id);
-      return `<tr><td>${PIC[id]} ${esc(pl[Lg])}${ECO.SPEND_UP && bLevel(id) > 1 ? ` <small>úr. ${bLevel(id)}</small>` : ""}</td><td>+${Math.floor(rateH(id, m))}/h</td><td class="st">${starTxt(stars(id))}</td><td>${id === "zoo" ? `−${owned().length * ECO.ZOO.CARE}/den` : `−${Math.floor(ECO.BASE[id] * 24 * ECO.MAINT)}/den`}</td><td>${ECO.STAFF[id] || 0}</td></tr>${id === "zoo" ? `<tr class="sub"><td colspan="5">🐾 ${owned().length} zvířat · 👥 ${Math.floor(zooVisitorsH())} návštěvníků/h · jídlo ${zooFood4h()} porcí za 4 h${zooHungry() ? " · ⚠️ hlad" : ""}</td></tr>` : ""}`;
+      return `<tr><td>${PIC[id]} ${esc(pl[Lg])}${ECO.SPEND_UP && bLevel(id) > 1 ? ` <small>úr. ${bLevel(id)}</small>` : ""}</td><td>+${Math.floor(rateH(id, m))}/h</td><td class="st">${starTxt(stars(id))}</td><td>${id === "zoo" ? `−${Math.round(owned().length * ECO.ZOO.CARE * ECO.PASSIVE)}/den` : `−${Math.floor(ECO.BASE[id] * 24 * ECO.MAINT * ECO.PASSIVE)}/den`}</td><td>${ECO.STAFF[id] || 0}</td></tr>${id === "zoo" ? `<tr class="sub"><td colspan="5">🐾 ${owned().length} zvířat · 👥 ${Math.floor(zooVisitorsH())} návštěvníků/h · jídlo ${zooFood4h()} porcí za 4 h${zooHungry() ? " · ⚠️ hlad" : ""}</td></tr>` : ""}`;
     })
     .join("");
   const fs = farmState(),
@@ -116,11 +116,11 @@ function ecoPanel() {
 }
 function ecoBar(id) {
   if (id === "farm" && slots().farm != null)
-    return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🔁 Opakovat slova ${(eco().revDay || {}).farm === CLOCK.dayStr() ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button></div>`;
+    return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🍖 Nakrmit zvířata ${bfDone("farm") ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button></div>`;
   if (!ECO.BASE[id] || slots()[id] == null) return "";
   const e = ecoTick(),
     v = Math.floor(e.bank[id] || 0);
-  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span><span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">🔁 Opakovat slova ${(eco().revDay || {})[id] === CLOCK.dayStr() ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
+  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span><span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">${id === "zoo" ? "🍖 Nakrmit zvířata" : "🔁 Opakovat slova"} ${(id === "zoo" ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr()) ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
 }
 // opakovací lekce budovy: 5 slov z hotových levelů
 function reviewWords(id) {
@@ -173,6 +173,7 @@ function reviewWords(id) {
     .map((t) => ({ cs: t.cs, a: String(t[Lg]).split("|") }));
 }
 function review(id) {
+  if (id === "zoo" || id === "farm") return bFeed(id); // Z-174 f 🍖 Nakrmit zvířata
   let ws = reviewWords(id);
   if (ws.length < 3) return A.toast("Nejdřív dokonči aspoň jeden level této budovy.");
   ws = pickWords(5, ws);
@@ -195,7 +196,7 @@ function review(id) {
       }
       rd[id] = day;
       addStar(id, 1);
-      earn(3, id);
+      earnL(3, id);
       save();
       closeModal();
       render();
@@ -231,7 +232,7 @@ function buyTransport() {
     n = ECO.TRANS[(e.tr || 0) + 1],
     Lg = L();
   if (!n || !n.need()) return;
-  if (c.coins < n.price) return A.toast(`Potřebuješ ${n.price} 🪙 (máš ${c.coins}).`);
+  if (c.coins < n.price) return A.toast(`${n.price} 🪙 · ${shortTxt(n.price)}`);
   askWord({
     title: `${n.e} ${Lg === "es" ? "Nuevo transporte" : "New transport"}`,
     top: `<p class="pokyn">Napiš, co kupuješ – ${Lg === "es" ? "španělsky" : "anglicky"}.</p>`,

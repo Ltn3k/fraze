@@ -12,6 +12,8 @@ function render() {
       partyFlush(); // Z-168 f odložené oslavy
       setTimeout(coinsFit, 700); // Z-170 a bubliny mincí jen nad vlastní budovou (po animaci objevení)
     }
+    if (view === "map" && typeof honReset === "function" && $("#cmodal").hidden)
+      (honReset(), honHook()); // Z-175 c nové cvičení začíná na mapě
     if (view === "map" && typeof NOHEAR !== "undefined") NOHEAR = false; // 8. 12. „Nemůžu poslouchat“ jen pro jednu lekci
     // Z-107 jiná obrazovka začíná nahoře (obsah se posouvá uvnitř #cityBody, ne stránka)
     if (RVIEW !== view) {
