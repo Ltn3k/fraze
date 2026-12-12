@@ -323,3 +323,5 @@ OK
 - 9. 12. (Jakub): rozhodnutí k úspěchům – hlavní číslo jsou dokončené dny učení (nikdy neklesá), řada/série se hráči neukazuje vůbec, souhrn na konci každého dne. Zadání Z-171.
 
 - 11. 12. (brainstorm): do ZADANI zapsány Z-172 (návrat po pauze – rozdělaný den se dodělá, větší dvoudílné krmení) a Z-173 (⏩ Pokračovat hned u truhly 1× denně + hry kdykoli). Ověřeno: příjezdy staveb a zvířat jsou podle času zadání, nezávisí na uzavření dne.
+
+- 12. 12. (brainstorm): zapsány Z-174 (stálý rozpočet dne, zásobník základních slov bez vět, návrat po vynechání: krmení → zásobník → uzavírací cvičení; přesuny bran body L2 → 2.25, zoo L2 → 2.5 ověřené curriculum_check s 0 nálezy; krmení budov po jedné denně; farma krmení + sklizeň, ⭐ jen za obojí; pace_sim nepravidelné hraní) a Z-175 (ekonomika: pasivní příjem na pětinu, mince hlavně za učení a poctivost, zvířata 50/100/200, econ_sim cílová rozmezí). Zjištěno: levelů budov 37 na 44 dní, kap. 5, 10, 11 skoro bez budov.
