@@ -142,9 +142,10 @@ const clockSVG = ([h, m]) => {
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="ckf" stroke-width="5"/>${tk}<line x1="50" y1="50" x2="${50 + 22 * Math.sin(a)}" y2="${50 - 22 * Math.cos(a)}" class="ckh" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="${50 + 33 * Math.sin(b)}" y2="${50 - 33 * Math.cos(b)}" class="ckm" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" class="ckc"/></svg>`;
 };
 // 7. 12. (Jakub): pár zvířat s jemnou animací (mrknutí, ocas) – img/anim/<en>.webp, jen na velkých kartičkách
-const ANIM = new Set(["dog", "cat", "fox", "bear", "lion", "elephant", "monkey", "giraffe"]);
+// 12. 12. (Jakub): animace i pro všechna zvířata zoo a farmy (img/anim/<card>.webp, 8 snímků)
+const ANIM = new Set("dog cat fox bear lion elephant monkey giraffe zebra wolf deer gorilla tiger penguin seal polar-bear rhino kangaroo hippo crocodile flamingo camel snake tortoise parrot owl eagle cow sheep hen".split(" "));
 const animize = (html) =>
-  String(html || "").replace(/img\/cards\/(dog|cat|fox|bear|lion|elephant|monkey|giraffe)\.webp/g, (m, k) => (ANIM.has(k) ? `img/anim/${k}.webp` : m));
+  String(html || "").replace(/img\/cards\/([a-z-]+)\.webp/g, (m, k) => (ANIM.has(k) ? `img/anim/${k}.webp` : m));
 const swatch = (hex, cls = "") => `<span class="cswatch ${cls}" style="--c:${hex}"></span>`;
 const picHTML = (pc, cls = "") =>
   !pc

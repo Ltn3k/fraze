@@ -362,3 +362,5 @@ OK
 - 12. 12. (brainstorm, Jakub): ikona 📚 lekce ze zásobníku zmizela z herní obrazovky (hudB). Když je lekce krokem plánu dne, spustí ji zlatá klepací bublina kroku dole uprostřed mapy (.gbub.gbtn, mapchips); po uzavření dne je „⭐ Bonusová slova“ jen v kartě konce dne. v12121650.
 
 - 12. 12. (brainstorm): 66 kartiček zásobníku vygenerováno a rozřezáno do img/cards (384 px), purse.webp = wallet.webp – všech 24 balíčků zásobníku má obrázky. Pozor: roof.webp ukazuje celý domek s výraznou střechou (může splývat s house). v12121950.
+
+- 12. 12. (brainstorm, Jakub): animace pro všechna zvířata zoo a farmy – 22 nových img/anim/<karta>.webp (zebra … eagle, cow, sheep, hen; 8 snímků 384 px, 150 ms, zarovnané phase-correlation podle nohou). Higgsfield gpt_image_2_6 2k, 22 mřížek 4×2 = 44 kreditů, ref = vlastní kartička. animize (js/pics.js) teď bere celou sadu ANIM a používá se i na kartách ve výběhu zoo, kartě nového zvířete, detailu zvířete na farmě a u zvířat ve scéně farmy. v12122005.

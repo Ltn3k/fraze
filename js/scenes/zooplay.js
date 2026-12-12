@@ -55,7 +55,7 @@ function enclTap(i) {
         const o = zoo2().own[a.id],
           S = ECO.ZOO.SIZE[a.sz],
           tf = o ? rowsToFill(a) : 0;
-        return `<div class="ccard ordc">${cpic(a.en1, a.e, "oimg")}<div><b>${o || knownAnimal(a) ? esc(a[Lg + "1"]) : "?"}</b><span>${esc(a.cs)} · ${{ S: "malé", M: "střední", L: "velké" }[a.sz]}</span><small>${o ? `👥 +${S.vis}/h · jí ${S.food} porce za 4 h${cardDone(a) ? " · 📋 karta hotová (+10 %)" : ""}` : `cena ${S.price} 🪙 · návštěvníci +${S.vis}/h · jí ${S.food} porce za 4 h`}</small></div>${o ? `<button class="btn sm${tf ? "" : " ghost"}" data-card="${a.id}">${tf ? "✏️ Karta" : "📋 Karta"}</button>` : `<button class="btn sm" data-buy="${a.id}">${a.sz === "S" && (zoo2().free || 0) > 0 ? "🎁 Zdarma" : `Koupit ${S.price} 🪙`}</button>`}</div>`;
+        return `<div class="ccard ordc">${animize(cpic(a.en1, a.e, "oimg"))}<div><b>${o || knownAnimal(a) ? esc(a[Lg + "1"]) : "?"}</b><span>${esc(a.cs)} · ${{ S: "malé", M: "střední", L: "velké" }[a.sz]}</span><small>${o ? `👥 +${S.vis}/h · jí ${S.food} porce za 4 h${cardDone(a) ? " · 📋 karta hotová (+10 %)" : ""}` : `cena ${S.price} 🪙 · návštěvníci +${S.vis}/h · jí ${S.food} porce za 4 h`}</small></div>${o ? `<button class="btn sm${tf ? "" : " ghost"}" data-card="${a.id}">${tf ? "✏️ Karta" : "📋 Karta"}</button>` : `<button class="btn sm" data-buy="${a.id}">${a.sz === "S" && (zoo2().free || 0) > 0 ? "🎁 Zdarma" : `Koupit ${S.price} 🪙`}</button>`}</div>`;
       })
       .join("")}<button class="btn ghost wide" data-close>Zavřít</button>`,
     (b) => {
@@ -105,7 +105,7 @@ function buyAnimal(id) {
     });
   if (z.seen[id]) return ask();
   openModal(
-    `<h2>✨ ${bi({ en: "New animal", es: "Animal nuevo", cs: "Nové zvíře" })}</h2><div class="wcard">${cpic(a.en1, a.e, "we")}<div><b>${esc(a[Lg + "1"])}</b> · <b>${esc(a[Lg])}</b><small>${esc(a.cs)} (jedno · víc)</small><i>${esc(r[Lg])} – ${esc(r.cs)}</i></div></div><button class="btn wide" id="nb">Dál – napiš ho</button>`,
+    `<h2>✨ ${bi({ en: "New animal", es: "Animal nuevo", cs: "Nové zvíře" })}</h2><div class="wcard">${animize(cpic(a.en1, a.e, "we"))}<div><b>${esc(a[Lg + "1"])}</b> · <b>${esc(a[Lg])}</b><small>${esc(a.cs)} (jedno · víc)</small><i>${esc(r[Lg])} – ${esc(r.cs)}</i></div></div><button class="btn wide" id="nb">Dál – napiš ho</button>`,
     (b) =>
       (b.querySelector("#nb").onclick = () => {
         z.seen[id] = 1;
