@@ -15,8 +15,9 @@ function renderMarket() {
     LFS = "market";
     MK_AUTO = CLOCK.today() + i;
   }
-  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt="">${slab("market", "market")}</div>${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
+  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}${isPort() ? `<div class="bscene mk mkp" style="--ar:${1080 / 1910}"><div class="mkin"><img class="bldhead" src="img/scenes/market-port.webp?v=${SCENE_V}" alt=""><div class="mklife"></div></div>${slab("market", "market")}</div>` : `<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt=""><div class="mklife land"></div>${slab("market", "market")}</div>`}${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
   document.body.classList.toggle("lfs", LFS === "market");
+  mkLife();
   const locked = lockCard("market"); // Z-155 zamčený level: zešedlá scéna s důvodem
   topicGame($("#game"), {
     locked,
@@ -43,4 +44,70 @@ function renderMarket() {
         `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="62" font-size="60" text-anchor="middle">🧺</text></svg>`,
       ),
   });
+}
+
+// 13. 12. (Jakub): živý trh – lidé procházejí po cestě dole (babička se psem, farmář s bednou jablek), dvě sousedky si povídají,
+// kašna se třpytí. Postavy: img/market/*.webp, 6 snímků v řadě; chůze = plynulý posun + krokový cyklus (rychlost sladěná s krokem).
+let MKT = [];
+const MKW = {
+  // y = čára nohou (podíl výšky scény), h = výška postavy (podíl výšky scény); u postav st = délka kroku (× výška), f = délka cyklu 6 snímků (s)
+  port: {
+    lanes: [
+      { y: 0.835, h: 0.105 },
+      { y: 0.765, h: 0.095 },
+    ],
+    chat: { x: 0.7, y: 0.605, h: 0.1 },
+    foun: { x: 0.5, y: 0.432, w: 0.2 },
+  },
+  land: {
+    lanes: [], // na monitoru scéna nemá volnou cestu (stánky až dolů) – jen sousedky uprostřed
+    chat: { x: 0.5, y: 0.66, h: 0.14 },
+    foun: null,
+  },
+};
+const MKP = [
+  { id: "granny", ar: 250 / 256, st: 0.3, f: 1 },
+  { id: "porter", ar: 162 / 256, st: 0.36, f: 0.78 },
+];
+function mkLife() {
+  MKT.forEach(clearTimeout);
+  MKT = [];
+  const box = document.querySelector("#cityBody .mklife");
+  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const P_ = MKW[box.classList.contains("land") ? "land" : "port"];
+  box.innerHTML =
+    `<i class="mkchat" style="left:${P_.chat.x * 100}%;top:${P_.chat.y * 100}%;--h:${P_.chat.h}"></i>` +
+    (P_.foun
+      ? `<i class="mkfoun" style="left:${P_.foun.x * 100}%;top:${P_.foun.y * 100}%;--w:${P_.foun.w}">${[0, 1, 2, 3, 4, 5].map((k) => `<b style="--k:${k}"></b>`).join("")}</i>`
+      : "");
+  const busy = [0, 0];
+  const walk = (who, lane, dir) => {
+    if (view !== "market" || !document.body.contains(box) || document.hidden) return;
+    const L_ = P_.lanes[lane],
+      W = box.clientWidth,
+      H = box.clientHeight,
+      h = L_.h * H,
+      w = h * who.ar,
+      dur = ((W + w * 2) / ((2 * who.st * h) / who.f)) * 1000; // rychlost = 2 kroky (délka kroku st × výška) za jeden cyklus – nohy neklouzají
+    const el = document.createElement("i");
+    el.className = `mkw mk-${who.id}${dir < 0 ? " left" : ""}`;
+    el.style.cssText = `height:${h}px;width:${w}px;top:${L_.y * H - h}px;--f:${who.f}s;z-index:${lane ? 1 : 2}`;
+    box.appendChild(el);
+    busy[lane] = 1;
+    const x0 = dir > 0 ? -w : W,
+      x1 = dir > 0 ? W : -w;
+    const an = el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], {
+      duration: dur,
+      easing: "linear",
+    });
+    an.onfinish = () => {
+      el.remove();
+      busy[lane] = 0;
+      MKT.push(setTimeout(() => walk(who, lane, -dir), 4000 + Math.random() * 9000));
+    };
+  };
+  if (P_.lanes.length) {
+    MKT.push(setTimeout(() => walk(MKP[0], 0, 1), 600));
+    MKT.push(setTimeout(() => walk(MKP[1], 1, -1), 3500));
+  }
 }

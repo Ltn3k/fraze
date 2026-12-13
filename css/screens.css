@@ -2020,3 +2020,21 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
    a klepnutí na zoo otevřelo hlavní budovu (gramatiku). Klepe se na samotnou budovu; mince nad ikonou zůstávají klepací. */
 .mico.todo,.mico.todo2{pointer-events:none}
 .mico .micoin{pointer-events:auto}
+/* 13. 12. (Jakub): živý trh – na výšku scéna na celou výšku (jako zoo), lidé a kašna */
+.bscene.mkp{width:100vw;height:calc(100dvh - 64px);margin:0 0 0 calc(50% - 50vw);max-height:none;overflow:hidden}
+.bscene.mkp .mkin{position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:var(--ar);width:max(100vw,calc((100dvh - 64px)*var(--ar)))}
+.bscene.mkp .bldhead{position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;margin:0;border-radius:0;object-fit:cover;aspect-ratio:auto}
+.bscene.mkp .slab{top:auto;bottom:14px;left:50%;translate:-50% 0}
+.mklife{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.mklife i{position:absolute;display:block;background-repeat:no-repeat}
+.mkw{left:0;background-size:600% 100%;animation:mkstep var(--f,.8s) steps(6) infinite;will-change:transform}
+.mkw.left{scale:-1 1}
+.mk-granny{background-image:url(../img/market/granny.webp)}
+.mk-porter{background-image:url(../img/market/porter.webp)}
+@keyframes mkstep{from{background-position-x:0%}to{background-position-x:120%}}
+.mkchat{height:calc(var(--h)*100cqh);aspect-ratio:214/256;translate:-50% -100%;background:url(../img/market/chat.webp) 0 0/600% 100% no-repeat;animation:mkstep 3.6s steps(6) infinite}
+.mklife{container-type:size}
+.mkfoun{width:calc(var(--w)*100cqw);height:calc(var(--w)*45cqw);translate:-50% -50%}
+.mkfoun b{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.8);opacity:0;left:calc(18% + var(--k)*12%);top:calc(30% + (var(--k) * 37 % 40) * 1%);animation:mkspark 2.4s ease-in-out calc(var(--k)*.4s) infinite}
+@keyframes mkspark{0%,100%{opacity:0;scale:.4}50%{opacity:.9;scale:1}}
+@media(prefers-reduced-motion:reduce){.mkw,.mkchat,.mkfoun b{animation:none}}
