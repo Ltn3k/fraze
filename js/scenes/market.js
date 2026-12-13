@@ -58,13 +58,20 @@ const MKW = {
     ],
     chat: { x: 0.7, y: 0.605, h: 0.1 },
     foun: { x: 0.5, y: 0.432, w: 0.2 },
+    bfly: [{ x: 0.1, y: 0.55, a: 1 }],
   },
   land: {
     lanes: [], // na monitoru scéna nemá volnou cestu (stánky až dolů) – jen sousedky uprostřed
-    chat: { x: 0.5, y: 0.66, h: 0.14 },
+    chat: { x: 0.5, y: 0.71, h: 0.25 }, // 13. 12. (Jakub): větší, ať odpovídají stánkům
     foun: null,
+    bfly: [
+      { x: 0.06, y: 0.2, a: 1 },
+      { x: 0.88, y: 0.27, a: 2 },
+    ],
   },
 };
+const MKBW = `<path class="w1" d="M20 19C14 4 3 1 2 9c-1 6 6 10 18 11z"/><path class="w2" d="M20 21C11 21 5 27 8 33c3 4 9 0 12-11z"/><circle class="w3" cx="9" cy="10" r="2.4"/><circle class="w3" cx="12" cy="27" r="1.6"/>`;
+const MKBF = `<svg viewBox="0 0 40 40"><g class="wl">${MKBW}</g><g class="wr">${MKBW}</g><rect class="bd" x="19" y="11" width="2" height="19" rx="1"/><path class="an" d="M20 12l-3-6M20 12l3-6"/></svg>`;
 const MKP = [
   { id: "granny", ar: 250 / 256, st: 0.3, f: 1 },
   { id: "porter", ar: 162 / 256, st: 0.36, f: 0.78 },
@@ -79,7 +86,11 @@ function mkLife() {
     `<i class="mkchat" style="left:${P_.chat.x * 100}%;top:${P_.chat.y * 100}%;--h:${P_.chat.h}"></i>` +
     (P_.foun
       ? `<i class="mkfoun" style="left:${P_.foun.x * 100}%;top:${P_.foun.y * 100}%;--w:${P_.foun.w}">${[0, 1, 2, 3, 4, 5].map((k) => `<b style="--k:${k}"></b>`).join("")}</i>`
-      : "");
+      : "") +
+    // 13. 12.: motýli poletují u květin po stranách (kreslení v CSS, bez obrázku)
+    (P_.bfly || [])
+      .map((b, k) => `<i class="mkbf mkbf${b.a}" style="left:${b.x * 100}%;top:${b.y * 100}%;--dl:${-k * 3.7}s">${MKBF}</i>`)
+      .join("");
   const busy = [0, 0];
   const walk = (who, lane, dir) => {
     if (view !== "market" || !document.body.contains(box) || document.hidden) return;
