@@ -2016,3 +2016,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 @keyframes gbp{50%{box-shadow:0 0 0 6px rgba(245,197,66,.35),0 4px 10px rgba(0,0,0,.2)}}
 /* 13. 12. bublina průvodce dnem je klepací (spustí svůj krok), nepropouští klepnutí na budovu pod sebou */
 .gbub.gbtap{pointer-events:auto;cursor:pointer}
+/* 13. 12. (Jakub): neviditelné ikonky úkolu (oranžové tečky jsou skryté) nesmí chytat klepnutí – čtverec 64 px u domu zasahoval do zoo
+   a klepnutí na zoo otevřelo hlavní budovu (gramatiku). Klepe se na samotnou budovu; mince nad ikonou zůstávají klepací. */
+.mico.todo,.mico.todo2{pointer-events:none}
+.mico .micoin{pointer-events:auto}
