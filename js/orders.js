@@ -34,7 +34,8 @@ function ordersTick() {
     if (!pool.length) return;
     const mine = o.filter((x) => x.b === b);
     const last = (c.orderT && c.orderT[b]) || 0;
-    if (mine.length < 3 && now - last > (mine.length ? 6 : 0.02) * 36e5) {
+    if (mine.length < 3 && now - last > (mine.length ? 6 : 0.5) * 36e5) {
+      // 13. 12. (Jakub): po splnění všech za 30 min, další po 6 h
       const g = pickWords(
           1,
           pool.map((g) => ({ g, cs: g.cs, a: [g[L()]] })),
@@ -94,6 +95,7 @@ function fulfil(id) {
       dailyMark("order");
       invTake(ordK(o), o.n);
       c.orders = c.orders.filter((x) => x.id !== id);
+      if (!c.orders.some((x) => x.b === o.b)) (c.orderT || (c.orderT = {}))[o.b] = CLOCK.now(); // 30 min se počítá od splnění poslední
       const v = earn(10 + 5 * o.n, o.b);
       addStar(o.b, 1);
       save();
