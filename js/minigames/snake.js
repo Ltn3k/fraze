@@ -1,9 +1,11 @@
-// Minihra Had (13. 12., Jakub; návrh B): jemná plocha 32 × 40, předmět 4 × 4 políčka, had 1 políčko široký
+// Minihra Had (13. 12., Jakub; návrh B): jemná plocha 32 × 42 (všude stejná), předmět 4 × 4 políčka, had 1 políčko široký
 // a plynule se klouže (mezi kroky dopočítaná poloha). Nahoře je slovo, had sní jen ten správný obrázek.
 // Špatný obrázek, zeď nebo vlastní ocas = konec hry. Rychlost je stále stejná (120 ms na políčko). Ovládání: čtvercový kříž (přejet prstem i klepnout),
 // tah prstem po ploše, šipky na klávesnici. Rekord v C().snakeBest.
 const SN_C = 32;
-let SN_R = 40; // 13. 12. počet řádků podle volného místa (plocha je obdélník přes celou volnou výšku, políčka čtvercová)
+// 13. 12. (Jakub): plocha je na telefonu i počítači STEJNÁ (32 × 42 políček) – nikdo není znevýhodněný zařízením.
+// Obrazovka mění jen velikost políčka v pixelech, ne počet políček, rychlost ani velikost předmětů.
+const SN_R = 42;
 const SN_I = 4, // předmět = 4 × 4 políčka
   SN_GROW = 4; // o kolik políček had povyroste po správném předmětu
 const snBest = () => C().snakeBest || 0;
@@ -13,21 +15,21 @@ function snakeGame(head) {
   let snake, dir, queue, items, target, alive, started, score, grow, last, raf, stepMs;
   // 13. 12. (Jakub): jen jedna lišta (Zpět, slovo, body, rekord) – víc místa pro hrací plochu
   body().innerHTML = `<div class="snwrap"><div class="snhud">${backBtn('data-go="tomap"', "Mapa")}<button class="ib snspk" id="gs" aria-label="Přehrát slovo">🔊</button><b class="snword" id="snw"></b><span class="snsc">🍎 <b id="snsc">0</b><small>🏆 rekord <span id="snbest">${snBest()}</span></small></span></div>
-<div class="snb" id="snb"><div class="snit" id="snit"></div><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.<br><small>Ovládání: přejeď prstem po kříži dole nebo klepni na směr.</small></span><button class="btn gold" id="sngo">Start</button></div></div>
+<div class="snb" id="snb"><div class="snit" id="snit"></div><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.<br><small>Ovládání: kříž dole (klepni nebo přejeď prstem), na počítači šipky.</small></span><button class="btn gold" id="sngo">Start</button></div></div>
 <div class="snpad" id="snpad" aria-label="Ovládání – přejeď prstem nebo klepni na směr"><button data-d="0,-1" class="u" aria-label="Nahoru"></button><button data-d="-1,0" class="l" aria-label="Doleva"></button><i></i><button data-d="1,0" class="r" aria-label="Doprava"></button><button data-d="0,1" class="d" aria-label="Dolů"></button></div></div>`;
   const B = body().querySelector("#snb"),
     S = body().querySelector("#snsvg"),
     IT = body().querySelector("#snit");
   B._st = () => ({ snake, items, target, dir, alive, rows: SN_R }); // pro testy
-  // plocha co největší: celá šířka a výška až k ovladači; řádků tolik, aby políčka zůstala čtvercová
+  // plocha co největší, ale vždy 32 × 42 políček: šířka podle místa na šířku i na výšku (až k ovladači)
   {
     const pad = body().querySelector("#snpad"),
       top = B.getBoundingClientRect().top,
-      free = innerHeight - top - pad.offsetHeight - 22,
-      W = B.clientWidth;
-    SN_R = Math.max(32, Math.min(64, Math.floor((SN_C * free) / W)));
+      bot = Math.min(innerHeight, (B.closest(".screen") || document.body).getBoundingClientRect().bottom || innerHeight),
+      free = bot - top - pad.offsetHeight - 22, // na počítači je hra v kartě, ne přes celé okno
+      W = Math.floor(Math.min(B.clientWidth, (free * SN_C) / SN_R));
+    B.style.width = W + "px";
     B.style.height = (W / SN_C) * SN_R + "px";
-    S.setAttribute("viewBox", `0 0 ${SN_C} ${SN_R}`);
     B.style.backgroundSize = `calc(100% / 16) ${(100 / SN_R) * 2}%`;
   }
   const say = () => target && A.say && A.say(target.label);
