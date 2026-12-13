@@ -640,3 +640,4 @@ OK
 - 13. 12. (brainstorm): Nové zvuky rozhraní z Freesound (CC0, vybral Jakub, seznam sounds/CREDITS.md): correct, wrong, match, flip, chest, build, harvest, sow, nový ui-tap (klik tlačítek), win a level zkrácené; coin beze změny. Zvuky se načítají s ?v=VER. VER 12131840.
 - 13. 12. (brainstorm): Zakázky – po splnění všech zakázek budovy přijde další za 30 min (dřív ~1 min), počítá se od splnění poslední (orderT při fulfil); další přibývají po 6 h, max 3. VER 12131845.
 - 13. 12. (brainstorm): Zakázky – odměna snížena na 2 🪙 + 1 🪙 za kus (dřív 10 + 5 za kus) + 1 ⭐ (ordPay v js/orders.js), ať jsou jen přilepšení vůči cíli Z-175 (poctivý den ~50 🪙). VER 12131850.
+- 13. 12. (brainstorm): Farma – traktor jako velký cíl (img/map/tractor-farm.webp, Higgsfield 2 kr.) vedle slepic u řeky (telefon u domku) s cenovkou „1000 🪙 · +50 %“, okno s koupí (farm2().tractor = 1); efekt zrychlení počítá Z-181 h. Z-181 doplněno: výroba stojí, dokud se nesklidí. VER 12131900.

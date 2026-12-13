@@ -2178,3 +2178,4 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .hchip.dim{opacity:.6}.hchip .hci{width:22px;height:22px;border-radius:6px}
 .hchip.feedbar{border-radius:14px;width:100%;justify-content:flex-start;text-align:left;margin:0;background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A;border-color:#E2B23A}.hchip.feedbar span{display:flex;flex-direction:column}.hchip.feedbar small{font-size:12.5px;opacity:.9}
 @media(min-height:900px){.hubgo{min-height:60px}}
+.ftrp .flb{animation:ftrGlow 1.8s ease-in-out infinite}@keyframes ftrGlow{50%{filter:brightness(1.15)}}

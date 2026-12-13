@@ -322,7 +322,7 @@ function farmScene() {
       return `<g class="tap" data-anim="${k}" transform="translate(${x},${y})"><rect x="-70" y="-50" width="140" height="100" fill="transparent"/>${inf.st !== "none" && FARMDONE() >= 2 ? animize(cpicS(k, A_.e, 0, -fs * 0.7, fs * 2.4)) : ""}<g transform="translate(0,34)"><rect x="-62" y="-${fs}" width="124" height="${fs * 1.35}" rx="${fs * 0.6}" fill="${inf.st === "ready" ? "#ffd23f" : "rgba(255,255,255,.92)"}"/><text y="-${fs * 0.1}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">${lab}</text></g>${inf.st !== "none" && FARMDONE() >= 2 && rowsToFill(animRec(k)) ? `<g class="pulseb" transform="translate(-52,-30)"><circle r="${fs * 0.75}" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="${fs * 0.28}" font-size="${fs * 0.8}" text-anchor="middle">✏️</text></g>` : ""}${false ? `<g class="fx" data-ax="${k}" transform="translate(56,-38)"><circle r="${fs * 1.7}" fill="transparent"/><circle r="${fs * 0.62}" fill="rgba(255,255,255,.95)" stroke="#2a1d14" stroke-width="2"/><text y="${fs * 0.27}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">✕</text></g>` : ""}</g>`;
     })
     .join("");
-  return `<div class="farmscene"><svg viewBox="0 0 ${P_.w} ${P_.h}" class="fsvg" preserveAspectRatio="xMidYMid slice"><image href="${P_.img}?v=11300200" width="${P_.w}" height="${P_.h}"/>${flds}${anim}</svg></div>`;
+  return `<div class="farmscene"><svg viewBox="0 0 ${P_.w} ${P_.h}" class="fsvg" preserveAspectRatio="xMidYMid slice"><image href="${P_.img}?v=11300200" width="${P_.w}" height="${P_.h}"/>${flds}${anim}${tractorSVG(fs)}</svg></div>`;
 }
 function farmArt() {
   return `<g><ellipse cx="0" cy="16" rx="40" ry="10" fill="rgba(40,60,20,.25)"/>${[-30, -18, -6].map((x, k) => `<path d="M${x} 14 l22 -14" stroke="#7a5530" stroke-width="5" stroke-linecap="round"/><path d="M${x} 14 l22 -14" stroke="#9b6b3c" stroke-width="2.5"/>${[0, 1, 2].map((j) => `<circle cx="${x + 4 + j * 7}" cy="${11 - j * 4.6}" r="2.6" fill="${["#4caf50", "#e0614f", "#ff9f0a"][k]}"/>`).join("")}`).join("")}<g transform="translate(14,-18)"><path d="M0 22 V2 L14 -10 L28 2 V22Z" fill="#c0392b" stroke="#7a1f14" stroke-width="1.5"/><path d="M-3 4 L14 -12 L31 4" stroke="#f4efe6" stroke-width="3" fill="none"/><rect x="8" y="8" width="12" height="14" fill="#f4efe6"/><path d="M8 8 l12 14 M20 8 l-12 14" stroke="#c0392b" stroke-width="1.5"/></g></g>`;
@@ -385,3 +385,41 @@ function renderFarm() {
     },
   });
 }
+
+// 13. 12. (Jakub): traktor = velký cíl na farmě – stojí vedle slepic s velkou cenovkou, ať je pořád na očích.
+// Po koupi (farm2().tractor = 1) zrychlí pěstování i produkci zvířat o 50 % (efekt počítá Z-181 h).
+const TRACTOR_PRICE = 1000;
+const TRP = { land: [1228, 268, 120], port: [665, 285, 110] };
+function tractorSVG(fs) {
+  if (FARMDONE() < 1) return "";
+  const [x, y, w] = TRP[farmOri()],
+    own = farm2().tractor,
+    tw = w * 1.7,
+    th = fs * 1.5;
+  return `<g class="tap ftr" data-tractor="1" transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-w}" width="${w}" height="${w + th}" fill="transparent"/><image href="img/map/tractor-farm.webp?v=${VER}" x="${-w / 2}" y="${-w}" width="${w}" height="${w}" class="fplant"/><g class="flab ${own ? "fl-b" : "fl-b rdy ftrp"}" transform="translate(0,${th * 0.45})"><rect class="flb" x="${-tw / 2}" y="${-th / 2}" width="${tw}" height="${th}" rx="${th / 2}"/><text class="flt" y="${fs * 0.26}" font-size="${fs * 0.72}" text-anchor="middle" font-weight="800">${own ? "🚜 +50 %" : `${TRACTOR_PRICE} 🪙 · +50 %`}</text></g></g>`;
+}
+function tractorModal() {
+  const c = C(),
+    own = farm2().tractor,
+    miss = Math.max(0, TRACTOR_PRICE - Math.floor(c.coins));
+  openModal(
+    `<h2>🚜 Traktor</h2><img src="img/map/tractor-farm.webp?v=${VER}" alt="" style="display:block;width:150px;margin:0 auto 8px"><p class="pokyn">${own ? "Traktor už máš – pěstování i zvířata na farmě jsou o <b>50 % rychlejší</b>." : `Zrychlí pěstování i produkci zvířat na farmě o <b>50 %</b>. Cena <b>${TRACTOR_PRICE} 🪙</b>.`}</p>${own ? "" : `<p class="pokyn">${miss ? `Máš ${Math.floor(c.coins)} 🪙 – chybí ještě <b>${miss} 🪙</b>. Učením a úkoly vyděláš víc.` : "Máš dost mincí!"}</p>`}<div class="row2"><button class="btn ghost" data-close>Zavřít</button>${own ? "" : `<button class="btn ${miss ? "ghost off" : "gold"}" id="trbuy"${miss ? " disabled" : ""}>${miss ? `Chybí ${miss} 🪙` : "Koupit"}</button>`}</div>`,
+    (b) => {
+      const k = b.querySelector("#trbuy");
+      if (k)
+        k.onclick = () => {
+          if (C().coins < TRACTOR_PRICE) return;
+          C().coins -= TRACTOR_PRICE;
+          farm2().tractor = 1;
+          save();
+          closeModal();
+          SND.play("level");
+          render();
+          A.toast("🚜 Traktor je tvůj! Farma pracuje o 50 % rychleji.");
+        };
+    },
+  );
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest("[data-tractor]")) tractorModal();
+});
