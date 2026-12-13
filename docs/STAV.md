@@ -634,3 +634,4 @@ OK
 - 13. 12. (brainstorm): Farma – odznak plodiny v rohu pole všude stejně velký (h × 0.36, větší než dřív i u zralých). VER 12131745.
 - 13. 12. (brainstorm): Farma – odznak plodiny se zlatým lemem a stínem (.fbadge, .fbrim). VER 12131750.
 - 13. 12. (brainstorm): Trh – tabule zakázek přímo ve scéně (mkBoard): dřevěná se zlatým lemem, u každé zakázky obrázek zboží, počet, kdo, odměna a tlačítko Splnit (fulfil); počítač vlevo nahoře v trávě, telefon dole nad štítkem levelu. Bez zakázek se nekreslí. Místo pro zvíře vlevo nahoře na počítači odebráno. VER 12131800.
+- 13. 12. (brainstorm): Trh na telefonu – povídající si sousedky nad kašnou (x 0.5, y 0.375) jako na počítači; místo pro zvíře (0.62, 0.3) přesunuto na (0.7, 0.58). VER 12131805.

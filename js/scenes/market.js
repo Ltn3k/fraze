@@ -56,7 +56,7 @@ const MKW = {
       { y: 0.835, h: 0.105 },
       { y: 0.765, h: 0.095 },
     ],
-    chat: { x: 0.7, y: 0.605, h: 0.1 },
+    chat: { x: 0.5, y: 0.375, h: 0.1 }, // 13. 12. (Jakub): nad kašnou jako na počítači
     foun: { x: 0.5, y: 0.432, w: 0.2 },
     // motýl z mapy občas přeletí (cesty v podílech scény), mazlíček hráče sedí u lavičky
     bfly: [
@@ -64,7 +64,7 @@ const MKW = {
       [[1.08, 0.62], [-0.08, 0.5]],
     ],
     // zvířata (pes, kočka, králík) – místa nohou; při každém otevření náhodné zvíře i místo
-    spots: [[0.31, 0.5], [0.24, 0.64], [0.74, 0.64], [0.62, 0.3], [0.12, 0.33]],
+    spots: [[0.31, 0.5], [0.24, 0.64], [0.74, 0.64], [0.7, 0.58], [0.12, 0.33]],
     ah: 0.075,
   },
   land: {
