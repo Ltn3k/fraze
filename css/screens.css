@@ -2129,3 +2129,10 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .dnext{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 12px;font-size:20px;padding:12px 16px}
 .dnext small{font-size:13px;font-weight:700;opacity:.85}
 .micok{display:block;margin:8px auto 0}
+/* 13. 12. (Jakub): štítek pole na farmě – a dřevěná cedulka, b zelený zapuštěný, c krémový se stínem; zralé = zlaté */
+.flab{filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.fl-a .flb{fill:#7a4a22;stroke:#4e2e12;stroke-width:2}.fl-a .flt{fill:#FFF3D6}.fl-a .fln{fill:#3a220c}
+.fl-b .flb{fill:rgba(31,77,58,.86);stroke:#E2B23A;stroke-width:2}.fl-b .flt{fill:#fff}
+.fl-c .flb{fill:#FFF8EC;stroke:#E2B23A;stroke-width:2}.fl-c .flt{fill:#1F4D3A}
+.flab.rdy .flb{fill:#ffd23f;stroke:#b8860b}.flab.rdy .flt{fill:#2a1d14}
+.flab.spo .flb{fill:#e0614f;stroke:#8f2a2a}.flab.spo .flt{fill:#fff}

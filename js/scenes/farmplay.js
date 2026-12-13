@@ -196,6 +196,16 @@ function animTap(k) {
   });
 }
 const farmOri = () => (isPort() ? "port" : "land");
+// 13. 12. (Jakub): štítek pole (plodina · čas) – text se zmenší podle délky, aby se vešel do políčka; vzhled v CSS (.flab)
+const FLAB = "b";
+function flab(nm, sub, ready, spoiled, w, h, fs) {
+  const V = window.__flab || FLAB,
+    L_ = Math.max(nm.length, sub.length * 0.8),
+    f = Math.min(fs * 0.7, (w * 0.8) / (L_ * 0.56)),
+    bw = Math.min(w * 0.9, L_ * f * 0.56 + f * 1.8),
+    bh = f * 2.6;
+  return `<g class="flab fl-${V}${ready ? " rdy" : ""}${spoiled ? " spo" : ""}" transform="translate(0,${h / 2 - bh / 2 - h * 0.06})"><rect class="flb" x="${-bw / 2}" y="${-bh / 2}" width="${bw}" height="${bh}" rx="${V === "a" ? f * 0.3 : f * 0.7}"/>${V === "a" ? `<circle class="fln" cx="${-bw / 2 + f * 0.45}" cy="${-bh / 2 + f * 0.45}" r="${f * 0.12}"/><circle class="fln" cx="${bw / 2 - f * 0.45}" cy="${-bh / 2 + f * 0.45}" r="${f * 0.12}"/>` : ""}<text class="flt" y="${-f * 0.12}" font-size="${f}" text-anchor="middle" font-weight="800">${esc(nm)}</text><text class="flt fls" y="${f * 0.95}" font-size="${f * 0.8}" text-anchor="middle" font-weight="700">${esc(sub)}</text></g>`;
+}
 function farmScene() {
   const P_ = FPOS[farmOri()],
     f = farm2(),
@@ -210,22 +220,25 @@ function farmScene() {
         h = P_.fh;
       let inner = "";
       if (inf.st === "lock")
-        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="700">🔒 ${i < 6 ? 2 : 3}. level farmy</text>`;
+        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${Math.min(fs, (w * 0.9) / (15 * 0.56))}" text-anchor="middle" fill="#fff" font-weight="700">🔒 ${i < 6 ? 2 : 3}. level farmy</text>`;
       else if (inf.st === "empty")
         inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="10 8"/><text y="8" font-size="${fs * 1.1}" text-anchor="middle" fill="#fff" font-weight="800" stroke="rgba(60,30,10,.5)" stroke-width="3" paint-order="stroke">＋ ${Lg === "es" ? "Sembrar" : "Sow"} · zasít</text>`;
       else {
         const ready = inf.st === "ready",
           n = ready ? 5 : 2;
         inner =
-          (ready && cardSrc(inf.cr.en)
-            ? cpicS(inf.cr.en, inf.cr.e, 0, -fs * 0.6, fs * 2.6)
+          (cardSrc(inf.cr.en)
+            ? ready
+              ? cpicS(inf.cr.en, inf.cr.e, 0, -h * 0.22, h * 0.42)
+              : // 13. 12. (Jakub): i během růstu obrázky ze hry, ne emoji
+                [-1, 1].map((k) => cpicS(inf.cr.en, inf.cr.e, (k * w) / 4.2, -h * 0.2, h * 0.34)).join("")
             : [...Array(n)]
                 .map(
                   (_, k) =>
                     `<text x="${((k - (n - 1) / 2) * w) / (n + 0.5)}" y="${ready ? -2 : 4}" font-size="${ready ? fs * 1.6 : fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`,
                 )
                 .join("")) +
-          `<g transform="translate(0,${h / 2 - 12})"><rect x="${-w * 0.42}" y="-${fs * 1.05}" width="${w * 0.84}" height="${fs * 1.4}" rx="${fs * 0.6}" fill="${ready ? (inf.spoiled ? "#e0614f" : "#ffd23f") : "rgba(255,255,255,.92)"}"/><text y="-${fs * 0.08}" font-size="${fs * 0.82}" text-anchor="middle" font-weight="800" fill="#2a1d14">${esc(inf.cr[Lg].split("|")[0])} · ${ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : hrsTxt(inf.left)}</text></g>`;
+          flab(inf.cr[Lg].split("|")[0], ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : `⏳ ${hrsTxt(inf.left)}`, ready, inf.spoiled, w, h, fs);
       }
       const xb = false
         ? `<g class="fx" data-fx="${i}" transform="translate(${w / 2 - fs * 0.75},${-h / 2 + fs * 0.75})"><circle r="${fs * 1.7}" fill="transparent"/><circle r="${fs * 0.62}" fill="rgba(255,255,255,.95)" stroke="#2a1d14" stroke-width="2"/><text y="${fs * 0.27}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">✕</text></g>`
