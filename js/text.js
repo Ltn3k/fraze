@@ -38,6 +38,7 @@ function norm(s) {
     .replace(/['’‘`´"“”„«»\-‐–—]/g, "")
     .replace(/[?？¿¡.,!;:…]/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/\bcan not\b/g, "cannot") // 13. 12.: „can not“ i bez apostrofu v odpovědi
     .replace(/\bgrey\b/g, "gray") // 8. 12.: americký pravopis, britské grey se uznává
     .trim();
   return { t, q };
