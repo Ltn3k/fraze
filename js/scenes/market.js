@@ -58,20 +58,26 @@ const MKW = {
     ],
     chat: { x: 0.7, y: 0.605, h: 0.1 },
     foun: { x: 0.5, y: 0.432, w: 0.2 },
-    bfly: [{ x: 0.1, y: 0.55, a: 1 }],
+    // motýl z mapy občas přeletí (cesty v podílech scény), mazlíček hráče sedí u lavičky
+    bfly: [
+      [[-0.08, 0.3], [1.08, 0.16]],
+      [[1.08, 0.62], [-0.08, 0.5]],
+    ],
+    pet: { x: 0.31, y: 0.5, h: 0.065 },
   },
   land: {
     lanes: [], // na monitoru scéna nemá volnou cestu (stánky až dolů) – jen sousedky uprostřed
     chat: { x: 0.5, y: 0.71, h: 0.25 }, // 13. 12. (Jakub): větší, ať odpovídají stánkům
     foun: null,
     bfly: [
-      { x: 0.06, y: 0.2, a: 1 },
-      { x: 0.88, y: 0.27, a: 2 },
+      [[-0.05, 0.32], [0.45, 0.12]],
+      [[1.05, 0.2], [0.55, 0.08]],
+      [[-0.05, 0.62], [0.35, 0.42]],
+      [[1.05, 0.48], [0.62, 0.36]],
     ],
+    pet: { x: 0.955, y: 0.62, h: 0.12 }, // 13. 12. (Jakub): mazlíček z mapy (pes / kočka) sedí v trávě vpravo
   },
 };
-const MKBW = `<path class="w1" d="M20 19C14 4 3 1 2 9c-1 6 6 10 18 11z"/><path class="w2" d="M20 21C11 21 5 27 8 33c3 4 9 0 12-11z"/><circle class="w3" cx="9" cy="10" r="2.4"/><circle class="w3" cx="12" cy="27" r="1.6"/>`;
-const MKBF = `<svg viewBox="0 0 40 40"><g class="wl">${MKBW}</g><g class="wr">${MKBW}</g><rect class="bd" x="19" y="11" width="2" height="19" rx="1"/><path class="an" d="M20 12l-3-6M20 12l3-6"/></svg>`;
 const MKP = [
   { id: "granny", ar: 250 / 256, st: 0.3, f: 1 },
   { id: "porter", ar: 162 / 256, st: 0.36, f: 0.78 },
@@ -87,10 +93,56 @@ function mkLife() {
     (P_.foun
       ? `<i class="mkfoun" style="left:${P_.foun.x * 100}%;top:${P_.foun.y * 100}%;--w:${P_.foun.w}">${[0, 1, 2, 3, 4, 5].map((k) => `<b style="--k:${k}"></b>`).join("")}</i>`
       : "") +
-    // 13. 12.: motýli poletují u květin po stranách (kreslení v CSS, bez obrázku)
-    (P_.bfly || [])
-      .map((b, k) => `<i class="mkbf mkbf${b.a}" style="left:${b.x * 100}%;top:${b.y * 100}%;--dl:${-k * 3.7}s">${MKBF}</i>`)
-      .join("");
+    "";
+  // 13. 12. (Jakub): mazlíček hráče jako na mapě (img/map/idle-*.webp, 9 snímků, stejné klidové pohyby)
+  const pk = C().pet && C().pet.kind === "cat" ? "cat" : C().pet ? "dog" : null;
+  if (pk && P_.pet) {
+    const L_ = LIVE[pk],
+      el = document.createElement("i"),
+      h = P_.pet.h * box.clientHeight,
+      fw = (h * L_.fw) / 192;
+    el.className = "mkpet";
+    el.style.cssText = `left:${P_.pet.x * 100}%;top:${P_.pet.y * 100}%;width:${fw}px;height:${h}px;background-image:url(img/map/idle-${pk}.webp?v=${MAPV});background-size:${fw * 9}px ${h}px`;
+    box.appendChild(el);
+    const frame = (f) => (el.style.backgroundPosition = `${-f * fw}px 0`);
+    frame(L_.idle);
+    const act = () => {
+      if (!box.isConnected) return;
+      const seq = L_.seqs[Math.floor(Math.random() * L_.seqs.length)];
+      let k = 0;
+      const play = () => {
+        if (!box.isConnected) return;
+        if (k >= seq.length) {
+          frame(L_.idle);
+          return MKT.push(setTimeout(act, 2500 + Math.random() * 4000));
+        }
+        frame(seq[k++]);
+        MKT.push(setTimeout(play, 420));
+      };
+      play();
+    };
+    MKT.push(setTimeout(act, 1200));
+  }
+  // 13. 12. (Jakub): motýl z mapy (img/map/anim-butterfly.webp) občas přeletí scénou, vlnitě
+  const fly = () => {
+    if (view !== "market" || !box.isConnected) return;
+    if (!document.hidden && (P_.bfly || []).length) {
+      const [[x0, y0], [x1, y1]] = pick(P_.bfly),
+        W = box.clientWidth,
+        H = box.clientHeight,
+        el = document.createElement("i");
+      el.className = `mkfly${x1 < x0 ? " left" : ""}`;
+      el.innerHTML = "<b></b>";
+      box.appendChild(el);
+      const kf = [...Array(25)].map((_, i) => {
+        const f = i / 24;
+        return { transform: `translate(${(x0 + (x1 - x0) * f) * W}px,${(y0 + (y1 - y0) * f) * H + Math.sin(f * Math.PI * 6) * 16}px)` };
+      });
+      el.animate(kf, { duration: 7000 + Math.random() * 3000, easing: "linear" }).onfinish = () => el.remove();
+    }
+    MKT.push(setTimeout(fly, 12000 + Math.random() * 18000));
+  };
+  MKT.push(setTimeout(fly, 2500));
   const busy = [0, 0];
   const walk = (who, lane, dir) => {
     if (view !== "market" || !document.body.contains(box) || document.hidden) return;

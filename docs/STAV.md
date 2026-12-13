@@ -423,3 +423,4 @@ OK
 - 13. 12. (brainstorm): Had – plocha všude stejná 32 × 42 políček (Jakub: hráč nesmí být znevýhodněný zařízením), obrazovka mění jen velikost políčka; na počítači se plocha počítá podle karty (kříž už není uříznutý). VER 12131540.
 - 13. 12. (brainstorm): Trh na počítači – povídající si sousedky větší (h 0.14 → 0.25 výšky scény), motýli (oranžový a modrý, SVG + CSS, bez obrázku) kroužící u květin po stranách; na telefonu jeden motýl. VER 12131550.
 - 13. 12. (brainstorm): 🍖 Nakrmit na farmě a v zoo na počítači nahoře uprostřed, větší a podlouhlé (dřív vpravo mimo kartu). Jen desktop. VER 12131600.
+- 13. 12. (brainstorm): Trh – motýli z CSS nahrazeni motýlem z mapy (img/map/anim-butterfly.webp), občas přeletí vlnitě scénou; mazlíček hráče (pes / kočka, img/map/idle-*.webp, stejné klidové pohyby jako na mapě) sedí v trávě vpravo (počítač) a u lavičky (telefon). VER 12131610.

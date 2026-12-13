@@ -2097,20 +2097,13 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
  .gsp~.tiles{margin:8px 0 6px}
 }
 
-/* 13. 12. (Jakub): motýli na trhu – křídla mávají, motýl krouží kolem květin */
-.mkbf{width:calc(2.4cqw + 10px);aspect-ratio:1;z-index:3;animation:mkbfA 14s ease-in-out var(--dl,0s) infinite}
-.mkbf2{animation-name:mkbfB;animation-duration:17s}
-.mkbf svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
-.mkbf .wl,.mkbf .wr{transform-origin:20px 20px;animation:mkbfW .28s ease-in-out infinite alternate}
-.mkbf .wr{scale:-1 1;transform-box:view-box}
-.mkbf .wl{transform-box:view-box}
-.mkbf .w1{fill:#f59b2b;stroke:#6b3410;stroke-width:1.2}.mkbf .w2{fill:#e9782a;stroke:#6b3410;stroke-width:1.2}.mkbf .w3{fill:#fff4d6}
-.mkbf2 .w1{fill:#6fb4f2;stroke:#1f3f66}.mkbf2 .w2{fill:#4a90d9;stroke:#1f3f66}
-.mkbf .bd{fill:#3b2a1a}.mkbf .an{stroke:#3b2a1a;stroke-width:1;fill:none}
-@keyframes mkbfW{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
-@keyframes mkbfA{0%,100%{translate:0 0;rotate:-8deg}20%{translate:6cqw -4cqh;rotate:10deg}40%{translate:11cqw 3cqh;rotate:-4deg}55%{translate:7cqw 8cqh;rotate:8deg}75%{translate:2cqw 4cqh;rotate:-12deg}}
-@keyframes mkbfB{0%,100%{translate:0 0;rotate:6deg}25%{translate:-6cqw 5cqh;rotate:-10deg}45%{translate:-9cqw -3cqh;rotate:6deg}70%{translate:-3cqw -6cqh;rotate:-6deg}}
-@media(prefers-reduced-motion:reduce){.mkbf,.mkbf .wl,.mkbf .wr{animation:none}}
+/* 13. 12. (Jakub): na trhu motýl a mazlíček z mapy (stejné obrázky a animace) */
+.mkfly{--s:clamp(30px,6cqh,58px);left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);z-index:3;will-change:transform}
+.mkfly b{display:block;width:100%;height:100%;background:url(../img/map/anim-butterfly.webp) 0 0/calc(var(--s) * 6) var(--s) no-repeat;animation:mkflyf .5s steps(6) infinite}
+.mkfly.left b{scale:-1 1}
+@keyframes mkflyf{to{background-position-x:calc(var(--s) * -6)}}
+.mkpet{translate:-50% -100%;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+
 /* 13. 12. (Jakub): 🍖 Nakrmit na farmě a v zoo na počítači – nahoře uprostřed (mezi budovami), větší a podlouhlé, ne mimo kartu */
 @media(min-width:900px) and (orientation:landscape){
  .bfbub{position:absolute;top:12px;bottom:auto;right:auto;left:50%;translate:-50% 0;min-width:300px;justify-content:center;gap:12px;padding:9px 26px;border-radius:20px;border-width:3px}
