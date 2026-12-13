@@ -177,7 +177,18 @@ function collect(id, from) {
   const old = Math.floor(c.coins);
   c.coins += sum;
   save();
-  coinFly(from, old, sum, () => render());
+  // 13. 12. (Jakub): na mapě nepřekreslovat celou mapu (postavy a zvířata by problikly a začaly animaci znovu) –
+  // jen zmizí bubliny vybraných mincí; čítač mincí nahoře už dopočítal coinFly
+  coinFly(from, old, sum, () => {
+    const body_ = document.getElementById("cityBody");
+    if (view === "map" && body_ && body_.querySelector(".mapwrap") && $("#cmodal").hidden) {
+      body_
+        .querySelectorAll(".micoin[data-act^='collect-']")
+        .forEach((x) => (id === "all" || x.dataset.act === "collect-" + id) && x.remove());
+      return;
+    }
+    render();
+  });
 }
 // ══ ZA CO UTRÁCET (Z-10): vylepšení budov, výzdoba, správce ══
 ECO.SPEND_UP = false;

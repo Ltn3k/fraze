@@ -342,6 +342,7 @@ if (window.visualViewport) {
     document.body.classList.toggle("kbd", kb);
     document.documentElement.style.setProperty("--vvh", vv.height + "px");
     if (kb && !was) setTimeout(kbScroll, 80);
+    if (typeof view !== "undefined" && view === "map" && !fit.mh) fit.mh = vv.height; // 13. 12.: první fokus/klepnutí na mapě nesmí mapu zbytečně překreslit
     // Z-159 a: mapa se počítá podle výšky plochy při vykreslení – když se po psaní (pojmenování mazlíčka) zavře
     // klávesnice, mapa by zůstala zmenšená; po zavření klávesnice ji překreslit přes celou plochu
     if (
@@ -359,7 +360,6 @@ if (window.visualViewport) {
       };
       fit.t = setTimeout(() => go(0), 250);
     }
-    if (view === "map" && !fit.mh) fit.mh = vv.height;
   };
   vv.addEventListener("resize", fit);
   vv.addEventListener("scroll", () =>
