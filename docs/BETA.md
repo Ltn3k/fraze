@@ -16,7 +16,7 @@ run_all je celý zelený: průchod en a es na Pixel 5 a en na 360×740 prošel v
 - Z-172 – OK. Krmení po pauze má 18 položek (13 mazlíček + 5 zoo) a text „má velký hlad“. Plán se přenáší, carry.test je zelený.
 - Z-173 – OK. „⏩ Pokračovat hned“ je jen po uzavřeném dni, pak „Zase zítra“ a daysDone +0.
 - Z-174 – VRÁTIT: Podle pace_sim je nových slov za den průměrně 12,3, ale min 5 a max 24, cíl byl zhruba 8–12. Simulace přesto hlásí OK, takže rozmezí nehlídá. Zásobník (10 balíčků s kartičkou) dojde 17. den, pak sloty vyplňuje jen opakování. Balíčky se navíc kříží s levely: me1 má „socks“ a me3 „skirt“ (obojí teď Já L2), gen6 má „ball“ (mazlíček) a zoo2 „rabbit“ (budovy). Hráč tak dostane stejné slovo jako „nové“ podruhé. Slova z levelů ze zásobníku vyřadit a hlídat to testem.
-- Z-175 – OK. econ_sim: poctivý ~56/den, nehrající ~8, malé / střední / velké zvíře 0,9 / 1,8 / 3,6 dne. Hláška „Ještě N 🪙…“ je u všech nákupů. K textu je nález 3.
+- Z-175 – OK. econ_sim: poctivý ~56/den, nehrající ~8, malé / střední / velké zvíře 0,9 / 1,8 / 3,6 dne. Hláška „Ještě N 🪙…“ je u všech nákupů. K textu je nález 2.
 - Z-176 – VRÁTIT: (1) L4 Detaily těla: bod „finger“ leží pod štítkem „belly“ a v L2 Oblečení bod „shoes“ pod štítkem „socks“, u kluka i holky (Pixel 5, ověřeno vlastním skriptem: kroužek ve scéně uvnitř rámečku štítku). screen_check hlídá jen štítky mezi sebou, ne body pod štítky. (2) L3: „krátký“ má zase ✂️ (Z-169 ho u přídavných jmen zrušil) a „vysoký“ ⬆️ i „dlouhý“ 📏 jsou nejasné. Do kartiček je dát bez obrázku (EMO_SAFE). (3) L3 je v kap. 4, ale španělský hlavní tvar „¿Tienes el pelo corto?“ a doplňovačka „¿Tienes el pelo _?“ používají tener (Mít je až kap. 5). Hlavní tvar dát „¿Es tu pelo corto?“ / „¿Tu pelo es corto?“. (4) Tip „Anglicky: Je tvoje vlasy krátké?“ je nespisovně, správně „doslova: Jsou tvoje vlasy krátké? – hair je jednotné číslo, proto is“.
 
 ## Nové nálezy
@@ -28,7 +28,7 @@ run_all je celý zelený: průchod en a es na Pixel 5 a en na 360×740 prošel v
 6. Já L2 Oblečení (brána 2.25, den 8) – otázky „Is it a T-shirt? / Je to bunda?“ přijdou den před gramatikou kap. 3 L2 „Je to…?“ (pace_sim: den 8 body L2, den 9 kap. 3 L2). Bránu posunout na 2.5, nebo L2 nechat jen s „The … is/are …“.
 7. Test kap. 1, Vyber překlad (snímek 011) – české „my“ se zadává bez označení jazyka a začátečník ho snadno přečte jako anglické „my“ (můj). U zadání psát „česky: my“ nebo vlajku 🇨🇿.
 8. Truhla – odměna „Oblečení pro postavu: white shoes – bílé boty“ má ikonu trička 👕. Ukazovat obrázek konkrétního kusu (kartičku z obchodu).
-9. Já L1 – „To jsou vlasy.“ → hlavní tvar „It is hair.“ je nepřirozený. Lepší „This is my hair.“ / „It is my hair.“ (Me / my jsou z kap. 1) a „It is hair.“ nechat jen jako uznanou variantu.
+9. Já L1 – „To jsou vlasy.“ → hlavní tvar „It is hair.“ je nepřirozený. Lepší „This is my hair.“ / „It is my hair.“ (až budou přivlastňovací zájmena) a „It is hair.“ nechat jen jako uznanou variantu.
 10. Zásobník me1 – „boots“ = „kozačky“ je úzký překlad (kozačky jsou dámské vysoké boty), lepší „vysoké boty“. Balíček zoo2 „Zvířata u vody a v ledu“ obsahuje králíka, přesunout ho do zoo1.
 11. Já L3 „Jak vypadám“ – „vysoký“ je jen ve větě o žirafě, protože pravidlo Z-113 nedovolí velikost u člověka. V levelu o vzhledu člověka to působí divně. Zvážit „My dad is tall.“ (táta je až kap. 5), nebo slovo přesunout do zoo.
 12. Já L4 „Záda jsou tady.“ → „The back is here.“ – věta je anglicky nepřirozená. Hlavní tvar dát „Where is your back?“ / „¿Dónde está tu espalda?“, nebo aspoň „My back is here.“
