@@ -120,6 +120,19 @@ Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `
 
 34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička)
 
+## Úroveň Já (Z-176) – rozložení levelů a chybějící kartičky
+
+Každý level má 6–8 nových slov. Brány TGATE.body se nezměnily (0.75 / 2.25 / 3.75 / 6 / 7) a hotové levely zůstávají hotové (klíče tKey stejné, mění se jen obsah).
+- **L1 Moje tělo** (kap. 1, „It is a…“): head, hair, eye, ear, nose, mouth, hand, leg (8, všechny na postavě)
+- **L2 Oblečení** (kap. 3, „Is it a…?“, barvy): T-shirt, socks, shoes (na postavě) + trousers, jacket, cap, dress, skirt (kartičky vedle postavy) (8). V šatníku se ukáže po tomto levelu.
+- **L3 Jak vypadám** (kap. 4): tall, long, short, blond, glasses, beard, smile (7, kartičky vedle postavy). **Bez „malý“:** curriculum_check (pravidlo Z-113) hlásí velikost u člověka jako citlivou, proto „vysoký“ jen ve větě o žirafě.
+- **L4 Detaily těla** (po kap. 5, „mít“): finger, knee, elbow, shoulder, neck, belly, tooth (na postavě, nové klikací oblasti loket, rameno, zub, ponožky) + back (kartička, zepředu záda nejsou vidět) (8)
+- **L5 Kvíz**: opakování + množné číslo (eyes, fingers, knees, teeth)
+
+**Chybějící kartičky (do té doby emoji), vygeneruje brainstorm po schválení Jakubem.** Styl jako `img/cards/`:
+- L3: tall.webp (vysoký člověk / žirafa), long.webp (dlouhé vlasy), short.webp (krátké vlasy), blond.webp (blond vlasy), beard.webp (vousy), smile.webp (úsměv)
+- L4 (pro lekce a kartičky; ve scéně se kliká na postavu): knee.webp, elbow.webp, shoulder.webp, neck.webp, back.webp (postava zezadu – nutná i ve scéně, teď 🧍), belly.webp, tooth.webp
+
 ## Zásobník základních slov (Z-174 c) – nová slova a kartičky pro brainstorm
 
 Zásobník = balíčky po 5 slovech v `content/bonus.js` (jedna databáze s bonusovými slovy truhly). V plánu dne vyplní volný slot, když není otevřený level budovy. Jen slovo + jednoznačný obrázek, žádné věty, mimo osnovu. Dnes jich hra používá 10 balíčků / 50 slov (všechna mají kartičku). Níže je **70 nových slov ve 14 balíčcích** (pořadí = od nejužitečnějších, k budovám), už jsou v `content/bonus.js`. Hra je začne nabízet samy, jakmile bude mít celý balíček kartičku `img/cards/<anglické slovo>.webp` (mezera → pomlčka). Celkem pak 120 slov. Ověřeno: žádné ze slov není v osnově ani v levelech budov.
@@ -182,6 +195,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 11:30 – Z-176 (úroveň Já: L1 Moje tělo 8, L2 Oblečení 8, L3 Jak vypadám 7, L4 Detaily těla 8, kvíz s množným číslem; kartičky vedle postavy, nové oblasti na postavě; chybějící kartičky v STAV).
 - 12. 12. 15:30 – Z-174 (kostra dne se stálým rozpočtem: krmení mazlíčka + jedné budovy, 2 sloty nového učiva, gramatika; zásobník základních slov 📚; 🍖 krmení zoo a farmy se sklizní; brány těla a safari dřív), Z-175 (mince hlavně za učení a podle poctivosti, pasivní příjem na čtvrtinu, zvířata 50/100/200 a ostatní ceny ×5/3).
 - 11. 12. 18:40 – Z-172 (návrat po pauze: rozdělaný plán pokračuje, větší krmení 14–20 slov a vět, bez okna „Vítej zpět“), Z-173 (⏩ Pokračovat hned u truhly 1× denně bez přičtení dne, minihry po uzavření dne kdykoli, +5 🪙 jednou denně).
 - 9. 12. 23:59 – Z-170 (mince jen nad vlastní budovou, Potraviny skryté, lišta záložek s přechodem do ztracena, karta A1 hotovo a ranní plán po A1), Z-171 (dokončené dny bez řady, souhrn dne s pochvalou, odznaky za dny se sbírkou v knížce).

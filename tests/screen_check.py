@@ -188,7 +188,11 @@ async def main():
                     await pg.wait_for_timeout(900)
                     v = await pg.evaluate("()=>CityDebug.view()")
                     # Z-168 a: plocha postavy je záměrně úzká (≈40 px), ať nebere klepnutí na pravý okraj domu
-                    ok(v == "me" and 32 <= hit[0] <= 60 and hit[1] >= 60, f"[{dev}] klepnutí na {'postavu' if 'svg' in where else 'puntík'} otevře {v} (plocha {round(hit[0])}×{round(hit[1])} px)")
+                    if "svg" in where:
+                        ok(v == "me" and 32 <= hit[0] <= 60 and hit[1] >= 60, f"[{dev}] klepnutí na postavu otevře {v} (plocha {round(hit[0])}×{round(hit[1])} px)")
+                    else:  # 13. 12. (bf840f2): neviditelná ikonka úkolu klepnutí nechytá – klepe se na samotnou postavu / budovu
+                        pe = await pg.evaluate("()=>getComputedStyle(document.querySelector('#cityBody .mico[data-act=me]')).pointerEvents")
+                        ok(pe == "none" or v == "me", f"[{dev}] neviditelná ikonka u postavy nechytá klepnutí (pointer-events {pe}, otevře {v})")
                 await ctx.close()
         # Z-118 (1) po zadání jména žádné okno kapitoly – nejdřív startovní slova
         s0 = st(lv=1, onb=1, stSkip=0)
@@ -242,7 +246,8 @@ async def main():
           const box=document.getElementById('cmodalBody');const steps=m.querySelectorAll('.mplan li').length,scroll=box.scrollHeight>box.clientHeight+2;
           m.querySelector('[data-close]').click();await new Promise(r=>setTimeout(r,900));
           return {steps,scroll,spk:document.querySelectorAll("#cityBody .spk[data-pts]").length,bub:document.querySelector('#cityBody .gbub')?.textContent||''}}""")
-        ok(mo.get("steps", 0) in (2, 3, 4, 5) and not mo.get("scroll") and mo.get("spk") == 1 and "Nakrmit" in mo.get("bub", ""), f"[pixel5] ranní okno: {mo}")
+        # 13. 12. (Jakub): průvodce dnem jen jiskrami, bez bubliny s textem
+        ok(mo.get("steps", 0) in (2, 3, 4, 5) and not mo.get("scroll") and mo.get("spk") == 1 and not mo.get("bub"), f"[pixel5] ranní okno: {mo}")
         # Z-159 karta konce dne na jednu obrazovku, bez Cesty městem, minihry bez odměny, truhla nahoře
         de = await pg.evaluate("""async()=>{closeModal();const d=dayS();d.lock=1;d.fg=1;save();view='map';render();dayEndCard();await new Promise(r=>setTimeout(r,300));
           const m=document.querySelector('#cmodal:not([hidden]) .dayend');if(!m)return {};const box=document.getElementById('cmodalBody');
@@ -396,6 +401,20 @@ async def main():
             m = await pg.evaluate(fit)
             ok(m and "Sklizeň" in m["txt"] and not m["scroll"] and m["out"] == 0, f"[{dev}] okno sklizně na farmě: {m and {k: m[k] for k in ('scroll', 'out')}}")
             await ctx.close()
+        # Z-176 scéna postavy: levely Já 1–4 (kluk i holka) – štítky se nepřekrývají a nevyčnívají ze scény
+        BODYCHK = """async(i)=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey('body',j)]=true;c.tsel=c.tsel||{};c.tsel.body=i;save();CityDebug.go('me');
+          await new Promise(r=>setTimeout(r,900));const fr=[...document.querySelectorAll('#game .scene .frame')].map(f=>f.getBoundingClientRect()).filter(r=>r.width);
+          const sc=document.querySelector('#game .scene')?.getBoundingClientRect();let ov=[];for(let a=0;a<fr.length;a++)for(let b=a+1;b<fr.length;b++){const A=fr[a],B=fr[b];
+          if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(a+'×'+b)}
+          const out=sc?fr.filter(r=>r.left<sc.left-2||r.right>sc.right+2||r.top<sc.top-2||r.bottom>sc.bottom+2).length:-1;return {n:fr.length,ov,out}}"""
+        for dev in ("pixel5", "small"):
+            for g in ("m", "f"):
+                ctx, pg = await page(b, dev, st(ch=7, lv=30))
+                await pg.evaluate(f"()=>{{P().g='{g}';save()}}")
+                for i in range(4):
+                    r = await pg.evaluate(BODYCHK, i)
+                    ok(r["n"] >= 6 and not r["ov"] and r["out"] == 0, f"[{dev}] postava ({'kluk' if g == 'm' else 'holka'}) L{i + 1}: {r['n']} štítků, překryvy {r['ov'] or 'žádné'}, mimo scénu {r['out']}")
+                await ctx.close()
         await b.close()
     os.makedirs(OUT, exist_ok=True)
     bad = [x for x in res if x.startswith("❌")]

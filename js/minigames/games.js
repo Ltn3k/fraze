@@ -122,8 +122,9 @@ function gWords(bid, dev) {
           : { en: "furniture", es: "muebles", cs: "nábytek" },
       );
     });
-    if (dev || tDone("body", 2))
-      tgOf("body", TOPIC.body[2]).forEach((t) =>
+    if (dev || tDone("body", 1) || tDone("body", 2))
+      tgOf("body", TOPIC.body[1]).forEach((t) =>
+        // Z-176 oblečení = level 2
         add(t, { en: "clothes", es: "ropa", cs: "oblečení" }),
       );
   }

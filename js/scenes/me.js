@@ -38,14 +38,12 @@ function chooseAvatar() {
 const partsOf = (a) => a.map(([en, cs, es, x, y, r]) => ({ en, cs, es, x, y, r }));
 // Z-167 a: scéna Já je vždy lekce (tělo, vzhled, oblečení) → postava bez outfitu, štítky vlasů a trička musí sedět.
 // Outfit je vidět na mapě a v šatníku (náhled „Takhle tě vidí ve městě“).
+// Z-176 ward = kartičky vedle postavy [klíč, emoji, x, y] (oblečení, popis člověka, záda) – bodyWard(T.targets)
 const meScene = (g, ward) =>
   `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}.webp?v=${SCENE_V}" width="300" height="400"/>${(
     ward || []
   )
-    .map((k) => {
-      const [x, y] = k === "hat" ? [34, 200] : [266, 200];
-      return sticker(k, "", x, y, 52);
-    })
+    .map(([k, emo, x, y]) => sticker(k, emo, x, y, 52))
     .join("")}`;
 // Z-165 koupené věci: obojek = jiná varianta scény, ostatní výřezy img/petfurn/ na pevných místech na podlaze
 const petScene = (k) => {
@@ -70,13 +68,17 @@ function wardrobe() {
   const p = P(),
     lk = p.look || {},
     out = [];
-  if (tDone("body", 2))
+  // Z-176 oblečení je level 2 (dřív 3 – rozehrané hry s hotovým starým levelem 3 ho mají taky)
+  if (tDone("body", 1) || tDone("body", 2))
     out.push(
-      ["hat", "klobouk"], // Z-167 e
-      ["glasses", "brýle"],
       ["t-shirt", "tričko"],
-      ["shorts", "kraťasy"],
+      ["trousers", "kalhoty"],
       ["shoes", "boty"],
+      ["socks", "ponožky"],
+      ["jacket", "bunda"],
+      ["cap", "čepice"],
+      ["dress", "šaty"],
+      ["skirt", "sukně"],
     );
   if (lk.hat && !out.some((x) => x[0] === "cap")) out.push(["cap", "kšiltovka"]);
   if (lk.glasses && !out.some((x) => x[0] === "glasses")) out.push(["glasses", "brýle"]);
@@ -106,7 +108,7 @@ function renderMe() {
     qa: T.qa,
     vb: [0, 0, 300, 400],
     targets: tg,
-    svg: () => meScene(p.g, T.wardrobe),
+    svg: () => meScene(p.g, T.targets ? bodyWard(T.targets) : null),
     tap: nounLevel(tg),
     parts: partsOf(BODYP),
     areas: p.g === "f" ? "me-girl" : "me-boy",
@@ -118,11 +120,6 @@ function renderMe() {
         bi(
           [
             {
-              en: "Great! Next: how you look.",
-              es: "¡Genial! Ahora: tu aspecto.",
-              cs: "Výborně! Dál: jak vypadáš.",
-            },
-            {
               en: "Great! Next: clothes.",
               es: "¡Genial! Ahora: la ropa.",
               cs: "Výborně! Dál: oblečení.",
@@ -133,9 +130,14 @@ function renderMe() {
               cs: "Oblečení máš v šatníku!",
             },
             {
-              en: "Great! More levels soon.",
-              es: "¡Genial! Pronto más niveles.",
-              cs: "Výborně! Další levely brzy.",
+              en: "Great! Next: more of your body.",
+              es: "¡Genial! Ahora: más del cuerpo.",
+              cs: "Výborně! Dál: detaily těla.",
+            },
+            {
+              en: "Great! Now the quiz.",
+              es: "¡Genial! Ahora las preguntas.",
+              cs: "Výborně! Teď kvíz.",
             },
           ][i] || { en: "Great job!", es: "¡Muy bien!", cs: "Výborně!" },
         ),

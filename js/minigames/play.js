@@ -54,7 +54,10 @@ function renderGame() {
   if (GM.id === "spell") {
     const it = GM.items[GM.k];
     if (!it)
-      return gEnd(GM.err <= 2 ? 3 : GM.err <= 6 ? 2 : 1, `${nSlov(GM.items.length)}, ${GM.err} chyb`);
+      return gEnd(
+        GM.err <= 2 ? 3 : GM.err <= 6 ? 2 : 1,
+        `${nSlov(GM.items.length)}, ${GM.err} chyb`,
+      );
     const s = [...it.s],
       tiles = shuffle(s.map((ch, i) => ({ ch, i })));
     let pos = 0,
@@ -107,7 +110,12 @@ function renderGame() {
           ? roomSVG(C().own || {}, false, C().paint, 0)
           : sceneImg(["living", "kitchen", "bedroom", "bathroom"][w.room] || "living")
         : GM.bid === "me"
-          ? meScene(P().g, w.lvl === 2 ? TOPIC.body[2].wardrobe : null)
+          ? meScene(
+              P().g,
+              TOPIC.body[w.lvl] && TOPIC.body[w.lvl].targets
+                ? bodyWard(TOPIC.body[w.lvl].targets)
+                : null,
+            )
           : petScene((C().pet && C().pet.kind) || "dog");
     const q =
       Lg === "es"
