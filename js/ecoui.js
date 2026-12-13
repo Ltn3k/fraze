@@ -256,6 +256,7 @@ function buyTransport() {
 }
 // postavička s dopravou na okružní cestě (v prostoru budov: střed 194,198)
 function transportSVG() {
+  return ""; // 13. 12. (Jakub): zatím vypnuto – jeden obrázek jen poskakoval po okruhu a snižoval dojem ze hry; vrátit až s pořádnou animací chůze
   if (!slots().farm && !ecoBuilt().length) return "";
   const t = ECO.TRANS[eco().tr || 0];
   const path = PORT ? "M200 26 A196 156 0 1 1 199.9 26" : "M194 48 A196 150 0 1 1 193.9 48",
