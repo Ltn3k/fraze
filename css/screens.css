@@ -2049,22 +2049,28 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{display:none}
 /* 13. 12. minihra Had */
 .gpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.gpick .btn{min-height:64px;font-size:18px;flex-direction:column}.gpick small{font-size:13px;color:var(--mute)}
-.snq b{font-size:26px}
-.snb{position:relative;width:min(100%,calc((100dvh - 330px) * .8));aspect-ratio:8/10;margin:6px auto;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;
- background:repeating-conic-gradient(#cdeaa8 0 25%,#c2e39b 0 50%) 0 0/25% 20%;box-shadow:0 4px 0 var(--edge),0 10px 24px var(--sh)}
-.snb>.sns,.snb>.sni{position:absolute;left:0;top:0;transition:transform .14s linear}
-.sns::before{content:"";position:absolute;inset:8%;border-radius:38%;background:radial-gradient(circle at 35% 30%,#7fd36b,#3f9a3a 70%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
-.snh::before{inset:2%;border-radius:45%;background:radial-gradient(circle at 35% 30%,#8be07a,#2f8a33 70%)}
-.snh::after{content:"";position:absolute;width:18%;height:18%;border-radius:50%;background:#1b1b1b;box-shadow:0 0 0 3px #fff;top:30%;left:58%;filter:drop-shadow(-0.0px 0 0 #000)}
-.snh.d-10::after{left:24%}.snh.d0-1::after{top:22%;left:41%}.snh.d01::after{top:58%;left:41%}
-.sni{display:grid;place-items:center}.sni .snimg,.sni img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.sni .snimg{font-size:min(7vw,30px);display:grid;place-items:center}
-.snstart,.snover{position:absolute;inset:12% 8%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:rgba(255,253,245,.96);border-radius:18px;padding:16px;box-shadow:0 8px 26px rgba(0,0,0,.25);color:#2a1d14}
-.snstart b,.snover>b{font-size:24px;font-family:var(--fh)}.snpts{font-weight:800;font-size:18px}
-.snend>.sns,.snend>.sni{opacity:.55}
-.snpad{display:grid;justify-items:center;gap:6px;margin:4px auto 0}.snpad>div{display:flex;gap:44px}.snpad>div .ib:nth-child(2){margin-top:0}
-.snpad .ib{width:56px;height:52px;font-size:20px}
-.snpad>div{gap:6px}
-.snq b:empty{display:none}
 .gpick .btn{display:flex;align-items:center;justify-content:center;gap:2px;line-height:1.15}.gpick .btn[disabled]{opacity:.5}
 .gpick .btn{font-size:16px;min-height:72px}
+/* 13. 12. Had – návrh B (tmavá jemná plocha 32 × 40, zlatý had, čtvercový kříž) */
+.snwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.snhud{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;background:#1d2f27;border:2px solid #2f4a3c;border-radius:16px;padding:8px 12px;color:#eaf5ee}
+.snhud .snspk{background:rgba(255,255,255,.08);color:#fff;border:0}
+.snword{font-family:var(--fh);font-size:26px;background:#f2c94c;color:#1b1b1b;border-radius:12px;padding:0 14px;line-height:1.5}
+.snword:empty{display:none}
+.snsc{margin-left:auto;text-align:right;font-weight:900;font-size:17px;line-height:1.15;white-space:nowrap}.snsc small{display:block;font-size:12px;font-weight:700;color:#9fb8aa}
+.snb{position:relative;width:min(100%,520px,calc((100dvh - 360px) * .8));aspect-ratio:32/40;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;background:#14211b;
+ background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:calc(100% / 16) calc(100% / 20);
+ box-shadow:0 0 0 2px #2f4a3c,0 10px 26px rgba(0,0,0,.35)}
+.snb svg{position:absolute;inset:0;width:100%;height:100%}
+.snstart,.snover{position:absolute;inset:14% 8%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:rgba(29,47,39,.96);border:2px solid #2f4a3c;border-radius:18px;padding:16px;color:#eaf5ee;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.snstart b,.snover>b{font-size:24px;font-family:var(--fh);color:#f2c94c}.snpts{font-weight:800;font-size:18px}.snover span b{color:#f2c94c}
+.snend svg{opacity:.55}
+.snpad{position:relative;width:150px;height:150px;border-radius:28px;background:#1d2f27;border:3px solid #33503f;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px;gap:6px;touch-action:none;user-select:none}
+.snpad button{border:2px solid #33503f;border-radius:12px;background:#263d32;position:relative;padding:0;cursor:pointer}
+.snpad button:active{background:#33503f}
+.snpad button::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border:solid #f2c94c;border-width:4px 4px 0 0;border-radius:2px;translate:-50% -35%;rotate:-45deg}
+.snpad .u{grid-area:1/2}.snpad .l{grid-area:2/1}.snpad .r{grid-area:2/3}.snpad .d{grid-area:3/2}
+.snpad .l::after{rotate:-135deg;translate:-35% -50%}.snpad .r::after{rotate:45deg;translate:-65% -50%}.snpad .d::after{rotate:135deg;translate:-50% -65%}
+.snpad i{grid-area:2/2;margin:6px;border-radius:10px;background:#f2c94c}
+.snhint{margin:0;font-size:13px;font-weight:700;color:inherit;opacity:.85}
+.snb .sns0{stop-color:#ffe27a}.snb .sns1{stop-color:#f2a33a}.snb .snglow{fill:rgba(242,201,76,.10)}.snb .sncard{fill:#fffdf6}.snb .snshadow{stroke:rgba(0,0,0,.35)}.snb .snedge{stroke:#b86d12}.snb .snedgef{fill:#b86d12}.snb .snheadf{fill:#ffe27a}.snb .sneye{fill:#fff}.snb .snpup{fill:#1b1b1b}.snb .sntongue{stroke:#e0485f;fill:none}

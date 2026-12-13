@@ -1,160 +1,205 @@
-// Minihra Had (13. 12., Jakub): nahoře je slovo, had sní jen ten správný obrázek. Špatný obrázek, zeď nebo
-// vlastní ocas = konec hry. Ovládání tahem prstu, šipkami na obrazovce nebo na klávesnici. Rekord v C().snakeBest.
-const SN_C = 8,
-  SN_R = 10;
+// Minihra Had (13. 12., Jakub; návrh B): jemná plocha 32 × 40, předmět 4 × 4 políčka, had 1 políčko široký
+// a plynule se klouže (mezi kroky dopočítaná poloha). Nahoře je slovo, had sní jen ten správný obrázek.
+// Špatný obrázek, zeď nebo vlastní ocas = konec hry. Ovládání: čtvercový kříž (přejet prstem i klepnout),
+// tah prstem po ploše, šipky na klávesnici. Rekord v C().snakeBest.
+const SN_C = 32,
+  SN_R = 40,
+  SN_I = 4, // předmět = 4 × 4 políčka
+  SN_GROW = 4; // o kolik políček had povyroste po správném předmětu
 const snBest = () => C().snakeBest || 0;
 function snakeGame(head) {
   const G = GM,
     pool = G.pool;
-  let snake, dir, nextDir, items, target, timer, alive, started, score;
-  body().innerHTML = `${head}<div class="gq snq"><button class="ib" id="gs" aria-label="Přehrát slovo">🔊</button><b id="snw"></b><small id="sncs"></small><span class="wk">🍎 <span id="snsc">0</span> · 🏆 <span id="snbest">${snBest()}</span></span></div>
-<div class="snb" id="snb"><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.</span><button class="btn" id="sngo">Start</button></div></div>
-<div class="snpad" aria-label="Ovládání"><button class="ib" data-d="0,-1" aria-label="Nahoru">▲</button><div><button class="ib" data-d="-1,0" aria-label="Doleva">◀</button><button class="ib" data-d="0,1" aria-label="Dolů">▼</button><button class="ib" data-d="1,0" aria-label="Doprava">▶</button></div></div>`;
-  const B = body().querySelector("#snb");
+  let snake, dir, queue, items, target, alive, started, score, grow, last, raf, stepMs;
+  body().innerHTML = `${head}<div class="snwrap"><div class="snhud"><button class="ib snspk" id="gs" aria-label="Přehrát slovo">🔊</button><b class="snword" id="snw"></b><span class="snsc">🍎 <b id="snsc">0</b><small>🏆 rekord <span id="snbest">${snBest()}</span></small></span></div>
+<div class="snb" id="snb"><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.</span><button class="btn gold" id="sngo">Start</button></div></div>
+<div class="snpad" id="snpad" aria-label="Ovládání – přejeď prstem nebo klepni na směr"><button data-d="0,-1" class="u" aria-label="Nahoru"></button><button data-d="-1,0" class="l" aria-label="Doleva"></button><i></i><button data-d="1,0" class="r" aria-label="Doprava"></button><button data-d="0,1" class="d" aria-label="Dolů"></button></div><p class="snhint">Přejeď prstem po kříži nebo klepni na směr</p></div>`;
+  const B = body().querySelector("#snb"),
+    S = body().querySelector("#snsvg");
   B._st = () => ({ snake, items, target, dir, alive }); // pro testy
   const say = () => target && A.say && A.say(target.label);
   body().querySelector("#gs").onclick = say;
-  const cell = () => B.clientWidth / SN_C;
-  const put = (el, x, y) => {
-    const c = cell();
-    el.style.cssText = `width:${c}px;height:${c}px;transform:translate(${x * c}px,${y * c}px)`;
-  };
-  const free = (x, y) =>
-    !snake.some((s) => s.x === x && s.y === y) && !items.some((i) => i.x === x && i.y === y);
+  const inItem = (i, x, y) => x >= i.x && x < i.x + SN_I && y >= i.y && y < i.y + SN_I;
   const newRound = () => {
-    // cíl + 3 jiné obrázky, nic zaměnitelného (Z-114); daleko od hlavy, ať je čas se rozhodnout
-    const prev = target;
-    const cand = pool.filter((w) => w !== prev);
+    const prev = target,
+      cand = pool.filter((w) => w !== prev);
     target = cand[Math.floor(Math.random() * cand.length)] || pool[0];
     const others = noConf([target, ...shuffle(pool.filter((w) => w !== target && !confuses(w, target)))]).slice(1, 4);
-    items.forEach((i) => i.el.remove());
     items = [];
     const h = snake[0];
     [target, ...others].forEach((w) => {
       let x,
         y,
-        n = 0;
+        n = 0,
+        ok;
       do {
-        x = Math.floor(Math.random() * SN_C);
-        y = Math.floor(Math.random() * SN_R);
-        n++;
-      } while ((!free(x, y) || Math.abs(x - h.x) + Math.abs(y - h.y) < 3) && n < 200);
-      const el = document.createElement("div");
-      el.className = "sni";
-      el.innerHTML = picHTML(w.pic, "snimg");
-      B.appendChild(el);
-      put(el, x, y);
-      items.push({ w, x, y, el });
+        x = 1 + Math.floor(Math.random() * (SN_C - SN_I - 1));
+        y = 1 + Math.floor(Math.random() * (SN_R - SN_I - 1));
+        ok =
+          !snake.some((s) => s.x >= x - 1 && s.x <= x + SN_I && s.y >= y - 1 && s.y <= y + SN_I) &&
+          !items.some((i) => Math.abs(i.x - x) < SN_I + 2 && Math.abs(i.y - y) < SN_I + 2) &&
+          Math.hypot(x + 2 - h.x, y + 2 - h.y) > 9;
+      } while (!ok && ++n < 400);
+      items.push({ w, x, y, src: (w.pic && w.pic.src) || "", e: (w.pic && (w.pic.e || w.pic.txt)) || "?" });
     });
     body().querySelector("#snw").textContent = target.label;
-    // česky se neukazuje – hra procvičuje cizí slovo → obrázek (čeština až v hlášce po chybě)
     say();
   };
-  const draw = () => {
-    snake.forEach((s, k) => {
-      if (!s.el) {
-        s.el = document.createElement("div");
-        B.appendChild(s.el);
-      }
-      s.el.className = k ? "sns" : `sns snh d${dir.join("")}`;
-      put(s.el, s.x, s.y);
-    });
+  // vykreslení: dílek pohybu t (0–1) mezi kroky → hlava i ocas se posouvají plynule
+  const draw = (t = 1) => {
+    const lerp = (a, b) => a + (b - a) * t;
+    const pts = snake.map((s) => [s.x + 0.5, s.y + 0.5]);
+    if (snake._prevHead && t < 1) pts[0] = [lerp(snake._prevHead.x, snake[0].x) + 0.5, lerp(snake._prevHead.y, snake[0].y) + 0.5];
+    if (snake._prevTail && t < 1) {
+      const e = snake[snake.length - 1];
+      pts[pts.length - 1] = [lerp(snake._prevTail.x, e.x) + 0.5, lerp(snake._prevTail.y, e.y) + 0.5];
+    }
+    const P = pts.map((p) => p.map((v) => +v.toFixed(3)).join(",")).join(" "),
+      [hx, hy] = pts[0],
+      a = Math.atan2(dir[1], dir[0]) * (180 / Math.PI) + 90;
+    S.innerHTML =
+      `<defs><linearGradient id="sng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="sns0"/><stop offset="1" class="sns1"/></linearGradient></defs>` +
+      items
+        .map(
+          (i) =>
+            `<circle cx="${i.x + SN_I / 2}" cy="${i.y + SN_I / 2}" r="${SN_I * 0.66}" class="snglow"/><rect x="${i.x + 0.15}" y="${i.y + 0.15}" width="${SN_I - 0.3}" height="${SN_I - 0.3}" rx=".7" class="sncard"/>` +
+            (i.src
+              ? `<image href="${i.src}" x="${i.x + 0.3}" y="${i.y + 0.3}" width="${SN_I - 0.6}" height="${SN_I - 0.6}" preserveAspectRatio="xMidYMid meet"/>`
+              : `<text x="${i.x + SN_I / 2}" y="${i.y + SN_I / 2 + 0.9}" font-size="2.6" text-anchor="middle">${esc(i.e)}</text>`),
+        )
+        .join("") +
+      `<polyline points="${P}" fill="none" class="snshadow" stroke-width=".98" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .18)"/>` +
+      `<polyline points="${P}" fill="none" class="snedge" stroke-width=".98" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<polyline points="${P}" fill="none" stroke="url(#sng)" stroke-width=".72" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<g transform="translate(${hx.toFixed(3)} ${hy.toFixed(3)}) rotate(${a})"><ellipse rx=".8" ry=".92" class="snedgef"/><ellipse rx=".66" ry=".78" class="snheadf"/>` +
+      `<circle cx="-.3" cy="-.28" r=".22" class="sneye"/><circle cx=".3" cy="-.28" r=".22" class="sneye"/><circle cx="-.3" cy="-.34" r=".11" class="snpup"/><circle cx=".3" cy="-.34" r=".11" class="snpup"/>` +
+      `${Math.floor(performance.now() / 350) % 4 === 0 ? `<path d="M0 -.92 V-1.4 M0 -1.4 l-.18 -.18 M0 -1.4 l.18 -.18" class="sntongue" stroke-width=".12" stroke-linecap="round"/>` : ""}</g>`;
   };
-  const speed = () => Math.max(170, 330 - score * 10);
   const over = (why) => {
     alive = false;
-    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    draw(1);
     B.classList.add("snend");
     SND.play && SND.play("wrong");
     const c = C(),
       best = score > (c.snakeBest || 0);
     if (best) c.snakeBest = score;
     save();
+    body().querySelector("#snbest").textContent = c.snakeBest || 0;
     const box = document.createElement("div");
     box.className = "snover";
-    box.innerHTML = `<b>${best && score ? "🏆 Nový rekord!" : "Konec hry"}</b><span>${why}</span><span class="snpts">🍎 ${score} · 🏆 ${c.snakeBest || 0}</span><div class="row2"><button class="btn ghost" id="snq">Konec</button><button class="btn" id="sna">🔁 Znovu</button></div>`;
+    box.innerHTML = `<b>${best && score ? "🏆 Nový rekord!" : "Konec hry"}</b><span>${why}</span><span class="snpts">🍎 ${score} · 🏆 ${c.snakeBest || 0}</span><div class="row2"><button class="btn ghost" id="snq">Konec</button><button class="btn gold" id="sna">🔁 Znovu</button></div>`;
     B.appendChild(box);
     box.querySelector("#sna").onclick = start;
-    box.querySelector("#snq").onclick = () => gEnd(score >= 15 ? 3 : score >= 7 ? 2 : 1, `${score} 🍎 · rekord ${c.snakeBest || 0}`, score);
+    box.querySelector("#snq").onclick = () =>
+      gEnd(score >= 15 ? 3 : score >= 7 ? 2 : 1, `${score} 🍎 · rekord ${c.snakeBest || 0}`, score);
   };
   const step = () => {
-    if (GM !== G || !document.body.contains(B) || !alive) return;
-    if (nextDir && !(nextDir[0] === -dir[0] && nextDir[1] === -dir[1])) dir = nextDir;
-    nextDir = null;
+    while (queue.length) {
+      const d = queue.shift();
+      if (!(d[0] === -dir[0] && d[1] === -dir[1]) && !(d[0] === dir[0] && d[1] === dir[1])) {
+        dir = d;
+        break;
+      }
+    }
     const h = snake[0],
       nx = h.x + dir[0],
       ny = h.y + dir[1];
     if (nx < 0 || ny < 0 || nx >= SN_C || ny >= SN_R) return over("Narazil jsi do zdi.");
-    if (snake.slice(0, -1).some((s) => s.x === nx && s.y === ny)) return over("Had se kousl do ocasu.");
-    const hit = items.find((i) => i.x === nx && i.y === ny);
+    if (snake.slice(0, grow ? snake.length : -1).some((s) => s.x === nx && s.y === ny))
+      return over("Had se kousl do ocasu.");
+    const hit = items.find((i) => inItem(i, nx, ny));
     if (hit && hit.w !== target) {
       gRes(target, false);
-      return over(`To bylo <b>${esc(hit.w.label)}</b> (${esc(hit.w.cs)}). Hledal jsi <b>${esc(target.label)}</b> (${esc(target.cs)}).`);
+      return over(
+        `To bylo <b>${esc(hit.w.label)}</b> (${esc(hit.w.cs)}). Hledal jsi <b>${esc(target.label)}</b> (${esc(target.cs)}).`,
+      );
     }
+    snake._prevHead = { ...h };
     snake.unshift({ x: nx, y: ny });
+    if (grow > 0) {
+      grow--;
+      snake._prevTail = null;
+    } else {
+      snake._prevTail = { ...snake[snake.length - 1] };
+      snake.pop();
+    }
     if (hit) {
       score++;
-      gRes(target, true, hit.el);
+      grow += SN_GROW;
+      gRes(target, true);
+      SND.correct && SND.correct("match");
       body().querySelector("#snsc").textContent = score;
+      stepMs = Math.max(62, 120 - score * 3);
       newRound();
-    } else {
-      const t = snake.pop();
-      t.el && t.el.remove();
     }
-    draw();
-    timer = setTimeout(step, speed());
+  };
+  const loop = (now) => {
+    if (GM !== G || !document.body.contains(B) || !alive) return;
+    if (started)
+      while (alive && now - last >= stepMs) {
+        last += stepMs;
+        step();
+      }
+    if (!alive) return;
+    draw(started ? Math.min(1, (now - last) / stepMs) : 1);
+    raf = requestAnimationFrame(loop);
+  };
+  const go = () => {
+    if (!started) {
+      started = true;
+      last = performance.now();
+    }
   };
   const turn = (d) => {
     if (!alive) return;
-    if (!started) {
-      started = true;
-      if (!(d[0] === -dir[0] && d[1] === -dir[1])) dir = d;
-      return step();
-    }
-    nextDir = d;
+    if (queue.length < 3) queue.push(d);
+    go();
+  };
+  const fresh = () => {
+    snake = [...Array(8)].map((_, k) => ({ x: 9 - k, y: 32 }));
+    dir = [1, 0];
+    items = [];
   };
   function start() {
-    clearTimeout(timer);
-    B.querySelectorAll(".sns,.sni,.snover").forEach((e) => e.remove());
+    cancelAnimationFrame(raf);
+    B.querySelectorAll(".snover,.snstart").forEach((e) => e.remove());
     B.classList.remove("snend");
-    const st = B.querySelector("#snst");
-    st && st.remove();
-    snake = [
-      { x: 2, y: 5 },
-      { x: 1, y: 5 },
-      { x: 0, y: 5 },
-    ];
-    dir = [1, 0];
-    nextDir = null;
-    items = [];
-    target = null;
+    fresh();
+    queue = [];
     score = 0;
+    grow = 0;
+    stepMs = 120;
     alive = true;
     started = false;
     body().querySelector("#snsc").textContent = 0;
-    body().querySelector("#snbest").textContent = snBest();
-    draw();
     newRound();
-    timer = setTimeout(() => {
-      if (!started) {
-        started = true;
-        step();
-      }
-    }, 1800); // had se rozjede sám, nebo hned prvním směrem
+    setTimeout(() => alive && go(), 1800); // had se rozjede sám, nebo hned prvním směrem
+    raf = requestAnimationFrame(loop);
   }
   body().querySelector("#sngo").onclick = start;
-  body()
-    .querySelectorAll(".snpad [data-d]")
-    .forEach((b) => (b.onclick = () => turn(b.dataset.d.split(",").map(Number))));
-  let sx = 0,
-    sy = 0;
-  B.addEventListener("pointerdown", (e) => ((sx = e.clientX), (sy = e.clientY)));
-  B.addEventListener("pointerup", (e) => {
-    const dx = e.clientX - sx,
-      dy = e.clientY - sy;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-    turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
-  });
+  // ovládání: kříž (klepnout na směr i přejíždět prstem), tah po ploše, klávesnice
+  const pad = body().querySelector("#snpad");
+  pad.querySelectorAll("[data-d]").forEach((b) =>
+    b.addEventListener("pointerdown", () => turn(b.dataset.d.split(",").map(Number))),
+  );
+  const swipe = (el) => {
+    let sx = null,
+      sy = 0;
+    el.addEventListener("pointerdown", (e) => ((sx = e.clientX), (sy = e.clientY)));
+    el.addEventListener("pointermove", (e) => {
+      if (sx == null) return;
+      const dx = e.clientX - sx,
+        dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+      turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+      sx = e.clientX; // další tah navazuje (přejíždění bez zvednutí prstu)
+      sy = e.clientY;
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => el.addEventListener(t, () => (sx = null)));
+  };
+  swipe(pad);
+  swipe(B);
   const key = (e) => {
     const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
     if (!m) return;
@@ -163,4 +208,6 @@ function snakeGame(head) {
     turn(m);
   };
   document.addEventListener("keydown", key);
+  fresh(); // náhled před startem
+  draw(1);
 }
