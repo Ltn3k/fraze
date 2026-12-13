@@ -410,3 +410,5 @@ OK
 - 13. 12. (brainstorm, Jakub): Had neukazoval čísla (obrázky čísel / hodin / barev se kreslí v kódu, had bral jen soubory → „?“). Předměty teď v HTML vrstvě přes picHTML (jako ostatní hry), had v SVG nad nimi; opravena i malá velikost obrázků (padding v % ze šířky plochy) a přechod barvy hada na rovném úseku (gradientUnits userSpaceOnUse – u nulové výšky se objectBoundingBox nevykreslil). Ověřeno: Poslouchej, Chytej, Pexeso i Had ukazují čísla a hodiny. v12131440.
 
 - 13. 12. (brainstorm, Jakub): Had – plocha jako obdélník přes celou šířku a výšku až k ovladači; šířka 32 políček, řádků podle volného místa (32–64, políčka čtvercová, Pixel 5 ≈ 41). Kříž 148 px, tlačítka blíž (mezera 4 px). v12131450.
+
+- 13. 12. (Jakub): Had nezrychluje – stále 120 ms na políčko, po správném předmětu jen +4 políčka délky. v12131455.

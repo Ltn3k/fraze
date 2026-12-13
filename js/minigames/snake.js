@@ -1,6 +1,6 @@
 // Minihra Had (13. 12., Jakub; návrh B): jemná plocha 32 × 40, předmět 4 × 4 políčka, had 1 políčko široký
 // a plynule se klouže (mezi kroky dopočítaná poloha). Nahoře je slovo, had sní jen ten správný obrázek.
-// Špatný obrázek, zeď nebo vlastní ocas = konec hry. Ovládání: čtvercový kříž (přejet prstem i klepnout),
+// Špatný obrázek, zeď nebo vlastní ocas = konec hry. Rychlost je stále stejná (120 ms na políčko). Ovládání: čtvercový kříž (přejet prstem i klepnout),
 // tah prstem po ploše, šipky na klávesnici. Rekord v C().snakeBest.
 const SN_C = 32;
 let SN_R = 40; // 13. 12. počet řádků podle volného místa (plocha je obdélník přes celou volnou výšku, políčka čtvercová)
@@ -141,7 +141,7 @@ function snakeGame(head) {
       gRes(target, true);
       SND.correct && SND.correct("match");
       body().querySelector("#snsc").textContent = score;
-      stepMs = Math.max(62, 120 - score * 3);
+      // 13. 12. (Jakub): rychlost stále stejná, had jen roste
       newRound();
     }
   };
