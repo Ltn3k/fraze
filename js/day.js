@@ -528,6 +528,17 @@ function afterGames() {
     view = "map";
     render();
   };
+  // 13. 12. (Jakub): u truhly víc her – výběr Pexeso / Had (s rekordem)
+  if (g === "pexeso" && !afterGames.pick) {
+    return openModal(
+      `<h2>🎮 ${bi({ en: "Games", es: "Juegos", cs: "Hry" })}</h2><p class="pokyn">Vyber si hru z naučených slov.</p><div class="gpick"><button class="btn ghost" id="gp1">🃏 Pexeso</button><button class="btn ghost" id="gp2">🐍 Had <small>🏆 ${snBest()}</small></button></div><button class="btn ghost wide" data-close>Zavřít</button>`,
+      (b) => {
+        b.querySelector("#gp1").onclick = () => (closeModal(), (afterGames.pick = "pexeso"), afterGames(), (afterGames.pick = ""));
+        b.querySelector("#gp2").onclick = () => (closeModal(), (afterGames.pick = "snake"), afterGames(), (afterGames.pick = ""));
+      },
+    );
+  }
+  if (afterGames.pick === "snake") return gStart("snake", null, false, ws, end);
   if (g === "pexeso") {
     PXPOOL = ws
       .filter(gPic)

@@ -9,7 +9,7 @@ function renderGame() {
     Lg = L();
   const head = topHead(
     `${g.e} ${g.en}`,
-    `${g.cs} · ${(GB[GM.bid] || { cs: "Startovní slova" }).cs}${GM.dev && GM.bid !== "starter" ? " · dev" : ""}`,
+    `${g.cs} · ${(GB[GM.bid] || { cs: GM.bid ? "Startovní slova" : "Hra u truhly" }).cs}${GM.dev && GM.bid !== "starter" ? " · dev" : ""}`,
   );
   const sayW = (w) => A.say && A.say(w.label);
   if (GM.id === "listen") {
@@ -51,6 +51,7 @@ function renderGame() {
     return;
   }
   if (GM.id === "clock") return clockGame(head);
+  if (GM.id === "snake") return snakeGame(head);
   if (GM.id === "spell") {
     const it = GM.items[GM.k];
     if (!it)

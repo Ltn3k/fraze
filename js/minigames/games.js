@@ -25,6 +25,7 @@ const GAMES = [
     only: ["market", "farm"],
   },
   { id: "clock", e: "🕒", cs: "Nastav hodiny", en: "Set the clock", need: 1, only: ["house"] },
+  { id: "snake", e: "🐍", cs: "Had", en: "Snake", need: 6, pic: 1 }, // 13. 12. (Jakub)
 ];
 let GM = null;
 const gDev = () => !!(GM && GM.dev);
@@ -246,6 +247,7 @@ function gStart(id, bid, dev, wsX, onEnd, nItems) {
         [h + 1, 30],
       ]),
     ).slice(0, 5);
+  if (id === "snake") GM.pool = ws.filter(gPic);
   if (id === "catch") {
     GM.pool = ws.filter(gPic);
     GM.score = 0;
