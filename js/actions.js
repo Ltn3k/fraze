@@ -124,7 +124,7 @@ document.addEventListener("click", (e) => {
     return render();
   }
   if (a === "pet") {
-    if (C().pet) SND.play(C().pet.kind === "cat" ? "petcat" : "petdog");
+    if (C().pet) SND.animal(C().pet.kind); // stejný (tichý) zvuk jako všude
     view = "petv";
     return render();
   }

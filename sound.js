@@ -2,6 +2,7 @@
 // Nic nehraje, dokud hráč poprvé neklepne. Přepínač 🔊/🔇 se ukládá v localStorage („snd“).
 window.SND = (() => {
   const VOL = 0.45;
+  const AVOL = 0.15; // 13. 12. (Jakub): zvuky zvířat jen jako tichý doplněk, ne rušivé (asi −10 dB proti UI)
   const FILES = SOUND_FILES,
     ANIMALS = SOUND_ANIMALS,
     ALIAS = SOUND_ALIAS;
@@ -134,9 +135,9 @@ window.SND = (() => {
     let k = String(id || "").toLowerCase();
     if (k in ALIAS) k = ALIAS[k];
     if (!k || !ANIMALS.has(k)) return SYN.animal();
-    if (buf[k]) return playBuf(buf[k], VOL);
+    if (buf[k]) return playBuf(buf[k], AVOL);
     (load(k) || Promise.resolve()).then((d) => {
-      if (d) playBuf(d, VOL);
+      if (d) playBuf(d, AVOL);
       else SYN.animal();
     });
   }
