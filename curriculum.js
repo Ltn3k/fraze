@@ -1069,7 +1069,7 @@ window.A1 = [
           ["Umím plavat.", "I can swim.", "Sé nadar.", "🏊"],
           ["On umí vařit.", "He can cook.", "Él sabe cocinar.|Sabe cocinar.", "🍳"],
           ["Neumím zpívat.", "I can't sing.|I cannot sing.", "No sé cantar.", "🎤"],
-          ["Mluvím česky.", "I speak Czech.", "Hablo checo.", "🗣️"],
+          ["Mluvím česky.", "I speak Czech.|I can speak Czech.", "Hablo checo.|Sé hablar checo.|Puedo hablar checo.", "🗣️"], // 13. 12. (Jakub): hovorově „mluvím“ = „umím mluvit“, uznává se obojí
           ["Mám rád hudbu.", "I like music.", "Me gusta la música.", "🎵"],
           [
             "Čtu knihu.",
