@@ -93,7 +93,16 @@ document.addEventListener("click", (e) => {
     return render();
   }
   if (a === "srs") return srsReview();
-  if (a === "daily") return dailyModal();
+  if (a === "daily") {
+    // 13. 12. krok plánu u truhly (jiskry na truhle): lekce ze zásobníku nebo hra
+    const g = view === "map" && typeof gdCur === "function" ? gdCur() : null;
+    if (g && g.k.startsWith("wl")) {
+      const P = g.pid ? BONUSW.find((x) => x.id === g.pid) : null;
+      return stashLesson(P && !bonusDone()[P.id] ? P : stashNext());
+    }
+    if (g && g.k === "games") return afterGames();
+    return dailyModal();
+  }
   if (a === "devtoggle") return devToggle();
   if (a === "settings") return settingsModal();
   if (a === "gram" && LS) {

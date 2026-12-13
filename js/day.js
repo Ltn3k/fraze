@@ -692,14 +692,7 @@ function dayPlan() {
   // ráno chybí level budovy do slotu → gramatika napřed (po ní se level budovy často otevře, gdRefill ho dosadí)
   const mi = s.findIndex((x) => x.k === "main");
   if (slotAt >= 0 && mi > slotAt) s.splice(slotAt, 0, s.splice(mi, 1)[0]);
-  const sn = typeof stNew === "function" ? stNew() : [];
-  if (sn.length && s.length < 5)
-    s.push({
-      k: "st",
-      act: "starter",
-      e: "⭐",
-      t: `Nová slovíčka: ${sn.map((g) => g.t).join(", ")}`,
-    });
+  // 13. 12. (Jakub): krok „⭐ Nová slovíčka“ (startovní balíčky) už v plánu dne není
   // 7. 12. (Jakub po betě): hra dne není krok průvodce – je dobrovolná u truhly 🎁
   return s.slice(0, 6);
 }
@@ -711,7 +704,7 @@ function gdStepDone(st) {
   if (st.k === "main")
     return st.tonly ? !testPending() : c.lv > st.lv && !(st.test && testPending());
   if (st.k[0] === "b") return tDone(st.bk, st.bi) || bldLocked();
-  if (st.k === "st") return STARTER.every((g) => !stAvail(g) || stDone()[g.id]);
+  if (st.k === "st") return true; // 13. 12. krok „Nová slovíčka“ zrušen (i v už uložených plánech)
   if (st.k === "games") return !!dayS().fg || !!dayS().gp;
   if (st.k === "rev") return !!dayS().rv; // Z-170 c
   return true;
