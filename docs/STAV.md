@@ -714,3 +714,4 @@ OK
 - 13. 12. (brainstorm): Postava holka (img/scenes/me-girl.webp) v růžových šatech jako na mapě místo trička a kraťasů (Higgsfield úprava, 2 kr.), póza beze změny – štítky těla sedí (screen_check 0). VER 12131925.
 
 - 13. 12. (brainstorm, v12132115): zvuk klikání (sounds/ui-tap.mp3) ztlumen o 9 dB. Oprava: opakování bez parametrů (krok plánu „🔁 Opakování: 10 slov a vět“, tlačítko 🔁, Opakovat) ukazovalo jen právě splatná slova (např. 1 po „⏩ Pokračovat hned“) – srsReview() teď doplní na 10 položek (3 věty) z naučených.
+- 13. 12. (brainstorm, v12132140): nový zvuk při klepnutí na mazlíčka – pes sounds/pet-dog.mp3 (Freesound 630648, jedno štěknutí 0,2 s), kočka sounds/pet-cat.mp3 (362652, mňouknutí 0,9 s), obojí CC0, vybráno měřením (čistota, jedna událost). Zvuky psa/kočky jinde (zoo, karty) beze změny.

@@ -61,7 +61,7 @@ window.SND = (() => {
     PICK = JSON.parse(localStorage.getItem("sndpick") || "{}");
   } catch (e) {}
   const ALL =
-    "bear bee bird camel cat cow crocodile deer dog dolphin duck eagle elephant flamingo fly fox frog giraffe gorilla hedgehog hen hippo horse kangaroo lion monkey owl parrot penguin pig rabbit rhino seal sheep snake squirrel tiger ui-build ui-chest ui-chest-b ui-coin ui-correct ui-fanfare ui-flip ui-harvest ui-level ui-level-b ui-match ui-sow ui-tap ui-win ui-wrong whale wolf zebra".split(
+    "bear bee bird camel cat cow crocodile deer dog dolphin duck eagle elephant flamingo fly fox frog giraffe gorilla hedgehog hen hippo horse kangaroo lion monkey owl parrot pet-cat pet-dog penguin pig rabbit rhino seal sheep snake squirrel tiger ui-build ui-chest ui-chest-b ui-coin ui-correct ui-fanfare ui-flip ui-harvest ui-level ui-level-b ui-match ui-sow ui-tap ui-win ui-wrong whale wolf zebra".split(
       " ",
     );
   // syntetické zvuky (jemné, krátké)

@@ -124,7 +124,7 @@ document.addEventListener("click", (e) => {
     return render();
   }
   if (a === "pet") {
-    if (C().pet) SND.animal(C().pet.kind);
+    if (C().pet) SND.play(C().pet.kind === "cat" ? "petcat" : "petdog");
     view = "petv";
     return render();
   }
