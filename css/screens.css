@@ -2086,3 +2086,13 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .sni .cnum.snpic b{font-size:60cqw}
 .sni span.cemo.snpic{display:grid;place-items:center;font-size:clamp(18px,7vw,34px)}
 .sni .cswatch.snpic{border-radius:50%!important;border:3px solid #fffdf6}
+/* Poskládej slovo na počítači: obrázek, slovo, políčka a písmena pod sebou uprostřed */
+@media(min-width:900px) and (orientation:landscape){
+ .gsp{flex-direction:column;justify-content:center;gap:14px;margin:6px auto 0}
+ .gsp>div:last-child{display:flex;align-items:center;justify-content:center;gap:10px}
+ .gsp .gspp .gimg,.gsp .gspp .cswatch.gimg{width:clamp(180px,30vh,280px);height:clamp(180px,30vh,280px)}
+ .gsp .gspp span.gimg{font-size:calc(clamp(180px,30vh,280px) * .55)}
+ .gsp .wk{background:#1F4D3A;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:4px 10px}
+ .gsp~.slots{margin:12px 0 4px}
+ .gsp~.tiles{margin:8px 0 6px}
+}
