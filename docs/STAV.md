@@ -632,3 +632,4 @@ OK
 - 13. 12. (brainstorm): Farma – rostliny na polích (img/plants/<druh>-<1 mladá|2 vzrostlá>.webp, Higgsfield 2 listy = 4 kr.): strom (jablka, banány), vyšší keř s tyčkou (rajčata, fazole, hrozny), nízký keřík (jahody, brambory, ananas), kukuřice, natě (mrkev, cibule), listy při zemi (dýně, zelí); 3 rostliny v poli (PLANT_OF, fPlants), kartička plodiny jako odznak v rohu. Štítek pole varianta B (schválil Jakub). VER 12131735 (dev chat mezitím snížil VER na 12131712 – opraveno).
 - 13. 12. (brainstorm): Farma – jablka (strom) i během růstu jako strom, jen menší (mladý stromek vypadal jako keřík). VER 12131740.
 - 13. 12. (brainstorm): Farma – odznak plodiny v rohu pole všude stejně velký (h × 0.36, větší než dřív i u zralých). VER 12131745.
+- 13. 12. (brainstorm): Farma – odznak plodiny se zlatým lemem a stínem (.fbadge, .fbrim). VER 12131750.

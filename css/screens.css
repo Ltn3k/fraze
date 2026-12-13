@@ -2138,3 +2138,4 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .flab.spo .flb{fill:#e0614f;stroke:#8f2a2a}.flab.spo .flt{fill:#fff}
 .snic{width:1.3em;height:1.3em;vertical-align:-.25em;border-radius:5px} /* emoji_check: had a jablko jako kartičky */
 .fplant{filter:drop-shadow(0 3px 2px rgba(40,20,0,.35));pointer-events:none}
+.fbadge{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}.fbrim{fill:none;stroke:#E2B23A;stroke-width:2.5}

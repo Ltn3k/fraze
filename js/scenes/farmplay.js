@@ -247,9 +247,8 @@ function farmScene() {
           // mladé při růstu, vzrostlé při sklizni; kartička plodiny jako odznak (zralé: velká uprostřed)
           fPlants(inf.cr.id, ready, w, h) +
           (cardSrc(inf.cr.en)
-            ? ready
-              ? cpicS(inf.cr.en, inf.cr.e, w * 0.385, -h * 0.3, h * 0.36)
-              : cpicS(inf.cr.en, inf.cr.e, w * 0.385, -h * 0.3, h * 0.36)
+            ? // 13. 12. (Jakub): odznak plodiny se zlatým lemem a stínem jako štítek pole
+              `<g class="fbadge">${cpicS(inf.cr.en, inf.cr.e, w * 0.385, -h * 0.3, h * 0.36)}<rect class="fbrim" x="${w * 0.385 - h * 0.18}" y="${-h * 0.3 - h * 0.18}" width="${h * 0.36}" height="${h * 0.36}" rx="${h * 0.36 * 0.18}"/></g>`
             : `<text x="${w * 0.36}" y="${-h * 0.2}" font-size="${fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`) +
           flab(inf.cr[Lg].split("|")[0], ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : `⏳ ${hrsTxt(inf.left)}`, ready, inf.spoiled, w, h, fs);
       }
