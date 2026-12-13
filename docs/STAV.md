@@ -717,3 +717,4 @@ OK
 - 13. 12. (brainstorm, v12132140): nový zvuk při klepnutí na mazlíčka – pes sounds/pet-dog.mp3 (Freesound 630648, jedno štěknutí 0,2 s), kočka sounds/pet-cat.mp3 (362652, mňouknutí 0,9 s), obojí CC0, vybráno měřením (čistota, jedna událost). Zvuky psa/kočky jinde (zoo, karty) beze změny.
 - 13. 12. (brainstorm, v12132141): sounds/dog.mp3 a cat.mp3 nahrazeny stejnými zvuky jako u mazlíčka (630648, 362652, CC0) – štěknutí/mňouknutí všude ve hře.
 - 13. 12. (brainstorm, v12132142): zvuky zvířat (SND.animal) hrají s hlasitostí AVOL 0.15 místo 0.45 (asi −10 dB) – jen tichý doplněk; klepnutí na mazlíčka zase přes SND.animal.
+- 13. 12. (brainstorm, v12132143): dev ⏭ / › přeskočení lekce nebo levelu budovy zapíše slova levelu mezi naučená (SR.res jako při správné odpovědi, devLearnLv / devLearnTopic) – statistiky „umíš N slov (dnes +N)“, opakování a minihry odpovídají jako po skutečném průchodu. Věty se mezi slova nepočítají (stejně jako v normální hře).

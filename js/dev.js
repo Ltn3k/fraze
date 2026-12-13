@@ -74,6 +74,7 @@ function devMove(d) {
     if (d > 0) {
       if (tDone(k, i) && i >= tLim(k)) return A.toast("Další level ještě není otevřený");
       if (!tDone(k, i)) {
+        devLearnTopic(k, TOPIC[k][i]);
         (TOPIC[k][i].sents || []).forEach((x) => {
           st(x.id).c = Math.max(st(x.id).c, NEED);
         });
@@ -133,6 +134,7 @@ function devMove(d) {
     ["w", "s"].forEach((p) => {
       c.learned[c.lv + p] = 1;
     });
+    devLearnLv(lv.w);
     if (view !== "map") view = "map";
     LS = null;
     return levelDone();
@@ -162,6 +164,24 @@ function devMove(d) {
   save();
   render();
 }
+// 13. 12. (Jakub): přeskočená lekce = jako by ji hráč prošel – slova se zapíšou mezi naučená (statistiky, opakování, minihry)
+function devLearnLv(items) {
+  const Lg = L();
+  (items || [])
+    .filter((it) => it.t !== "s")
+    .forEach((it) => SR.res(tx(it, "cs"), tx(it, Lg), true, /^[\x00-\x7f]*$/.test(it.pic || "") ? "" : it.pic));
+}
+function devLearnTopic(k, T) {
+  const Lg = L(),
+    tg =
+      typeof T.targets === "function"
+        ? T.targets(k === "pet" ? (C().pet && C().pet.kind) || "dog" : P().g) || []
+        : T.targets || [];
+  tg.forEach((t) => {
+    const a = Lg === "es" ? String(t.es || "").split("|") : [t.en || t.k];
+    if (t.cs && a[0]) SR.res(t.cs, a, true, t.emo);
+  });
+}
 function devStep() {
   const c = C();
   if (view === "lesson" && LS) {
@@ -175,6 +195,7 @@ function devStep() {
       } else {
         c.learned = c.learned || {};
         c.learned[SRC().key] = 1;
+        devLearnLv(SRC().lv.w);
         LS.learn = 0;
       }
       save();
@@ -183,6 +204,7 @@ function devStep() {
     SRC().lv.w.forEach((i) => {
       st(i.id).c = Math.max(st(i.id).c, NEED);
     });
+    devLearnLv(SRC().lv.w);
     save();
     return roundDone();
   }
@@ -198,6 +220,7 @@ function devStep() {
     if (tDone(k, tCur(k))) return A.toast("Level je hotový – použij ›");
     if (s.step >= 5) {
       const T = TOPIC[k][tCur(k)];
+      devLearnTopic(k, T);
       (T.sents || []).forEach((x) => {
         st(x.id).c = Math.max(st(x.id).c, NEED);
       });
