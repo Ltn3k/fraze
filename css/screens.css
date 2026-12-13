@@ -2086,23 +2086,30 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .sni .cnum.snpic b{font-size:60cqw}
 .sni span.cemo.snpic{display:grid;place-items:center;font-size:clamp(18px,7vw,34px)}
 .sni .cswatch.snpic{border-radius:50%!important;border:3px solid #fffdf6}
-/* Poskládej slovo na počítači: obrázek, slovo, políčka a písmena pod sebou uprostřed */
+/* Poskládej slovo na počítači: obrázek (nebo ❔) uprostřed v pevném rámečku, nad slovem malé počítadlo, slovo větší;
+   rámeček má vždy stejnou velikost, takže políčka a písmena jsou s obrázkem i bez něj na stejném místě (dolní třetina) */
 @media(min-width:900px) and (orientation:landscape){
- .gsp{flex-direction:column;justify-content:center;gap:14px;margin:6px auto 0}
- .gsp>div:last-child{display:flex;align-items:center;justify-content:center;gap:10px}
- .gsp .gspp .gimg,.gsp .gspp .cswatch.gimg{width:clamp(180px,30vh,280px);height:clamp(180px,30vh,280px)}
- .gsp .gspp span.gimg{font-size:calc(clamp(180px,30vh,280px) * .55)}
- .gsp .wk{background:#1F4D3A;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:4px 10px}
- .gsp~.slots{margin:12px 0 4px}
+ .gsp{flex-direction:column;justify-content:center;gap:10px;margin:8px auto 0}
+ .gsp .gspp{width:clamp(200px,36vh,330px);height:clamp(200px,36vh,330px);display:grid;place-items:center;flex:none}
+ .gsp .gspp>*{max-width:100%;max-height:100%}
+ .gsp .gspp .gimg,.gsp .gspp .cswatch.gimg{width:100%;height:100%;object-fit:contain}
+ .gsp .gspp span.gimg{display:grid;place-items:center;font-size:calc(clamp(200px,36vh,330px) * .5);line-height:1;background:#FFF8EC;border-radius:18px}
+ .gsp>div:last-child{display:flex;flex-direction:column;align-items:center;gap:4px}
+ .gsp .wk{order:-1;font-size:13px;font-weight:700;color:#1F4D3A;background:none;padding:0;opacity:.85}
+ .gsp .gcs{font-size:34px;padding:8px 22px}
+ .gsp~.slots{margin:14px 0 4px}
  .gsp~.tiles{margin:8px 0 6px}
 }
+
 
 /* 13. 12. (Jakub): na trhu motýl a mazlíček z mapy (stejné obrázky a animace) */
 .mkfly{--s:clamp(30px,6cqh,58px);left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);z-index:3;will-change:transform}
 .mkfly b{display:block;width:100%;height:100%;background:url(../img/map/anim-butterfly.webp) 0 0/calc(var(--s) * 6) var(--s) no-repeat;animation:mkflyf .5s steps(6) infinite}
 .mkfly.left b{scale:-1 1}
 @keyframes mkflyf{to{background-position-x:calc(var(--s) * -6)}}
-.mkpet{translate:-50% -100%;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.mkani{z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.mkani b{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.mkani.left b{scale:-1 1}
 
 /* 13. 12. (Jakub): 🍖 Nakrmit na farmě a v zoo na počítači – nahoře uprostřed (mezi budovami), větší a podlouhlé, ne mimo kartu */
 @media(min-width:900px) and (orientation:landscape){

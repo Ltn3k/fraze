@@ -63,7 +63,9 @@ const MKW = {
       [[-0.08, 0.3], [1.08, 0.16]],
       [[1.08, 0.62], [-0.08, 0.5]],
     ],
-    pet: { x: 0.31, y: 0.5, h: 0.065 },
+    // zvířata (pes, kočka, králík) – místa nohou; při každém otevření náhodné zvíře i místo
+    spots: [[0.31, 0.5], [0.24, 0.64], [0.74, 0.64], [0.62, 0.3], [0.12, 0.33]],
+    ah: 0.075,
   },
   land: {
     lanes: [], // na monitoru scéna nemá volnou cestu (stánky až dolů) – jen sousedky uprostřed
@@ -75,7 +77,8 @@ const MKW = {
       [[-0.05, 0.62], [0.35, 0.42]],
       [[1.05, 0.48], [0.62, 0.36]],
     ],
-    pet: { x: 0.955, y: 0.62, h: 0.12 }, // 13. 12. (Jakub): mazlíček z mapy (pes / kočka) sedí v trávě vpravo
+    spots: [[0.955, 0.62], [0.06, 0.47], [0.42, 0.83], [0.6, 0.73], [0.23, 0.31], [0.86, 0.31]],
+    ah: 0.14,
   },
 };
 const MKP = [
@@ -94,35 +97,7 @@ function mkLife() {
       ? `<i class="mkfoun" style="left:${P_.foun.x * 100}%;top:${P_.foun.y * 100}%;--w:${P_.foun.w}">${[0, 1, 2, 3, 4, 5].map((k) => `<b style="--k:${k}"></b>`).join("")}</i>`
       : "") +
     "";
-  // 13. 12. (Jakub): mazlíček hráče jako na mapě (img/map/idle-*.webp, 9 snímků, stejné klidové pohyby)
-  const pk = C().pet && C().pet.kind === "cat" ? "cat" : C().pet ? "dog" : null;
-  if (pk && P_.pet) {
-    const L_ = LIVE[pk],
-      el = document.createElement("i"),
-      h = P_.pet.h * box.clientHeight,
-      fw = (h * L_.fw) / 192;
-    el.className = "mkpet";
-    el.style.cssText = `left:${P_.pet.x * 100}%;top:${P_.pet.y * 100}%;width:${fw}px;height:${h}px;background-image:url(img/map/idle-${pk}.webp?v=${MAPV});background-size:${fw * 9}px ${h}px`;
-    box.appendChild(el);
-    const frame = (f) => (el.style.backgroundPosition = `${-f * fw}px 0`);
-    frame(L_.idle);
-    const act = () => {
-      if (!box.isConnected) return;
-      const seq = L_.seqs[Math.floor(Math.random() * L_.seqs.length)];
-      let k = 0;
-      const play = () => {
-        if (!box.isConnected) return;
-        if (k >= seq.length) {
-          frame(L_.idle);
-          return MKT.push(setTimeout(act, 2500 + Math.random() * 4000));
-        }
-        frame(seq[k++]);
-        MKT.push(setTimeout(play, 420));
-      };
-      play();
-    };
-    MKT.push(setTimeout(act, 1200));
-  }
+  mkAnimal(box, P_);
   // 13. 12. (Jakub): motýl z mapy (img/map/anim-butterfly.webp) občas přeletí scénou, vlnitě
   const fly = () => {
     if (view !== "market" || !box.isConnected) return;
@@ -173,4 +148,87 @@ function mkLife() {
     MKT.push(setTimeout(() => walk(MKP[0], 0, 1), 600));
     MKT.push(setTimeout(() => walk(MKP[1], 1, -1), 3500));
   }
+}
+
+// 13. 12. (Jakub): zvíře na trhu – při každém otevření náhodně pes, kočka nebo králík na jednom z míst (P_.spots).
+// Sedí a dělá klidové pohyby, po chvíli odejde k okraji a za čas přijde jiné zvíře na jiné místo.
+// Pásy img/market/<zvíře>-walk.webp a -idle.webp, 6 snímků v buňce cw × 256 (nohy dole na stejné lince).
+const MKA = {
+  dog: { cw: 281, k: 1, step: 0.62, f: 0.6, sit: [0, 1, 2], acts: [[3, 3, 2], [4, 4, 4, 2], [5, 5, 5, 2], [3, 2, 3, 2]], up: [2, 1, 0] },
+  cat: { cw: 252, k: 0.95, step: 0.5, f: 0.7, sit: [0, 1, 2], acts: [[3, 3, 2], [4, 4, 4, 2], [5, 5, 5, 5, 2]], up: [2, 1, 0] },
+  rabbit: { cw: 221, k: 0.78, step: 0.75, f: 0.55, sit: [0], acts: [[1, 0, 1, 0], [2, 2, 0], [3, 3, 0], [4, 4, 4, 0], [5, 5, 5, 0]], up: [0] },
+};
+let MKA_LAST = null;
+function mkAnimal(box, P_) {
+  if (!P_.spots || !P_.spots.length) return;
+  const W = box.clientWidth,
+    H = box.clientHeight;
+  const others = (a) => Object.keys(MKA).filter((k) => k !== a);
+  const one = (first) => {
+    if (view !== "market" || !box.isConnected) return;
+    const kind = first ? pick(Object.keys(MKA)) : pick(others(MKA_LAST)),
+      A_ = MKA[kind],
+      spot = window.MKSPOT != null ? P_.spots[window.MKSPOT] : pick(P_.spots);
+    MKA_LAST = kind;
+    const sc = 0.75 + 0.35 * spot[1], // dál nahoře = menší
+      h = P_.ah * H * A_.k * sc,
+      w = (h * A_.cw) / 256,
+      X = spot[0] * W,
+      Y = spot[1] * H;
+    const el = document.createElement("i");
+    el.className = "mkani";
+    el.innerHTML = "<b></b>";
+    const b = el.firstChild;
+    el.style.cssText = `width:${w}px;height:${h}px;left:${X - w / 2}px;top:${Y - h}px`;
+    const left = X > W / 2; // zprava přijde a doprava odejde
+    const sheet = (nm) => {
+      b.style.backgroundImage = `url(img/market/${kind}-${nm}.webp?v=${VER})`;
+      b.style.backgroundSize = `${w * 6}px ${h}px`;
+    };
+    const frame = (f) => {
+      b.style.animation = "none";
+      b.style.backgroundPosition = `${-f * w}px 0`;
+    };
+    box.appendChild(el);
+    const T = (ms, fn) => MKT.push(setTimeout(() => box.isConnected && fn(), ms));
+    const seq = (fs, done, ms = 420) => {
+      let k = 0;
+      const nx = () => (k < fs.length ? (frame(fs[k++]), T(ms, nx)) : done());
+      nx();
+    };
+    // chůze: plynulý posun + cyklus 6 snímků, rychlost sladěná s krokem (nohy neklouzají)
+    const walk = (x0, x1, done) => {
+      sheet("walk");
+      el.classList.toggle("left", x1 < x0);
+      b.style.backgroundPosition = "0 0";
+      b.style.animation = `mkstep ${A_.f}s steps(6) infinite`;
+      const dur = (Math.abs(x1 - x0) / ((A_.step * h) / A_.f)) * 1000;
+      el.animate([{ transform: `translateX(${x0 - X}px)` }, { transform: `translateX(${x1 - X}px)` }], { duration: dur, easing: "linear", fill: "forwards" }).onfinish = done;
+    };
+    let acts = 3 + Math.floor(Math.random() * 4);
+    const idle = () => {
+      if (acts-- <= 0) return leave();
+      T(2200 + Math.random() * 3500, () => seq(pick(A_.acts), idle));
+    };
+    const sitDown = () => {
+      el.classList.remove("left");
+      el.getAnimations().forEach((a) => a.cancel());
+      sheet("idle");
+      seq(A_.sit, idle, 380);
+    };
+    const leave = () =>
+      seq(A_.up, () => {
+        const edge = left ? W + w : -w;
+        walk(X, edge, () => {
+          el.remove();
+          T(6000 + Math.random() * 12000, () => one(false));
+        });
+      }, 360);
+    if (first) {
+      sheet("idle");
+      frame(A_.sit[A_.sit.length - 1]);
+      T(900, idle);
+    } else walk(left ? W + w : -w, X, sitDown);
+  };
+  one(true);
 }
