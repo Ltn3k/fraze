@@ -2136,4 +2136,8 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .fl-c .flb{fill:#FFF8EC;stroke:#E2B23A;stroke-width:2}.fl-c .flt{fill:#1F4D3A}
 .flab.rdy .flb{fill:#ffd23f;stroke:#b8860b}.flab.rdy .flt{fill:#2a1d14}
 .flab.spo .flb{fill:#e0614f;stroke:#8f2a2a}.flab.spo .flt{fill:#fff}
+<<<<<<< Updated upstream
 .snic{width:1.3em;height:1.3em;vertical-align:-.25em;border-radius:5px} /* emoji_check: had a jablko jako kartičky */
+=======
+.fplant{filter:drop-shadow(0 3px 2px rgba(40,20,0,.35));pointer-events:none}
+>>>>>>> Stashed changes

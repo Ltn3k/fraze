@@ -201,10 +201,24 @@ const FLAB = "b";
 function flab(nm, sub, ready, spoiled, w, h, fs) {
   const V = window.__flab || FLAB,
     L_ = Math.max(nm.length, sub.length * 0.8),
-    f = Math.min(fs * 0.7, (w * 0.8) / (L_ * 0.56)),
+    f = Math.min(fs * 0.6, (w * 0.8) / (L_ * 0.56)),
     bw = Math.min(w * 0.9, L_ * f * 0.56 + f * 1.8),
     bh = f * 2.6;
   return `<g class="flab fl-${V}${ready ? " rdy" : ""}${spoiled ? " spo" : ""}" transform="translate(0,${h / 2 - bh / 2 - h * 0.06})"><rect class="flb" x="${-bw / 2}" y="${-bh / 2}" width="${bw}" height="${bh}" rx="${V === "a" ? f * 0.3 : f * 0.7}"/>${V === "a" ? `<circle class="fln" cx="${-bw / 2 + f * 0.45}" cy="${-bh / 2 + f * 0.45}" r="${f * 0.12}"/><circle class="fln" cx="${bw / 2 - f * 0.45}" cy="${-bh / 2 + f * 0.45}" r="${f * 0.12}"/>` : ""}<text class="flt" y="${-f * 0.12}" font-size="${f}" text-anchor="middle" font-weight="800">${esc(nm)}</text><text class="flt fls" y="${f * 0.95}" font-size="${f * 0.8}" text-anchor="middle" font-weight="700">${esc(sub)}</text></g>`;
+}
+const PLANT_OF = { apple: "tree", banana: "tree", tomato: "tall", bean: "tall", grapes: "tall", strawberry: "low", potato: "low", pineapple: "low", corn: "corn", carrot: "tops", onion: "tops", pumpkin: "vine", cabbage: "vine" };
+// [poměr šířka / výška, výška vůči listu] z img/plants/<druh>-<1 mladá | 2 vzrostlá>.webp
+const PLANT_M = { "tree-2": [0.836, 0.429], "tall-2": [0.636, 0.522], "low-2": [1.278, 0.278], "corn-2": [0.531, 0.603], "tops-2": [1.1, 0.324], "vine-2": [1.787, 0.285], "tree-1": [0.756, 0.407], "tall-1": [0.797, 0.385], "low-1": [1.231, 0.214], "corn-1": [0.917, 0.362], "tops-1": [1.143, 0.261], "vine-1": [1.421, 0.26] };
+function fPlants(id, ready, w, h) {
+  const k = `${PLANT_OF[id] || "low"}-${ready ? 2 : 1}`,
+    [ar, rh] = PLANT_M[k],
+    ph = Math.min(h * 0.95, rh * h * 2.1 * (ready ? 1 : 0.8)),
+    pw = Math.min(ph * ar, w * 0.32),
+    ph2 = pw / ar,
+    base = h * 0.06;
+  return [-0.31, 0, 0.31]
+    .map((x) => `<image href="img/plants/${k}.webp?v=${VER}" x="${x * w - pw / 2}" y="${base - ph2}" width="${pw}" height="${ph2}" class="fplant"/>`)
+    .join("");
 }
 function farmScene() {
   const P_ = FPOS[farmOri()],
@@ -227,17 +241,14 @@ function farmScene() {
         const ready = inf.st === "ready",
           n = ready ? 5 : 2;
         inner =
+          // 13. 12. (Jakub): na poli rostliny podle druhu (strom, vyšší keř, nízký keřík, kukuřice, natě, listy při zemi),
+          // mladé při růstu, vzrostlé při sklizni; kartička plodiny jako odznak (zralé: velká uprostřed)
+          fPlants(inf.cr.id, ready, w, h) +
           (cardSrc(inf.cr.en)
             ? ready
-              ? cpicS(inf.cr.en, inf.cr.e, 0, -h * 0.22, h * 0.42)
-              : // 13. 12. (Jakub): i během růstu obrázky ze hry, ne emoji
-                [-1, 1].map((k) => cpicS(inf.cr.en, inf.cr.e, (k * w) / 4.2, -h * 0.2, h * 0.34)).join("")
-            : [...Array(n)]
-                .map(
-                  (_, k) =>
-                    `<text x="${((k - (n - 1) / 2) * w) / (n + 0.5)}" y="${ready ? -2 : 4}" font-size="${ready ? fs * 1.6 : fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`,
-                )
-                .join("")) +
+              ? cpicS(inf.cr.en, inf.cr.e, w * 0.4, -h * 0.34, h * 0.3)
+              : cpicS(inf.cr.en, inf.cr.e, w * 0.41, -h * 0.36, h * 0.24)
+            : `<text x="${w * 0.36}" y="${-h * 0.2}" font-size="${fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`) +
           flab(inf.cr[Lg].split("|")[0], ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : `⏳ ${hrsTxt(inf.left)}`, ready, inf.spoiled, w, h, fs);
       }
       const xb = false
