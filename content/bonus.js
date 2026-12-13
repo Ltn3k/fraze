@@ -260,12 +260,26 @@ const BONUSW = [
     ],
   },
   {
+    // Z-177 g: máslo, med a sklenice mléka se učí tady (trh), farma a zoo je jen používají
+    id: "mk5",
+    b: "market",
+    t: "Na snídani",
+    e: "",
+    w: [
+      ["butter", "la mantequilla", "máslo", ""],
+      ["honey", "la miel", "med", ""],
+      ["glass of milk", "el vaso de leche", "sklenice mléka", ""],
+      ["jam", "la mermelada", "džem", ""],
+      ["cereal", "los cereales", "cereálie", ""],
+    ],
+  },
+  {
     id: "farm1",
     b: "farm",
     t: "Na farmě",
     e: "",
     w: [
-      ["tractor", "el tractor", "traktor", ""],
+      ["turkey", "el pavo", "krocan", ""], // Z-177 traktor se učí ve Farma L4
       ["goat", "la cabra", "koza", ""],
       ["donkey", "el burro", "osel", ""],
       ["rooster", "el gallo", "kohout", ""],
@@ -279,7 +293,7 @@ const BONUSW = [
     e: "",
     w: [
       ["seeds", "las semillas", "semínka", ""],
-      ["wheat", "el trigo", "pšenice", ""],
+      ["rake", "el rastrillo", "hrábě", ""], // Z-177 pšenice se učí ve Farma L4
       ["bucket", "el cubo", "kbelík", ""],
       ["wool", "la lana", "vlna", ""],
       ["fence", "la valla", "plot", ""],

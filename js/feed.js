@@ -176,27 +176,42 @@ function bFeed(id) {
   if (id === "farm") return farmFeed();
   const pool = bfAnimals(id);
   if (pool.length < 3) return A.toast("Nejdřív dokonči aspoň jeden level této budovy.");
-  const items = shuffle(pool.slice()).slice(0, BF_N[id] || 5);
+  // Z-177 d4: otázky z bank vlastněných zvířat (jejich skupina + zooAll + animalBody), jinak jména zvířat jako dřív
+  const srcs = owned().length ? owned().map((a) => a.id) : pool.map((x) => x.k),
+    fq = fpQuestions(srcs, fpZooKeys, BF_N[id] || 5),
+    items = fq.length >= 3 ? fq : shuffle(pool.slice()).slice(0, BF_N[id] || 5);
   wordRun("🍖", items, (ok) => bfFinish(id, ok, items.length));
 }
 function farmFeed() {
-  const an = shuffle(bfAnimals("farm").slice()).slice(0, BF_N.farm),
+  // Z-177 d1: krmení – každá otázka z banky náhodného známého zvířete farmy + farmAll + animalBody
+  const used = new Set(),
+    fsrc = fpFarmSrc(),
+    fq = fsrc.length ? fpQuestions(fsrc, fpFarmKeys, BF_N.farm, used) : [],
+    an = fq.length ? fq : shuffle(bfAnimals("farm").slice()).slice(0, BF_N.farm),
     rf = readyFields().slice(0, BF_H),
     crops = bfCrops(),
-    // 2. část: nejdřív zralá pole (opravdu se sklidí), zbytek doplní slova plodin z pole
-    hv = rf.map((i) => {
-      const cr = fieldInfo(farm2().fields[i]).cr,
-        w = crops.find((x) => x.cr.id === cr.id) || {
+    cropQ = (cr, j) => {
+      // Z-177 d2: sklizeň – slovo z banky plodiny + fieldAll; jméno plodiny aspoň v 1 ze 3 otázek
+      const q = j === 0 ? fpPick([cr.id, cr.en], used, cr.id) : fpPick(fpCropKeys(cr.id), used);
+      return (
+        q ||
+        crops.find((x) => x.cr.id === cr.id) || {
           cs: cr.cs,
           a: [...cr[L()].split("|"), ...String(cr[L() + "1"] || "").split("|")].filter(Boolean),
           k: cr.en,
           e: cr.e,
-        };
-      return { ...w, field: i };
-    });
-  shuffle(crops.filter((c) => !hv.some((h) => h.k === c.k)))
-    .slice(0, Math.max(0, BF_H - hv.length))
-    .forEach((c) => hv.push(c));
+        }
+      );
+    },
+    // 2. část: nejdřív zralá pole (opravdu se sklidí), zbytek doplní slova pole a plodin
+    hv = rf.map((i, j) => ({ ...cropQ(fieldInfo(farm2().fields[i]).cr, j), field: i }));
+  const csrc = crops.map((c) => c.cr);
+  while (hv.length < BF_H && csrc.length) {
+    const cr = csrc[Math.floor(Math.random() * csrc.length)],
+      q = hv.length === 0 ? cropQ(cr, 0) : fpPick(fpCropKeys(cr.id), used);
+    if (!q) break;
+    hv.push(q);
+  }
   if (an.length + hv.length < 3) return A.toast("Nejdřív dokonči 1. level farmy.");
   let food = 0;
   const part2 = (ok1) =>

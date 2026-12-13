@@ -1,0 +1,158 @@
+// Z-177 rotace souvisejících slov při krmení a sklizni (banky v content/feedpools.js).
+// Slovo přijde jen tehdy, když ho hráč už zná kdekoli ve hře (hotový level budovy, bonus / zásobník, sklizená plodina,
+// vlastní zvíře v zoo, nebo je v chytrém opakování) a má kartičku. Přednost: slova k zopakování (due), pak méně viděná;
+// stejné slovo nejvýš 1× za jedno krmení a ne dva dny po sobě, pokud je z čeho vybírat.
+
+// index slov celé hry: klíč kartičky → { k, cs, a: odpovědi v aktuálním jazyce, e: emoji, w: kde se učí }
+const FPX = {};
+function fpIndex() {
+  const Lg = L();
+  if (FPX[Lg]) return FPX[Lg];
+  const X = {},
+    low = (s) =>
+      String(s || "")
+        .split("|")[0]
+        .toLowerCase()
+        .trim();
+  const add = (k, cs, ans, e, w) => {
+    k = low(k);
+    if (!k || !cs || !ans) return;
+    const o =
+      X[k] ||
+      (X[k] = {
+        k,
+        cs,
+        a: String(ans)
+          .split("|")
+          .map((x) => x.trim())
+          .filter(Boolean),
+        e: e || "",
+        w: [],
+      });
+    if (!o.e && e) o.e = e;
+    o.w.push(w);
+  };
+  Object.entries(TOPIC).forEach(([b, Ls]) =>
+    Ls.forEach((T, i) => {
+      if (T.qa) return;
+      const tg =
+        typeof T.targets === "function"
+          ? T.targets(C().pet ? C().pet.kind : "dog")
+          : T.targets || [];
+      tg.forEach((t) => {
+        const w = { b, i };
+        add(t.pk || t.k || t.en, t.cs, t[Lg], t.emo, w);
+        if (low(t.en) !== low(t.pk || t.k)) add(t.en, t.cs, t[Lg], t.emo, w);
+      });
+    }),
+  );
+  const row = (r, w) => add(r[0], r[2], Lg === "es" ? r[1] : r[0], r[3], w);
+  (typeof STARTER !== "undefined" ? STARTER : []).forEach((S) =>
+    S.w.forEach((r) => row(r, { st: S.id })),
+  );
+  BONUSW.forEach((P) => P.w.forEach((r) => row(r, { bonus: P.id })));
+  CROPS.forEach((cr) => {
+    const ans = [cr[Lg + "1"], cr[Lg]].filter(Boolean).join("|");
+    add(cr.id, cr.cs1 || cr.cs, ans, cr.e, { crop: cr.id });
+    add(cr.en, cr.cs, cr[Lg] + "|" + (cr[Lg + "1"] || ""), cr.e, { crop: cr.id });
+  });
+  ZA.forEach((a) => add(a.en1, a.cs, a[Lg + "1"], a.e, { za: a.id }));
+  Object.values(ECO.FARM.ANIM).forEach((A_) =>
+    add(A_.p.en, A_.p.cs, A_.p[Lg], A_.p.e, { prod: 1 }),
+  );
+  return (FPX[Lg] = X);
+}
+// zná hráč slovo? (místo, kde se učí, je hotové, nebo je slovo v chytrém opakování)
+function fpKnown(o) {
+  if (!o) return false;
+  const c = C(),
+    db = SR.db();
+  if (o.a.some((x) => db[SR.key(x)])) return true;
+  return o.w.some((w) =>
+    w.b != null
+      ? tDone(w.b, w.i)
+      : w.bonus
+        ? !!bonusDone()[w.bonus]
+        : w.crop
+          ? !!(farm2().seen || {})[w.crop]
+          : w.za
+            ? !!zoo2().own[w.za]
+            : w.st
+              ? !!(c.st && c.st[w.st])
+              : false,
+  );
+}
+// slova z bank (klíče), která smí přijít: známá a s kartičkou
+function fpWords(keys) {
+  const X = fpIndex(),
+    out = [],
+    seen = new Set();
+  keys.forEach((k) => {
+    const o = X[String(k).toLowerCase()];
+    if (!o || seen.has(o.k) || !cardSrc(o.k) || !fpKnown(o)) return;
+    seen.add(o.k);
+    out.push(o);
+  });
+  return out;
+}
+// slova včerejšího krmení (ne dva dny po sobě)
+function fpDay() {
+  const c = C(),
+    t = CLOCK.today();
+  if (!c.fpDay || c.fpDay.d !== t) {
+    c.fpPrev = c.fpDay && c.fpDay.d < t ? c.fpDay.k : c.fpPrev || [];
+    c.fpDay = { d: t, k: [] };
+  }
+  return c.fpDay;
+}
+// vyber jedno slovo z bank: due → méně viděná → náhoda; bez slov z `used` (toto krmení) a pokud jde, bez včerejších
+function fpPick(keys, used = new Set(), must) {
+  const fd = fpDay(), // napřed: při novém dni posune včerejší slova do fpPrev
+    db = SR.db(),
+    prev = new Set(C().fpPrev || []);
+  const ws = fpWords(keys).filter((o) => !used.has(o.k) && !used.has("~" + confWord({ en: o.k })));
+  if (!ws.length) return null;
+  const sr = (o) => db[SR.key(o.a[0])],
+    score = (o) => {
+      const it = sr(o);
+      return (
+        (must && o.k === must ? -100 : 0) +
+        (prev.has(o.k) ? 50 : 0) +
+        (it && SR.isDue(it) ? 0 : 10) +
+        Math.min(9, it ? it.n || 0 : 0) +
+        Math.random() * 4
+      );
+    };
+  const o = ws.sort((a, b) => score(a) - score(b))[0];
+  used.add(o.k);
+  // Z-114 jednoznačný obrázek: z dvojice zaměnitelných slov jen jedno za kolo
+  if (confGroup({ en: o.k }) >= 0) used.add("~" + confWord({ en: o.k }));
+  if (!fd.k.includes(o.k)) fd.k.push(o.k);
+  return { cs: o.cs, a: o.a, k: o.k, e: o.e };
+}
+// banky pro zvíře farmy / plodinu / zvíře zoo
+const fpFarmKeys = (id) => [...(FEEDPOOL[id] || [id]), ...FEEDPOOL.farmAll, ...FEEDPOOL.animalBody];
+const fpCropKeys = (id) => [...(FEEDPOOL[id] || [id]), ...FEEDPOOL.fieldAll];
+const fpZooGroup = (id) => FP_ZOO.find((g) => FEEDPOOL[g].includes(id)) || null;
+const fpZooKeys = (id) => {
+  const a = ZA.find((x) => x.id === id),
+    g = fpZooGroup(a ? a.en1 : id);
+  return [a ? a.en1 : id, ...(g ? FEEDPOOL[g] : []), ...FEEDPOOL.zooAll, ...FEEDPOOL.animalBody];
+};
+// n otázek: každá z banky náhodného zdroje (zdroje = klíče zvířat / plodin), `must` = slovo, které nesmí chybět
+function fpQuestions(srcs, keysOf, n, used = new Set(), must) {
+  const out = [];
+  if (must) {
+    const m = fpPick([must], used, must);
+    if (m) out.push(m);
+  }
+  for (let tries = 0; out.length < n && tries < n * 4 && srcs.length; tries++) {
+    const s = srcs[Math.floor(Math.random() * srcs.length)],
+      q = fpPick(keysOf(s), used);
+    if (q) out.push(q);
+  }
+  save();
+  return shuffle(out);
+}
+// zvířata farmy, která hráč zná (klíče bank)
+const fpFarmSrc = () => FP_FARM.filter((k) => fpKnown(fpIndex()[k]));

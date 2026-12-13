@@ -272,6 +272,13 @@ const ZT = (i, k, cs, en, es, emo, n = 1) => ({
   n,
 });
 
+// Z-177 cíl na pozici z 8 (4 × 2) pro levely s 8 slovy
+const ZT8 = (i, k, cs, en, es, emo, n = 1) => ({
+  ...T3(k, cs, en, es, ZP8[i][0], ZP8[i][1] + 22, ZP8[i][0], ZP8[i][1] + ZP8[i][2]),
+  emo,
+  n,
+});
+
 const AG = {
   es: "Přídavné jméno se ve španělštině shoduje s rodem: rojo → roja, negro → negra, pequeño → pequeña.",
 };
@@ -359,7 +366,7 @@ const TGATE = {
   living: [1, 2, 3, 5, 7],
   body: [0.75, 2.25, 3.75, 6, 7], // Z-174 e: L2 „Jak vypadám“ 3.5 → 2.25 (rovnoměrnější dny) // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
   pet: [1, 1.75, 5, 6, 7], // Z-160 L1 den 3 (po testu kap. 1, stejný den); Z-161 L2 den 6
-  zoo: [1, 2.5, 4, 5, 6, 7, 8], // Z-174 e: L2 Safari 3.75 → 2.5 (tělo 2.25 pořád před safari); // Z-161 zoo po testu kap. 1 (postaví se den 3, L1 den 4); 9. 12. (Jakub) Safari až po těle L2 („Jak vypadám“, 3.5) – nejdřív lidské tělo, pak další zvířata
+  zoo: [1, 2.5, 4, 5, 6, 7, 8, 10], // Z-177 L8 V zoo po kapitole 10; Z-174 e: L2 Safari 3.75 → 2.5 (tělo 2.25 pořád před safari); // Z-161 zoo po testu kap. 1 (postaví se den 3, L1 den 4); 9. 12. (Jakub) Safari až po těle L2 („Jak vypadám“, 3.5) – nejdřív lidské tělo, pak další zvířata
 }; // brány: kapitoly hlavní budovy, zlomek = levely rozjeté kapitoly (1.5 = kap. 1 + 2 levely kap. 2)
 
 const FURN = {

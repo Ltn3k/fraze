@@ -280,3 +280,32 @@ pattern("ob den", (d) => d % 2 === 0);
 pattern("3 dny hraní / 4 pauza", (d) => d % 7 < 3);
 pattern("každý den + ⏩ Pokračovat hned", () => true, true);
 console.log("OK");
+
+// ── Z-177 f: rotace slov u krávy – za 14 dní aspoň 8 různých slov (krmení na farmě + produkt) ──
+{
+  const H = load({
+    lang: "en",
+    langs: {},
+    cityP: { name: "T", g: "m" },
+    city2: {
+      en: {
+        v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, v12: 1, v16: 1,
+        onb: 9, stSkip: 1, part: "w", ch: 5, lv: 21, slots: { farm: 2 }, b: {},
+      },
+    },
+    srs: {},
+    dev: true,
+  });
+  const q = H.C().quiz || (H.C().quiz = {});
+  [["farm", 0], ["farm", 1], ["body", 0], ["pet", 0], ["pet", 2]].forEach(([k, i]) => (q[H.tKey(k, i)] = true));
+  const cow = new Set();
+  for (let d = 0; d < 14; d++) {
+    H.CLOCK.skip(1);
+    H.fpQuestions(["cow"], H.fpFarmKeys, H.BF_N.farm).forEach((x) => cow.add(x.k));
+    const p = H.fpPick(H.FEEDPOOL.cow, new Set(["cow", "milk"]));
+    if (p) cow.add(p.k);
+  }
+  console.log(`\n## Rotace slov (Z-177): kráva za 14 dní ${cow.size} různých slov: ${[...cow].join(", ")}`);
+  assert.ok(cow.size >= 8, "u krávy se za 14 dní vystřídá aspoň 8 různých slov");
+}
+console.log("OK");

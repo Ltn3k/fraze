@@ -149,7 +149,22 @@ function animTap(k) {
     );
   }
   const P_ = { e: A_.p.e, cs: A_.p.cs, en: A_.p.en, es: A_.p.es, en1: "", es1: "" };
-  askProduct(`${A_.e} → ${A_.p.e}`, P_, () => {
+  // Z-177 d3: produkt sám jen s šancí FP_PRODUCT, jinak jiné známé slovo ze světa zvířete (banka FEEDPOOL[k])
+  const q =
+    Math.random() < FP_PRODUCT
+      ? null
+      : fpPick(FEEDPOOL[k] || [], new Set([k, A_.p.en, String(A_.p.en).replace(/s$/, "")]));
+  const ask = (title, P, done) =>
+    q
+      ? askWord({
+          title,
+          top: cpic(q.k, q.e, "mpic"),
+          cs: q.cs,
+          answers: q.a,
+          onOk: () => done(),
+        })
+      : askProduct(title, P, done);
+  ask(`${A_.e} → ${q ? q.e || "🧺" : A_.p.e}`, P_, () => {
     const e = eco();
     if (A_.food) {
       e.food.stock += A_.y;

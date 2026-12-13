@@ -415,6 +415,17 @@ async def main():
                     r = await pg.evaluate(BODYCHK, i)
                     ok(r["n"] >= 6 and not r["ov"] and r["out"] == 0, f"[{dev}] postava ({'kluk' if g == 'm' else 'holka'}) L{i + 1}: {r['n']} štítků, překryvy {r['ov'] or 'žádné'}, mimo scénu {r['out']}")
                 await ctx.close()
+        # Z-177 levely s 8 slovy (farma L4–L6, zoo L8): štítky se nepřekrývají a nevyčnívají z obrázku
+        L8CHK = """async([bb,i])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey(bb,j)]=true;c.slots=Object.assign(c.slots||{},{farm:2,zoo:0});c.bt={};c.tsel=c.tsel||{};c.tsel[bb]=i;save();CityDebug.go(bb);
+          await new Promise(r=>setTimeout(r,800));const e=[...document.querySelectorAll('[data-act]')].find(x=>/Level \\d/.test(x.textContent));if(e)e.click();await new Promise(r=>setTimeout(r,1000));
+          const fr=[...document.querySelectorAll('.frame')].map(f=>f.getBoundingClientRect()).filter(r=>r.width);let ov=[];for(let a=0;a<fr.length;a++)for(let b=a+1;b<fr.length;b++){const A=fr[a],B=fr[b];if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(a+'×'+b)}
+          const sc=document.querySelector('#game svg')?.getBoundingClientRect();return {n:fr.length,ov,out:sc?fr.filter(r=>r.left<sc.left-2||r.right>sc.right+2).length:-1}}"""
+        for dev in ("pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=11, lv=44))
+            for bb, i in (("farm", 3), ("farm", 4), ("farm", 5), ("zoo", 7)):
+                r = await pg.evaluate(L8CHK, [bb, i])
+                ok(r["n"] == 8 and not r["ov"] and r["out"] == 0, f"[{dev}] {bb} L{i + 1} (8 slov): překryvy {r['ov'] or 'žádné'}, mimo obrázek {r['out']}")
+            await ctx.close()
         await b.close()
     os.makedirs(OUT, exist_ok=True)
     bad = [x for x in res if x.startswith("❌")]

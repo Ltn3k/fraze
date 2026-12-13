@@ -480,6 +480,19 @@ const ZP = [
   [320, 200],
 ];
 
+// Z-177 levely s 8 slovy (farma L4–L6, zoo L8): 4 sloupce × 2 řady, štítky sousedních sloupců střídavě
+// níž (třetí číslo = posun štítku pod obrázkem), aby se jednořádkové štítky nepřekrývaly
+const ZP8 = [
+  [88, 40, 54],
+  [160, 40, 84],
+  [240, 40, 54],
+  [314, 40, 84],
+  [88, 170, 54],
+  [160, 170, 84],
+  [240, 170, 54],
+  [314, 170, 84],
+];
+
 const ZP2 = [
   [64, 46],
   [200, 46],

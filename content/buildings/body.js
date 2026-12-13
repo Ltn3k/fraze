@@ -21,13 +21,13 @@ TOPIC.body.push(
     t: { en: "My body", es: "Mi cuerpo", cs: "Moje tělo" },
     targets: [
       T3("hair", "vlasy", "hair", "el pelo", 140, 24, 50, 22),
-      T3("eye", "oko", "eye", "el ojo", 132, 75, 35, 82),
+      T3("eye", "oko", "eye", "el ojo", 132, 75, 35, 110),
       T3("hand", "ruka", "hand", "la mano", 68, 226, 35, 300),
       T3("head", "hlava", "head", "la cabeza", 176, 50, 255, 22),
-      T3("mouth", "pusa", "mouth", "la boca", 148, 104, 265, 142),
+      T3("mouth", "pusa", "mouth", "la boca", 148, 104, 265, 200),
       T3("leg", "noha", "leg", "la pierna", 176, 288, 265, 300),
-      T3("ear", "ucho", "ear", "la oreja", 104, 90, 35, 142),
-      T3("nose", "nos", "nose", "la nariz", 150, 86, 265, 82),
+      T3("ear", "ucho", "ear", "la oreja", 104, 90, 35, 200),
+      T3("nose", "nos", "nose", "la nariz", 150, 86, 265, 110),
     ],
     sents: [
       SX(

@@ -120,6 +120,181 @@ Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `
 
 34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička)
 
+## Provázaná slovní zásoba – krmení a sklizeň (Z-177)
+
+Krmení na farmě (3 otázky), sklizeň (3) a v zoo (5) neberou jen jména zvířat, ale slova z jejich světa – banky v `content/feedpools.js`. Do otázky přijde jen slovo, které hráč už zná (hotový level, bonus / zásobník, sklizená plodina, zvíře v zoo, nebo je v chytrém opakování) a má kartičku. Přednost mají slova k zopakování, pak méně viděná; stejné slovo nejvýš 1× za krmení a ne dva dny po sobě. Produkt od zvířete (mléko, vejce, vlna) přijde se šancí 40 %, jinak jiné slovo ze světa zvířete.
+
+**Nové levely (každé slovo se učí jen tady):** Farma L4 Na poli (po kap. 7): field, soil, leaf, tree, farmer, tractor, wheat, water · Farma L5 Mláďata a stáj (po kap. 8): calf, lamb, chick, barn, hay, grass, nest, ladder · Farma L6 Části zvířat (po kap. 9): horn, feather, beak, wing, hoof, mud, straw, pond · Zoo L8 V zoo (po kap. 10): keeper, cage, meat, ticket, nuts, flower, bench, path. Podle bodu g se **máslo, med a sklenice mléka učí na trhu** (zásobník „Na snídani“: butter, honey, glass of milk, jam, cereal), farma je jen používá; místo nich jsou ve Farma L6 hoof, straw, pond. Traktor a pšenice se přesunuly ze zásobníku do Farma L4 (v balíčcích je nahradily krocan a hrábě).
+
+**Chybějící kartičky nových slov (39), vygeneruje brainstorm po schválení Jakubem:** field, soil, leaf, tree, farmer, tractor, wheat, water, calf, lamb, chick, barn, hay, grass, nest, ladder, horn, feather, beak, wing, hoof, mud, straw, pond, keeper, cage, meat, ticket, nuts, flower, bench, path, butter, honey, glass-of-milk, jam, cereal, turkey, rake. Úplný seznam klíčů bank bez kartičky je v `tests/data/feedpool_missing.json` (test hlídá, ať nezastará). Do té doby se slovo bez kartičky do rotace nezařadí a level ukazuje emoji.
+
+**Zjištěno při kontrole (už dřív):** dvakrát se učí apple (trh L1, farma L1), eye / ear / nose / head (tělo L1, mazlíček L1) a tail (mazlíček L1 a L4). beanie (kulich) se nikde neučí, v bance ovce zůstává jen pro budoucno.
+
+Kde se slovo učí → kde všude se používá (banky):
+
+| slovo | učí se | používá (banka) | kartička |
+|---|---|---|---|
+| ant | zoo L4 | small | ✓ |
+| apple | market L1, farm L1, pole (apple) | pig, apple | ✓ |
+| autumn | living L10 | fieldAll, pumpkin | ✓ |
+| banana | market L1, pole (banana) | zooAll, banana, pineapple, safari | ✓ |
+| barn | farm L5 | farmAll, cow | chybí |
+| basket | farm L3 | fieldAll, hen | ✓ |
+| beak | farm L6 | hen | chybí |
+| beanie | – (zatím nikde) | sheep | ✓ |
+| beans | farm L3, pole (bean) | bean | ✓ |
+| bear | zoo L1, zoo zvíře | forest | ✓ |
+| bee | zoo L4 | small | ✓ |
+| bird | zoo L6 | birds | ✓ |
+| bone | pet L3 | zooAll | ✓ |
+| broccoli | bonus mk2 | cabbage | ✓ |
+| bucket | bonus farm2 | farmAll, zooAll, cow, pig | chybí |
+| butter | bonus mk5 | cow | chybí |
+| butterfly | zoo L4 | small | ✓ |
+| cabbage | farm L3, pole (cabbage) | cabbage | ✓ |
+| cage | zoo L8 | zooAll | chybí |
+| cake | bonus gen4 | hen, strawberry | chybí |
+| calf | farm L5 | cow | chybí |
+| carrot | farm L1, pole (carrot) | carrot | ✓ |
+| cat | start ani | farmAll | ✓ |
+| cauliflower | bonus gen7 | cabbage | chybí |
+| cheese | bonus gen4 | cow | chybí |
+| cherry | bonus mk3 | apple, strawberry | chybí |
+| chick | farm L5 | hen | chybí |
+| corn | farm L1, pole (corn) | hen, corn | ✓ |
+| cow | farm L2 | cow | ✓ |
+| crab | zoo L3 | sea | ✓ |
+| crocodile | zoo L5, zoo zvíře | reptiles | ✓ |
+| crow | bonus gen7 | birds | chybí |
+| cucumber | bonus mk3 | tomato | chybí |
+| deer | zoo L1, zoo zvíře | forest | ✓ |
+| dog | start ani | farmAll | ✓ |
+| dolphin | zoo L3 | sea | ✓ |
+| donkey | bonus farm1 | farmAll | chybí |
+| duck | zoo L6 | farmAll, birds | ✓ |
+| eagle | zoo L6, zoo zvíře | birds | ✓ |
+| ear | body L1, pet L1 | animalBody | ✓ |
+| egg | farm L2 | hen, birds | ✓ |
+| elephant | zoo L2, zoo zvíře | safari | ✓ |
+| eye | body L1, pet L1 | animalBody | ✓ |
+| farmer | farm L4 | farmAll, fieldAll, cow | chybí |
+| feather | farm L6 | hen, birds | chybí |
+| fence | bonus farm2 | farmAll, cow, sheep, pig | chybí |
+| field | farm L4 | fieldAll | chybí |
+| fish | zoo L3 | zooAll, sea | ✓ |
+| flamingo | zoo zvíře | birds | ✓ |
+| flower | zoo L8 | small | chybí |
+| fly | zoo L4 | small | ✓ |
+| fox | zoo L1, zoo zvíře | forest | ✓ |
+| frog | zoo L5 | reptiles | ✓ |
+| fur | pet L3 | animalBody | ✓ |
+| garlic | bonus mk2 | onion | ✓ |
+| giraffe | zoo L2, zoo zvíře | safari | ✓ |
+| glass of milk | bonus mk5 | cow | chybí |
+| gloves | bonus me1 | sheep | ✓ |
+| goat | bonus farm1 | farmAll | chybí |
+| goose | bonus farm1 | farmAll, birds | chybí |
+| grapes | farm L3, pole (grapes) | grapes | ✓ |
+| grass | farm L5 | cow, sheep | chybí |
+| hay | farm L5 | cow, sheep | chybí |
+| head | body L1, pet L1 | animalBody | ✓ |
+| hedgehog | zoo L1 | forest | ✓ |
+| hen | farm L2 | hen, corn | ✓ |
+| hippo | zoo L2, zoo zvíře | safari | ✓ |
+| honey | bonus mk5 | forest, small | chybí |
+| hoof | farm L6 | cow, sheep | chybí |
+| horn | farm L6 | cow | chybí |
+| jellyfish | bonus zoo1 | sea | ✓ |
+| keeper | zoo L8 | zooAll | chybí |
+| kilo | market L3 | fieldAll | ✓ |
+| kiwi | bonus mk2 | banana, pineapple | ✓ |
+| knife | bonus home3 | onion | chybí |
+| ladder | farm L5 | apple | chybí |
+| ladybird | zoo L4 | small | ✓ |
+| lamb | farm L5 | sheep | chybí |
+| leaf | farm L4 | fieldAll, safari | chybí |
+| leg | body L1 | animalBody | ✓ |
+| lettuce | bonus mk1 | cabbage | ✓ |
+| lion | zoo L2, zoo zvíře | safari | ✓ |
+| lizard | zoo L5 | reptiles | ✓ |
+| mango | bonus mk1 | banana, pineapple | ✓ |
+| meat | zoo L8 | zooAll | chybí |
+| melon | market L1 | grapes | ✓ |
+| milk | farm L2, produkt | cow | ✓ |
+| monkey | zoo L2, zoo zvíře | banana, pineapple, safari | ✓ |
+| mouth | body L1 | animalBody | ✓ |
+| mud | farm L6 | pig | chybí |
+| mushroom | bonus mk2 | forest | ✓ |
+| nest | farm L5 | hen, birds | chybí |
+| nose | body L1, pet L1 | animalBody | ✓ |
+| nuts | zoo L8 | forest | chybí |
+| octopus | zoo L3 | sea | ✓ |
+| onion | farm L1, pole (onion) | onion | ✓ |
+| owl | zoo L6, zoo zvíře | birds | ✓ |
+| pan | bonus home2 | potato | ✓ |
+| parrot | zoo L6, zoo zvíře | birds | ✓ |
+| paw | pet L1 | animalBody | ✓ |
+| peach | bonus mk1 | apple | ✓ |
+| peacock | bonus zoo1 | birds | ✓ |
+| pear | market L1 | apple | ✓ |
+| peas | bonus mk3 | bean | chybí |
+| penguin | zoo L6, zoo zvíře | sea, birds | ✓ |
+| pepper | bonus mk3 | tomato | chybí |
+| pig | farm L2 | pig | ✓ |
+| pigeon | bonus zoo3 | birds | chybí |
+| pineapple | pole (pineapple) | banana, pineapple | ✓ |
+| pizza | bonus gen4 | tomato | chybí |
+| plate | living L3 | potato | ✓ |
+| plum | bonus mk3 | apple | chybí |
+| pond | farm L6 | pig | chybí |
+| pot | bonus home2 | bean | ✓ |
+| potato | farm L1, pole (potato) | pig, potato | ✓ |
+| pumpkin | farm L3, pole (pumpkin) | pumpkin | ✓ |
+| rabbit | bonus zoo2 | farmAll, carrot, cabbage | ✓ |
+| radish | bonus mk1 | carrot | ✓ |
+| rain | bonus gen3 | farmAll, fieldAll | chybí |
+| rooster | bonus farm1 | hen | chybí |
+| scarf | bonus me1 | sheep | ✓ |
+| scissors | bonus gen5 | sheep | chybí |
+| seahorse | bonus zoo2 | sea | ✓ |
+| seal | zoo zvíře | sea | ✓ |
+| seeds | bonus farm2 | fieldAll, hen | ✓ |
+| shark | zoo L3 | sea | ✓ |
+| sheep | farm L2 | sheep | ✓ |
+| snail | bonus zoo3 | small | chybí |
+| snake | zoo L5, zoo zvíře | reptiles | ✓ |
+| soil | farm L4 | fieldAll | chybí |
+| soup | bonus gen4 | potato, tomato, pumpkin | chybí |
+| spider | zoo L4 | small | ✓ |
+| spinach | bonus gen7 | cabbage | chybí |
+| spring | living L10 | fieldAll | ✓ |
+| squirrel | zoo L1 | forest | ✓ |
+| starfish | bonus zoo2 | sea | ✓ |
+| stork | bonus zoo3 | birds | chybí |
+| straw | farm L6 | pig | chybí |
+| strawberry | farm L3, pole (strawberry) | strawberry | ✓ |
+| summer | living L10 | fieldAll | ✓ |
+| sun | bonus gen3 | farmAll, fieldAll | chybí |
+| swan | bonus zoo3 | birds | chybí |
+| sweater | bonus me2 | sheep | ✓ |
+| tail | pet L1, pet L4 | animalBody | ✓ |
+| ticket | zoo L8 | zooAll | chybí |
+| tomato | farm L1, pole (tomato) | tomato | ✓ |
+| tortoise | zoo L5, zoo zvíře | reptiles | ✓ |
+| tractor | farm L4 | farmAll, fieldAll | chybí |
+| tree | farm L4 | apple, forest | chybí |
+| turtle | bonus zoo2 | reptiles | ✓ |
+| water | farm L4 | fieldAll, safari | chybí |
+| watermelon | bonus mk1 | grapes | ✓ |
+| whale | zoo L3 | sea | ✓ |
+| wheat | farm L4 | hen, corn | chybí |
+| wing | farm L6 | hen, birds | chybí |
+| wolf | zoo L1, zoo zvíře | forest | ✓ |
+| woodpecker | bonus gen7 | birds | chybí |
+| wool | bonus farm2, produkt | sheep | ✓ |
+| worm | bonus zoo3 | fieldAll, hen, small | chybí |
+| zebra | zoo L2, zoo zvíře | safari | ✓ |
+
 ## Úroveň Já (Z-176) – rozložení levelů a chybějící kartičky
 
 Každý level má 6–8 nových slov. Brány TGATE.body se nezměnily (0.75 / 2.25 / 3.75 / 6 / 7) a hotové levely zůstávají hotové (klíče tKey stejné, mění se jen obsah).
@@ -195,6 +370,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 17:30 – Z-177 (rotace souvisejících slov při krmení, sklizni a produktu zvířat z bank content/feedpools.js; nové levely Farma L4–L6 a Zoo L8, zásobník Na snídani; slova jen známá a s kartičkou).
 - 13. 12. 11:30 – Z-176 (úroveň Já: L1 Moje tělo 8, L2 Oblečení 8, L3 Jak vypadám 7, L4 Detaily těla 8, kvíz s množným číslem; kartičky vedle postavy, nové oblasti na postavě; chybějící kartičky v STAV).
 - 12. 12. 15:30 – Z-174 (kostra dne se stálým rozpočtem: krmení mazlíčka + jedné budovy, 2 sloty nového učiva, gramatika; zásobník základních slov 📚; 🍖 krmení zoo a farmy se sklizní; brány těla a safari dřív), Z-175 (mince hlavně za učení a podle poctivosti, pasivní příjem na čtvrtinu, zvířata 50/100/200 a ostatní ceny ×5/3).
 - 11. 12. 18:40 – Z-172 (návrat po pauze: rozdělaný plán pokračuje, větší krmení 14–20 slov a vět, bez okna „Vítej zpět“), Z-173 (⏩ Pokračovat hned u truhly 1× denně bez přičtení dne, minihry po uzavření dne kdykoli, +5 🪙 jednou denně).
