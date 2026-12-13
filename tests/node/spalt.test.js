@@ -70,3 +70,20 @@ test("nová krátká slova jsou zkontrolovaná pro mluvení", () => {
   assert.ok(strs.size > 500, "obsah se nenačetl");
   assert.deepEqual(fresh, [], `nová krátká slova – zkontroluj SP_EQ / SP_NEAR a přidej do tests/data/spalt_words.json`);
 });
+
+// 13. 12. věta projde s jedním zkomoleným slovem (u dlouhých dvěma), ale ne s jiným významem
+test("tolerance vět při mluvení", () => {
+  const f = (h, a) => G.spFuzzy(h, [a]);
+  assert.ok(f("the fur is brawn", "The fur is brown."));
+  assert.ok(f("the dock is very hungry today", "The dog is very hungry today."));
+  assert.ok(f("I see the big elephant", "I see a big elephant."));
+  assert.ok(f("I would like two kilos of apple please", "I would like two kilos of apples, please."));
+  for (const [h, a] of [
+    ["my cat is not black", "My cat is black."],
+    ["she has a red bag", "He has a red bag."],
+    ["I have three cats", "I have four cats."],
+    ["the cat is very hungry today", "The dog is very hungry today."],
+    ["fur", "fur"],
+  ])
+    assert.ok(!f(h, a), `${h} ≠ ${a}`);
+});

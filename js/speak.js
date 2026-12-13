@@ -115,6 +115,52 @@ function spAlts(alts, answers, Lg) {
   }
   return out;
 }
+// 13. 12. (Jakub): věta projde, i když rozpoznávání jedno podobně znějící slovo zkomolí (u dlouhých vět dvě).
+// Hlídané (nesmí se zaměnit ani vynechat): zápor, čísla, zájmena – změnily by význam. Vynechat / přidat jde jen člen.
+const SP_PROT = new Set("not no never cannot i you he she it we they me him her us them my your his its our their this that these those".split(" ").concat(SP_NUM.en, SP_NUM.es, ["no", "nunca", "yo", "tú", "él", "ella", "nosotros", "ellos", "ellas"]));
+const SP_SOFT = new Set(["a", "an", "the", "please", "un", "una", "el", "la", "los", "las", "por", "favor"]);
+const lev = (a, b) => {
+  const d = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    let p = d[0];
+    d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1));
+      p = t;
+    }
+  }
+  return d[b.length];
+};
+function spFuzzy(heard, answers) {
+  const h = noAcc(norm(heard).t).split(" ").filter(Boolean);
+  for (const a0 of answers) {
+    const a = noAcc(norm(a0).t).split(" ").filter(Boolean);
+    if (a.length < 4) continue; // krátké odpovědi a slova přesně (pojistka: tlačítko „Řekl jsem to správně“)
+    const max = a.length >= 8 ? 2 : 1;
+    // zarovnání po slovech: shoda 0, podobné slovo 1, vynechaný / přidaný člen 1, jinak nelze
+    const INF = 99,
+      D = Array.from({ length: a.length + 1 }, () => Array(h.length + 1).fill(INF));
+    D[0][0] = 0;
+    for (let i = 0; i <= a.length; i++)
+      for (let j = 0; j <= h.length; j++) {
+        const v = D[i][j];
+        if (v >= INF) continue;
+        if (i < a.length && j < h.length) {
+          const x = a[i],
+            y = h[j];
+          if (x === y) D[i + 1][j + 1] = Math.min(D[i + 1][j + 1], v);
+          else if (SP_SOFT.has(x) && SP_SOFT.has(y)) D[i + 1][j + 1] = Math.min(D[i + 1][j + 1], v + 1); // a ↔ the
+          else if (!SP_PROT.has(x) && !SP_PROT.has(y) && x.length > 2 && lev(x, y) <= Math.max(1, Math.floor(Math.max(x.length, y.length) / 2)))
+            D[i + 1][j + 1] = Math.min(D[i + 1][j + 1], v + 1);
+        }
+        if (i < a.length && SP_SOFT.has(a[i])) D[i + 1][j] = Math.min(D[i + 1][j], v + 1);
+        if (j < h.length && SP_SOFT.has(h[j])) D[i][j + 1] = Math.min(D[i][j + 1], v + 1);
+      }
+    if (D[a.length][h.length] <= max) return a0;
+  }
+  return null;
+}
 // host = karta / box s textovým polem; o = { answers, strip, cs }
 function speakBox(host, o, onOk, onType) {
   const Lg = L();
@@ -153,6 +199,25 @@ function speakBox(host, o, onOk, onType) {
     msg.innerHTML = `${heard ? `Slyšel jsem: <b>${esc(heard)}</b>. ` : "Nic jsem neslyšel. "}Správně: <b>${esc(o.answers[0])}</b> – poslechni si to a zkus znovu.`;
     A.say(o.answers[0]);
     mic.classList.remove("on");
+    // 13. 12. (Jakub): po 2 pokusech „Řekl jsem to správně“ – rozpoznávání se plete, hráč ví, co řekl
+    if (fails >= 2 && !p.querySelector("[data-x=okme]")) {
+      p.querySelector(".spkalt").insertAdjacentHTML(
+        "afterbegin",
+        `<button class="btn gold sm" data-x="okme" type="button">✅ Řekl jsem to správně</button>`,
+      );
+      p.querySelector("[data-x=okme]").onclick = () => {
+        if (done) return;
+        done = true;
+        try {
+          rec && rec.abort();
+        } catch (e) {}
+        host.classList.add("spkok");
+        msg.innerHTML = `✅ <b>${esc(o.answers[0])}</b>`;
+        SND.correct();
+        speakCount();
+        onOk({ s: "ok", a: o.answers[0] });
+      };
+    }
     if (fails >= 3 && !p.querySelector("[data-x=type]")) {
       p.querySelector(".spkalt").insertAdjacentHTML(
         "beforeend",
@@ -162,6 +227,8 @@ function speakBox(host, o, onOk, onType) {
     }
   };
   const handle = (alts) => {
+    const fz = alts.map((t) => spFuzzy(t, o.answers)).find(Boolean);
+    if (fz) alts = [fz, ...alts];
     for (const t of spAlts(alts, o.answers)) {
       const r = check(t, o.answers, o.strip, false);
       if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
@@ -294,6 +361,12 @@ function micField(field, inp, answers, strip) {
   wrap.appendChild(field);
   wrap.insertAdjacentHTML("beforeend", `<button class="micsq" type="button" aria-label="Říct nahlas" title="Říct nahlas"><img src="img/ui/mic.svg?v=1" alt=""></button>`);
   const b = wrap.querySelector(".micsq");
+  let mfails = 0;
+  const fillOk = (v) => {
+    speakCount();
+    inp.value = v;
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  };
   b.onclick = () => {
     if (b.classList.contains("on") || inp.readOnly) return;
     speakPrivacy((ok) => {
@@ -303,16 +376,22 @@ function micField(field, inp, answers, strip) {
       speakOnce(L())
         .then((alts) => {
           b.classList.remove("on");
+          const fz = alts.map((t) => spFuzzy(t, answers)).find(Boolean);
+          if (fz) return fillOk(fz);
           for (const t of spAlts(alts, answers)) {
             const r = check(t, answers, strip, false);
-            if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
-              speakCount();
-              inp.value = r.a || answers[0];
-              inp.dispatchEvent(new Event("input", { bubbles: true }));
-              return;
-            }
+            if (r.s === "ok" || r.s === "accent" || r.s === "noq") return fillOk(r.a || answers[0]);
           }
           SND.play("wrong", undefined, { free: 1 });
+          // 13. 12. (Jakub): po 2 pokusech pojistka „Řekl jsem to správně“ vedle mikrofonu
+          if (++mfails >= 2 && !wrap.querySelector(".micok")) {
+            wrap.insertAdjacentHTML("afterend", `<button class="btn gold sm micok" type="button">✅ Řekl jsem to správně</button>`);
+            const ok = wrap.parentElement.querySelector(".micok");
+            ok.onclick = () => {
+              ok.remove();
+              fillOk(answers[0]);
+            };
+          }
           A.toast(alts[0] ? `🎤 Slyšel jsem: „${alts[0]}“ – zkus to znovu, nebo napiš.` : "🎤 Nic jsem neslyšel – zkus to znovu.");
         })
         .catch((e) => {
