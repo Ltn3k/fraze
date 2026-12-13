@@ -15,6 +15,7 @@ const SOUND_FILES = {
   build: "ui-build",
   harvest: "ui-harvest",
   sow: "ui-sow",
+  tap: "ui-tap", // 13. 12. měkký klik tlačítka (dřív jen vytvořený tón)
 };
 const SOUND_ANIMALS = new Set(
   "bear bee bird camel cat cow crocodile deer dog dolphin duck eagle elephant flamingo fly fox frog giraffe gorilla hedgehog hen hippo horse kangaroo lion monkey owl parrot penguin pig rabbit rhino seal sheep snake squirrel tiger whale wolf zebra".split(
