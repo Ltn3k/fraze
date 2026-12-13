@@ -306,8 +306,9 @@ function knownAnimal(a) {
       tDone("zoo", i) && (T.targets || []).some((t) => String(t.en).split("|")[0] === a.en1),
   );
 }
+// 13. 12. (Jakub): zvířata v zoo mají hlad jen do ranního krmení (🍖 opakování slov), jídlo z farmy nepotřebují
 function zooHungry() {
-  return slots().farm != null && (eco().food.covA == null ? 1 : eco().food.covA) < 0.999;
+  return owned().length > 0 && typeof bfDone === "function" && !bfDone("zoo");
 }
 function zooVisitorsH() {
   const hun = zooHungry(),

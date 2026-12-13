@@ -118,7 +118,7 @@ function ecoTick() {
     const P = population(),
       hasFarm = slots().farm != null,
       need = ((P * ECO.PORTION_DAY) / 24) * dt,
-      needA = ((zooFood4h() * 6) / 24) * dt,
+      needA = 0, // 13. 12. (Jakub): zoo nebere jídlo ze skladu – krmí se jen ranním opakováním slov
       cap = (transCap() / 24) * dt,
       del = hasFarm ? Math.min(e.food.stock, need, cap) : need;
     if (hasFarm) invEat(del);
@@ -127,7 +127,7 @@ function ecoTick() {
     e.food.covA = needA ? delA / needA : 1;
     const cov = need ? del / need : 1;
     e.food.cov = cov;
-    e.food.need = P * ECO.PORTION_DAY + zooFood4h() * 6;
+    e.food.need = P * ECO.PORTION_DAY;
     // Z-174 f: hladová zvířata se netrestají (dřív −1 ⭐ zoo za den bez jídla z farmy)
     e.food.del = need ? (del / dt) * 24 : 0;
     const day = CLOCK.dayStr();

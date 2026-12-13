@@ -66,7 +66,7 @@ function ecoPanel() {
   const rows = ecoBuilt()
     .map((id) => {
       const pl = PLOTS.find((p) => p.id === id);
-      return `<tr><td>${PIC[id]} ${esc(pl[Lg])}${ECO.SPEND_UP && bLevel(id) > 1 ? ` <small>úr. ${bLevel(id)}</small>` : ""}</td><td>+${Math.floor(rateH(id, m))}/h</td><td class="st">${starTxt(stars(id))}</td><td>${id === "zoo" ? `−${Math.round(owned().length * ECO.ZOO.CARE * ECO.PASSIVE)}/den` : `−${Math.floor(ECO.BASE[id] * 24 * ECO.MAINT * ECO.PASSIVE)}/den`}</td><td>${ECO.STAFF[id] || 0}</td></tr>${id === "zoo" ? `<tr class="sub"><td colspan="5">🐾 ${owned().length} zvířat · 👥 ${Math.floor(zooVisitorsH())} návštěvníků/h · jídlo ${zooFood4h()} porcí za 4 h${zooHungry() ? " · ⚠️ hlad" : ""}</td></tr>` : ""}`;
+      return `<tr><td>${PIC[id]} ${esc(pl[Lg])}${ECO.SPEND_UP && bLevel(id) > 1 ? ` <small>úr. ${bLevel(id)}</small>` : ""}</td><td>+${Math.floor(rateH(id, m))}/h</td><td class="st">${starTxt(stars(id))}</td><td>${id === "zoo" ? `−${Math.round(owned().length * ECO.ZOO.CARE * ECO.PASSIVE)}/den` : `−${Math.floor(ECO.BASE[id] * 24 * ECO.MAINT * ECO.PASSIVE)}/den`}</td><td>${ECO.STAFF[id] || 0}</td></tr>${id === "zoo" ? `<tr class="sub"><td colspan="5">🐾 ${owned().length} zvířat · 👥 ${Math.floor(zooVisitorsH())} návštěvníků/h · ${zooHungry() ? "🍖 ráno nakrmit (opakování slov)" : "nakrmeno"}</td></tr>` : ""}`;
     })
     .join("");
   const fs = farmState(),
@@ -83,12 +83,12 @@ function ecoPanel() {
             }, 0),
         )
       : 0,
-    needD = P * ECO.PORTION_DAY + zooFood4h() * 6;
+    needD = P * ECO.PORTION_DAY;
   openModal(
     `<h2>🪙 Příjem města: +${Math.floor(incomeH())}/h</h2>
  <table class="ecot"><tr><th>Budova</th><th>Příjem</th><th>⭐</th><th>Údržba</th><th>👥</th></tr>${rows || `<tr><td colspan="5">Zatím žádná budova nevydělává. Postav zoo nebo obchod.</td></tr>`}
  <tr><td>🏠 Dům</td><td>–</td><td></td><td></td><td>${ECO.HOME}</td></tr>${fs.built ? `<tr><td>🚜 Farma</td><td>jídlo</td><td class="st">${starTxt(stars("farm"))}</td><td>semínka, krmivo</td><td>${ECO.STAFF.farm}</td></tr>` : ""}<tr><td><b>👥 Obyvatel</b></td><td></td><td></td><td></td><td><b>${P}</b></td></tr></table>
- <div class="ecof"><b>🥕 Jídlo (porce)</b> · potřeba ${Math.round(needD / 6)} za 4 h / ${needD} za den (lidé ${P * ECO.PORTION_DAY}, zvířata ${zooFood4h() * 6}) · farma teď dá až ${Math.round(prodD / 6)} za 4 h / ${prodD} za den · na skladě ${Math.floor(e.food.stock)}${fs.built ? ` · doručeno ${Math.round(e.food.del || 0)}/den` : " · do postavení farmy mají všichni dost"}<br>
+ <div class="ecof"><b>🥕 Jídlo (porce)</b> · potřeba ${Math.round(needD / 6)} za 4 h / ${needD} za den (lidé) · farma teď dá až ${Math.round(prodD / 6)} za 4 h / ${prodD} za den · na skladě ${Math.floor(e.food.stock)}${fs.built ? ` · doručeno ${Math.round(e.food.del || 0)}/den` : " · do postavení farmy mají všichni dost"}<br>
  <b>🛒 Doprava</b> ${tr.e} ${tr.cs} – uveze ${tr.cap} porcí/den${
    ECO.TRANS[(e.tr || 0) + 1]
      ? (() => {

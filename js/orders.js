@@ -9,7 +9,7 @@ function orderPool(b) {
       .crops.filter((x) => fr.includes(x.id) || invHas(x.id) >= 3) // Z-180 c i to, čeho je na skladě dost
       .map((x) => ({ id: x.id, e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
   }
-  if (b === "zoo" && slots().zoo != null && slots().farm != null) {
+  if (false && b === "zoo") { // 13. 12. (Jakub): zoo bez zakázek na plodiny – krmí se jen slovy
     const cr = farmState().crops;
     return cr.map((x) => ({ id: x.id, e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
   }
