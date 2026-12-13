@@ -28,7 +28,7 @@ function startBLesson(src, learn) {
     lang: L(),
     src,
     // Z-114 v jedné lekci nic zaměnitelného a nikdy lidé spolu s rodinou
-    items: shuffle(peopleFamilyApart(noConf(src.lv.w.concat(weighted(src.older, REVIEW))))),
+    items: shuffle(peopleFamilyApart(noConf(src.lv.w))), // 13. 12. (Jakub): jen látka levelu
     learn: learn ? lstepGet(src.key) : 0,
   };
   view = "lesson";
@@ -51,7 +51,9 @@ function roundItems(practice) {
     );
   const nw = LV[c.lv - 1][c.part],
     older = LV.slice(0, c.lv - 1).flatMap((l) => l[c.part]);
-  return shuffle(peopleFamilyApart(noConf(nw.concat(chwLessonItems(), weighted(older, REVIEW))))); // Z-163 c
+  // 13. 12. (Jakub): nový level jen s vlastní látkou – bez vět z dřívějších levelů (opakování je v 🔁 a krmení)
+  void older;
+  return shuffle(peopleFamilyApart(noConf(nw.concat(chwLessonItems())))); // Z-163 c
 }
 // ── nápověda k ovládání (poprvé) ──
 // 6. 12. (Jakub): hned tady se ověří reproduktor a mikrofon (povolení prohlížeče), ať od teď zvuk plně funguje.

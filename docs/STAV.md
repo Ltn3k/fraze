@@ -644,3 +644,4 @@ OK
 - 13. 12. (brainstorm): Úvodní obrazovka (hub) postavy, domu a mazlíčka na počítači – scéna byla úzký bílý sloupec (svg bez poměru stran); .hubsc svg aspect-ratio 300/400, hub přes celou šířku. VER 12131905.
 - 13. 12. (brainstorm): Zoo nepotřebuje plodiny – nebere jídlo ze skladu (eco needA = 0), hlad jen do ranního krmení slovy (zooHungry = !bfDone("zoo")), zakázky zoo vypnuté (orderPool). Splňuje část Z-181 d. VER 12131910.
 - 13. 12. (brainstorm): Seznámení – „✨ Klepni sem“ u hlavní budovy míří přímo na dům (svg home), nad střechu na středu u komína, nehýbe se kvůli mincím (dřív na ikonce vedle budovy). VER 12131915.
+- 13. 12. (brainstorm): Nový level (hlavní budova i budovy) jen s vlastní látkou – bez 3 vět z dřívějších levelů (REVIEW), opakování zůstává v 🔁 a krmení. VER 12131920.
