@@ -412,3 +412,5 @@ OK
 - 13. 12. (brainstorm, Jakub): Had – plocha jako obdélník přes celou šířku a výšku až k ovladači; šířka 32 políček, řádků podle volného místa (32–64, políčka čtvercová, Pixel 5 ≈ 41). Kříž 148 px, tlačítka blíž (mezera 4 px). v12131450.
 
 - 13. 12. (Jakub): Had nezrychluje – stále 120 ms na políčko, po správném předmětu jen +4 políčka délky. v12131455.
+
+- 13. 12. (brainstorm, Jakub): SAMOSTATNÝ prototyp minihry „🏃 Výlet s Rexem“ – run/index.html (web …/fraze/run/), obrázky img/run/ (boy, girl, dog = sjednocené pásy 9 snímků z img/map/anim-*). Do hry NEZASAHUJE (nenačítá js/ ani css/, jen ../img a ../fonts); až bude odladěný, přenese se do js/minigames a do nabídky u truhly. Obsah: mise „Nákup pro trh“ a „Rexovy hračky“ – zadání se slovy a 🔊, běh doprava, skok klepnutím / mezerníkem (podržet = výš), bubliny s obrázky (správná = slovo nahlas, špatná −❤️), louže a bedny, rozcestí „Go to the cat!“ (nahoru skokem / rovně), Rex štěkne u správné bubliny, 3 srdíčka, shrnutí se slovy ke zopakování, rekord času v localStorage. Parametry: ?g=girl, ?slow=1. Krajina zatím kreslená v SVG (paralaxa 3 vrstvy) – později výtvarné pozadí.

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Výlet s Rexem – prototyp</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<!--
+  Samostatný prototyp minihry „Výlet s Rexem“ (13. 12., Jakub). Nezasahuje do hry – nic z js/ ani css/ nenačítá,
+  jen obrázky z ../img. Až bude odladěný, přenese se do js/minigames/run.js a do nabídky her u truhly.
+  Ovládání: klepnutí kamkoli / mezerník = skok, podržení = vyšší skok. ?g=girl = holka, ?slow=1 = pomalejší běh.
+-->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14211b;color:#eaf5ee;font-family:Nunito,system-ui,sans-serif;overscroll-behavior:none}
+#app{position:relative;max-width:560px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:10px;gap:10px;user-select:none;touch-action:none}
+.bar{flex:none;display:flex;align-items:center;gap:6px;height:52px;background:#1d2f27;border:2px solid #2f4a3c;border-radius:14px;padding:0 8px}
+.bk{width:36px;height:36px;border-radius:50%;background:#1f5a3a;color:#fde9b0;display:grid;place-items:center;font-weight:900;text-decoration:none;flex:none}
+.chips{display:flex;gap:5px;overflow:hidden}
+.chip{display:flex;align-items:center;gap:4px;background:#263d32;border-radius:10px;padding:2px 8px 2px 3px;font-weight:800;font-size:13px;white-space:nowrap}
+.chip img{width:28px;height:28px;border-radius:7px;background:#fffdf6;object-fit:contain}
+.chip.ok{background:#2f8a33}
+.hearts{margin-left:auto;font-size:17px;white-space:nowrap}
+#scene{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;background:linear-gradient(#8fd3ff,#d9f2ff 70%);box-shadow:0 0 0 2px #2f4a3c}
+#scene svg.layer{position:absolute;left:0;bottom:0;height:100%;width:200%}
+.ent{position:absolute;left:0;top:0;will-change:transform}
+.hero{background:url(../img/run/boy.webp) 0 0/900% 100% no-repeat}
+.hero.girl{background-image:url(../img/run/girl.webp)}
+.dog{background:url(../img/run/dog.webp) 0 0/900% 100% no-repeat}
+.bub{border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,255,255,.6) 60%,rgba(255,255,255,.3));box-shadow:0 0 0 3px rgba(255,255,255,.75),0 6px 14px rgba(0,0,0,.22);display:grid;place-items:center}
+.bub img{width:72%;height:72%;border-radius:12%;object-fit:contain;background:#fffdf6}
+.bub.glow{box-shadow:0 0 0 3px #f2c94c,0 0 22px 8px rgba(242,201,76,.85)}
+.bub.gone{opacity:0;transition:opacity .25s, scale .25s;scale:1.5}
+.pud{border-radius:50%;background:radial-gradient(#7cc4f0,#4a90c8);opacity:.85}
+.box{background:#b07a45;border:3px solid #7a5530;border-radius:6px}
+.plat{background:#8a5a2b;border-radius:8px;box-shadow:0 5px 0 #6b4220}
+.gate{border-radius:12px 12px 4px 4px;background:#8a5a2b;border:4px solid #6b4220;display:grid;place-items:center}
+.gate img{width:76%;border-radius:10px;background:#fffdf6}
+.pop{position:absolute;font-family:"Baloo 2",sans-serif;font-weight:800;color:#fff;font-size:22px;text-shadow:0 2px 0 #1f5a3a,0 0 8px rgba(0,0,0,.4);pointer-events:none;animation:up .9s ease-out forwards;white-space:nowrap}
+.pop.bad{text-shadow:0 2px 0 #8a1f1f,0 0 8px rgba(0,0,0,.4)}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.haf{position:absolute;background:#fff;color:#1b1b1b;border-radius:12px;padding:2px 8px;font-weight:900;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#say{position:absolute;left:50%;top:12px;translate:-50% 0;background:#f2c94c;color:#1b1b1b;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:24px;padding:4px 16px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap;display:none;z-index:5}
+.ctrl{flex:none;height:120px;border-radius:20px;background:#1d2f27;border:2px solid #2f4a3c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#jump{width:min(70%,260px);height:76px;border:0;border-radius:22px;background:#f2c94c;color:#1b1b1b;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:28px;box-shadow:0 5px 0 #b8860b;cursor:pointer}
+#jump:active{translate:0 3px;box-shadow:0 2px 0 #b8860b}
+.ctrl small{font-weight:700;font-size:13px;color:#cfe3d6}
+.card{position:absolute;inset:auto 14px;top:50%;translate:0 -50%;background:#1d2f27;border:2px solid #2f4a3c;border-radius:22px;padding:16px;z-index:10;box-shadow:0 14px 40px rgba(0,0,0,.5);max-height:94%;overflow:auto}
+.card h2{font-family:"Baloo 2",sans-serif;margin:0 0 4px;font-size:25px;color:#f2c94c}
+.card p{margin:4px 0 10px;color:#cfe3d6}
+.row{display:flex;align-items:center;gap:10px;background:#263d32;border-radius:14px;padding:7px;margin:7px 0;font-weight:800;font-size:19px;cursor:pointer}
+.row img{width:50px;height:50px;border-radius:12px;background:#fffdf6;object-fit:contain}
+.row .n{margin-left:auto;font-size:16px;color:#f2c94c}
+.row .n.bad{color:#ff9b9b}
+.btn{display:block;width:100%;border:0;text-align:center;background:#f2c94c;color:#1b1b1b;border-radius:16px;padding:12px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;margin-top:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer}
+.btn.g{background:#263d32;color:#eaf5ee;box-shadow:0 4px 0 #0f1a15}
+.ver{position:fixed;right:6px;bottom:2px;font-size:10px;opacity:.4}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><a class="bk" href="../" aria-label="Zpět do hry">←</a><div class="chips" id="chips"></div><span class="hearts" id="hearts"></span></div>
+  <div id="scene"><div id="say"></div></div>
+  <div class="ctrl"><button id="jump">SKOK</button><small>Klepni kamkoli · podrž = vyšší skok</small></div>
+</div>
+<div class="ver">prototyp 13. 12.</div>
+<script>
+"use strict";
+// ── mise (později z obsahu hry; slova = kartičky z ../img/cards) ──
+const CARD = (k) => `../img/cards/${k}.webp`;
+const MISSIONS = [
+  {
+    id: "market", e: "🧺", t: "Nákup pro trh",
+    story: "Paní trhovkyně potřebuje ovoce. Seber jen to, co je na seznamu!",
+    need: [{ k: "apple", w: "apples", n: 3 }, { k: "banana", w: "bananas", n: 2 }],
+    other: ["cat", "chair", "hat", "dog", "ball", "cheese"],
+    fork: [{ k: "cat", w: "cat" }, { k: "dog", w: "dog" }],
+    end: "Ovoce je na stánku. Trhovkyně děkuje!",
+  },
+  {
+    id: "toys", e: "🐾", t: "Rexovy hračky",
+    story: "Rex poztrácel hračky po parku. Pomoz mu je najít!",
+    need: [{ k: "ball", w: "ball", n: 3 }, { k: "bone", w: "bone", n: 2 }, { k: "duck", w: "duck", n: 1 }],
+    other: ["apple", "hat", "cat", "chair", "cheese"],
+    fork: [{ k: "apple", w: "apple" }, { k: "banana", w: "banana" }],
+    end: "Všechny hračky jsou zpátky v boudě. Rex vrtí ocasem!",
+  },
+];
+const Q = new URLSearchParams(location.search);
+const GIRL = Q.get("g") === "girl";
+const $ = (s) => document.querySelector(s);
+const scene = $("#scene");
+const say = (w) => {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(w);
+    u.lang = "en-US"; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+};
+// ── krajina: vrstvy SVG, každá jede jinou rychlostí (paralaxa) ──
+const LAYERS = [
+  { f: 0.08, svg: `<g fill="#fff" opacity=".9"><ellipse cx="80" cy="70" rx="40" ry="14"/><ellipse cx="105" cy="62" rx="26" ry="14"/><ellipse cx="300" cy="110" rx="44" ry="15"/><ellipse cx="326" cy="100" rx="26" ry="14"/><ellipse cx="520" cy="80" rx="40" ry="14"/><ellipse cx="700" cy="120" rx="44" ry="15"/></g><circle cx="740" cy="50" r="26" fill="#ffe27a"/>` },
+  { f: 0.25, svg: `<path d="M0 330 Q 100 250 200 320 T 400 300 T 600 310 T 800 330 V600 H0Z" fill="#a8d98a"/>` },
+  { f: 0.5, svg: `<path d="M0 370 Q 120 320 240 370 T 480 360 T 800 370 V600 H0Z" fill="#8cc86e"/>${[40, 190, 300, 450, 590, 720].map((x, i) => `<rect x="${x}" y="${330 + (i % 3) * 8}" width="10" height="50" fill="#7a5530"/><circle cx="${x + 5}" cy="${322 + (i % 3) * 8}" r="${26 + (i % 2) * 8}" fill="${["#5fae4a", "#4f9e3e", "#6bbb52"][i % 3]}"/>`).join("")}` },
+];
+let ground; // y země (px od shora)
+function buildBg() {
+  scene.querySelectorAll("svg.layer").forEach((e) => e.remove());
+  LAYERS.forEach((L) => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("class", "layer");
+    s.setAttribute("viewBox", "0 0 800 600");
+    s.setAttribute("preserveAspectRatio", "xMinYMax slice");
+    s.innerHTML = L.svg;
+    scene.prepend(s);
+    L.el = s;
+  });
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  g.setAttribute("class", "layer");
+  g.setAttribute("viewBox", "0 0 800 100");
+  g.setAttribute("preserveAspectRatio", "none");
+  g.style.height = "22%";
+  g.innerHTML = `<rect width="800" height="100" fill="#c9a26b"/><rect width="800" height="10" fill="#7cc44a"/>${[20, 150, 290, 420, 560, 690].map((x, i) => `<rect x="${x}" y="${34 + (i % 3) * 16}" width="${40 + (i % 2) * 14}" height="7" rx="3.5" fill="#b38a55"/>`).join("")}`;
+  scene.appendChild(g);
+  LAYERS.ground = { f: 1, el: g };
+}
+// ── stav hry ──
+let M, W, H, U, hero, dog, ents, t0, last, dist, speed, hearts, got, wrong, alive, paused, hold, holdT, forkDone, hint, raf;
+const heroEl = document.createElement("div");
+const dogEl = document.createElement("div");
+function layout() {
+  W = scene.clientWidth; H = scene.clientHeight;
+  ground = H * 0.8;
+  U = Math.min(W / 7, H / 8.5); // jednotka velikosti (≈ šířka postavy)
+  heroEl.className = "ent hero" + (GIRL ? " girl" : "");
+  heroEl.style.width = U * 1.15 + "px"; heroEl.style.height = U * 2 + "px";
+  dogEl.className = "ent dog";
+  dogEl.style.width = U * 1.3 + "px"; dogEl.style.height = U * 1.32 + "px";
+}
+function chips() {
+  $("#chips").innerHTML = M.need.map((n) => `<span class="chip${got[n.k] >= n.n ? " ok" : ""}"><img src="${CARD(n.k)}">${got[n.k] >= n.n ? "✓" : `${n.w} ${got[n.k]}/${n.n}`}</span>`).join("");
+  $("#hearts").textContent = "❤️".repeat(hearts) + "🤍".repeat(3 - hearts);
+}
+function pop(x, y, txt, bad) {
+  const p = document.createElement("div");
+  p.className = "pop" + (bad ? " bad" : "");
+  p.style.left = x + "px"; p.style.top = y + "px"; p.textContent = txt;
+  scene.appendChild(p); setTimeout(() => p.remove(), 900);
+}
+// ── generování světa před panáčkem ──
+let nextAt, plan;
+function makePlan() {
+  // pořadí událostí: bubliny (správné i ne), louže a bedny, jednou rozcestí
+  const P = [];
+  const wantList = M.need.flatMap((n) => Array(n.n).fill(n.k));
+  let k = 0;
+  while (k < wantList.length + 6) {
+    if (k === 3) P.push({ type: "fork" });
+    P.push({ type: "bub", k: wantList[k] || null });
+    if (k % 2) P.push({ type: Math.random() < 0.6 ? "pud" : "box" });
+    k++;
+  }
+  return P;
+}
+function spawn(ev, x) {
+  const e = { ...ev, x, el: document.createElement("div") };
+  if (ev.type === "bub") {
+    const good = ev.k && Math.random() < 0.7;
+    e.k = good ? ev.k : M.other[Math.floor(Math.random() * M.other.length)];
+    e.r = U * 0.62;
+    e.y = ground - U * (Math.random() < 0.5 ? 1 : 2.6); // nízko = proběhnout, vysoko = skočit
+    e.el.className = "ent bub";
+    e.el.innerHTML = `<img src="${CARD(e.k)}" alt="">`;
+    e.el.style.width = e.el.style.height = e.r * 2 + "px";
+    // vedle zlé bubliny skoro vždy i dobrá (ať je co vybírat)
+    if (good) e.good = 1;
+  } else if (ev.type === "pud") {
+    e.w = U * 1.2; e.h = U * 0.28; e.y = ground - e.h * 0.4;
+    e.el.className = "ent pud";
+  } else if (ev.type === "box") {
+    e.w = U * 0.8; e.h = U * 0.8; e.y = ground - e.h;
+    e.el.className = "ent box";
+  } else if (ev.type === "fork") {
+    // plošina nahoře s brankou A, dole branka B; zazní, kam jít
+    const pair = Math.random() < 0.5 ? M.fork : [M.fork[1], M.fork[0]];
+    e.up = pair[0]; e.down = pair[1];
+    e.goal = Math.random() < 0.5 ? "up" : "down";
+    e.w = U * 4.2; e.py = ground - U * 2.6;
+    e.el.className = "ent";
+    e.el.innerHTML = `<div class="plat" style="position:absolute;left:0;top:${e.py}px;width:${e.w}px;height:${U * 0.32}px"></div>
+      <div class="gate" style="position:absolute;left:${e.w - U * 1.2}px;top:${e.py - U * 1.45}px;width:${U * 1.05}px;height:${U * 1.45}px"><img src="${CARD(e.up.k)}"></div>
+      <div class="gate" style="position:absolute;left:${e.w - U * 1.2}px;top:${ground - U * 1.45}px;width:${U * 1.05}px;height:${U * 1.45}px"><img src="${CARD(e.down.k)}"></div>`;
+    e.el.style.width = e.w + "px";
+  }
+  scene.appendChild(e.el);
+  ents.push(e);
+}
+// ── fyzika ──
+const G = 2600; // gravitace px/s² (přepočteno na velikost scény níž)
+function jumpStart() {
+  if (!alive || paused) return;
+  if (hero.onGround) {
+    hero.vy = -U * 10.5;
+    hero.onGround = false;
+    hold = true; holdT = 0;
+  }
+}
+function jumpEnd() { hold = false; }
+function tick(now) {
+  if (!alive) return;
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  if (!paused) {
+    dist += speed * dt;
+    const g = G * (U / 55);
+    // držení = vyšší skok (prvních 0,25 s menší gravitace)
+    holdT += dt;
+    hero.vy += (hold && holdT < 0.25 && hero.vy < 0 ? g * 0.45 : g) * dt;
+    hero.y += hero.vy * dt;
+    let floor = ground;
+    // plošina rozcestí
+    ents.forEach((e) => {
+      if (e.type !== "fork") return;
+      const sx = e.x - dist;
+      if (hero.x + U * 0.6 > sx && hero.x + U * 0.3 < sx + e.w && hero.prevY <= e.py + 1 && hero.vy >= 0) floor = Math.min(floor, e.py);
+    });
+    if (hero.y >= floor) { hero.y = floor; hero.vy = 0; hero.onGround = true; } else hero.onGround = false;
+    hero.prevY = hero.y;
+    // pes skáče se zpožděním po panáčkovi
+    dog.hist.push(hero.y);
+    if (dog.hist.length > 12) dog.y = dog.hist.shift();
+    // svět
+    while (plan.length && nextAt - dist < W * 1.3) {
+      const ev = plan.shift();
+      spawn(ev, nextAt);
+      nextAt += ev.type === "fork" ? U * 7 : U * (2.4 + Math.random() * 1.6);
+    }
+    if (!plan.length && Object.keys(got).every((k) => got[k] >= M.need.find((n) => n.k === k).n)) return finish(true);
+    if (!plan.length && nextAt - dist < W * 0.2) { plan = makePlan(); } // když hráč netrefil, svět pokračuje
+    const hx = hero.x + U * 0.58, hy = hero.y - U;
+    ents.forEach((e) => {
+      const sx = e.x - dist;
+      if (e.type === "bub" && !e.done) {
+        const cx = sx + e.r, cy = e.y;
+        // nápověda: pes štěkne u první dobré bubliny, která je na řadě
+        if (!hint && e.good && cx - hx < W * 0.55 && cx > hx) { hint = 1; e.el.classList.add("glow"); bark(); }
+        if (Math.hypot(cx - hx, cy - hy) < e.r + U * 0.55) {
+          e.done = 1; e.el.classList.add("gone");
+          const need = M.need.find((n) => n.k === e.k);
+          if (need && got[e.k] < need.n) { got[e.k]++; say(need.w.replace(/s$/, "") === e.k ? e.k : need.w); pop(cx - 30, cy - 40, `${e.k}! +1`); }
+          else { hearts--; wrong.add(e.k); pop(cx - 30, cy - 40, `${e.k} ✗`, true); say(e.k); }
+          chips();
+        }
+      } else if ((e.type === "pud" || e.type === "box") && !e.done) {
+        if (sx < hx && sx + e.w > hx - U * 0.3 && hero.y > e.y + (e.type === "box" ? 4 : -2) - (e.type === "pud" ? 0 : 0) && hero.onGround) {
+          e.done = 1; hearts--; pop(sx, ground - U * 2, e.type === "pud" ? "šplouch!" : "au!", true); chips();
+        }
+      } else if (e.type === "fork") {
+        if (!e.said && sx - hx < W * 0.75) { e.said = 1; const g2 = e[e.goal]; showSay(`🔊 Go to the ${g2.w}!`); say(`Go to the ${g2.w}!`); }
+        if (!e.done && sx + e.w - U * 1.2 < hx) {
+          e.done = 1;
+          const upNow = hero.y < ground - U * 0.5;
+          const ok = (e.goal === "up") === upNow;
+          if (ok) pop(hx - 20, hero.y - U * 2.4, "správně! ⭐");
+          else { hearts--; wrong.add(e[e.goal].k); pop(hx - 20, hero.y - U * 2.4, "jinudy ✗", true); }
+          hideSay(); chips();
+        }
+      }
+      e.el.style.transform = `translate(${sx}px,${e.type === "bub" ? e.y - e.r : e.type === "fork" ? 0 : e.y}px)`;
+      if (e.type === "pud" || e.type === "box") { e.el.style.width = e.w + "px"; e.el.style.height = e.h + "px"; }
+    });
+    ents = ents.filter((e) => { if (e.x - dist < -U * 6) { e.el.remove(); return false; } return true; });
+    if (hearts <= 0) return finish(false);
+    // paralaxa
+    LAYERS.forEach((L) => (L.el.style.transform = `translateX(${-((dist * L.f) % (W))}px)`));
+    LAYERS.ground.el.style.transform = `translateX(${-(dist % W)}px)`;
+  }
+  // animace běhu (9 snímků), ve vzduchu stojí snímek 2
+  const fr = hero.onGround ? Math.floor((now / 85) % 9) : 2;
+  heroEl.style.backgroundPosition = `${(fr / 8) * 100}% 0`;
+  heroEl.style.transform = `translate(${hero.x}px,${hero.y - U * 2}px)`;
+  const df = Math.floor((now / 80) % 9);
+  dogEl.style.backgroundPosition = `${(df / 8) * 100}% 0`;
+  dogEl.style.transform = `translate(${dog.x}px,${dog.y - U * 1.3}px)`;
+  raf = requestAnimationFrame(tick);
+}
+function bark() {
+  const h = document.createElement("div");
+  h.className = "haf"; h.textContent = "haf!";
+  h.style.left = dog.x + U * 0.9 + "px"; h.style.top = dog.y - U * 2 + "px";
+  scene.appendChild(h); setTimeout(() => h.remove(), 1400);
+}
+function showSay(t) { const s = $("#say"); s.textContent = t; s.style.display = "block"; }
+function hideSay() { $("#say").style.display = "none"; }
+// ── obrazovky ──
+function card(html) {
+  scene.querySelectorAll(".card").forEach((c) => c.remove());
+  const c = document.createElement("div");
+  c.className = "card"; c.innerHTML = html;
+  scene.appendChild(c);
+  c.querySelectorAll("[data-say]").forEach((r) => (r.onclick = () => say(r.dataset.say)));
+  return c;
+}
+function intro(mi = 0) {
+  M = MISSIONS[mi % MISSIONS.length]; M.i = mi;
+  alive = false; cancelAnimationFrame(raf);
+  scene.querySelectorAll(".ent:not(.hero):not(.dog),.pop,.haf").forEach((e) => e.remove());
+  layout(); setupHero();
+  got = Object.fromEntries(M.need.map((n) => [n.k, 0])); hearts = 3; chips();
+  const c = card(`<h2>${M.e} ${M.t}</h2><p>${M.story}</p>${M.need.map((n) => `<div class="row" data-say="${n.w}"><img src="${CARD(n.k)}">🔊 ${n.w}<span class="n">× ${n.n}</span></div>`).join("")}<p style="margin-top:10px">Klepni = skok · podrž = vyšší skok · ❤️❤️❤️</p><button class="btn" id="go">▶ Start</button>`);
+  c.querySelector("#go").onclick = (ev) => { ev.stopPropagation(); c.remove(); start(); };
+}
+function setupHero() {
+  if (!heroEl.isConnected) { scene.appendChild(dogEl); scene.appendChild(heroEl); }
+  hero = { x: W * 0.32, y: ground, vy: 0, onGround: true, prevY: ground };
+  dog = { x: W * 0.06, y: ground, hist: [] };
+  heroEl.style.transform = `translate(${hero.x}px,${hero.y - U * 2}px)`;
+  dogEl.style.transform = `translate(${dog.x}px,${dog.y - U * 1.3}px)`;
+}
+function start() {
+  ents = []; dist = 0; wrong = new Set(); forkDone = 0; hint = 0;
+  speed = U * (Q.get("slow") ? 2.6 : 3.4); // px/s – sladěno s krokem běhu
+  plan = makePlan(); nextAt = W * 1.1;
+  alive = true; paused = false; last = t0 = performance.now();
+  raf = requestAnimationFrame(tick);
+}
+function finish(win) {
+  alive = false; cancelAnimationFrame(raf); hideSay();
+  const secs = Math.round((performance.now() - t0) / 1000);
+  const key = "run-best-" + M.id;
+  let best = +localStorage.getItem(key) || 0, nb = false;
+  if (win && (!best || secs < best)) { localStorage.setItem(key, secs); best = secs; nb = true; }
+  const rows = M.need.map((n) => `<div class="row" data-say="${n.w}"><img src="${CARD(n.k)}">🔊 ${n.w}<span class="n">${got[n.k]}/${n.n}${got[n.k] >= n.n ? " ✓" : ""}</span></div>`).join("") +
+    [...wrong].map((k) => `<div class="row" data-say="${k}" style="font-size:16px"><img src="${CARD(k)}">🔊 ${k}<span class="n bad">✗ zopakujeme</span></div>`).join("");
+  const c = card(win
+    ? `<h2>🎉 Mise splněna!</h2><p>${M.end}</p>${rows}<p>⏱ ${secs} s${nb ? " · 🏆 nový rekord!" : best ? ` · 🏆 rekord ${best} s` : ""}</p><button class="btn" id="again">🔁 Znovu</button><button class="btn g" id="next">Další mise ›</button>`
+    : `<h2>Zkus to znovu</h2><p>Došla srdíčka. Nevadí – slova už znáš o kousek líp.</p>${rows}<button class="btn" id="again">🔁 Znovu</button><button class="btn g" id="next">Jiná mise ›</button>`);
+  c.querySelector("#again").onclick = (ev) => { ev.stopPropagation(); intro(M.i); };
+  c.querySelector("#next").onclick = (ev) => { ev.stopPropagation(); intro(M.i + 1); };
+}
+// ── ovládání ──
+const down = (e) => { if (e.target.closest(".card,.bk")) return; e.preventDefault(); jumpStart(); };
+$("#jump").addEventListener("pointerdown", down);
+scene.addEventListener("pointerdown", down);
+addEventListener("pointerup", jumpEnd);
+addEventListener("pointercancel", jumpEnd);
+addEventListener("keydown", (e) => { if (e.code === "Space" || e.key === "ArrowUp") { e.preventDefault(); if (!e.repeat) jumpStart(); } });
+addEventListener("keyup", (e) => { if (e.code === "Space" || e.key === "ArrowUp") jumpEnd(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && alive) paused = true; else if (alive) { paused = false; last = performance.now(); } });
+addEventListener("resize", () => { if (!alive) { layout(); setupHero(); } });
+buildBg();
+intro(0);
+window.RUN = { get st() { return { hero, ents, got, hearts, alive, dist, M, U, ground, W }; }, jumpStart, jumpEnd }; // pro testy
+</script>
+</body>
+</html>
