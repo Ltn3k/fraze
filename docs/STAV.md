@@ -404,3 +404,5 @@ OK
 - 13. 12. (brainstorm): POZOR – window.VER v index.html spadl na 12131144 (nižší než předchozí 12131325) a moje další úpravy ho nezvedly (sed hledal jinou hodnotu) → prohlížeče držely starý JS (Jakub viděl jen pexeso). Opraveno na 12131410. Při rebase vždy zkontrolovat, že VER jen roste.
 
 - 13. 12. (brainstorm, Jakub vybral návrh B): Had přepracovaný – tmavá plocha 32 × 40 (4× jemnější), předmět 4 × 4 políčka (obrázek na kartičce se zlatou září), had 1 políčko široký jako plynulá zlatá trubka s hlavou (oči, jazyk), pohyb plynule dopočítaný mezi kroky (requestAnimationFrame), krok 120 ms → 62 ms, po správném předmětu +4 políčka délky. Ovládání: čtvercový kříž 150 px (klepnutí na směr i přejíždění prstem bez zvednutí), tah po ploše, klávesnice. Barvy ve třídách v css (style test). Bot na Pixelu 5 dosáhl 12 bodů. v12131420.
+
+- 13. 12. (brainstorm, Jakub): Had – jedna lišta (Zpět, 🔊, slovo, body, rekord) místo hlavičky + lišty, nápověda ovládání přesunuta do úvodního okna, plocha (100dvh − 290 px) × 0,8 (na Pixelu 5 přes celou šířku), kříž 172 px. Vše se vejde bez posouvání (Pixel 5 i 360×740). v12131430.

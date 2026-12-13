@@ -11,9 +11,10 @@ function snakeGame(head) {
   const G = GM,
     pool = G.pool;
   let snake, dir, queue, items, target, alive, started, score, grow, last, raf, stepMs;
-  body().innerHTML = `${head}<div class="snwrap"><div class="snhud"><button class="ib snspk" id="gs" aria-label="Přehrát slovo">🔊</button><b class="snword" id="snw"></b><span class="snsc">🍎 <b id="snsc">0</b><small>🏆 rekord <span id="snbest">${snBest()}</span></small></span></div>
-<div class="snb" id="snb"><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.</span><button class="btn gold" id="sngo">Start</button></div></div>
-<div class="snpad" id="snpad" aria-label="Ovládání – přejeď prstem nebo klepni na směr"><button data-d="0,-1" class="u" aria-label="Nahoru"></button><button data-d="-1,0" class="l" aria-label="Doleva"></button><i></i><button data-d="1,0" class="r" aria-label="Doprava"></button><button data-d="0,1" class="d" aria-label="Dolů"></button></div><p class="snhint">Přejeď prstem po kříži nebo klepni na směr</p></div>`;
+  // 13. 12. (Jakub): jen jedna lišta (Zpět, slovo, body, rekord) – víc místa pro hrací plochu
+  body().innerHTML = `<div class="snwrap"><div class="snhud">${backBtn('data-go="tomap"', "Mapa")}<button class="ib snspk" id="gs" aria-label="Přehrát slovo">🔊</button><b class="snword" id="snw"></b><span class="snsc">🍎 <b id="snsc">0</b><small>🏆 rekord <span id="snbest">${snBest()}</span></small></span></div>
+<div class="snb" id="snb"><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.<br><small>Ovládání: přejeď prstem po kříži dole nebo klepni na směr.</small></span><button class="btn gold" id="sngo">Start</button></div></div>
+<div class="snpad" id="snpad" aria-label="Ovládání – přejeď prstem nebo klepni na směr"><button data-d="0,-1" class="u" aria-label="Nahoru"></button><button data-d="-1,0" class="l" aria-label="Doleva"></button><i></i><button data-d="1,0" class="r" aria-label="Doprava"></button><button data-d="0,1" class="d" aria-label="Dolů"></button></div></div>`;
   const B = body().querySelector("#snb"),
     S = body().querySelector("#snsvg");
   B._st = () => ({ snake, items, target, dir, alive }); // pro testy
