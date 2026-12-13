@@ -643,3 +643,4 @@ OK
 - 13. 12. (brainstorm): Farma – traktor jako velký cíl (img/map/tractor-farm.webp, Higgsfield 2 kr.) vedle slepic u řeky (telefon u domku) s cenovkou „1000 🪙 · +50 %“, okno s koupí (farm2().tractor = 1); efekt zrychlení počítá Z-181 h. Z-181 doplněno: výroba stojí, dokud se nesklidí. VER 12131900.
 - 13. 12. (brainstorm): Úvodní obrazovka (hub) postavy, domu a mazlíčka na počítači – scéna byla úzký bílý sloupec (svg bez poměru stran); .hubsc svg aspect-ratio 300/400, hub přes celou šířku. VER 12131905.
 - 13. 12. (brainstorm): Zoo nepotřebuje plodiny – nebere jídlo ze skladu (eco needA = 0), hlad jen do ranního krmení slovy (zooHungry = !bfDone("zoo")), zakázky zoo vypnuté (orderPool). Splňuje část Z-181 d. VER 12131910.
+- 13. 12. (brainstorm): Seznámení – „✨ Klepni sem“ u hlavní budovy míří přímo na dům (svg home), nad střechu na středu u komína, nehýbe se kvůli mincím (dřív na ikonce vedle budovy). VER 12131915.

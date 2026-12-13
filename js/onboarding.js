@@ -209,8 +209,9 @@ function onbPointer() {
   host.appendChild(tip);
   const target = () =>
     o === 1
-      ? document.querySelector('#cityBody .mico[data-act="main"]') ||
-        document.querySelector('#cityBody svg.map [data-act="home"]')
+      ? // 13. 12. (Jakub): ukazatel přímo na budově (u střechy, na středu), ne na ikonce vedle
+        document.querySelector('#cityBody svg.map [data-act="home"]') ||
+        document.querySelector('#cityBody .mico[data-act="main"]')
       : document.querySelector('#cityBody svg.map [data-act="me"]') ||
         document.querySelector('#cityBody .mico[data-act="me"]');
   // Z-106 c: bublina vždy se šipkou na cíl; když by zakryla mince, posune se do strany nebo pod cíl
@@ -244,7 +245,10 @@ function onbPointer() {
         x + w <= innerWidth - 4 &&
         y + h <= innerHeight - 4 &&
         !coins.some((q) => q.left < x + w && q.right > x && q.top < y + h && q.bottom > y);
+      // hlavní budova: vždy nad střechou na středu budovy (šipka míří na komín), i kdyby překryla mince
+      if (o === 1) cand.unshift(["a", clampX(cx - w / 2), r.top + r.height * 0.28 - g - h]);
       const [s, x, y] =
+        (o === 1 && cand[0][2] >= 4 ? cand[0] : null) ||
         cand.find(free) ||
         cand.find(([, x, y]) => x >= 4 && x + w <= innerWidth - 4 && y >= 4) ||
         cand[0];
