@@ -56,7 +56,8 @@ function harvestField(i) {
         Lg = L();
       dailyMark("harvest");
       SND.play("harvest");
-      e.food.stock += inf.y;
+      const pcs = invPcs(inf.y); // Z-180 a: kusy té plodiny do skladu
+      invAdd(cr.id, pcs);
       e.food.prod = (e.food.prod || 0) + inf.y;
       f.seen[cr.id] = 1;
       // Z-174 g: ⭐ za farmu jen po krmení i sklizni (🍖 Nakrmit zvířata) – samotná sklizeň hvězdu nedává
@@ -75,7 +76,8 @@ function harvestField(i) {
       save();
       closeModal();
       render();
-      A.toast(`🧺 +${inf.y} porcí${inf.spoiled ? " (polovina se zkazila)" : ""} · ${msg}`);
+      A.toast(`+${pcs} ${cr.e} do skladu${inf.spoiled ? " (polovina se zkazila)" : ""} · ${msg}`); // Z-180 f
+      invFly(cr.e, pcs);
     });
   if (!f.seen[cr.id])
     return openModal(
@@ -166,13 +168,15 @@ function animTap(k) {
       : askProduct(title, P, done);
   ask(`${A_.e} → ${q ? q.e || "🧺" : A_.p.e}`, P_, () => {
     const e = eco();
+    const pk = PROD_ID[k],
+      pcs = invPcs(A_.y); // Z-180 a: kusy produktu (vejce, mléko, vlna) do skladu
     if (A_.food) {
-      e.food.stock += A_.y;
+      invAdd(pk, pcs);
       e.food.prod = (e.food.prod || 0) + A_.y;
     } else {
       const v = slots().shop != null && c.b.shop ? A_.y * A_.coin : 0;
       if (v) c.coins += v;
-      else f.wool = (f.wool || 0) + A_.y;
+      else invAdd(pk, pcs);
     }
     let fed = "";
     if (!a.stop && c.coins >= A_.feed) {
@@ -188,10 +192,10 @@ function animTap(k) {
     render();
     A.toast(
       (A_.food
-        ? `+${A_.y} porcí`
+        ? `+${pcs} ${A_.p.e} do skladu`
         : slots().shop != null && c.b.shop
           ? `🧶 prodáno do obchodu: +${A_.y * A_.coin} 🪙`
-          : `🧶 +${A_.y} vlny na skladě (prodáš, až bude obchod)`) + fed,
+          : `+${pcs} 🧶 do skladu (prodáš, až bude obchod)`) + fed,
     );
   });
 }
@@ -206,9 +210,36 @@ function flab(nm, sub, ready, spoiled, w, h, fs) {
     bh = f * 2.6;
   return `<g class="flab fl-${V}${ready ? " rdy" : ""}${spoiled ? " spo" : ""}" transform="translate(0,${h / 2 - bh / 2 - h * 0.06})"><rect class="flb" x="${-bw / 2}" y="${-bh / 2}" width="${bw}" height="${bh}" rx="${V === "a" ? f * 0.3 : f * 0.7}"/>${V === "a" ? `<circle class="fln" cx="${-bw / 2 + f * 0.45}" cy="${-bh / 2 + f * 0.45}" r="${f * 0.12}"/><circle class="fln" cx="${bw / 2 - f * 0.45}" cy="${-bh / 2 + f * 0.45}" r="${f * 0.12}"/>` : ""}<text class="flt" y="${-f * 0.12}" font-size="${f}" text-anchor="middle" font-weight="800">${esc(nm)}</text><text class="flt fls" y="${f * 0.95}" font-size="${f * 0.8}" text-anchor="middle" font-weight="700">${esc(sub)}</text></g>`;
 }
-const PLANT_OF = { apple: "tree", banana: "tree", tomato: "tall", bean: "tall", grapes: "tall", strawberry: "low", potato: "low", pineapple: "low", corn: "corn", carrot: "tops", onion: "tops", pumpkin: "vine", cabbage: "vine" };
+const PLANT_OF = {
+  apple: "tree",
+  banana: "tree",
+  tomato: "tall",
+  bean: "tall",
+  grapes: "tall",
+  strawberry: "low",
+  potato: "low",
+  pineapple: "low",
+  corn: "corn",
+  carrot: "tops",
+  onion: "tops",
+  pumpkin: "vine",
+  cabbage: "vine",
+};
 // [poměr šířka / výška, výška vůči listu] z img/plants/<druh>-<1 mladá | 2 vzrostlá>.webp
-const PLANT_M = { "tree-2": [0.836, 0.429], "tall-2": [0.636, 0.522], "low-2": [1.278, 0.278], "corn-2": [0.531, 0.603], "tops-2": [1.1, 0.324], "vine-2": [1.787, 0.285], "tree-1": [0.756, 0.407], "tall-1": [0.797, 0.385], "low-1": [1.231, 0.214], "corn-1": [0.917, 0.362], "tops-1": [1.143, 0.261], "vine-1": [1.421, 0.26] };
+const PLANT_M = {
+  "tree-2": [0.836, 0.429],
+  "tall-2": [0.636, 0.522],
+  "low-2": [1.278, 0.278],
+  "corn-2": [0.531, 0.603],
+  "tops-2": [1.1, 0.324],
+  "vine-2": [1.787, 0.285],
+  "tree-1": [0.756, 0.407],
+  "tall-1": [0.797, 0.385],
+  "low-1": [1.231, 0.214],
+  "corn-1": [0.917, 0.362],
+  "tops-1": [1.143, 0.261],
+  "vine-1": [1.421, 0.26],
+};
 function fPlants(id, ready, w, h) {
   const kind = PLANT_OF[id] || "low",
     // 13. 12. (Jakub): strom i během růstu jako strom (menší), mladý stromek vypadal jako keřík
@@ -219,7 +250,10 @@ function fPlants(id, ready, w, h) {
     ph2 = pw / ar,
     base = h * 0.06;
   return [-0.31, 0, 0.31]
-    .map((x) => `<image href="img/plants/${k}.webp?v=${VER}" x="${x * w - pw / 2}" y="${base - ph2}" width="${pw}" height="${ph2}" class="fplant"/>`)
+    .map(
+      (x) =>
+        `<image href="img/plants/${k}.webp?v=${VER}" x="${x * w - pw / 2}" y="${base - ph2}" width="${pw}" height="${ph2}" class="fplant"/>`,
+    )
     .join("");
 }
 function farmScene() {
@@ -250,7 +284,15 @@ function farmScene() {
             ? // 13. 12. (Jakub): odznak plodiny se zlatým lemem a stínem jako štítek pole
               `<g class="fbadge">${cpicS(inf.cr.en, inf.cr.e, w * 0.385, -h * 0.3, h * 0.36)}<rect class="fbrim" x="${w * 0.385 - h * 0.18}" y="${-h * 0.3 - h * 0.18}" width="${h * 0.36}" height="${h * 0.36}" rx="${h * 0.36 * 0.18}"/></g>`
             : `<text x="${w * 0.36}" y="${-h * 0.2}" font-size="${fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`) +
-          flab(inf.cr[Lg].split("|")[0], ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : `⏳ ${hrsTxt(inf.left)}`, ready, inf.spoiled, w, h, fs);
+          flab(
+            inf.cr[Lg].split("|")[0],
+            ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : `⏳ ${hrsTxt(inf.left)}`,
+            ready,
+            inf.spoiled,
+            w,
+            h,
+            fs,
+          );
       }
       const xb = false
         ? `<g class="fx" data-fx="${i}" transform="translate(${w / 2 - fs * 0.75},${-h / 2 + fs * 0.75})"><circle r="${fs * 1.7}" fill="transparent"/><circle r="${fs * 0.62}" fill="rgba(255,255,255,.95)" stroke="#2a1d14" stroke-width="2"/><text y="${fs * 0.27}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">✕</text></g>`

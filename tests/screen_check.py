@@ -39,6 +39,8 @@ async def page(b, dev, s):
         d = dict(b._pw.devices["Pixel 5"])
         d.pop("default_browser_type", None)
         ctx = await b.new_context(**d)
+    elif dev == "desk":  # Z-180 počítač
+        ctx = await b.new_context(viewport={"width": 1280, "height": 800})
     else:
         ctx = await b.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True)
     pg = await ctx.new_page()
@@ -415,6 +417,30 @@ async def main():
                     r = await pg.evaluate(BODYCHK, i)
                     ok(r["n"] >= 6 and not r["ov"] and r["out"] == 0, f"[{dev}] postava ({'kluk' if g == 'm' else 'holka'}) L{i + 1}: {r['n']} štítků, překryvy {r['ov'] or 'žádné'}, mimo scénu {r['out']}")
                 await ctx.close()
+        # Z-180 sklad: košík v liště a panel skladu (bez rolování), na trhu sklad pod zakázkami (telefon na rozkliknutí)
+        INVPREP = """()=>{const c=C();closeModal();c.slots=Object.assign(c.slots||{},{farm:2,market:1});c.bt={};const q=c.quiz||(c.quiz={});for(let i=0;i<11;i++)q[tKey('market',i)]=true;q[tKey('farm',0)]=true;
+          eco().inv={apple:12,tomato:5,potato:9,corn:3,egg:4,milk:2,wool:3,strawberry:6,carrot:7,onion:2,cabbage:4,grapes:5};eco().t=eco().active=CLOCK.now();invSync();
+          c.orders=[{id:'o1',b:'market',who:'Eva',g:{id:'apple',e:'🍎',cs:'jablka',en:'apples',es:'manzanas'},n:3},{id:'o2',b:'market',who:'Petr',g:{id:'potato',e:'🥔',cs:'brambory',en:'potatoes',es:'patatas'},n:12}];c.orderT={market:CLOCK.now(),zoo:CLOCK.now()};save();view='map';render()}"""
+        for dev in ("pixel5", "small", "desk"):
+            ctx, pg = await page(b, dev, st(ch=5, lv=21))
+            await pg.evaluate(INVPREP)
+            await pg.wait_for_timeout(600)
+            hb = await pg.evaluate("()=>{const x=[...document.querySelectorAll('.invbtn')].find(x=>x.getBoundingClientRect().width);if(!x)return null;const r=x.getBoundingClientRect();return {t:x.textContent.trim(),in:r.right<=innerWidth+1&&r.top>=-1&&r.width>0}}")
+            ok(hb and hb["in"] and "62" in hb["t"], f"[{dev}] košík skladu v liště: {hb}")
+            await pg.evaluate("()=>invPanel()")
+            await pg.wait_for_timeout(400)
+            m = await pg.evaluate("""()=>{const box=document.getElementById('cmodalBody');const n=document.querySelectorAll('#cmodal .invt').length;return {n,scroll:box.scrollHeight>box.clientHeight+2,first:document.querySelector('#cmodal .invt b')?.textContent}}""")
+            ok(m["n"] == 12 and not m["scroll"] and m["first"] == "12", f"[{dev}] panel skladu: {m}")
+            await pg.evaluate("()=>{closeModal();CityDebug.go('market')}")
+            await pg.wait_for_timeout(900)
+            if dev != "desk":
+                await pg.evaluate("()=>document.querySelector('[data-mkinv]')?.click()")
+                await pg.wait_for_timeout(500)
+            r = await pg.evaluate("""()=>{const b=document.querySelector('.mkord');if(!b)return null;const R=b.getBoundingClientRect(),s=document.querySelector('.slab')?.getBoundingClientRect();
+              const ov=s&&R.left<s.right&&s.left<R.right&&R.top<s.bottom&&s.top<R.bottom;const sc=document.scrollingElement.scrollHeight>innerHeight+2||(document.getElementById('cityBody')||{}).scrollHeight>((document.getElementById('cityBody')||{}).clientHeight||0)+2;
+              return {chips:b.querySelectorAll('.invc').length,mas:[...b.querySelectorAll('.mkot small')].map(x=>x.textContent.split('·')[0].trim()),ov:!!ov,sc,top:R.top>=0}}""")
+            ok(r and r["chips"] == 12 and not r["ov"] and not r["sc"] and r["top"] and r["mas"][0].startswith("máš 12/3"), f"[{dev}] trh: sklad pod zakázkami {r}")
+            await ctx.close()
         # Z-177 levely s 8 slovy (farma L4–L6, zoo L8): štítky se nepřekrývají a nevyčnívají z obrázku
         L8CHK = """async([bb,i])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey(bb,j)]=true;c.slots=Object.assign(c.slots||{},{farm:2,zoo:0,market:1});c.bt={};c.tsel=c.tsel||{};c.tsel[bb]=i;save();CityDebug.go(bb);
           await new Promise(r=>setTimeout(r,800));const e=[...document.querySelectorAll('[data-act]')].find(x=>/Level \\d/.test(x.textContent));if(e)e.click();await new Promise(r=>setTimeout(r,1000));

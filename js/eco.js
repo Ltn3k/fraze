@@ -113,15 +113,17 @@ function ecoTick() {
     e.food.unit = "p";
   }
   if (dt > 0) {
+    // Z-180 b: jídlo se bere ze skladu po položkách (nejdřív z toho, čeho je nejvíc)
+    invSync();
     const P = population(),
       hasFarm = slots().farm != null,
       need = ((P * ECO.PORTION_DAY) / 24) * dt,
       needA = ((zooFood4h() * 6) / 24) * dt,
       cap = (transCap() / 24) * dt,
       del = hasFarm ? Math.min(e.food.stock, need, cap) : need;
-    if (hasFarm) e.food.stock -= del;
+    if (hasFarm) invEat(del);
     const delA = hasFarm ? Math.min(e.food.stock, needA) : needA;
-    if (hasFarm) e.food.stock -= delA;
+    if (hasFarm) invEat(delA);
     e.food.covA = needA ? delA / needA : 1;
     const cov = need ? del / need : 1;
     e.food.cov = cov;

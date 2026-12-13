@@ -43,7 +43,7 @@ function placeBuilding(id, k) {
   if (id === "farm") {
     const e = eco();
     e.food.unit = "p";
-    e.food.stock += population() * ECO.PORTION_DAY + zooFood4h() * 6;
+    invAdd("potato", invPcs(population() * ECO.PORTION_DAY + zooFood4h() * 6)); // Z-180 startovní zásoba
   }
   save();
   render();

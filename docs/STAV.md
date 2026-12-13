@@ -390,6 +390,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 20:30 – Z-180 (sklad po plodinách a produktech eco().inv, zakázky berou svou položku, košík skladu v liště a panel, sklad na trhu pod zakázkami, převod starých her).
 - 13. 12. 19:30 – Z-178 (trh L4–L11: další ovoce, zelenina, Kolik?, U stánku, Jaké to je?, Chci a mám rád, Rozhovor u stánku, kvíz Velký nákup; rozhovor s prodavačem roste s levely trhu).
 - 13. 12. 17:30 – Z-177 (rotace souvisejících slov při krmení, sklizni a produktu zvířat z bank content/feedpools.js; nové levely Farma L4–L6 a Zoo L8, zásobník Na snídani; slova jen známá a s kartičkou).
 - 13. 12. 11:30 – Z-176 (úroveň Já: L1 Moje tělo 8, L2 Oblečení 8, L3 Jak vypadám 7, L4 Detaily těla 8, kvíz s množným číslem; kartičky vedle postavy, nové oblasti na postavě; chybějící kartičky v STAV).

@@ -93,7 +93,7 @@ function bhead(id, title, cs) {
     v = Math.floor((e.bank || {})[id] || 0),
     op = ECO.BASE[id] && orderPool(id).length;
   const chips =
-    `<span class="bchip" title="Obyvatelé města">${uic("people")}${population()}</span>${id === "farm" ? `<span class="bchip" title="Jídlo na skladě (porce)">🍽️${Math.floor(eco().food.stock)}</span>` : ""}` +
+    `<span class="bchip" title="Obyvatelé města">${uic("people")}${population()}</span>${invBtn("bchip")}` + // Z-180 d sklad (košík) v liště i v budovách
     (fd
       ? `<button class="bchip rv feed${rd ? " dim" : " hun"}" data-act="review-${id}" aria-label="Nakrmit zvířata" title="${rd ? "Nakrmit zvířata (dnes už bez odměny)" : "Nakrmit zvířata: +1 ⭐ jednou denně"}">🍖${rd ? "" : "<small>+1⭐</small>"}</button>`
       : `<button class="bchip rv${rd ? " dim" : ""}" data-act="review-${id}" aria-label="Opakovat slova" title="${rd ? "Opakovat slova (dnes už bez odměny)" : "Opakovat slova: +1 ⭐ jednou denně"}">${uic("repeat")}${rd ? "" : "<small>+1⭐</small>"}</button>`) +

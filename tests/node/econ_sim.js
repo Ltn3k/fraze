@@ -145,3 +145,21 @@ console.log("\n## Mince za den (Z-175): poctivý / průměrný / nehrající / s
   );
 }
 console.log("OK");
+
+// ── Z-180 h: sklad po položkách – kolik kusů za den sní obyvatelé a zoo, na kolik dní vystačí plná sklizeň ──
+{
+  const G = fresh(5);
+  const e = G.eco();
+  e.inv = { potato: 30, apple: 30, egg: 10, wool: 5 };
+  e.t = e.active = G.CLOCK.now();
+  const k0 = G.invFood();
+  G.CLOCK.skip(1);
+  G.ecoTick();
+  const eaten = k0 - G.invFood();
+  console.log(
+    `\n## Sklad (Z-180): kap. 5 sní obyvatelé a zoo ~${eaten.toFixed(1)} kusů/den; zbylo ${JSON.stringify(Object.fromEntries(Object.entries(G.inv()).map(([k, v]) => [k, Math.floor(v)])))}`,
+  );
+  assert.ok(eaten > 0, "jídlo ubývá ze skladu");
+  assert.equal(G.inv().wool, 5, "vlna se nejí");
+}
+console.log("OK");

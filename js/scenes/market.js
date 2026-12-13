@@ -11,7 +11,13 @@ function renderMarket() {
     T = TOPIC.market[i];
   // 13. 12. (Jakub): jako zoo a farma – scéna se štítkem levelu, cvičení na celé obrazovce bez obrázku trhu nahoře.
   // Nehotový level se při vstupu otevře rovnou (Z-142 f: učení nesmí být schované za štítkem).
-  if (LFS !== "market" && MK_AUTO !== CLOCK.today() + i && tOpen("market", i) && !tDone("market", i) && !lockCard("market")) {
+  if (
+    LFS !== "market" &&
+    MK_AUTO !== CLOCK.today() + i &&
+    tOpen("market", i) &&
+    !tDone("market", i) &&
+    !lockCard("market")
+  ) {
     LFS = "market";
     MK_AUTO = CLOCK.today() + i;
   }
@@ -60,11 +66,23 @@ const MKW = {
     foun: { x: 0.5, y: 0.432, w: 0.2 },
     // motýl z mapy občas přeletí (cesty v podílech scény), mazlíček hráče sedí u lavičky
     bfly: [
-      [[-0.08, 0.3], [1.08, 0.16]],
-      [[1.08, 0.62], [-0.08, 0.5]],
+      [
+        [-0.08, 0.3],
+        [1.08, 0.16],
+      ],
+      [
+        [1.08, 0.62],
+        [-0.08, 0.5],
+      ],
     ],
     // zvířata (pes, kočka, králík) – místa nohou; při každém otevření náhodné zvíře i místo
-    spots: [[0.31, 0.5], [0.24, 0.64], [0.74, 0.64], [0.7, 0.58], [0.12, 0.33]],
+    spots: [
+      [0.31, 0.5],
+      [0.24, 0.64],
+      [0.74, 0.64],
+      [0.7, 0.58],
+      [0.12, 0.33],
+    ],
     ah: 0.075,
   },
   land: {
@@ -72,12 +90,30 @@ const MKW = {
     chat: { x: 0.5, y: 0.71, h: 0.25 }, // 13. 12. (Jakub): větší, ať odpovídají stánkům
     foun: null,
     bfly: [
-      [[-0.05, 0.32], [0.45, 0.12]],
-      [[1.05, 0.2], [0.55, 0.08]],
-      [[-0.05, 0.62], [0.35, 0.42]],
-      [[1.05, 0.48], [0.62, 0.36]],
+      [
+        [-0.05, 0.32],
+        [0.45, 0.12],
+      ],
+      [
+        [1.05, 0.2],
+        [0.55, 0.08],
+      ],
+      [
+        [-0.05, 0.62],
+        [0.35, 0.42],
+      ],
+      [
+        [1.05, 0.48],
+        [0.62, 0.36],
+      ],
     ],
-    spots: [[0.955, 0.62], [0.06, 0.47], [0.42, 0.83], [0.6, 0.73], [0.86, 0.31]], // vlevo nahoře je tabule zakázek
+    spots: [
+      [0.955, 0.62],
+      [0.06, 0.47],
+      [0.42, 0.83],
+      [0.6, 0.73],
+      [0.86, 0.31],
+    ], // vlevo nahoře je tabule zakázek
     ah: 0.14,
   },
 };
@@ -111,9 +147,12 @@ function mkLife() {
       box.appendChild(el);
       const kf = [...Array(25)].map((_, i) => {
         const f = i / 24;
-        return { transform: `translate(${(x0 + (x1 - x0) * f) * W}px,${(y0 + (y1 - y0) * f) * H + Math.sin(f * Math.PI * 6) * 16}px)` };
+        return {
+          transform: `translate(${(x0 + (x1 - x0) * f) * W}px,${(y0 + (y1 - y0) * f) * H + Math.sin(f * Math.PI * 6) * 16}px)`,
+        };
       });
-      el.animate(kf, { duration: 7000 + Math.random() * 3000, easing: "linear" }).onfinish = () => el.remove();
+      el.animate(kf, { duration: 7000 + Math.random() * 3000, easing: "linear" }).onfinish = () =>
+        el.remove();
     }
     MKT.push(setTimeout(fly, 12000 + Math.random() * 18000));
   };
@@ -134,10 +173,13 @@ function mkLife() {
     busy[lane] = 1;
     const x0 = dir > 0 ? -w : W,
       x1 = dir > 0 ? W : -w;
-    const an = el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], {
-      duration: dur,
-      easing: "linear",
-    });
+    const an = el.animate(
+      [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }],
+      {
+        duration: dur,
+        easing: "linear",
+      },
+    );
     an.onfinish = () => {
       el.remove();
       busy[lane] = 0;
@@ -154,9 +196,48 @@ function mkLife() {
 // Sedí a dělá klidové pohyby, po chvíli odejde k okraji a za čas přijde jiné zvíře na jiné místo.
 // Pásy img/market/<zvíře>-walk.webp a -idle.webp, 6 snímků v buňce cw × 256 (nohy dole na stejné lince).
 const MKA = {
-  dog: { cw: 281, k: 1, step: 0.62, f: 0.6, sit: [0, 1, 2], acts: [[3, 3, 2], [4, 4, 4, 2], [5, 5, 5, 2], [3, 2, 3, 2]], up: [2, 1, 0] },
-  cat: { cw: 252, k: 0.95, step: 0.5, f: 0.7, sit: [0, 1, 2], acts: [[3, 3, 2], [4, 4, 4, 2], [5, 5, 5, 5, 2]], up: [2, 1, 0] },
-  rabbit: { cw: 221, k: 0.78, step: 0.75, f: 0.55, sit: [0], acts: [[1, 0, 1, 0], [2, 2, 0], [3, 3, 0], [4, 4, 4, 0], [5, 5, 5, 0]], up: [0] },
+  dog: {
+    cw: 281,
+    k: 1,
+    step: 0.62,
+    f: 0.6,
+    sit: [0, 1, 2],
+    acts: [
+      [3, 3, 2],
+      [4, 4, 4, 2],
+      [5, 5, 5, 2],
+      [3, 2, 3, 2],
+    ],
+    up: [2, 1, 0],
+  },
+  cat: {
+    cw: 252,
+    k: 0.95,
+    step: 0.5,
+    f: 0.7,
+    sit: [0, 1, 2],
+    acts: [
+      [3, 3, 2],
+      [4, 4, 4, 2],
+      [5, 5, 5, 5, 2],
+    ],
+    up: [2, 1, 0],
+  },
+  rabbit: {
+    cw: 221,
+    k: 0.78,
+    step: 0.75,
+    f: 0.55,
+    sit: [0],
+    acts: [
+      [1, 0, 1, 0],
+      [2, 2, 0],
+      [3, 3, 0],
+      [4, 4, 4, 0],
+      [5, 5, 5, 0],
+    ],
+    up: [0],
+  },
 };
 let MKA_LAST = null;
 function mkAnimal(box, P_) {
@@ -203,7 +284,10 @@ function mkAnimal(box, P_) {
       b.style.backgroundPosition = "0 0";
       b.style.animation = `mkstep ${A_.f}s steps(6) infinite`;
       const dur = (Math.abs(x1 - x0) / ((A_.step * h) / A_.f)) * 1000;
-      el.animate([{ transform: `translateX(${x0 - X}px)` }, { transform: `translateX(${x1 - X}px)` }], { duration: dur, easing: "linear", fill: "forwards" }).onfinish = done;
+      el.animate(
+        [{ transform: `translateX(${x0 - X}px)` }, { transform: `translateX(${x1 - X}px)` }],
+        { duration: dur, easing: "linear", fill: "forwards" },
+      ).onfinish = done;
     };
     let acts = 3 + Math.floor(Math.random() * 4);
     const idle = () => {
@@ -217,13 +301,17 @@ function mkAnimal(box, P_) {
       seq(A_.sit, idle, 380);
     };
     const leave = () =>
-      seq(A_.up, () => {
-        const edge = left ? W + w : -w;
-        walk(X, edge, () => {
-          el.remove();
-          T(6000 + Math.random() * 12000, () => one(false));
-        });
-      }, 360);
+      seq(
+        A_.up,
+        () => {
+          const edge = left ? W + w : -w;
+          walk(X, edge, () => {
+            el.remove();
+            T(6000 + Math.random() * 12000, () => one(false));
+          });
+        },
+        360,
+      );
     if (first) {
       sheet("idle");
       frame(A_.sit[A_.sit.length - 1]);
@@ -235,19 +323,31 @@ function mkAnimal(box, P_) {
 
 // 13. 12. (Jakub): tabule zakázek přímo ve scéně trhu (na počítači vlevo nahoře v trávě, na telefonu dole) –
 // co kdo chce, kolik za to, tlačítko Splnit (fulfil z js/orders.js). Bez zakázek se tabule nekreslí.
+// Z-180 e: pod zakázkami sklad (čipy položek); na telefonu na rozkliknutí („🧺 Sklad · 24 ▾“)
+let MK_INV = false;
 function mkBoard() {
   if (typeof ordersFor !== "function") return "";
-  const os = ordersFor("market");
-  if (!os.length) return "";
-  const st = Math.floor(eco().food.stock);
-  return `<div class="mkord"><div class="mkoh"><b>📋 Zakázky</b><small>sklad ${st} 🧺</small></div>${os
+  const os = ordersFor("market"),
+    it = invList(),
+    tot = it.reduce((s, x) => s + x.n, 0);
+  if (!os.length && !tot) return "";
+  const port = isPort(),
+    chips = `<div class="invrow mkinv">${it.map(invChip).join("") || "<small>prázdný</small>"}</div>`,
+    inv = port
+      ? `<button class="mkinvt" data-mkinv type="button" aria-expanded="${MK_INV}">🧺 Sklad · ${tot} ${MK_INV ? "▴" : "▾"}</button>${MK_INV ? chips : ""}`
+      : `<div class="mkinvh">🧺 Sklad · ${tot}</div>${chips}`;
+  return `<div class="mkord${MK_INV ? " invopen" : ""}">${os.length ? `<div class="mkoh"><b>📋 Zakázky</b></div>` : ""}${os
     .map(
       (o) =>
-        `<div class="mkor">${cpic(o.g.en, o.g.e, "mkopic")}<div class="mkot"><b>${o.n}× ${esc(o.g.cs)}</b><small>${esc(o.who)} · +${10 + 5 * o.n} 🪙 +1 ⭐</small></div><button class="btn gold sm" data-mkord="${o.id}" type="button"${st < o.n * 2 ? ` title="Na skladě je málo zboží – sklízej farmu"` : ""}>Splnit</button></div>`,
+        `<div class="mkor">${cpic(o.g.en, o.g.e, "mkopic")}<div class="mkot"><b>${o.n}× ${esc(o.g.cs)}</b><small>${ordTxt(o)} · +${10 + 5 * o.n} 🪙 +1 ⭐</small></div><button class="btn ${ordOk(o) ? "gold" : "ghost off"} sm" data-mkord="${o.id}" type="button"${ordOk(o) ? "" : ` title="Na skladě je málo – sklízej farmu"`}>Splnit</button></div>`,
     )
-    .join("")}</div>`;
+    .join("")}${inv}</div>`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-mkord]");
   if (b) fulfil(b.dataset.mkord);
+  if (e.target.closest && e.target.closest("[data-mkinv]")) {
+    MK_INV = !MK_INV;
+    render();
+  }
 });

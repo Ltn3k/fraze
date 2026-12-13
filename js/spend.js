@@ -81,7 +81,7 @@ function managerTick() {
     if (i >= fieldsOpen()) return;
     const inf = fieldInfo(x);
     if (inf.st === "ready") {
-      e.food.stock += inf.y;
+      invAdd(inf.cr.id, invPcs(inf.y)); // Z-180 a
       f.fields[i] = { last: inf.cr.id, rep: x.rep };
     }
   });

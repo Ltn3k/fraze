@@ -137,7 +137,7 @@ function fieldHarvestQ(i) {
     e = eco(),
     c = C();
   dailyMark("harvest");
-  e.food.stock += inf.y;
+  invAdd(cr.id, invPcs(inf.y)); // Z-180 a
   e.food.prod = (e.food.prod || 0) + inf.y;
   f.seen[cr.id] = 1;
   const T = ECO.FARM.TIER[cr.tier],

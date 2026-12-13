@@ -6,12 +6,12 @@ function orderPool(b) {
   if (b === "market" && slots().market != null && slots().farm != null && tDone("market", 0)) {
     const fr = ["apple", "strawberry", "banana", "pineapple", "grapes", "pear", "tomato"];
     return farmState()
-      .crops.filter((x) => fr.includes(x.id))
-      .map((x) => ({ e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
+      .crops.filter((x) => fr.includes(x.id) || invHas(x.id) >= 3) // Z-180 c i to, čeho je na skladě dost
+      .map((x) => ({ id: x.id, e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
   }
   if (b === "zoo" && slots().zoo != null && slots().farm != null) {
     const cr = farmState().crops;
-    return cr.map((x) => ({ e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
+    return cr.map((x) => ({ id: x.id, e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
   }
   return [];
 }
@@ -55,17 +55,22 @@ function ordersTick() {
   if (ch) save();
   return o;
 }
+// Z-180 c: zakázka chce konkrétní položku skladu (id plodiny; starší zakázky bez id dohledat podle slova)
+const ordK = (o) =>
+  (o.g && o.g.id) || (CROPS.find((x) => x.en === (o.g && o.g.en)) || {}).id || "apple";
+const ordHave = (o) => invHas(ordK(o));
+const ordOk = (o) => ordHave(o) >= o.n;
+const ordTxt = (o) => `máš ${ordHave(o)}/${o.n}${ordOk(o) ? " ✓" : ""}`;
 function ordersFor(b) {
   return ordersTick().filter((x) => x.b === b);
 }
 function ordersModal(b) {
   const Lg = L(),
-    os = ordersFor(b),
-    stock = Math.floor(eco().food.stock);
+    os = ordersFor(b);
   const hrs = (ms) => Math.max(0, Math.round(ms / 36e5));
   openModal(
-    `<h2><i class="odot"></i> ${bi({ en: "Orders", es: "Pedidos", cs: "Zakázky" })} · ${BNAME[b][Lg]}</h2>${os.length ? os.map((o) => `<div class="ccard ordc"><div><b>${o.g.e.repeat(Math.min(o.n, 6))}</b><span><b>${esc(o.who)}</b> ${b === "zoo" ? "potřebuje pro zvířata" : "chce"}: ${o.n}× ${esc(o.g.cs)}</span><small>Stojí ${o.n * 2} jídla ze skladu · odměna ${10 + 5 * o.n} 🪙 a +1 ⭐</small></div><button class="btn sm" data-ord="${o.id}">Splnit</button></div>`).join("") : `<p>Teď tu žádná zakázka není. Nové přicházejí během dne.</p>`}
- <p class="small">Na skladě je ${stock} jídla. Zakázky počkají, dokud je nesplníš.</p><button class="btn ghost wide" data-close>Zavřít</button>`,
+    `<h2><i class="odot"></i> ${bi({ en: "Orders", es: "Pedidos", cs: "Zakázky" })} · ${BNAME[b][Lg]}</h2>${os.length ? os.map((o) => `<div class="ccard ordc"><div><b>${o.g.e.repeat(Math.min(o.n, 6))}</b><span><b>${esc(o.who)}</b> ${b === "zoo" ? "potřebuje pro zvířata" : "chce"}: ${o.n}× ${esc(o.g.cs)}</span><small>${ordTxt(o)} · odměna ${10 + 5 * o.n} 🪙 a +1 ⭐</small></div><button class="btn sm${ordOk(o) ? "" : " ghost off"}" data-ord="${o.id}">Splnit</button></div>`).join("") : `<p>Teď tu žádná zakázka není. Nové přicházejí během dne.</p>`}
+ <div class="invrow">${invList().map(invChip).join("") || "<small>Sklad je prázdný.</small>"}</div><p class="small">Zakázky počkají, dokud je nesplníš.</p><button class="btn ghost wide" data-close>Zavřít</button>`,
     (bd) =>
       bd.querySelectorAll("[data-ord]").forEach((x) => (x.onclick = () => fulfil(x.dataset.ord))),
   );
@@ -76,8 +81,7 @@ function fulfil(id) {
     Lg = L(),
     e = eco();
   if (!o) return;
-  if (e.food.stock < o.n * 2)
-    return A.toast(`Na skladě není dost zboží (potřeba ${o.n * 2}). Sklízej farmu!`);
+  if (!ordOk(o)) return A.toast(`${o.g.e} ${o.g.cs}: ${ordTxt(o)} – sklízej farmu!`); // Z-180 c
   const ans = [`${NUMW[Lg][o.n]} ${o.g[Lg]}`, `${o.n} ${o.g[Lg]}`];
   askWord({
     title: `🗣️ ${esc(o.who)}`,
@@ -88,7 +92,7 @@ function fulfil(id) {
     onOk: (r) => {
       SR.res(o.g.cs, [o.g[Lg]], !r.bad, o.g.e);
       dailyMark("order");
-      e.food.stock -= o.n * 2;
+      invTake(ordK(o), o.n);
       c.orders = c.orders.filter((x) => x.id !== id);
       const v = earn(10 + 5 * o.n, o.b);
       addStar(o.b, 1);

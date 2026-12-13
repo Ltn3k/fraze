@@ -2149,3 +2149,17 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .bscene.mk2 .mkord{left:1.6%;top:13%;width:clamp(280px,24%,360px)}
 .bscene.mkp .mkord{left:3%;right:3%;bottom:76px;max-width:520px;margin:0 auto;padding:8px 10px 10px}
 .bscene.mkp .mkord{gap:4px}.bscene.mkp .mkoh b{font-size:17px}.bscene.mkp .mkor{padding:3px 6px}.bscene.mkp .mkor .mkopic{width:30px;height:30px;font-size:22px}.bscene.mkp .mkot b{font-size:15px}.bscene.mkp .mkor .btn{padding:6px 12px;min-height:0}
+/* Z-180 sklad po položkách: košík v liště, panel, čipy na trhu a u zakázek */
+.invpill{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:inherit;font:inherit;padding:0 0 0 8px;cursor:pointer}
+.invbtn .uic,.invpill .uic{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.invg{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin:6px 0 10px}
+.invt{display:flex;flex-direction:column;align-items:center;gap:1px;background:color-mix(in srgb,var(--card) 90%,var(--ink));border-radius:12px;padding:6px}
+.invt .invp{width:44px;height:44px;border-radius:9px;font-size:32px;display:grid;place-items:center}.invt b{font-size:17px;line-height:1}.invt small{font-size:11.5px;opacity:.85;line-height:1.1;text-align:center}
+.invrow{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.invc{display:inline-flex;align-items:center;gap:3px;background:#FFF8EC;color:#1F4D3A;border-radius:10px;padding:2px 7px 2px 3px;font-size:14px}
+.invc .invi{width:24px;height:24px;border-radius:6px;font-size:18px;display:grid;place-items:center}
+.mkinvh{font:800 15px var(--fh);margin-top:2px}.mkinvt{all:unset;cursor:pointer;font:800 15px var(--fh);padding:4px 2px}
+.mkord .mkinv{margin:2px 0 0}
+.btn.off{opacity:.55;filter:grayscale(.6)}
+.hud .invbtn{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap}.hud .invbtn .uic{width:26px;height:26px;flex:none}
+.bchip.invbtn{display:inline-flex;align-items:center;gap:3px}.bchip.invbtn .uic{width:20px;height:20px;border-radius:5px}
