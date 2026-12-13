@@ -19,5 +19,5 @@ Vybral Jakub 13. 12. 2026; ořezané, srovnané na stejnou hlasitost, win a leve
 
 ui-coin.mp3 a ostatní soubory zůstávají původní (Jakub: mince ponechat).
 
-- pet-dog.mp3 – „single bark - small to medium dog“, haulaway, https://freesound.org/s/630648/ (CC0), oříznuto a srovnána hlasitost
-- pet-cat.mp3 – „Cat meow“, TRNGLE, https://freesound.org/s/362652/ (CC0), oříznuto a srovnána hlasitost
+- pet-dog.mp3 a dog.mp3 – „single bark - small to medium dog“, haulaway, https://freesound.org/s/630648/ (CC0), oříznuto a srovnána hlasitost
+- pet-cat.mp3 a cat.mp3 – „Cat meow“, TRNGLE, https://freesound.org/s/362652/ (CC0), oříznuto a srovnána hlasitost
