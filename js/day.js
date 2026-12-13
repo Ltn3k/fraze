@@ -723,8 +723,10 @@ function gdRefill(g) {
     nb = (dayS().nb || 0) + g.s.filter((x) => /^b\d/.test(x.k) && !gdStepDone(x)).length;
   if (nb >= DAY_BLD) return;
   const bt = bTodo().find((x) => x.k !== "shop" && !have.has(x.k + x.i));
-  const i = g.s.findIndex((x) => x.sl && !gdStepDone(x));
-  if (!bt || i < 0) return;
+  let i = g.s.findIndex((x) => x.sl && !gdStepDone(x));
+  if (!bt) return;
+  // 13. 12. (Jakub): level, který se otevřel během dne (např. Já po gramatice), se přidá na konec, i když už není volný slot
+  if (i < 0) i = g.s.length;
   const act = BKEY[bt.k] || bt.k,
     nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
   g.s[i] = {

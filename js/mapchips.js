@@ -289,6 +289,7 @@ function mapChips(picking) {
       ? `${BNAME[k] ? BNAME[k].cs : k}: další level se otevře po kapitole ${st.lock}.`
       : "";
   };
+  let SPK_HIT = 0; // 13. 12. má aktuální krok průvodce jiskry u nějaké budovy?
   const out = items.map((i) => {
     if (i.pri < 9 || (i.coin && i.pri < 9)) {
       // 5. 12. (Jakub): místo oranžového puntíku jiskry po obrysu budovy / postavy / mazlíčka
@@ -301,6 +302,7 @@ function mapChips(picking) {
         : !dayEnd || i === top
           ? spkFor(i.act)
           : "";
+      if (g && sk && i.act === gact) SPK_HIT = 1;
       const bub =
         g && sk && !((C().gd || {}).bubOff || {})[g.k]
           ? `<button type="button" class="gbub gbdn gbtap${PORT ? " gbfix" : ""}" data-act="${i.act}" style="${PORT ? "left:50%;top:84%" : pc(i.x, i.y + 16)}">${g.e} ${esc(g.t)} ›</button>` // 13. 12. (Jakub): bublina je klepací a spustí svůj krok – dřív propouštěla klepnutí na budovu pod sebou (hlavní budova → gramatika místo krmení zoo) // 8. 12. (Jakub): na telefonu pod městem v prázdném prostoru, nezakrývá budovy (kde, ukazují jiskry)
@@ -385,9 +387,12 @@ function mapChips(picking) {
   // 12. 12. (Jakub): 📚 lekce ze zásobníku není ikona na mapě – v plánu dne ji spustí zlatá bublina kroku, po uzavření dne je v kartě konce dne
   {
     const g = gdCur();
-    if (g && g.k.startsWith("wl"))
+    // 13. 12. (Jakub): každý nesplněný krok musí být vidět – když krok nemá jiskry u budovy (zásobník slov, opakování 🔁,
+    // hra u truhly, …), ukáže se zlatá klepací bublina dole, která krok spustí
+    const ACT2 = { games: "dayfun" };
+    if (g && (g.k.startsWith("wl") || !SPK_HIT))
       out.push(
-        `<button class="gbub gbdn gbtn${PORT ? " gbfix" : ""}" data-act="wl" type="button" style="left:50%;top:${PORT ? 84 : 86}%">${g.e} ${esc(g.t)} ›</button>`,
+        `<button class="gbub gbdn gbtn${PORT ? " gbfix" : ""}" data-act="${g.k.startsWith("wl") ? "wl" : ACT2[g.act] || g.act}" type="button" style="left:50%;top:${PORT ? 84 : 86}%">${g.e} ${esc(g.t)} ›</button>`,
       );
   }
   return `<div class="mchips">${out.join("")}</div>`;
