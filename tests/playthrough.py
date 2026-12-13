@@ -226,6 +226,7 @@ async def run(args):
         tests_run = set()
         days = 0
         fed_checked = False
+        bf_checked = False
         want_day = False  # Z-168 e: po každém testu kapitoly nový den (ranní okno, hlad, stavby přes noc)
         noted = set()
         for step in range(900):
@@ -265,6 +266,26 @@ async def run(args):
                         problems.append(f"Krmení mazlíčka (opakování 5 slov) ho nenakrmilo (odpovědí {answered}, okno „{h2}“)")
                     else:
                         note("- mazlíček nakrmen opakováním")
+                # Z-174 f krmení zvířat budovy (zoo / farma) jednou opravdu psaním, pak už rovnou – ráno je opakování
+                # napřed a jiná budova by jinak nabídla nejdřív krok krmení (13. 12.)
+                bf = await pg.evaluate("()=>{const g=C().gd;const s=g&&g.d===CLOCK.today()&&(g.s||[]).find(x=>x.k==='bf'&&!bfDone(x.bid));return s?s.bid:null}")
+                if bf and not bf_checked:
+                    bf_checked = True
+                    await pg.evaluate("()=>{if(!window.__aw){window.__aw=askWord;window.askWord=(o)=>{window.__ans=o.answers;return window.__aw(o)}}}")
+                    await pg.evaluate(f"()=>{{if(C().pet&&petHungry()){{C().pet.fed=CLOCK.today();C().pet.fedCal=calToday()}};bFeed('{bf}')}}")
+                    await pg.wait_for_timeout(500)
+                    for _ in range(12):
+                        if not await pg.locator("#cmodal .ain").count():
+                            break
+                        await pg.fill("#cmodal .ain", await pg.evaluate("()=>window.__ans[0]"))
+                        await pg.evaluate("()=>document.querySelector('#cmodal #aok')?.click()")
+                        await pg.wait_for_timeout(300)
+                    await close_modals(pg)
+                    if await pg.evaluate(f"()=>bfDone('{bf}')"):
+                        note(f"- zvířata ({bf}) nakrmena opakováním")
+                    else:
+                        problems.append(f"Krmení zvířat ({bf}) je nenakrmilo")
+                await pg.evaluate("()=>{const c=C();if(c.pet&&petHungry()){c.pet.fed=CLOCK.today();c.pet.fedCal=calToday()}const g=c.gd;if(g&&g.s)g.s.filter(x=>x.k==='bf').forEach(x=>bfFed()[x.bid]=CLOCK.today());save();render()}")
                 continue
             st = await pg.evaluate("""()=>{const D=window.CityDebug,c=D.state();return {ch:c.ch||0,lv:c.lv,todo:D.todo().map(t=>t.k),pick:D.pick(),test:D.test(),pend:D.pending(),view:D.view(),g:!!(JSON.parse(localStorage.getItem('frazovy-trener-v1')).cityP||{}).g}}""")
             if st["ch"] >= args.chapters:
