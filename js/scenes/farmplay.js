@@ -248,8 +248,8 @@ function farmScene() {
           fPlants(inf.cr.id, ready, w, h) +
           (cardSrc(inf.cr.en)
             ? ready
-              ? cpicS(inf.cr.en, inf.cr.e, w * 0.4, -h * 0.34, h * 0.3)
-              : cpicS(inf.cr.en, inf.cr.e, w * 0.41, -h * 0.36, h * 0.24)
+              ? cpicS(inf.cr.en, inf.cr.e, w * 0.385, -h * 0.3, h * 0.36)
+              : cpicS(inf.cr.en, inf.cr.e, w * 0.385, -h * 0.3, h * 0.36)
             : `<text x="${w * 0.36}" y="${-h * 0.2}" font-size="${fs * 1.1}" text-anchor="middle">${inf.cr.e}</text>`) +
           flab(inf.cr[Lg].split("|")[0], ready ? (inf.spoiled ? "½ zkažené!" : "Sklidit!") : `⏳ ${hrsTxt(inf.left)}`, ready, inf.spoiled, w, h, fs);
       }
