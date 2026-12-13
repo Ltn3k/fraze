@@ -2,9 +2,9 @@
 // a plynule se klouže (mezi kroky dopočítaná poloha). Nahoře je slovo, had sní jen ten správný obrázek.
 // Špatný obrázek, zeď nebo vlastní ocas = konec hry. Ovládání: čtvercový kříž (přejet prstem i klepnout),
 // tah prstem po ploše, šipky na klávesnici. Rekord v C().snakeBest.
-const SN_C = 32,
-  SN_R = 40,
-  SN_I = 4, // předmět = 4 × 4 políčka
+const SN_C = 32;
+let SN_R = 40; // 13. 12. počet řádků podle volného místa (plocha je obdélník přes celou volnou výšku, políčka čtvercová)
+const SN_I = 4, // předmět = 4 × 4 políčka
   SN_GROW = 4; // o kolik políček had povyroste po správném předmětu
 const snBest = () => C().snakeBest || 0;
 function snakeGame(head) {
@@ -18,7 +18,18 @@ function snakeGame(head) {
   const B = body().querySelector("#snb"),
     S = body().querySelector("#snsvg"),
     IT = body().querySelector("#snit");
-  B._st = () => ({ snake, items, target, dir, alive }); // pro testy
+  B._st = () => ({ snake, items, target, dir, alive, rows: SN_R }); // pro testy
+  // plocha co největší: celá šířka a výška až k ovladači; řádků tolik, aby políčka zůstala čtvercová
+  {
+    const pad = body().querySelector("#snpad"),
+      top = B.getBoundingClientRect().top,
+      free = innerHeight - top - pad.offsetHeight - 22,
+      W = B.clientWidth;
+    SN_R = Math.max(32, Math.min(64, Math.floor((SN_C * free) / W)));
+    B.style.height = (W / SN_C) * SN_R + "px";
+    S.setAttribute("viewBox", `0 0 ${SN_C} ${SN_R}`);
+    B.style.backgroundSize = `calc(100% / 16) ${(100 / SN_R) * 2}%`;
+  }
   const say = () => target && A.say && A.say(target.label);
   body().querySelector("#gs").onclick = say;
   const inItem = (i, x, y) => x >= i.x && x < i.x + SN_I && y >= i.y && y < i.y + SN_I;
@@ -157,7 +168,7 @@ function snakeGame(head) {
     go();
   };
   const fresh = () => {
-    snake = [...Array(8)].map((_, k) => ({ x: 9 - k, y: 32 }));
+    snake = [...Array(8)].map((_, k) => ({ x: 9 - k, y: SN_R - 8 }));
     dir = [1, 0];
     items = [];
     IT.innerHTML = "";
