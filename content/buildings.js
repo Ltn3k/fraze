@@ -89,7 +89,7 @@ const SHOPB = [
       ["televize", "TV|television", "la televisión|la tele", "📺"],
       ["obraz", "picture|painting", "el cuadro", "🖼️"],
       ["bunda", "jacket", "la chaqueta", "🧥"],
-      ["šaty", "dress", "el vestido", "👗"],
+      ["šaty (jedny)", "dress", "el vestido", "👗"],
     ],
   },
   {
@@ -102,7 +102,7 @@ const SHOPB = [
     w: [
       ["Pohovka je velká.", "The sofa is big.", "El sofá es grande.", "🛋️"],
       ["Je to nová lampa.", "It is a new lamp.", "Es una lámpara nueva.", "💡"],
-      ["Šaty jsou velmi malé.", "The dress is very small.", "El vestido es muy pequeño.", "👗"],
+      ["Šaty jsou velmi malé.", "The dress is very small.|The dresses are very small.", "El vestido es muy pequeño.|Los vestidos son muy pequeños.", "👗"], // 13. 12. šaty = jedny i víc
       [
         "Je bunda stará?",
         "Is the jacket old?",

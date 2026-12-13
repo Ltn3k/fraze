@@ -229,7 +229,7 @@ const SHOPCLO = [
     "los",
   ],
   ["skirt", 30, "sukně", "sukni", ["skirt"], ["falda"], "una", "la"],
-  ["dress", 40, "šaty", "šaty", ["dress"], ["vestido"], "un", "el"],
+  ["dress", 40, "šaty (jedny)", "jedny šaty", ["dress"], ["vestido"], "un", "el"],
   ["jacket", 45, "bunda", "bundu", ["jacket"], ["chaqueta"], "una", "la"],
   ["coat", 50, "kabát", "kabát", ["coat"], ["abrigo"], "un", "el"],
   ["shoes", 35, "boty", "boty", ["pair of shoes", "shoes"], ["zapatos"], "unos", "los"],

@@ -77,7 +77,7 @@ function wardrobe() {
       ["socks", "ponožky"],
       ["jacket", "bunda"],
       ["cap", "čepice"],
-      ["dress", "šaty"],
+      ["dress", "šaty (jedny)"],
       ["skirt", "sukně"],
     );
   if (lk.hat && !out.some((x) => x[0] === "cap")) out.push(["cap", "kšiltovka"]);

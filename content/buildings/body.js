@@ -121,7 +121,7 @@ TOPIC.body.push(
       T3("shoes", "boty", "shoes", "los zapatos", 114, 370, 265, 382),
       BW("jacket", "bunda", "jacket", "la chaqueta", 32, 200, "🧥"),
       BW("cap", "čepice", "cap|hat", "la gorra|el gorro", 32, 290, "🧢"),
-      BW("dress", "šaty", "dress", "el vestido", 268, 110, "👗"),
+      BW("dress", "šaty (jedny)", "dress", "el vestido", 268, 110, "👗"),
       BW("skirt", "sukně", "skirt", "la falda", 268, 200, "👚"),
       T3("socks", "ponožky", "socks", "los calcetines", 117, 342, 35, 382),
     ],
@@ -179,8 +179,8 @@ TOPIC.body.push(
         "b2c_5",
         5,
         "Jsou to šaty?",
-        E("Is it a dress?", "Is this a dress?"),
-        ["¿Es un vestido?", "¿Es esto un vestido?"],
+        E("Is it a dress?", "Is this a dress?", "Are they dresses?", "Are these dresses?"), // 13. 12. šaty = jedny i víc
+        ["¿Es un vestido?", "¿Es esto un vestido?", "¿Son vestidos?"],
         ["Is it a _?", ["dress"]],
         ["¿Es un _?", ["vestido"]],
         {

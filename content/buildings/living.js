@@ -5,7 +5,7 @@ TOPIC.living.push(
     targets: [
       T3("wall", "zeď", "wall", "la pared", ...ROOM_P[0]),
       T3("window", "okno", "window", "la ventana", ...ROOM_P[1]),
-      T3("door", "dveře", "door", "la puerta", ...ROOM_P[2]),
+      T3("door", "dveře (jedny)", "door", "la puerta", ...ROOM_P[2]),
       T3("floor", "podlaha", "floor", "el suelo", ...ROOM_P[3]),
       T3("table", "stůl", "table", "la mesa", ...ROOM_P[4]),
       T3("chair", "židle", "chair", "la silla", ...ROOM_P[5]),
@@ -33,8 +33,8 @@ TOPIC.living.push(
         "h1_2",
         2,
         "To jsou dveře.",
-        E("It is a door.", "This is a door.", "It is the door."),
-        ["Es una puerta.", "Esto es una puerta.", "Es la puerta."],
+        E("It is a door.", "This is a door.", "It is the door.", "They are doors.", "These are doors."), // 13. 12. dveře = jedny i víc
+        ["Es una puerta.", "Esto es una puerta.", "Es la puerta.", "Son puertas.", "Son las puertas."],
         ["It is a _.", ["door"]],
         ["Es una _.", ["puerta"]],
         { en: "Dveře = a door (anglicky jednotné číslo)." },
@@ -162,7 +162,7 @@ TOPIC.living.push(
     scene: "bedroom",
     targets: [
       T3("book", "kniha", "book", "el libro", 130, 205, 110, 22),
-      T3("clock", "hodiny", "clock", "el reloj", 225, 75, 230, 22),
+      T3("clock", "hodiny (jedny)", "clock", "el reloj", 225, 75, 230, 22),
       T3("wardrobe", "skříň", "wardrobe", "el armario", 232, 200, 258, 378),
       T3("pillow", "polštář", "pillow", "la almohada", 55, 210, 35, 22),
       T3("bed", "postel", "bed", "la cama", 60, 295, 40, 378),
@@ -210,8 +210,8 @@ TOPIC.living.push(
         "r1_4",
         1,
         "To jsou hodiny.",
-        E("It is a clock.", "This is a clock.", "It is the clock."),
-        ["Es un reloj.", "Es el reloj."],
+        E("It is a clock.", "This is a clock.", "It is the clock.", "They are clocks.", "These are clocks."), // 13. 12. hodiny = jedny i víc
+        ["Es un reloj.", "Es el reloj.", "Son relojes."],
         ["It is a _.", ["clock"]],
         ["Es un _.", ["reloj"]],
         { en: "Hodiny = a clock (anglicky jednotné číslo)." },
@@ -313,8 +313,8 @@ TOPIC.living.push({
         cs: "Jakou barvu mají dveře?",
       },
       {
-        en: ["Green.", "It is green.", "It's green.", "The door is green."],
-        es: ["Verde.", "Es verde.", "La puerta es verde."],
+        en: ["Green.", "It is green.", "It's green.", "The door is green.", "The doors are green.", "They are green."],
+        es: ["Verde.", "Es verde.", "La puerta es verde.", "Las puertas son verdes.", "Son verdes."],
       },
     ),
     Q(
@@ -365,7 +365,7 @@ TOPIC.living.push({
   ],
   targets: [
     T3("chair", "židle", "chair", "la silla", 288, 222, 335, 276),
-    T3("door", "dveře", "door", "la puerta", 350, 130, 350, 22),
+    T3("door", "dveře (jedny)", "door", "la puerta", 350, 130, 350, 22),
     T3("table", "stůl", "table", "la mesa", 215, 204, 200, 276),
     T3("window", "okno", "window", "la ventana", 70, 90, 70, 22),
   ],
