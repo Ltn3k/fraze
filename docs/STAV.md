@@ -455,6 +455,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 22:30 – Z-184 konec dne: větší dlaždice „Pro dnešek hotovo“ (na počítači 624 px, statistiky v pilulkách, krmení zvýrazněné ✨, dva řádky, velké zlaté „🎮 Zahrát si“ uprostřed), zamčená a ztmavená mapa za dlaždicí (jde jen dlaždice a horní lišta vlevo), nové tmavě zelené večerní okno (statistiky, truhla, 3 dlaždice 🔁 Opakování / ⭐ Bonusová slova X/4 / 🎮 Minihry, ⏩ Pokračovat hned 2× za kalendářní den, `A.S.contN`), bonusová slova až 4 balíčky denně (`BONUS_DAY = 4`), večerní opakování řadí slabá slova první a v kole 10 položek je zopakuje ještě jednou.
 - 13. 12. 23:30 – Z-181 (pole 4 / 8 / 12 h a zvířata 4 / 8 / 12 h bez pravidla přes noc, výroba čeká na sklizeň, traktor × 2/3, zoo krmené jen ráno), Z-182 (ekonomická tabulka content/economy.js, žebříček vylepšení farmy, zoo a trhu s cenovkami, příjem po fázích 60 : 25 : 15, zakázky podle velikosti farmy, econ_sim dny 1–60), Z-183 (farma 9 levelů: L5 Práce na farmě, L8 Roční období a počasí, L9 kvíz; pole po jednom, pole 9 a 10 za mince, plodiny až po naučení slova).
 - 13. 12. 21:30 – Z-179 (dům, postava a mazlíček: úvodní obrazovka se scénou, ▶ Učit se a čipy; cvičení přes celou obrazovku v learnFS; krok plánu dne → rovnou cvičení).
 - 13. 12. 20:30 – Z-180 (sklad po plodinách a produktech eco().inv, zakázky berou svou položku, košík skladu v liště a panel, sklad na trhu pod zakázkami, převod starých her).

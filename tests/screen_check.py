@@ -252,8 +252,8 @@ async def main():
         ok(mo.get("steps", 0) in (2, 3, 4, 5) and not mo.get("scroll") and mo.get("spk") == 1 and not mo.get("bub"), f"[pixel5] ranní okno: {mo}")
         # Z-159 karta konce dne na jednu obrazovku, bez Cesty městem, minihry bez odměny, truhla nahoře
         de = await pg.evaluate("""async()=>{closeModal();const d=dayS();d.lock=1;d.fg=1;save();view='map';render();dayEndCard();await new Promise(r=>setTimeout(r,300));
-          const m=document.querySelector('#cmodal:not([hidden]) .dayend');if(!m)return {};const box=document.getElementById('cmodalBody');
-          const r={scroll:box.scrollHeight>box.clientHeight+2,road:/Cesta městem/.test(m.textContent),free:/bez odměny/.test(m.textContent),chest:!!m.querySelector('.dchest')};
+          const m=document.querySelector('#cmodal:not([hidden]) .evw');if(!m)return {};const box=document.getElementById('cmodalBody');
+          const r={scroll:box.scrollHeight>box.clientHeight+2,road:/Cesta městem/.test(m.textContent),free:/jen pro radost/.test(m.textContent),chest:!!m.querySelector('.dchest')};
           closeModal();d.lock=0;d.fg=0;save();return r}""")
         ok(de and not de.get("scroll") and not de.get("road") and de.get("free") and de.get("chest"), f"[pixel5] karta konce dne: {de}")
         # Z-154 odemčená nepostavená budova: okno „Postavit“, dvě postupně, další den připomínka
@@ -278,6 +278,41 @@ async def main():
           return {has,skip0,sumK,gone:!B.querySelector('.xpl'),seen:!!C().xpl.plural,bulb:!!B.querySelector('.gbulb')}}""")
         ok(rx["has"] and not rx["skip0"] and "Shrnutí" in rx["sumK"] and rx["gone"] and rx["seen"] and rx["bulb"], f"[pixel5] výklad „Jak se to tvoří“ před 1. lekcí množného čísla: {rx}")
         await ctx.close()
+        # Z-184 konec dne: zamčená mapa, dlaždice a večerní okno bez posouvání (počítač 1280×800, 1366×768, Pixel 5)
+        for dev, vw in (("desk", None), ("desk", (1366, 768)), ("pixel5", None)):
+            ctx, pg = await page(b, dev, st(ch=5, lv=20, coins=300))
+            if vw:
+                await pg.set_viewport_size({"width": vw[0], "height": vw[1]})
+            nm = f"{vw[0]}×{vw[1]}" if vw else dev
+            await pg.evaluate("""async()=>{closeModal();const c=C();c.pet.fed=CLOCK.today();c.pet.fedCal=calToday();c.ddDay=CLOCK.today();delete A.S.contCal;delete A.S.contN;
+              const d=dayS();d.lock=1;d.fg=1;d.card=1;save();view='map';render();}""")
+            await pg.wait_for_timeout(900)
+            await pg.evaluate("()=>closeModal()")
+            await pg.wait_for_timeout(300)
+            lk = await pg.evaluate("""async()=>{const ban=document.querySelector('.dayban');if(!ban)return {};const r=ban.getBoundingClientRect();
+              // klepnutí na budovu za dlaždicí (hlavní budova / zoo) nic neotevře
+              const hb=document.querySelector('#cityBody [data-b],#cityBody .bld,#cityBody [data-act="main"]');let hit='';
+              if(hb){const q=hb.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,Math.min(q.top+q.height/2,r.top-4));hit=e?String(e.className.baseVal??e.className):''}
+              const v0=view;document.elementFromPoint(innerWidth*0.12,innerHeight*0.3)?.dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,300));
+              const modal=!document.getElementById('cmodal').hidden;closeModal();
+              const back=document.elementFromPoint(...(()=>{const q=document.querySelector('.hud.l .hb').getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})());
+              return {lock:!!document.querySelector('.daylock'),view:view===v0,modal,hit,top:!!(back&&back.closest('.hud.l')),out:r.bottom>innerHeight||r.top<0,
+                scroll:document.scrollingElement.scrollHeight>innerHeight+1,play:document.querySelector('.dayban .dbplay')?.getBoundingClientRect().height||0}}""")
+            ok(lk.get("lock") and lk.get("view") and not lk.get("modal") and lk.get("top") and not lk.get("out") and not lk.get("scroll") and lk.get("play", 0) >= 40,
+               f"[{nm}] konec dne: mapa zamčená, klepnutí mimo dlaždici nic neotevře, horní lišta jde, dlaždice celá: {lk}")
+            ev = await pg.evaluate("""async()=>{document.querySelector('.dayban .dbplay').click();await new Promise(r=>setTimeout(r,500));
+              const m=document.querySelector('#cmodal:not([hidden]) .evw');if(!m)return {};const box=document.getElementById('cmodalBody'),q=box.getBoundingClientRect();
+              return {tiles:m.querySelectorAll('.evt3 .evt').length,scroll:box.scrollHeight>box.clientHeight+2,out:q.bottom>innerHeight+1||q.top<-1,
+                cont:m.querySelector('#dcont')?.textContent||'',bonus:m.querySelector('[data-go="bonus"]')?.textContent||''}}""")
+            ok(ev.get("tiles") == 3 and not ev.get("scroll") and not ev.get("out") and "2×" in ev.get("cont", "") and "/4" in ev.get("bonus", ""),
+               f"[{nm}] večerní okno: 3 dlaždice, bez posouvání, Pokračovat 2×, bonus X/4: {ev}")
+            if dev == "pixel5":
+                c3 = await pg.evaluate("""async()=>{const r=[];for(let i=0;i<3;i++){closeModal();const d=dayS();d.lock=1;d.fg=1;d.card=1;save();r.push(contCan());if(contCan())contGo()}
+                  closeModal();dayS().lock=1;dayS().fg=1;save();dayEndCard();await new Promise(r=>setTimeout(r,300));
+                  const t=document.querySelector('#cmodal .evw .cont')?.textContent||'';closeModal();
+                  const d=dayS();d.bn=3;const b4=!!bonusNext();d.bn=4;const b5=!!bonusNext();return {r,t,b4,b5}}""")
+                ok(c3["r"] == [True, True, False] and "Zase zítra" in c3["t"] and c3["b4"] and not c3["b5"], f"[pixel5] 2× Pokračovat hned, potřetí „Zase zítra“, 4 bonusové balíčky denně: {c3}")
+            await ctx.close()
         # Z-139 přepínač levelů v každé budově nejvýš 64 px (Pixel 5, en i es)
         for lang in ("en", "es"):
             ctx, pg = await page(b, "pixel5", st(lang, ch=10, lv=60, coins=3000))
@@ -369,7 +404,7 @@ async def main():
             await pg.evaluate("()=>{const d0=daysDone();window.__d0=d0;contGo();}")
             await pg.wait_for_timeout(1500)
             st2 = await pg.evaluate("()=>({morn:!!document.querySelector('#cmodal:not([hidden]) .morn'),hungry:petHungry(),dd:daysDone()-window.__d0})")
-            await pg.evaluate("()=>{closeModal();const d=dayS();d.lock=1;save();render();dailyModal()}")
+            await pg.evaluate("()=>{closeModal();const d=dayS();d.lock=1;save();contGo();closeModal();dayS().lock=1;save();render();dailyModal()}")  # Z-184 c druhé Pokračovat hned
             await pg.wait_for_timeout(400)
             c2 = await pg.evaluate(fit)
             off = await pg.evaluate("()=>document.querySelector('#cmodal .cont.off')?.textContent||''")

@@ -237,7 +237,10 @@ function openChest() {
 // ── Z-173 a „⏩ Pokračovat hned“: po uzavřeném dni hned další herní den (stavby, příjezdy, ranní okno, nový plán),
 // nejvýš 1× za kalendářní den. Herní hodiny se posunou o den (A.S.contD, stejně jako dev ☀️ – dev = normál 1:1);
 // kalendářní den (calToday) zůstává → daysDone, krmení a truhla se za druhé kolo nepočítají znovu.
-const contUsed = () => A.S.contCal === calToday(); // pro všechny jazyky (hodiny jsou společné)
+// Z-184 c: 2× za kalendářní den (A.S.contN; starší uložení jen s contCal = 1×)
+const CONT_MAX = 2;
+const contN = () => (A.S.contCal === calToday() ? A.S.contN || 1 : 0); // pro všechny jazyky (hodiny jsou společné)
+const contUsed = () => contN() >= CONT_MAX;
 const contCan = () =>
   !!C().pet && !day1() && typeof dayLocked === "function" && dayLocked() && !contUsed();
 function contBtn() {
@@ -249,12 +252,13 @@ function contBtn() {
 function contAsk() {
   if (!contCan()) return;
   openModal(
-    `<h2>⏩ Otevřít další den hned?</h2><p class="pokyn">Dnes už jen jednou. Dokončí se stavby a přijedou zvířata jako přes noc a otevřou se nové levely. Mazlíček má hlad zase až ráno.</p><div class="row2"><button class="btn ghost" data-close>Ne, počkám</button><button class="btn gold" id="cgo">⏩ Ano, pokračovat</button></div>`,
+    `<h2>⏩ Otevřít další den hned?</h2><p class="pokyn">${CONT_MAX - contN() > 1 ? `Dnes ještě ${CONT_MAX - contN()}×.` : "Dnes už jen jednou."} Dokončí se stavby a přijedou zvířata jako přes noc a otevřou se nové levely. Mazlíček má hlad zase až ráno.</p><div class="row2"><button class="btn ghost" data-close>Ne, počkám</button><button class="btn gold" id="cgo">⏩ Ano, pokračovat</button></div>`,
     (b) => (b.querySelector("#cgo").onclick = contGo),
   );
 }
 function contGo() {
   if (!contCan()) return closeModal();
+  A.S.contN = contN() + 1;
   A.S.contCal = calToday(); // zapsat dřív, než se posunou hodiny
   A.S.contD = (A.S.contD || 0) + 1;
   CLOCK.skip(1);

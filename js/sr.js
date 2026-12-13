@@ -130,7 +130,8 @@ const pickWords = (n, pool) => SR.pick(n, pool);
 function srsReview(n, done, minN, nSent, sentPool) {
   // 13. 12. (Jakub): opakování bez parametrů (krok plánu „🔁 Opakování: 10 slov a vět“, tlačítko 🔁) vždy plných 10 položek
   // – dřív jen právě splatná slova (třeba 1) po „Pokračovat hned“
-  if (n == null && minN == null) {
+  const dflt = n == null && minN == null;
+  if (dflt) {
     minN = ECO.SRS.REVIEW_N;
     if (nSent == null) nSent = 3;
   }
@@ -165,6 +166,23 @@ function srsReview(n, done, minN, nSent, sentPool) {
     const ss = pool.slice(0, nSent).map((x) => ({ cs: x.cs, a: tx(x, L()), s: 1 }));
     if (ss.length) ws = ws.slice(0, Math.max(ws.length, n || 0) - ss.length).concat(ss);
   }
+  // Z-184 c: slabá slova jsou první (řazení wk) a v plném kole 10 položek přijdou ještě jednou (nejvýš 2 slova)
+  if (dflt) {
+    const isW = (w) => "b" in w; // slovo z paměti (věty z levelů pole b nemají)
+    const weak = ws.filter((w) => isW(w) && w.wk).slice(0, 2);
+    for (const w of weak) {
+      let j = -1;
+      for (let x = ws.length - 1; x >= 0; x--)
+        if (isW(ws[x]) && !ws[x].wk) {
+          j = x;
+          break;
+        }
+      if (j < 0) break;
+      ws.splice(j, 1);
+      ws.splice(Math.min(ws.length, 6), 0, { ...w });
+    }
+  }
+  srsReview.last = ws; // pro testy (pořadí kola)
   let i = 0,
     ok = 0;
   const next = () => {

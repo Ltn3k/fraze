@@ -123,7 +123,7 @@ test("Z-136 závěrečná hra: nová hra poprvé, jinak hlavně pexeso; slova je
   assert.deepEqual(JSON.parse(JSON.stringify(G.FG.map((s) => s.n))), [6, 10, 15]);
 });
 
-test("Z-133 bonusová slova: jen otevřená témata, max. 2 balíčky denně, pak v minihrách", () => {
+test("Z-133 bonusová slova: jen otevřená témata, max. 4 balíčky denně (Z-184), pak v minihrách", () => {
   const G = fresh({ ch: 3, lv: 13, pet: { kind: "cat", name: "Micka" }, slots: {}, quiz: {} });
   // Z-174 c obecné balíčky zásobníku (bez budovy) jsou pro každého – tady už naučené
   G.BONUSW.filter((x) => !x.b).forEach((x) => (G.bonusDone()[x.id] = "2000-01-01"));
@@ -139,8 +139,10 @@ test("Z-133 bonusová slova: jen otevřená témata, max. 2 balíčky denně, pa
     G.fgWords().some((w) => w.a[0] === "shelf"),
     "naučené bonusové slovo je v minihrách",
   );
-  G.dayS().bn = 2;
-  assert.equal(G.bonusNext(), null, "dnes už 2 balíčky");
+  G.dayS().bn = 3;
+  assert.ok(G.bonusNext(), "Z-184 c: 4. balíček ještě jde");
+  G.dayS().bn = 4;
+  assert.equal(G.bonusNext(), null, "dnes už 4 balíčky (20 slov)");
   G.CLOCK.skip(1);
   assert.ok(G.bonusNext(), "zítra další");
 });
@@ -159,4 +161,26 @@ test("Z-160 startovní slova: den 1 povinně Pozdravy a Lidé, Rodina + Doma den
   assert.equal(G.stAvail(g("game")), false);
   G.CLOCK.skip(1);
   assert.equal(G.stAvail(g("game")), true);
+});
+
+test("Z-184 c: večerní opakování – 10 položek, slabá slova první a ještě jednou", () => {
+  const G = fresh({ ch: 5, lv: 21, pet: { kind: "cat", name: "Micka" } });
+  // naučená slova z hotových levelů do paměti, dvě z nich slabá (chyba)
+  const ws = G.LV.slice(0, 20)
+    .flatMap((l) => l.w)
+    .filter((x) => x.t === "w")
+    .slice(0, 14);
+  ws.forEach((x) => G.SR.res(x.cs, G.tx(x, "en"), true));
+  G.SR.res(ws[9].cs, G.tx(ws[9], "en"), false);
+  G.SR.res(ws[11].cs, G.tx(ws[11], "en"), false);
+  try {
+    G.srsReview(); // bez DOM spadne až na prvním okně – pořadí je už v srsReview.last
+  } catch (e) {}
+  const L_ = G.srsReview.last,
+    key = (w) => G.SR.key([].concat(w.a)[0]),
+    weak = L_.filter((w) => w.wk).map(key);
+  assert.ok(L_.length >= 6 && L_.length <= 10, `${L_.length} položek`);
+  assert.ok(L_[0].wk && L_[1].wk, "slabá slova první");
+  assert.equal(weak.length, 4, "obě slabá slova ještě jednou");
+  assert.equal(new Set(weak).size, 2);
 });

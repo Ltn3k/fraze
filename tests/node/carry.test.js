@@ -116,12 +116,18 @@ test("Z-173 Pokračovat hned: jen po uzavřeném dni, 1× za kalendářní den, 
   assert.equal(G.calToday(), cal, "kalendářní den stejný");
   assert.equal(G.bReady("zoo"), true, "stavba je hotová jako přes noc");
   assert.equal(G.petHungry(), false, "mazlíček má hlad jen ráno");
-  assert.equal(G.contUsed(), true);
-  // druhé kolo uzavřené → daysDone se nepřičte, tlačítko už ne
+  assert.equal(G.contN(), 1);
+  // druhé kolo uzavřené → daysDone se nepřičte; Z-184 c dnes ještě jednou
   G.dayS().lock = 1;
   G.dayClose();
   assert.equal(G.daysDone(), n);
-  assert.equal(G.contCan(), false, "dnes už jen jednou");
+  assert.equal(G.contCan(), true, "2× za kalendářní den");
+  G.contGo();
+  G.dayS().lock = 1;
+  G.dayClose();
+  assert.equal(G.daysDone(), n);
+  assert.equal(G.contUsed(), true);
+  assert.equal(G.contCan(), false, "potřetí už ne");
   // další ráno: nový kalendářní den
   G.CLOCK.skip(1);
   assert.equal(G.petHungry(), true);

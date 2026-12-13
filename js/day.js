@@ -219,40 +219,48 @@ function roadHTML() {
     )}${dayS().fin ? '<b class="rline"></b><span class="rstep ok day"><i>⭐</i><small>Den dokončen</small></span>' : ""}</div>`;
 }
 // ── karta konce dne ──
+// Z-184 c večerní okno (dlaždice i „Zahrát si“): statistiky, truhla, 3 velké dlaždice (opakování, bonusová slova,
+// minihry), „⏩ Pokračovat hned“ 2× za kalendářní den. Bez posouvání na počítači i telefonu.
+const dbStat = () => {
+  const nb = (t) => t.replace(/^(\d+)/, "<b>$1</b>");
+  return `<i>📅 ${nb(nDni(dayOrdinal()))} za tebou</i><i>📚 umíš ${nb(nSlov(wordsTotal()))}</i><i>dnes <b>+${wordsToday()}</b></i>`;
+};
 function dayEndCard() {
   const d0 = dayS();
   if (!d0.fg && !d0.lock && !daySkip()) return finalOffer(); // Z-136 nejdřív závěrečná hra (jde přeskočit)
   dayClose(); // Z-171 započítat dokončený den (jednou)
-  const d = dayS(),
-    nw = wordsToday(),
-    ov = overnight();
+  const d = dayS();
   d.card = 1;
   save();
-  // Z-159 c–e: jedna obrazovka bez posouvání; „Přes noc“ jen 1–2 buňky (mazlíček + co přibude); truhla nahoře; minihry bez odměny
   const dd = dailyOn() ? daily() : null,
     chest = dd && !dd.opened ? dDoneN(dd) : -1,
-    cells = [
-      ov.find((o) => o.e === "🐶" || o.e === "🐱"),
-      ov.find((o) => o.e !== "🐶" && o.e !== "🐱"),
-    ].filter(Boolean);
+    P = bonusNext(),
+    bn = d.bn || 0,
+    left = CONT_MAX - contN();
   openModal(
-    `<div class="dayend"><h2>🌙 Pro dnešek hotovo</h2>
-${chest >= 0 ? `<button class="dchest" data-go="daily"><i>🎁</i><span><b>Ještě máš dnešní truhlu</b><small>${chest >= dd.tasks.length ? "Všechny úkoly hotové – otevři ji!" : `Splň úkoly ${chest}/${dd.tasks.length} a otevři ji`}</small></span><em>›</em></button>` : ""}
-${daySummaryHTML()}${d.spoke ? `<p class="pokyn">Nahlas ${d.spoke === 1 ? "1 věta" : `${d.spoke} ${d.spoke < 5 ? "věty" : "vět"}`} ${MICI}.</p>` : ""}
-${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${o.e}</i><span>${esc(o.t)}</span></div>`).join("")}</div>` : ""}
-<div class="aftr"><button class="fgb" data-go="games"><i>🎮</i><b>Minihry</b><small>jen pro radost · bez odměny</small></button>${
-      bonusNext()
-        ? `<button class="fgb" data-go="bonus"><i>⭐</i><b>Bonusová slova</b><small>${esc(bonusNext().t)} · 5 slov navíc · ${BONUS_DAY - (dayS().bn || 0)}× dnes</small></button>`
-        : ""
-    }</div>
-<div class="mfoot"><button class="btn ghost" data-go="srs">🔁 Opakovat</button><button class="btn" data-close>Hotovo</button></div></div>`,
+    `<div class="evw"><h2>🌙 Pro dnešek hotovo</h2><div class="dbstat">${dbStat()}</div>
+${chest >= 0 ? `<button class="dchest evch" data-go="daily"><i>🎁</i><span><b>Ještě máš dnešní truhlu ${chest}/${dd.tasks.length}</b><small>${chest >= dd.tasks.length ? "Všechny úkoly hotové – otevři ji!" : "Splň úkoly dne a otevři ji"}</small></span><em>›</em></button>` : ""}
+<div class="evt3"><button class="evt" data-go="srs"><i>🔁</i><b>Opakování</b><small>10 slov a vět · nejdřív ta, co ti nejdou</small></button>${
+      P
+        ? `<button class="evt" data-go="bonus"><i>⭐</i><b>Bonusová slova</b><small>Balíček ${bn + 1}/${BONUS_DAY} · 5 slov · ${esc(P.t)}</small></button>`
+        : `<button class="evt off" disabled><i>⭐</i><b>Bonusová slova</b><small>${bn >= BONUS_DAY ? "Dnes hotovo · zítra další" : "Zítra další"}</small></button>`
+    }<button class="evt" data-go="games"><i>🎮</i><b>Minihry</b><small>jen pro radost</small></button></div>
+<div class="evfoot">${
+      contCan()
+        ? `<button class="btn gold cont" id="dcont">⏩ Pokračovat hned<small>Otevře další den · dnes ještě ${left}×</small></button>`
+        : !day1()
+          ? `<button class="btn ghost cont off" disabled>⏩ Zase zítra</button>`
+          : ""
+    }<button class="btn ghost" data-close>Zavřít</button></div></div>`,
     (b) => {
+      const cb = b.querySelector("#dcont");
+      if (cb) cb.onclick = contAsk;
       b.querySelectorAll("[data-go]").forEach(
         (x) =>
           (x.onclick = () => {
             closeModal();
             const g = x.dataset.go;
-            if (g === "srs") return srsReview(8, null, 8); // 7. 12. (Jakub): na konci dne aspoň 8 slov
+            if (g === "srs") return srsReview(); // 10 položek, slabá slova první (Z-184 c)
             if (g === "games") return afterGames();
             if (g === "daily") return dailyModal();
             const P = bonusNext();
@@ -260,6 +268,7 @@ ${cells.length ? `<div class="ovc">${cells.map((o) => `<div class="ovcell"><i>${
           }),
       );
     },
+    "evening",
   );
 }
 // zámek nového levelu (hlavní budova i budovy)
@@ -442,7 +451,7 @@ function finalOffer() {
 }
 
 // ── Z-133 po denní porci: minihry a bonusová slova (příběh a nové levely zůstávají zamčené) ──
-const BONUS_DAY = 2;
+const BONUS_DAY = 4; // Z-184 c až 20 bonusových slov denně (4 balíčky po 5)
 // Z-133 jen pro budovy, které hráč už otevřel (první level hotový)
 const bonusOpen = (P) =>
   P.b === "house"
@@ -555,7 +564,8 @@ function afterGames() {
         ),
     );
   }
-  if (pick !== "pexeso") return gStart(pick, null, false, pick === "spell" ? ws.slice(0, 12) : ws, end);
+  if (pick !== "pexeso")
+    return gStart(pick, null, false, pick === "spell" ? ws.slice(0, 12) : ws, end);
   if (g === "pexeso") {
     PXPOOL = ws
       .filter(gPic)
@@ -617,7 +627,14 @@ function dayBanner() {
       ? `🚚 Ráno přijde ${esc(ow[0].cs)} (${esc(ow[0][L() + "1"])})!`
       : `${pe} Ráno se těš na ${esc(p.name)}!`;
   if (ow.length) am = am.filter((x) => !/^🚚/.test(x)); // zvíře na cestě je už v nadpisu
-  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbdays">📅 ${nDni(dayOrdinal())} za tebou · umíš ${nSlov(wordsTotal())} (dnes +${wordsToday()})</span><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i>${x}</i>`).join("")}</span><small>Nové levely zítra · dnes už jen 🔁 opakování a minihry</small><span class="dbplay" data-act="play-games">🎮 Zahrát si</span></span></button>`; // Z-173 c hry kdykoli
+  // Z-184 a: statistiky v pilulkách, krmení zvýrazněné, dva řádky a velké „Zahrát si“ uprostřed (obojí → večerní okno)
+  return `<button class="dayban gold" data-act="dayend" type="button">${big}<span class="dbtx"><b>🌙 Pro dnešek hotovo</b><span class="dbstat">${dbStat()}</span><span class="dbhead">${head}</span>${now}<span class="dbm">☀️ Ráno tě čeká:</span><span class="dbl">${am.map((x) => `<i${/krmení|nakrmit/.test(x) ? ' class="feed"' : ""}>${x}${/krmení|nakrmit/.test(x) ? " ✨" : ""}</i>`).join("")}</span><small>Nové levely zítra ráno</small><small>Dnes už jen 🔁 opakování a 🎮 minihry</small></span><span class="dbplay">🎮 Zahrát si</span></button>`;
+}
+
+// Z-184 b: uzavřený den → mapa za dlaždicí ztmavená a zamčená (klepnout jde jen na dlaždici a horní lištu vlevo)
+function dayBannerLock() {
+  const b = dayBanner();
+  return b ? `<div class="daylock" aria-hidden="true"></div>${b}` : "";
 }
 
 // ── Z-157 ranní okno a průvodce dnem (od 2. herního dne) ──
