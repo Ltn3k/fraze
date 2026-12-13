@@ -62,6 +62,58 @@ function speakPrivacy(go) {
     },
   );
 }
+// 13. 12. (Jakub schválil seznam): tolerance JEN při mluvení – rozpoznávání vrací místo krátkého slova slovo
+// se stejným zvukem, písmeno nebo číslici. Psaná odpověď zůstává přísná.
+// A) stejně znějící (oběma směry), B) písmena a číslice. Záměrně NE: sheep/ship, bad/bed, man/men, shorts/shirts,
+// read/red, can/can't… (chyby výslovnosti, ne rozpoznávání). Hlídá tests/node/spalt.test.js.
+const SP_EQ = [
+  ["fur", "fir"], ["four", "for", "4"], ["two", "to", "too", "2"], ["eight", "ate", "8"], ["one", "won", "1"],
+  ["buy", "bye", "by"], ["be", "bee", "b"], ["see", "sea", "c"], ["sun", "son"], ["here", "hear"],
+  ["there", "their", "they're"], ["your", "you're"], ["it's", "its"], ["no", "know"], ["right", "write"],
+  ["new", "knew"], ["night", "knight"], ["nose", "knows"], ["meet", "meat"], ["week", "weak"], ["way", "weigh"],
+  ["tail", "tale"], ["pair", "pear"], ["bear", "bare"], ["hair", "hare"], ["fair", "fare"], ["deer", "dear"],
+  ["blue", "blew"], ["ant", "aunt"], ["ants", "aunts"], ["past", "passed"], ["paws", "pause"],
+  ["straight", "strait"], ["sink", "sync"], ["socks", "sox"], ["wood", "would"], ["czech", "check"],
+  ["find", "fined"], ["jeans", "genes"], ["blond", "blonde"], ["build", "billed"],
+  ["eye", "i"], ["you", "u"], ["are", "r"], ["why", "y"],
+];
+// jen jedním směrem: slyšené → slovo ve hře (fur rozpoznávání skoro vždy vrátí jako for / far / her)
+const SP_NEAR = { fur: ["for", "far", "her"] };
+const SP_NUM = {
+  en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"],
+  es: ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte"],
+};
+function spAlts(alts, answers, Lg) {
+  Lg = Lg || L();
+  const out = [],
+    add = (t) => out.length < 80 && !out.includes(t) && out.push(t);
+  const num = SP_NUM[Lg] || SP_NUM.en;
+  const ansW = new Set(
+    answers.flatMap((a) => String(a).toLowerCase().replace(/[’‘`´]/g, "'").split(/[^a-z'áéíóúñü]+/)),
+  );
+  for (const t0 of alts) {
+    add(t0);
+    const t = String(t0).replace(/\b(\d{1,2})\b/g, (m, d) => num[+d] || m);
+    add(t);
+    if (Lg !== "en") continue;
+    const ws = t.toLowerCase().replace(/[’‘`´]/g, "'").split(/\s+/).filter(Boolean);
+    // pro každé slovo možnosti: samo, stejně znějící, a „fur“ jen když ho odpověď obsahuje
+    const opts = ws.map((w) => {
+      const bare = w.replace(/[.,!?;:]+$/g, ""),
+        o = [bare];
+      for (const g of SP_EQ) if (g.includes(bare)) g.forEach((x) => !/^\d$/.test(x) && !o.includes(x) && o.push(x));
+      for (const k in SP_NEAR) if (ansW.has(k) && SP_NEAR[k].includes(bare) && !o.includes(k)) o.push(k);
+      return o.filter((x) => x === bare || ansW.has(x));
+    });
+    let vs = [[]];
+    for (const o of opts) {
+      vs = vs.flatMap((v) => o.map((x) => [...v, x]));
+      if (vs.length > 64) vs = vs.slice(0, 64);
+    }
+    vs.forEach((v) => add(v.join(" ")));
+  }
+  return out;
+}
 // host = karta / box s textovým polem; o = { answers, strip, cs }
 function speakBox(host, o, onOk, onType) {
   const Lg = L();
@@ -109,7 +161,7 @@ function speakBox(host, o, onOk, onType) {
     }
   };
   const handle = (alts) => {
-    for (const t of alts) {
+    for (const t of spAlts(alts, o.answers)) {
       const r = check(t, o.answers, o.strip, false);
       if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
         done = true;
@@ -250,7 +302,7 @@ function micField(field, inp, answers, strip) {
       speakOnce(L())
         .then((alts) => {
           b.classList.remove("on");
-          for (const t of alts) {
+          for (const t of spAlts(alts, answers)) {
             const r = check(t, answers, strip, false);
             if (r.s === "ok" || r.s === "accent" || r.s === "noq") {
               speakCount();
