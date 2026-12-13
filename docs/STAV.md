@@ -645,3 +645,4 @@ OK
 - 13. 12. (brainstorm): Zoo nepotřebuje plodiny – nebere jídlo ze skladu (eco needA = 0), hlad jen do ranního krmení slovy (zooHungry = !bfDone("zoo")), zakázky zoo vypnuté (orderPool). Splňuje část Z-181 d. VER 12131910.
 - 13. 12. (brainstorm): Seznámení – „✨ Klepni sem“ u hlavní budovy míří přímo na dům (svg home), nad střechu na středu u komína, nehýbe se kvůli mincím (dřív na ikonce vedle budovy). VER 12131915.
 - 13. 12. (brainstorm): Nový level (hlavní budova i budovy) jen s vlastní látkou – bez 3 vět z dřívějších levelů (REVIEW), opakování zůstává v 🔁 a krmení. VER 12131920.
+- 13. 12. (brainstorm): Postava holka (img/scenes/me-girl.webp) v růžových šatech jako na mapě místo trička a kraťasů (Higgsfield úprava, 2 kr.), póza beze změny – štítky těla sedí (screen_check 0). VER 12131925.
