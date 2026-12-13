@@ -59,7 +59,7 @@ function topicGame(
       ) <
         h * 0.11;
   const scene = (ghost, frame, noLines) =>
-    `<div class="scene${dense ? " dense" : ""}${targets.length >= 8 ? " crowd" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 320px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
+    `<div class="scene${dense ? " dense" : ""}${targets.length >= 8 ? " crowd" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 180px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
       .map((t, i) => {
         const f = frame(t, i);
         return `<div class="frame ${f[0]}" data-i="${i}" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">${f[1]}</div>`;
