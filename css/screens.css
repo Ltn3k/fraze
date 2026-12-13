@@ -1234,11 +1234,7 @@ body.kbd #cmodal h2{padding-right:0;padding-left:46px;min-height:36px;display:fl
  .bscene.mk{max-height:calc(100dvh - 96px);overflow:hidden}
  .bscene.mk .bldhead{max-height:calc(100dvh - 96px);object-fit:cover;object-position:50% 70%}
 }
-@media(min-width:760px){
- .bscene.mk~.learnfs,.bscene.mk~.learnfs[hidden]{display:block;position:static;inset:auto;padding:0;background:none;overflow:visible;z-index:auto}
- .bscene.mk~.learnfs .lfh{display:none}
- .bscene.mk .slab{display:none}
-}
+/* 13. 12. trh: cvičení na celé obrazovce i na monitoru (jako zoo a farma) – starý řádek pod scénou zrušen */
 /* 5. 12. jemný krok: malé pohoupnutí místo chůze */
 .mlive.step i{animation:lstep .7s ease-in-out}
 @keyframes lstep{0%,100%{translate:0 0}50%{translate:0 -3px}}
@@ -1861,12 +1857,7 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* Z-142 f (beta 7. 12.): trh jako dům – scéna nahoře, pod ní přepínač levelů a učení (telefon i monitor) */
 .bscene.mk2{max-height:none;overflow:hidden}
 .bscene.mk2 .bldhead{max-height:42vh;object-position:50% 65%}
-@media(min-width:900px) and (orientation:landscape){
- #city[data-v=market] #cityBody{overflow-y:auto;padding:0 0 16px}
- #city[data-v=market] #cityBody .bldhead{position:static;inset:auto;width:100%;height:auto!important;max-height:calc(var(--fhh,700px) * .5)!important;border-radius:0;object-fit:cover;object-position:50% 65%}
- #city[data-v=market] #cityBody>.bscene.mk2{position:relative;inset:auto;margin:0;z-index:0}
- #city[data-v=market] #cityBody>.lvnav,#city[data-v=market] #cityBody>#game{max-width:640px;margin-left:auto;margin-right:auto;padding:0 16px;box-sizing:border-box}
- #city[data-v=market] #cityBody>.lvnav{margin-top:10px}
+/* 13. 12.: na monitoru zase scéna trhu na celý rám a cvičení přes ni (jako zoo a farma) – řádek Z-142 f zrušen */
 }
 /* Z-142 f: čipy v hlavičce trhu na telefonu na vlastním řádku, nic se neusekne (zoo a farma mají scénu na celou výšku – tam dál posun do strany) */
 @media(max-width:520px){
