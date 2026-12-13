@@ -62,6 +62,8 @@ const ordK = (o) =>
 const ordHave = (o) => invHas(ordK(o));
 const ordOk = (o) => ordHave(o) >= o.n;
 const ordTxt = (o) => `máš ${ordHave(o)}/${o.n}${ordOk(o) ? " ✓" : ""}`;
+// 13. 12. (Jakub): zakázky jen přilepšení – 2 🪙 + 1 🪙 za kus (dřív 10 + 5 za kus); hlavní zdroj mincí je učení (Z-175)
+const ordPay = (o) => 2 + o.n;
 function ordersFor(b) {
   return ordersTick().filter((x) => x.b === b);
 }
@@ -70,7 +72,7 @@ function ordersModal(b) {
     os = ordersFor(b);
   const hrs = (ms) => Math.max(0, Math.round(ms / 36e5));
   openModal(
-    `<h2><i class="odot"></i> ${bi({ en: "Orders", es: "Pedidos", cs: "Zakázky" })} · ${BNAME[b][Lg]}</h2>${os.length ? os.map((o) => `<div class="ccard ordc"><div><b>${o.g.e.repeat(Math.min(o.n, 6))}</b><span><b>${esc(o.who)}</b> ${b === "zoo" ? "potřebuje pro zvířata" : "chce"}: ${o.n}× ${esc(o.g.cs)}</span><small>${ordTxt(o)} · odměna ${10 + 5 * o.n} 🪙 a +1 ⭐</small></div><button class="btn sm${ordOk(o) ? "" : " ghost off"}" data-ord="${o.id}">Splnit</button></div>`).join("") : `<p>Teď tu žádná zakázka není. Nové přicházejí během dne.</p>`}
+    `<h2><i class="odot"></i> ${bi({ en: "Orders", es: "Pedidos", cs: "Zakázky" })} · ${BNAME[b][Lg]}</h2>${os.length ? os.map((o) => `<div class="ccard ordc"><div><b>${o.g.e.repeat(Math.min(o.n, 6))}</b><span><b>${esc(o.who)}</b> ${b === "zoo" ? "potřebuje pro zvířata" : "chce"}: ${o.n}× ${esc(o.g.cs)}</span><small>${ordTxt(o)} · odměna ${ordPay(o)} 🪙 a +1 ⭐</small></div><button class="btn sm${ordOk(o) ? "" : " ghost off"}" data-ord="${o.id}">Splnit</button></div>`).join("") : `<p>Teď tu žádná zakázka není. Nové přicházejí během dne.</p>`}
  <div class="invrow">${invList().map(invChip).join("") || "<small>Sklad je prázdný.</small>"}</div><p class="small">Zakázky počkají, dokud je nesplníš.</p><button class="btn ghost wide" data-close>Zavřít</button>`,
     (bd) =>
       bd.querySelectorAll("[data-ord]").forEach((x) => (x.onclick = () => fulfil(x.dataset.ord))),
@@ -96,7 +98,7 @@ function fulfil(id) {
       invTake(ordK(o), o.n);
       c.orders = c.orders.filter((x) => x.id !== id);
       if (!c.orders.some((x) => x.b === o.b)) (c.orderT || (c.orderT = {}))[o.b] = CLOCK.now(); // 30 min se počítá od splnění poslední
-      const v = earn(10 + 5 * o.n, o.b);
+      const v = earn(ordPay(o), o.b);
       addStar(o.b, 1);
       save();
       closeModal();

@@ -339,7 +339,7 @@ function mkBoard() {
   return `<div class="mkord${MK_INV ? " invopen" : ""}">${os.length ? `<div class="mkoh"><b>📋 Zakázky</b></div>` : ""}${os
     .map(
       (o) =>
-        `<div class="mkor">${cpic(o.g.en, o.g.e, "mkopic")}<div class="mkot"><b>${o.n}× ${esc(o.g.cs)}</b><small>${ordTxt(o)} · +${10 + 5 * o.n} 🪙 +1 ⭐</small></div><button class="btn ${ordOk(o) ? "gold" : "ghost off"} sm" data-mkord="${o.id}" type="button"${ordOk(o) ? "" : ` title="Na skladě je málo – sklízej farmu"`}>Splnit</button></div>`,
+        `<div class="mkor">${cpic(o.g.en, o.g.e, "mkopic")}<div class="mkot"><b>${o.n}× ${esc(o.g.cs)}</b><small>${ordTxt(o)} · +${ordPay(o)} 🪙 +1 ⭐</small></div><button class="btn ${ordOk(o) ? "gold" : "ghost off"} sm" data-mkord="${o.id}" type="button"${ordOk(o) ? "" : ` title="Na skladě je málo – sklízej farmu"`}>Splnit</button></div>`,
     )
     .join("")}${inv}</div>`;
 }

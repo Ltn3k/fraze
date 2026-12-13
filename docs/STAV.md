@@ -639,3 +639,4 @@ OK
 - 13. 12. (brainstorm): Trh na telefonu – povídající si sousedky nad kašnou (x 0.5, y 0.375) jako na počítači; místo pro zvíře (0.62, 0.3) přesunuto na (0.7, 0.58). VER 12131805.
 - 13. 12. (brainstorm): Nové zvuky rozhraní z Freesound (CC0, vybral Jakub, seznam sounds/CREDITS.md): correct, wrong, match, flip, chest, build, harvest, sow, nový ui-tap (klik tlačítek), win a level zkrácené; coin beze změny. Zvuky se načítají s ?v=VER. VER 12131840.
 - 13. 12. (brainstorm): Zakázky – po splnění všech zakázek budovy přijde další za 30 min (dřív ~1 min), počítá se od splnění poslední (orderT při fulfil); další přibývají po 6 h, max 3. VER 12131845.
+- 13. 12. (brainstorm): Zakázky – odměna snížena na 2 🪙 + 1 🪙 za kus (dřív 10 + 5 za kus) + 1 ⭐ (ordPay v js/orders.js), ať jsou jen přilepšení vůči cíli Z-175 (poctivý den ~50 🪙). VER 12131850.
