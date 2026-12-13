@@ -144,6 +144,118 @@ function converse(item, onBought, practice) {
             ],
           },
         ];
+  // Z-178 b: rozhovor roste s levely trhu – prodavač se ptá víc (jen gramatika, kterou hráč už má)
+  const mk = (i) => tDone("market", i),
+    xS = [],
+    xU = [];
+  const step2 = (seller, user) => (xS.push(seller), xU.push(user));
+  if (mk(5))
+    step2(
+      Lg === "en" ? ["How many?", "Kolik?"] : ["¿Cuántos?", "Kolik?"],
+      Lg === "en"
+        ? {
+            t: "One, please.",
+            cs: "Jeden, prosím.",
+            pre: "One, ",
+            post: ".",
+            blank: (x) => n(x) === "please",
+            test: (x) => /^(one|1|just one)( please)?$/.test(n(x)),
+            d: [
+              ["Two dogs.", "Dva psi."],
+              ["I am fine.", "Mám se dobře."],
+              ["Where is it?", "Kde to je?"],
+            ],
+          }
+        : {
+            t: "Uno, por favor.",
+            cs: "Jeden, prosím.",
+            pre: "Uno, por ",
+            post: ".",
+            blank: (x) => n(x) === "favor",
+            test: (x) => /^(uno|una|1|solo uno|solo una)( por favor)?$/.test(n(x)),
+            d: [
+              ["Dos perros.", "Dva psi."],
+              ["Estoy bien.", "Mám se dobře."],
+              ["¿Dónde está?", "Kde to je?"],
+            ],
+          },
+    );
+  if (mk(8))
+    step2(
+      Lg === "en"
+        ? ["Do you want a bag?", "Chcete tašku?"]
+        : ["¿Quiere una bolsa?", "Chcete tašku?"],
+      Lg === "en"
+        ? {
+            t: "No, thank you.",
+            cs: "Ne, děkuju.",
+            pre: "No, thank ",
+            post: ".",
+            blank: (x) => n(x) === "you",
+            test: (x) => /^(no|yes)( please| thank you| thanks)+$|^(no|yes)$/.test(n(x)),
+            d: [
+              ["I am a bag.", "Jsem taška."],
+              ["Where is the bag?", "Kde je taška?"],
+              ["Good morning!", "Dobré ráno!"],
+            ],
+          }
+        : {
+            t: "No, gracias.",
+            cs: "Ne, děkuju.",
+            pre: "No, ",
+            post: ".",
+            blank: (x) => n(x) === "gracias",
+            test: (x) => /^(no|si)( por favor| gracias)*$/.test(n(x)),
+            d: [
+              ["Soy una bolsa.", "Jsem taška."],
+              ["¿Dónde está la bolsa?", "Kde je taška?"],
+              ["¡Buenos días!", "Dobré ráno!"],
+            ],
+          },
+    );
+  if (mk(9))
+    step2(
+      Lg === "en" ? ["Anything else?", "Ještě něco?"] : ["¿Algo más?", "Ještě něco?"],
+      Lg === "en"
+        ? {
+            t: "No, that is all.",
+            cs: "Ne, to je všechno.",
+            pre: "No, that is ",
+            post: ".",
+            blank: (x) => n(x) === "all",
+            test: (x) => /^no( that is all| thats all| thank you| thanks)*$/.test(n(x)),
+            d: [
+              ["Yes, I am all.", "Ano, jsem všechno."],
+              ["How old are you?", "Kolik ti je let?"],
+              ["It is a cat.", "To je kočka."],
+            ],
+          }
+        : {
+            t: "No, eso es todo.",
+            cs: "Ne, to je všechno.",
+            pre: "No, eso es ",
+            post: ".",
+            blank: (x) => n(x) === "todo",
+            test: (x) => /^no( eso es todo| es todo| gracias)*$/.test(n(x)),
+            d: [
+              ["Sí, soy todo.", "Ano, jsem všechno."],
+              ["¿Cuántos años tienes?", "Kolik ti je let?"],
+              ["Es un gato.", "To je kočka."],
+            ],
+          },
+    );
+  if (xS.length) {
+    SK.splice(1, 0, ...xS);
+    U.splice(1, 0, ...xU);
+  }
+  // po L10 (Rozhovor u stánku) prodavač vrací drobné
+  if (mk(9)) {
+    const L_ = SK.length - 1;
+    SK[L_] =
+      Lg === "en"
+        ? ["Here is your change. Thank you! Goodbye!", "Tady máte drobné. Děkuji! Na shledanou!"]
+        : ["Aquí tiene su cambio. ¡Gracias! ¡Adiós!", "Tady máte drobné. Děkuji! Na shledanou!"];
+  }
   let step = 0,
     tries = 0;
   const log = [];
@@ -180,7 +292,7 @@ function converse(item, onBought, practice) {
           log.push(`<div class="cb u">${esc(text)}</div>`);
           step++;
           tries = 0;
-          if (step < 3) {
+          if (step < U.length) {
             log.push(skB(step));
             A.say(SK[step][0]);
             draw();
@@ -238,7 +350,7 @@ function converse(item, onBought, practice) {
   }
   function finish() {
     if (practice) {
-      log.push(skB(2));
+      log.push(skB(SK.length - 1));
       save();
       openModal(
         `<div class="chat">${log.join("")}</div><h2>${bi({ en: "Well done!", es: "¡Muy bien!", cs: "Výborně!" })}</h2><p>Rozhovor zvládnutý. Teď už můžeš v obchodě opravdu nakupovat.</p><button class="btn wide" data-close>${ui("close")}</button>`,
@@ -250,7 +362,7 @@ function converse(item, onBought, practice) {
     c.own = c.own || {};
     onBought();
     save();
-    log.push(skB(2));
+    log.push(skB(SK.length - 1));
     openModal(
       `<div class="chat">${log.join("")}</div><h2>${bi({ en: "You bought it!", es: "¡Lo has comprado!", cs: "Koupeno!" })}</h2><p>${esc(nm[0])} · −${item.price} 🪙</p><p class="pokyn">Další nákup bude těžší: ${STAGES[Math.min(c.buys, 4)]}.</p><button class="btn wide" data-close>${ui("close")}</button>`,
     );

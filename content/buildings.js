@@ -272,6 +272,12 @@ const ZT = (i, k, cs, en, es, emo, n = 1) => ({
   n,
 });
 
+// Z-178 cíl na pozici z 6 (3 × 2, prostřední štítek níž) pro levely trhu s delšími slovy
+const ZT6 = (i, k, cs, en, es, emo, n = 1) => ({
+  ...T3(k, cs, en, es, ZP6[i][0], ZP6[i][1] + 22, ZP6[i][0], ZP6[i][1] + ZP6[i][2]),
+  emo,
+  n,
+});
 // Z-177 cíl na pozici z 8 (4 × 2) pro levely s 8 slovy
 const ZT8 = (i, k, cs, en, es, emo, n = 1) => ({
   ...T3(k, cs, en, es, ZP8[i][0], ZP8[i][1] + 22, ZP8[i][0], ZP8[i][1] + ZP8[i][2]),

@@ -38,6 +38,8 @@ const FEEDPOOL = {
     "summer",
     "autumn",
     "water",
+    "box",
+    "scale",
   ],
   zooAll: ["keeper", "cage", "meat", "bone", "fish", "banana", "bucket", "ticket"],
 
@@ -57,6 +59,7 @@ const FEEDPOOL = {
     "fence",
     "farmer",
     "hoof",
+    "bottle",
   ],
   sheep: [
     "sheep",
@@ -87,17 +90,18 @@ const FEEDPOOL = {
     "worm",
     "basket",
     "cake",
+    "box",
   ],
   pig: ["pig", "mud", "apple", "potato", "bucket", "fence", "straw", "pond"],
 
   // ── plodiny (id z CROPS) ──
-  apple: ["apple", "tree", "pear", "plum", "cherry", "peach", "ladder"],
+  apple: ["apple", "tree", "pear", "plum", "cherry", "peach", "ladder", "juice"],
   potato: ["potato", "soup", "pan", "plate"],
   carrot: ["carrot", "rabbit", "radish"],
   tomato: ["tomato", "pepper", "cucumber", "pizza", "soup"],
   onion: ["onion", "garlic", "knife"],
   corn: ["corn", "hen", "wheat"],
-  strawberry: ["strawberry", "cherry", "cake"],
+  strawberry: ["strawberry", "cherry", "cake", "jar"],
   pumpkin: ["pumpkin", "autumn", "soup"],
   bean: ["beans", "peas", "pot"],
   cabbage: ["cabbage", "lettuce", "spinach", "broccoli", "cauliflower", "rabbit"],
@@ -143,6 +147,7 @@ const FEEDPOOL = {
     "snail",
     "flower",
     "honey",
+    "jar",
   ],
   reptiles: ["snake", "crocodile", "lizard", "tortoise", "turtle", "frog"],
   birds: [

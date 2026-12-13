@@ -120,6 +120,26 @@ Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `
 
 34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička)
 
+## Trh L4–L11 (Z-178)
+
+Trh má 11 levelů. L4–L10 mají 6–8 slov a 6 vět z naučené gramatiky (curriculum_check 0), L11 Velký nákup je závěrečný kvíz (otázky „Can I help you?“, „Can I have a bag, please?“, „How much are the cherries?“, „Do you want onions?“, velký nákup s and / but).
+- **L4 Další ovoce** (kap. 3, ano / ne): cherry, plum, peach, kiwi, mango, watermelon, pineapple, coconut
+- **L5 Zelenina** (kap. 4, co / kde): cucumber, pepper, lettuce, garlic, mushroom, broccoli, peas, cauliflower
+- **L6 Kolik?** (kap. 5, mít, how many): box, bottle, jar, basket, half, can
+- **L7 U stánku** (kap. 6, kde to je): stall, scale, shelf, seller, customer, price
+- **L8 Jaké to je?** (kap. 7, popis): fresh, ripe, sweet, sour, cheap, expensive – přídavná jména mají jen emoji bez kartičky, ne obrázek citronu apod.
+- **L9 Chci a mám rád** (kap. 8): juice, tea, coffee, chocolate, ice cream, lemonade
+- **L10 Rozhovor u stánku** (kap. 10): change, receipt, cash, card, queue, sign
+- **L11 Velký nákup** (kap. 11): kvíz
+
+**Brány:** TGATE.market = 2, 2.5, 5, 5, 5, 5, 6, 7, 8, 10, 11. Levely jdou popořadě, takže L4 (gramatika kap. 3) a L5 (kap. 4) čekají na L3 Ceny (kap. 5). Simulace: L4–L6 kolem dne 22–23, L7 den 26, L8 den 31, L9 den 34, L10 den 42.
+
+**Rozhovor s prodavačem** (nákup v obchodě) roste s levely trhu: po L6 „How many? – One, please.“, po L9 „Do you want a bag? – No, thank you.“, po L10 „Anything else? – No, that is all.“ a na konci „Here is your change.“
+
+**Do bank krmení (Z-177)** přibyly z trhu bottle (kráva), box (slepice, pole), scale (pole), juice (jablka), jar (jahody, malá zvířata).
+
+**Chybějící kartičky (34), do té doby emoji, vygeneruje brainstorm po schválení Jakubem:** cherry, plum, coconut, cucumber, pepper, peas, cauliflower, box, bottle, jar, half, can, stall, seller, customer, price, fresh, ripe, sweet, sour, cheap, expensive, juice, tea, coffee, chocolate, ice-cream, lemonade, change, receipt, cash, card, queue, sign.
+
 ## Provázaná slovní zásoba – krmení a sklizeň (Z-177)
 
 Krmení na farmě (3 otázky), sklizeň (3) a v zoo (5) neberou jen jména zvířat, ale slova z jejich světa – banky v `content/feedpools.js`. Do otázky přijde jen slovo, které hráč už zná (hotový level, bonus / zásobník, sklizená plodina, zvíře v zoo, nebo je v chytrém opakování) a má kartičku. Přednost mají slova k zopakování, pak méně viděná; stejné slovo nejvýš 1× za krmení a ne dva dny po sobě. Produkt od zvířete (mléko, vejce, vlna) přijde se šancí 40 %, jinak jiné slovo ze světa zvířete.
@@ -370,6 +390,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 19:30 – Z-178 (trh L4–L11: další ovoce, zelenina, Kolik?, U stánku, Jaké to je?, Chci a mám rád, Rozhovor u stánku, kvíz Velký nákup; rozhovor s prodavačem roste s levely trhu).
 - 13. 12. 17:30 – Z-177 (rotace souvisejících slov při krmení, sklizni a produktu zvířat z bank content/feedpools.js; nové levely Farma L4–L6 a Zoo L8, zásobník Na snídani; slova jen známá a s kartičkou).
 - 13. 12. 11:30 – Z-176 (úroveň Já: L1 Moje tělo 8, L2 Oblečení 8, L3 Jak vypadám 7, L4 Detaily těla 8, kvíz s množným číslem; kartičky vedle postavy, nové oblasti na postavě; chybějící kartičky v STAV).
 - 12. 12. 15:30 – Z-174 (kostra dne se stálým rozpočtem: krmení mazlíčka + jedné budovy, 2 sloty nového učiva, gramatika; zásobník základních slov 📚; 🍖 krmení zoo a farmy se sklizní; brány těla a safari dřív), Z-175 (mince hlavně za učení a podle poctivosti, pasivní příjem na čtvrtinu, zvířata 50/100/200 a ostatní ceny ×5/3).

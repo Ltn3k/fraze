@@ -78,6 +78,7 @@ const stashFor = (day) =>
         }[P.b]),
   );
 const stats = []; // {day, nw, slots: [...], stash}
+const mkDays = []; // Z-178 f: kdy se hraje který level trhu
 let stashOut = 0;
 // jeden herní den (den = pořadí herního dne, ne kalendář): kostra dne Z-174 a
 function playDay(day) {
@@ -110,6 +111,7 @@ function playDay(day) {
       nw += bWords(k, bDone[k]);
       bDone[k]++;
       did.push(`${k} L${bDone[k]}`);
+      if (k === "market") mkDays.push(`L${bDone[k]} den ${day} (kap. ${ch})`);
       slotsF.push("lv");
       continue;
     }
@@ -148,6 +150,9 @@ console.log(
       ", ",
     ),
 );
+// Z-178 f: levely trhu (otevřou se podle TGATE.market, hrají se popořadě)
+console.log(`\nTrh (${G.TOPIC.market.length} levelů): ${mkDays.join(", ")}`);
+assert.ok(mkDays.length >= 8, "trh se v simulaci dohraje aspoň do L8");
 // Z-160 f: cílový plán prvních dnů
 assert.match(lines[1], /kap\. 1 L3/);
 assert.match(lines[1], /body L1/);

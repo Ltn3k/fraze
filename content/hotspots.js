@@ -493,6 +493,16 @@ const ZP8 = [
   [314, 170, 84],
 ];
 
+// Z-178 levely trhu se 6 delšími slovy: 3 sloupce × 2 řady, prostřední štítek níž (nepřekrývají se)
+const ZP6 = [
+  [88, 40, 54],
+  [200, 40, 84],
+  [312, 40, 54],
+  [88, 170, 54],
+  [200, 170, 84],
+  [312, 170, 54],
+];
+
 const ZP2 = [
   [64, 46],
   [200, 46],
