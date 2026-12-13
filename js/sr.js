@@ -128,6 +128,12 @@ const SR = {
 const pickWords = (n, pool) => SR.pick(n, pool);
 // opakování dnešních slov (ukazatel 🔁 N na mapě)
 function srsReview(n, done, minN, nSent, sentPool) {
+  // 13. 12. (Jakub): opakování bez parametrů (krok plánu „🔁 Opakování: 10 slov a vět“, tlačítko 🔁) vždy plných 10 položek
+  // – dřív jen právě splatná slova (třeba 1) po „Pokračovat hned“
+  if (n == null && minN == null) {
+    minN = ECO.SRS.REVIEW_N;
+    if (nSent == null) nSent = 3;
+  }
   let ws = SR.dueList();
   ws.sort((a, b) => b.wk - a.wk || a.d - b.d);
   // 7. 12. (Jakub): na konci dne opakování aspoň minN slov – doplnit naučenými (slabá a nejstarší první)

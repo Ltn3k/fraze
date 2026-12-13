@@ -712,3 +712,5 @@ OK
 - 13. 12. (brainstorm): Seznámení – „✨ Klepni sem“ u hlavní budovy míří přímo na dům (svg home), nad střechu na středu u komína, nehýbe se kvůli mincím (dřív na ikonce vedle budovy). VER 12131915.
 - 13. 12. (brainstorm): Nový level (hlavní budova i budovy) jen s vlastní látkou – bez 3 vět z dřívějších levelů (REVIEW), opakování zůstává v 🔁 a krmení. VER 12131920.
 - 13. 12. (brainstorm): Postava holka (img/scenes/me-girl.webp) v růžových šatech jako na mapě místo trička a kraťasů (Higgsfield úprava, 2 kr.), póza beze změny – štítky těla sedí (screen_check 0). VER 12131925.
+
+- 13. 12. (brainstorm, v12132115): zvuk klikání (sounds/ui-tap.mp3) ztlumen o 9 dB. Oprava: opakování bez parametrů (krok plánu „🔁 Opakování: 10 slov a vět“, tlačítko 🔁, Opakovat) ukazovalo jen právě splatná slova (např. 1 po „⏩ Pokračovat hned“) – srsReview() teď doplní na 10 položek (3 věty) z naučených.
