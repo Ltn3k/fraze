@@ -2139,3 +2139,13 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .snic{width:1.3em;height:1.3em;vertical-align:-.25em;border-radius:5px} /* emoji_check: had a jablko jako kartičky */
 .fplant{filter:drop-shadow(0 3px 2px rgba(40,20,0,.35));pointer-events:none}
 .fbadge{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}.fbrim{fill:none;stroke:#E2B23A;stroke-width:2.5}
+/* 13. 12. (Jakub): tabule zakázek ve scéně trhu – dřevěná tabule se zlatým lemem */
+.mkord{position:absolute;z-index:6;display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border-radius:16px;background:linear-gradient(#8a5a2b,#6b4320);border:3px solid #E2B23A;box-shadow:0 4px 0 #4e2e12,0 12px 24px rgba(0,0,0,.35);color:#FFF3D6}
+.mkoh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.mkoh b{font:800 19px var(--fh)}.mkoh small{font-size:13px;font-weight:700;opacity:.9}
+.mkor{display:flex;align-items:center;gap:10px;background:#FFF8EC;border-radius:12px;padding:6px 8px;color:#1F4D3A}
+.mkor .mkopic{width:42px;height:42px;border-radius:9px;flex:none;font-size:30px;display:grid;place-items:center}
+.mkot{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.mkot b{font-size:16px}.mkot small{font-size:12.5px;font-weight:700;color:#1F4D3A;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkor .btn{flex:none}
+.bscene.mk2 .mkord{left:1.6%;top:13%;width:clamp(280px,24%,360px)}
+.bscene.mkp .mkord{left:3%;right:3%;bottom:76px;max-width:520px;margin:0 auto;padding:8px 10px 10px}
+.bscene.mkp .mkord{gap:4px}.bscene.mkp .mkoh b{font-size:17px}.bscene.mkp .mkor{padding:3px 6px}.bscene.mkp .mkor .mkopic{width:30px;height:30px;font-size:22px}.bscene.mkp .mkot b{font-size:15px}.bscene.mkp .mkor .btn{padding:6px 12px;min-height:0}

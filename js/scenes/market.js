@@ -15,7 +15,7 @@ function renderMarket() {
     LFS = "market";
     MK_AUTO = CLOCK.today() + i;
   }
-  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}${isPort() ? `<div class="bscene mk mkp" style="--ar:${1080 / 1910}"><div class="mkin"><img class="bldhead" src="img/scenes/market-port.webp?v=${SCENE_V}" alt=""><div class="mklife"></div></div>${slab("market", "market")}</div>` : `<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt=""><div class="mklife land"></div>${slab("market", "market")}</div>`}${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
+  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}${isPort() ? `<div class="bscene mk mkp" style="--ar:${1080 / 1910}"><div class="mkin"><img class="bldhead" src="img/scenes/market-port.webp?v=${SCENE_V}" alt=""><div class="mklife"></div></div>${mkBoard()}${slab("market", "market")}</div>` : `<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt=""><div class="mklife land"></div>${mkBoard()}${slab("market", "market")}</div>`}${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
   document.body.classList.toggle("lfs", LFS === "market");
   mkLife();
   const locked = lockCard("market"); // Z-155 zamčený level: zešedlá scéna s důvodem
@@ -77,7 +77,7 @@ const MKW = {
       [[-0.05, 0.62], [0.35, 0.42]],
       [[1.05, 0.48], [0.62, 0.36]],
     ],
-    spots: [[0.955, 0.62], [0.06, 0.47], [0.42, 0.83], [0.6, 0.73], [0.23, 0.31], [0.86, 0.31]],
+    spots: [[0.955, 0.62], [0.06, 0.47], [0.42, 0.83], [0.6, 0.73], [0.86, 0.31]], // vlevo nahoře je tabule zakázek
     ah: 0.14,
   },
 };
@@ -232,3 +232,22 @@ function mkAnimal(box, P_) {
   };
   one(true);
 }
+
+// 13. 12. (Jakub): tabule zakázek přímo ve scéně trhu (na počítači vlevo nahoře v trávě, na telefonu dole) –
+// co kdo chce, kolik za to, tlačítko Splnit (fulfil z js/orders.js). Bez zakázek se tabule nekreslí.
+function mkBoard() {
+  if (typeof ordersFor !== "function") return "";
+  const os = ordersFor("market");
+  if (!os.length) return "";
+  const st = Math.floor(eco().food.stock);
+  return `<div class="mkord"><div class="mkoh"><b>📋 Zakázky</b><small>sklad ${st} 🧺</small></div>${os
+    .map(
+      (o) =>
+        `<div class="mkor">${cpic(o.g.en, o.g.e, "mkopic")}<div class="mkot"><b>${o.n}× ${esc(o.g.cs)}</b><small>${esc(o.who)} · +${10 + 5 * o.n} 🪙 +1 ⭐</small></div><button class="btn gold sm" data-mkord="${o.id}" type="button"${st < o.n * 2 ? ` title="Na skladě je málo zboží – sklízej farmu"` : ""}>Splnit</button></div>`,
+    )
+    .join("")}</div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-mkord]");
+  if (b) fulfil(b.dataset.mkord);
+});
