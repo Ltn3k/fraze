@@ -121,13 +121,13 @@ function dailyGo(k) {
     60,
   );
 }
-function dailyModal() {
+function dailyModal(step) {
   const d = daily(),
     n = dDoneN(d),
     all = n >= d.tasks.length,
     big = dayOrdinal() % 7 === 0 && !d.opened; // Z-171 velká truhla každý 7. dokončený den (bez „série“)
   openModal(
-    `<h2>🎁 Úkoly dne <small>${n}/${d.tasks.length}</small></h2>
+    `<h2>🎁 Úkoly dne <small>${n}/${d.tasks.length}</small></h2>${step ? `<button class="btn gold wide dnext" id="dnext">${step.k === "games" ? "🎮 Hry – vyber si hru" : "⭐ Bonusová slova"}<small>další krok dne</small></button>` : ""}
  <div class="dlist">${d.tasks
    .map((k, i) => {
      const T = DTASK[k],
@@ -146,6 +146,14 @@ function dailyModal() {
             if (!dTaskDone(d, +x.dataset.di)) dailyGo(x.dataset.dt);
           }),
       );
+      const nx = b.querySelector("#dnext");
+      if (nx)
+        nx.onclick = () => {
+          closeModal();
+          if (step.k === "games") return afterGames();
+          const P = step.pid ? BONUSW.find((x) => x.id === step.pid) : null;
+          stashLesson(P && !bonusDone()[P.id] ? P : stashNext());
+        };
       const o = b.querySelector("#dopen");
       if (o) o.onclick = openChest;
       const cb = b.querySelector("#dcont");

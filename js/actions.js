@@ -95,13 +95,9 @@ document.addEventListener("click", (e) => {
   if (a === "srs") return srsReview();
   if (a === "daily") {
     // 13. 12. krok plánu u truhly (jiskry na truhle): lekce ze zásobníku nebo hra
+    // 13. 12. (Jakub): truhla vždy otevře přehled (úkoly dne, truhla, hry); krok plánu je v něm jako první zlaté tlačítko
     const g = view === "map" && typeof gdCur === "function" ? gdCur() : null;
-    if (g && g.k.startsWith("wl")) {
-      const P = g.pid ? BONUSW.find((x) => x.id === g.pid) : null;
-      return stashLesson(P && !bonusDone()[P.id] ? P : stashNext());
-    }
-    if (g && g.k === "games") return afterGames();
-    return dailyModal();
+    return dailyModal(g && (g.k.startsWith("wl") || g.k === "games") ? g : null);
   }
   if (a === "devtoggle") return devToggle();
   if (a === "settings") return settingsModal();
