@@ -21,7 +21,7 @@ function renderMarket() {
     LFS = "market";
     MK_AUTO = CLOCK.today() + i;
   }
-  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}${isPort() ? `<div class="bscene mk mkp" style="--ar:${1080 / 1910}"><div class="mkin"><img class="bldhead" src="img/scenes/market-port.webp?v=${SCENE_V}" alt=""><div class="mklife"></div></div>${mkBoard()}${slab("market", "market")}</div>` : `<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt=""><div class="mklife land"></div>${mkBoard()}${slab("market", "market")}</div>`}${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
+  body().innerHTML = `${bhead("market", Lg === "es" ? "El mercado" : "The market", "Trh")}${isPort() ? `<div class="bscene mk mkp" style="--ar:${1080 / 1910}"><div class="mkin"><img class="bldhead" src="img/scenes/market-port.webp?v=${SCENE_V}" alt=""><div class="mklife"></div></div>${mkBoard()}${slab("market", "market")}${upgBar("market")}</div>` : `<div class="bscene mk mk2"><img class="bldhead" src="img/scenes/market.webp?v=${SCENE_V}" alt=""><div class="mklife land"></div>${mkBoard()}${slab("market", "market")}${upgBar("market")}</div>`}${learnFS("market", Lg === "es" ? "El mercado" : "The market")}`;
   document.body.classList.toggle("lfs", LFS === "market");
   mkLife();
   const locked = lockCard("market"); // Z-155 zamčený level: zešedlá scéna s důvodem

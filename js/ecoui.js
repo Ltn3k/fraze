@@ -75,11 +75,13 @@ function ecoPanel() {
       ? Math.round(
           f2.fields.slice(0, fieldsOpen()).reduce((a, x) => {
             const i = fieldInfo(x);
-            return a + (i.cr ? (i.y * 24) / ECO.FARM.TIER[i.cr.tier].h : 0);
+            return a + (i.cr ? (i.y * INV_P * 24) / cropT(i.cr).h : 0); // Z-181 porce za den
           }, 0) +
             Object.keys(ECO.FARM.ANIM).reduce((a, k) => {
               const A_ = ECO.FARM.ANIM[k];
-              return a + (f2.anim[k] && f2.anim[k].own && A_.food ? (A_.y * 24) / A_.h : 0);
+              return (
+                a + (f2.anim[k] && f2.anim[k].own && A_.food ? (A_.y * INV_P * 24) / animH(k) : 0)
+              );
             }, 0),
         )
       : 0,

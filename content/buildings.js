@@ -34,8 +34,8 @@ const BNAME = {
 };
 
 const NUMW = {
-  en: ["", "one", "two", "three", "four", "five", "six"],
-  es: ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"],
+  en: ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
+  es: ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"],
 };
 
 const PEOPLE = ["Mrs Brown", "Mr Green", "Anna", "Tom", "Mrs Smith", "Leo"];

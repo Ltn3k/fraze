@@ -314,13 +314,15 @@ function zooVisitorsH() {
   const hun = zooHungry(),
     b = zoo2().bought || {},
     now = CLOCK.now();
-  return owned().reduce(
-    (s, a) =>
-      s +
-      ECO.ZOO.SIZE[a.sz].vis *
-        (hun && now - (b[a.id] || 0) > ECO.DAY ? ECO.ZOO.HUNGRY : 1) *
-        (cardDone(a) ? 1 + ECO.ZOO.CARD_BONUS : 1),
-    0,
-  );
+  return (
+    owned().reduce(
+      (s, a) =>
+        s +
+        ECO.ZOO.SIZE[a.sz].vis *
+          (hun && now - (b[a.id] || 0) > ECO.DAY ? ECO.ZOO.HUNGRY : 1) *
+          (cardDone(a) ? 1 + ECO.ZOO.CARD_BONUS : 1),
+      0,
+    ) * upgZooMult()
+  ); // Z-182 b větší výběhy, kavárna u zoo
 }
 const zooFood4h = () => owned().reduce((s, a) => s + ECO.ZOO.SIZE[a.sz].food, 0);

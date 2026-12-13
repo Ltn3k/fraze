@@ -60,7 +60,7 @@ const honReset = () => {
 const honHint = () => HON.h++;
 const honMult = () => Math.max(0.5, 1 - 0.1 * (HON.w + HON.h));
 // odměna za učení (level, krmení, sklizeň, lekce slov) podle poctivosti; čeká na mapě jako ostatní (earn)
-const earnL = (v, bid) => earn(Math.max(1, Math.round(v * honMult())), bid);
+const earnL = (v, bid) => earn(Math.max(1, Math.round(v * honMult() * econPh().lx)), bid); // Z-182 c příjem roste s fází
 function honHook() {
   if (typeof SND === "undefined" || !SND || SND._hon) return;
   const p = SND.play;

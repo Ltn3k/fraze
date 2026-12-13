@@ -1,13 +1,38 @@
 // Zakázky (Z-09): 1–3 na budovu, potřebují zboží. Nepropadají (Z-135).
 
 // ══ ZAKÁZKY (Z-09) – 1–3 na budovu, bez termínu (Z-135), potřebují zboží ze skladu jídla ══
+// Z-182 d: zboží jen z odemčených plodin (Z-183 e); kusy podle počtu otevřených polí
+function ordPcs(fo = fieldsOpen()) {
+  const r = ECON.ORD_PCS.find((x) => fo <= x[0]) || ECON.ORD_PCS[ECON.ORD_PCS.length - 1];
+  return r[1] + Math.floor(Math.random() * (r[2] - r[1] + 1));
+}
+// asi každá třetí zakázka na odemčenou plodinu, která teď neroste (ať se vyplatí zasít jinou)
+function ordPick(pool) {
+  const f = farm2(),
+    grow = new Set(
+      f.fields
+        .slice(0, fieldsOpen())
+        .map((x) => x && x.crop)
+        .filter(Boolean),
+    ),
+    off = pool.filter((g) => !grow.has(g.id)),
+    on = pool.filter((g) => grow.has(g.id) || invHas(g.id) >= 1);
+  const src = (off.length && Math.random() < 1 / 3) || !on.length ? (off.length ? off : pool) : on;
+  return pickWords(
+    1,
+    src.map((g) => ({ g, cs: g.cs, a: [g[L()]] })),
+  )[0].g;
+}
 function orderPool(b) {
   const c = C();
   if (b === "market" && slots().market != null && slots().farm != null && tDone("market", 0)) {
-    const fr = ["apple", "strawberry", "banana", "pineapple", "grapes", "pear", "tomato"];
-    return farmState()
-      .crops.filter((x) => fr.includes(x.id) || invHas(x.id) >= 3) // Z-180 c i to, čeho je na skladě dost
-      .map((x) => ({ id: x.id, e: x.e, cs: x.cs, en: x.en, es: x.es.split("|")[0] }));
+    return farmState().crops.map((x) => ({
+      id: x.id,
+      e: x.e,
+      cs: x.cs,
+      en: x.en,
+      es: x.es.split("|")[0],
+    }));
   }
   if (false && b === "zoo") { // 13. 12. (Jakub): zoo bez zakázek na plodiny – krmí se jen slovy
     const cr = farmState().crops;
@@ -34,13 +59,10 @@ function ordersTick() {
     if (!pool.length) return;
     const mine = o.filter((x) => x.b === b);
     const last = (c.orderT && c.orderT[b]) || 0;
-    if (mine.length < 3 && now - last > (mine.length ? 6 : 0.5) * 36e5) {
+    if (mine.length < upgOrdMax() && now - last > (mine.length ? upgOrdWait() : 0.5) * 36e5) {
       // 13. 12. (Jakub): po splnění všech za 30 min, další po 6 h
-      const g = pickWords(
-          1,
-          pool.map((g) => ({ g, cs: g.cs, a: [g[L()]] })),
-        )[0].g,
-        n = 2 + Math.floor(Math.random() * 4);
+      const g = ordPick(pool),
+        n = ordPcs();
       o.push({
         id: Math.random().toString(36).slice(2, 8),
         b,
@@ -63,7 +85,8 @@ const ordHave = (o) => invHas(ordK(o));
 const ordOk = (o) => ordHave(o) >= o.n;
 const ordTxt = (o) => `máš ${ordHave(o)}/${o.n}${ordOk(o) ? " ✓" : ""}`;
 // 13. 12. (Jakub): zakázky jen přilepšení – 2 🪙 + 1 🪙 za kus (dřív 10 + 5 za kus); hlavní zdroj mincí je učení (Z-175)
-const ordPay = (o) => 2 + o.n;
+// Z-182 d: za kus podle fáze, × váha a pokladna
+const ordPay = (o) => Math.round((ECON.ORD_BASE + o.n * econPh().opc) * upgOrdMult());
 function ordersFor(b) {
   return ordersTick().filter((x) => x.b === b);
 }

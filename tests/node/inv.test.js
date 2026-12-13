@@ -38,13 +38,13 @@ test("Z-180 a: sklizeň pole a produkt zvířete přidají svou položku", () =>
   f.fields[0] = { crop: "tomato", t: G.CLOCK.now() - 5 * 864e5 };
   const y = G.fieldInfo(f.fields[0]).y;
   G.fieldHarvestQ(0);
-  assert.equal(G.inv().tomato, G.invPcs(y));
+  assert.equal(G.inv().tomato, y); // Z-181 výnos pole v kusech
   assert.ok(!G.inv().apple);
   G.invAdd(G.PROD_ID.hen, 3);
   assert.equal(G.invHas("egg"), 3);
   assert.equal(G.eco().food.stock, G.invFood() * G.INV_P, "food.stock = součet jedlých kusů");
   G.invAdd("wool", 4);
-  assert.equal(G.invFood(), G.invPcs(y) + 3, "vlna není jídlo");
+  assert.equal(G.invFood(), y + 3, "vlna není jídlo");
 });
 
 test("Z-180 c: zakázka „3× jablka“ odebere 3 jablka a nic jiného; bez jablek nejde", () => {

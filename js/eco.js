@@ -92,7 +92,8 @@ const rateH = (id, mult) =>
     : ECO.BASE[id] * (stars(id) / 3) * mult) *
   ECO.UP.MULT[bLevel(id) - 1] *
   decoMult() *
-  ECO.PASSIVE; // Z-175 a pasivní příjem jen přilepšení
+  ECO.PASSIVE * // Z-175 a pasivní příjem jen přilepšení
+  econPh().px; // Z-182 c produkce ≈ 25 % příjmu, roste s fází
 const foodMult = () => 0.5 + 0.5 * (eco().food.cov == null ? 1 : eco().food.cov);
 // jeden výpočet za uplynulý čas: jídlo, příjem do skladu u budov (sklad max. 24 h), údržba
 function ecoTick() {
@@ -124,7 +125,7 @@ function ecoTick() {
     if (hasFarm) invEat(del);
     const delA = hasFarm ? Math.min(e.food.stock, needA) : needA;
     if (hasFarm) invEat(delA);
-    e.food.covA = needA ? delA / needA : 1;
+    e.food.covA = typeof bfDone === "function" && owned().length && !bfDone("zoo") ? 0 : 1;
     const cov = need ? del / need : 1;
     e.food.cov = cov;
     e.food.need = P * ECO.PORTION_DAY;

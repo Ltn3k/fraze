@@ -90,19 +90,27 @@ assert.equal(fresh(1).ECO.STAR0, 2, "Z-72: budovy začínají na 2 ⭐");
 console.log("\nOK");
 
 // ── Z-175 f, h: mince za den podle stylu hraní (skutečné ECO, ECO.PAY, ECO.DAILY, LV, ecoTick) ──
-console.log("\n## Mince za den (Z-175): poctivý / průměrný / nehrající / s extra úkoly");
-{
-  const G = fresh(5);
+// ── Z-175 / Z-182: mince za den po fázích (skutečné ECO.PAY, ecoTick, ECON) ──
+// učení: krmení mazlíčka, 2 levely budov, gramatika (odpovědi × ECO.PAY.ans + BONUS), krmení budovy (zoo / farma
+// střídavě), závěrečná hra, truhla – × poctivost (průměrný hráč ~0,7) × ECON fáze lx; produkce: pasivní příjem budov
+// (skutečný ecoTick za 7 dní); zakázky: 2 za den na trhu, kusy podle polí ve fázi (ECON.ORD_PCS).
+const FIELDS_AT = (ch) =>
+  ch < 3 ? 0 : Math.min(8, 1 + Math.max(1, Math.round((ch - 3) * 0.9 + 1)));
+function dayCoins(ch) {
+  const G = fresh(ch);
+  const c = G.C();
+  c.slots = Object.fromEntries(
+    G.STORY.filter((m) => m.kind === "build" && G.PROG.open(m.id)).map((m, i) => [m.id, i]),
+  );
   const P = G.ECO.PAY,
+    ph = G.econPh(),
     RW = { w: 1, p: 1, s: 2 },
     mainAns = G.LV.reduce((a, l) => a + l.w.reduce((b, x) => b + RW[x.t], 0) * 2, 0) / G.LV.length,
     chest = G.ECO.DAILY.COINS.reduce((a, b) => a + b, 0) / G.ECO.DAILY.COINS.length,
     fg = G.FG[0].c;
-  // pasivní příjem za den (skutečný ecoTick: sklad u budov, údržba), kap. 5: trh, zoo, farma
-  const c = G.C(),
-    e = G.eco();
+  const e = G.eco();
   e.t = e.active = G.CLOCK.now();
-  c.coins = 1000;
+  c.coins = 5000;
   let passive = 0;
   for (let d = 0; d < 7; d++) {
     const c0 = c.coins;
@@ -113,36 +121,143 @@ console.log("\n## Mince za den (Z-175): poctivý / průměrný / nehrající / s
     passive += bank + (c.coins - c0);
   }
   passive /= 7;
-  // učení za herní den: krmení mazlíčka, 2 levely budov, gramatika (odpovědi × ECO.PAY.ans + BONUS), krmení budovy
-  // (zoo / farma střídavě), závěrečná hra, truhla; poctivost honMult (průměrný hráč ~0,7 – nápověda, chyby)
   const learn = (h) =>
-    (P.pet + 2 * P.lvB + G.BONUS + (P.bfeed + P.farm) / 2) * h + mainAns * P.ans + fg + chest;
+    ((P.pet + 2 * P.lvB + G.BONUS + (P.bfeed + P.farm) / 2) * h + mainAns * P.ans) * ph.lx +
+    fg +
+    chest;
+  const fo = FIELDS_AT(ch),
+    r = G.ECON.ORD_PCS.find((x) => fo <= x[0]),
+    orders = ch >= 3 ? 2 * (G.ECON.ORD_BASE + ((r[1] + r[2]) / 2) * ph.opc) : 0;
   const extra = P.stash + P.game;
-  const style = {
-    poctivý: passive + learn(1),
-    průměrný: passive + learn(0.7),
-    nehrající: passive,
-    "s extra úkoly": passive + learn(1) + extra,
+  const mk = (h, x = 0) => {
+    const l = learn(h) + x;
+    return {
+      learn: l,
+      prod: passive,
+      orders: h ? orders * h : 0,
+      total: l + passive + (h ? orders * h : 0),
+    };
   };
-  const S = G.ECO.ZOO.SIZE,
-    dn = (v, p) => +(p / v).toFixed(1);
-  Object.entries(style).forEach(([k, v]) =>
-    console.log(
-      `${k}: ~${Math.round(v)} 🪙/den → malé zvíře ${dn(v, S.S.price)} d, střední ${dn(v, S.M.price)} d, velké ${dn(v, S.L.price)} d`,
-    ),
+  return {
+    G,
+    ph,
+    fo,
+    poctivý: mk(1),
+    průměrný: mk(0.7),
+    nehrající: { learn: 0, prod: passive, orders: 0, total: passive },
+    "s extra úkoly": mk(1, extra),
+  };
+}
+console.log("\n## Mince za den po fázích (Z-175, Z-182 c): učení : produkce : zakázky");
+const PH = {};
+for (const ch of [1, 4, 7, 10]) {
+  const D = dayCoins(ch),
+    H = D["poctivý"],
+    pc = (v) => Math.round((v / H.total) * 100);
+  PH[D.ph.id] = D;
+  console.log(
+    `kap. ${ch} (${D.ph.cs}, ${D.fo} polí): poctivý ~${Math.round(H.total)} 🪙/den (cíl ${D.ph.inc}) = učení ${pc(H.learn)} % : produkce ${pc(H.prod)} % : zakázky ${pc(H.orders)} % · průměrný ~${Math.round(D["průměrný"].total)} · nehrající ~${Math.round(D.nehrající.total)} · s extra úkoly ~${Math.round(D["s extra úkoly"].total)}`,
   );
-  const H = style["poctivý"],
-    X = style["s extra úkoly"];
-  assert.ok(H >= 40 && H <= 65, `poctivý den cca 50 🪙 (${H})`);
-  assert.ok(passive >= 4 && passive <= 16, `den bez hraní cca 10 🪙 (${passive})`);
-  assert.ok(dn(H, S.S.price) <= 1.5, "malé zvíře zhruba za den");
-  assert.ok(dn(H, S.M.price) >= 1.5 && dn(H, S.M.price) <= 2.5, "střední za 2 dny");
-  assert.ok(dn(H, S.L.price) >= 3 && dn(H, S.L.price) <= 5, "velké za 4 dny");
-  assert.ok(dn(H, S.L.price) - dn(X, S.L.price) >= 0.7, "s extra úkoly o 1–2 dny dřív");
   assert.ok(
-    style["průměrný"] < H && style["průměrný"] > style["nehrající"],
+    Math.abs(H.total - D.ph.inc) / D.ph.inc <= 0.15,
+    `kap. ${ch}: příjem odpovídá tabulce ECON (${H.total})`,
+  );
+  assert.ok(H.orders <= 0.25 * H.total, `kap. ${ch}: zakázky nad 25 % příjmu`);
+  assert.ok(H.learn >= 0.5 * H.total, `kap. ${ch}: učení je hlavní zdroj`);
+  if (ch >= 3) {
+    assert.ok(Math.abs(pc(H.learn) - 60) <= 10, `kap. ${ch}: učení ~60 % (${pc(H.learn)})`);
+    assert.ok(Math.abs(pc(H.prod) - 25) <= 10, `kap. ${ch}: produkce ~25 % (${pc(H.prod)})`);
+    assert.ok(Math.abs(pc(H.orders) - 15) <= 8, `kap. ${ch}: zakázky ~15 % (${pc(H.orders)})`);
+  }
+  assert.ok(
+    D["průměrný"].total < H.total && D["průměrný"].total > D.nehrající.total,
     "poctivost se vyplatí",
   );
+}
+{
+  // Z-175 / Z-182 a: zvířata v zoo 1–4 dny, malé 0,5–1 den (fáze farma)
+  const D = PH.farm,
+    H = D["poctivý"].total,
+    S = D.G.ECO.ZOO.SIZE,
+    dn = (p) => +(p / H).toFixed(1);
+  console.log(
+    `zvířata v zoo (fáze farma): malé ${dn(S.S.price)} d, střední ${dn(S.M.price)} d, velké ${dn(S.L.price)} d`,
+  );
+  assert.ok(dn(S.S.price) >= 0.5 && dn(S.S.price) <= 1, "malé zvíře za půl až celý den");
+  assert.ok(dn(S.M.price) >= 1 && dn(S.L.price) <= 4, "zvířata 1–4 dny");
+  const nh = D.nehrající.total;
+  assert.ok(nh >= 4 && nh <= 25, `den bez hraní jen přilepšení (${nh})`);
+}
+// ── Z-182 e: dny 1–60 – kdy si který hráč koupí 1. zvíře, traktor a další vylepšení ──
+{
+  const CHD = [3, 7, 11, 15, 19, 24, 28, 32, 36, 40, 44]; // dokončené kapitoly (pace_sim)
+  const chAt = (d) => CHD.filter((x) => x <= d).length;
+  const inc = {};
+  for (let ch = 0; ch <= 11; ch++) inc[ch] = dayCoins(ch);
+  const G = inc[5].G,
+    U = [...G.ECON.UPG].sort((a, b) => G.upgPrice(a.id) - G.upgPrice(b.id));
+  const kinds = ["poctivý", "průměrný", "s extra úkoly"];
+  console.log(
+    "\n## Dny 1–60 (Z-182 e): příjem a nákupy (vše se šetří, kupuje se nejlevnější další cíl)",
+  );
+  const res = {};
+  for (const k of kinds) {
+    let coins = 0,
+      buy = [
+        { id: "animal", e: "🦁", cs: "1. zvíře v zoo", p: G.ECO.ZOO.SIZE.S.price, from: 4 },
+      ].concat(
+        U.map((u) => ({
+          id: u.id,
+          e: u.e,
+          cs: u.cs,
+          p: G.upgPrice(u.id),
+          kind: u.kind,
+          from: { farm: 12, zoo: 4, market: 8 }[u.b],
+        })),
+      ),
+      log = [],
+      days = [];
+    const got = {};
+    for (let d = 1; d <= 60; d++) {
+      const v = inc[chAt(d)][k].total;
+      coins += v;
+      days.push(Math.round(v));
+      for (const b of buy) {
+        if (got[b.id] || d < b.from) continue;
+        if (coins >= b.p) {
+          coins -= b.p;
+          got[b.id] = d;
+          log.push(`${b.e} ${b.cs} den ${d}`);
+        }
+        break; // šetří se na nejbližší cíl v pořadí
+      }
+    }
+    res[k] = got;
+    console.log(
+      `${k}: příjem/den ${[1, 10, 20, 30, 45, 60].map((d) => `d${d} ${days[d - 1]}`).join(", ")}\n  ${log.join(" · ")}`,
+    );
+  }
+  // velký cíl: od chvíle, kdy se dá koupit (fáze a budova), poctivě 10–30 dní šetření
+  const H = inc[5]["poctivý"].total;
+  U.filter((u) => u.kind === "goal").forEach((u) => {
+    const ph = G.ECON.PHASES.find((p) => p.id === u.ph),
+      d = G.upgPrice(u.id) / inc[Math.max(ph.ch, 3)]["poctivý"].total;
+    console.log(
+      `velký cíl ${u.e} ${u.cs}: ${G.upgPrice(u.id)} 🪙 = ${d.toFixed(1)} dne poctivého hraní (fáze ${ph.id})`,
+    );
+    assert.ok(
+      d >= 10 && d <= 30,
+      `${u.cs}: velký cíl za 10–30 dní poctivého hraní (${d.toFixed(1)})`,
+    );
+  });
+  U.filter((u) => u.kind === "upgrade").forEach((u) => {
+    const ph = G.ECON.PHASES.find((p) => p.id === u.ph),
+      d = G.upgPrice(u.id) / inc[Math.max(ph.ch, 3)]["poctivý"].total;
+    assert.ok(d >= 4 && d <= 11, `${u.cs}: vylepšení za 5–10 dní (${d.toFixed(1)})`);
+  });
+  assert.ok(res["poctivý"].tractor, "poctivý hráč má traktor do 60 dní");
+  assert.ok(res["s extra úkoly"].tractor <= res["poctivý"].tractor, "s extra úkoly dřív");
+  assert.ok(H > 0);
 }
 console.log("OK");
 
@@ -161,5 +276,58 @@ console.log("OK");
   );
   assert.ok(eaten > 0, "jídlo ubývá ze skladu");
   assert.equal(G.inv().wool, 5, "vlna se nejí");
+}
+console.log("OK");
+
+// ── Z-181 e: farma – kusy a mince za den podle toho, kolikrát denně hráč sklízí (výroba stojí, dokud se nesklidí) ──
+{
+  const G = fresh(5);
+  const GR = G.ECO.FARM.GROW,
+    AN = G.ECO.FARM.ANIM;
+  const pats = { "ráno + večer": [8, 20], "3× denně": [8, 14, 20], "4× denně": [8, 12, 16, 20] };
+  // 8 polí: 3 rychlá, 3 střední, 2 pomalá + slepice, ovce, kráva
+  const units = [
+    ...["fast", "fast", "fast", "mid", "mid", "mid", "slow", "slow"].map((g) => ({
+      h: GR[g].h,
+      y: GR[g].y,
+      seed: GR[g].seed,
+    })),
+    ...["hen", "sheep", "cow"].map((k) => ({ h: AN[k].h, y: AN[k].y, seed: 0 })),
+  ];
+  const sim = (times, spd) => {
+    let pcs = 0,
+      seed = 0;
+    const t0 = units.map(() => 8); // zaseto / nakrmeno první ráno v 8:00
+    for (let d = 0; d < 7; d++)
+      for (const h of times) {
+        const now = d * 24 + h;
+        units.forEach((u, i) => {
+          if (now - t0[i] >= u.h * spd - 1e-9 && !(d === 0 && h === 8)) {
+            pcs += u.y;
+            seed += u.seed;
+            t0[i] = now; // hned další várka
+          }
+        });
+      }
+    return { pcs: pcs / 7, seed: seed / 7 };
+  };
+  console.log(
+    "\n## Farma (Z-181): kusy za den (8 polí 3 rychlá / 3 střední / 2 pomalá + slepice, ovce, kráva)",
+  );
+  const rows = [];
+  for (const [nm, ts] of Object.entries(pats))
+    for (const tr of [false, true]) {
+      const r = sim(ts, tr ? 2 / 3 : 1),
+        need = (G.population() * G.ECO.PORTION_DAY) / G.INV_P;
+      rows.push({ nm, tr, ...r });
+      console.log(
+        `${nm}${tr ? " + traktor" : ""}: ~${r.pcs.toFixed(1)} ks/den (město sní ~${need.toFixed(0)} ks), osivo ${r.seed.toFixed(0)} 🪙/den; mince z farmy jen přes zakázky (bonus)`,
+      );
+    }
+  const rate = 11 * 0.5 * 24; // teoretický strop 0,5 ks/h na jednotku
+  rows.forEach((r) =>
+    assert.ok(r.pcs <= rate * (r.tr ? 1.5 : 1) + 1e-9, "víc než strop výnosnosti"),
+  );
+  assert.ok(rows[0].pcs < rows[4].pcs, "častější sklízení dá víc");
 }
 console.log("OK");

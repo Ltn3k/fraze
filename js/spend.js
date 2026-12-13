@@ -81,7 +81,7 @@ function managerTick() {
     if (i >= fieldsOpen()) return;
     const inf = fieldInfo(x);
     if (inf.st === "ready") {
-      invAdd(inf.cr.id, invPcs(inf.y)); // Z-180 a
+      invAdd(inf.cr.id, inf.y); // Z-180 a, Z-181: kusy
       f.fields[i] = { last: inf.cr.id, rep: x.rep };
     }
   });

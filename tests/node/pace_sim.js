@@ -81,6 +81,7 @@ const stats = []; // {day, nw, slots: [...], stash}
 const mkDays = []; // Z-178 f: kdy se hraje který level trhu
 let stashOut = 0;
 // jeden herní den (den = pořadí herního dne, ne kalendář): kostra dne Z-174 a
+const farmEv = [];
 function playDay(day) {
   const hooks = ["mazlíček ráno hladový"],
     did = [],
@@ -112,6 +113,7 @@ function playDay(day) {
       bDone[k]++;
       did.push(`${k} L${bDone[k]}`);
       if (k === "market") mkDays.push(`L${bDone[k]} den ${day} (kap. ${ch})`);
+      if (k === "farm" || k === "market") farmEv.push({ k, n: bDone[k], day }); // Z-183 f
       slotsF.push("lv");
       continue;
     }
@@ -151,6 +153,36 @@ console.log(
     ),
 );
 // Z-178 f: levely trhu (otevřou se podle TGATE.market, hrají se popořadě)
+// Z-183 f: kdy se otevře které pole a která plodina (pole po jednom s levely farmy, plodina s levelem, kde se učí)
+{
+  const out = [],
+    cropAt = {};
+  G.CROPS.forEach((cr) => {
+    const w = G.cropSrc(cr.id)[0];
+    if (!w) return;
+    const ev = farmEv.find((e) => e.k === w.b && e.n === w.i + 1);
+    cropAt[cr.id] = ev ? ev.day : null;
+  });
+  farmEv
+    .filter((e) => e.k === "farm")
+    .forEach((e) => {
+      const nf = e.n <= 7 ? Math.min(8, e.n + 1) : null,
+        cr = Object.keys(cropAt).filter((c) => cropAt[c] === e.day);
+      out.push(
+        `den ${e.day}: farma L${e.n}${nf ? ` → ${nf} polí` : ""}${cr.length ? ` · plodiny: ${cr.join(", ")}` : ""}`,
+      );
+    });
+  Object.entries(cropAt)
+    .filter(([c, d]) => !farmEv.some((e) => e.k === "farm" && e.day === d))
+    .forEach(([c, d]) => out.push(`den ${d || "–"}: ${c} (z trhu)`));
+  console.log(
+    `\n## Farma (Z-183): pole a plodiny\n${out.join("\n")}\npole 9 a 10: za ${G.FIELD_X.join(" / ")} 🪙`,
+  );
+  assert.ok(
+    farmEv.filter((e) => e.k === "farm").length >= 7,
+    "farma se v simulaci dohraje aspoň do L7",
+  );
+}
 console.log(`\nTrh (${G.TOPIC.market.length} levelů): ${mkDays.join(", ")}`);
 assert.ok(mkDays.length >= 8, "trh se v simulaci dohraje aspoň do L8");
 // Z-160 f: cílový plán prvních dnů
@@ -294,15 +326,38 @@ console.log("OK");
     cityP: { name: "T", g: "m" },
     city2: {
       en: {
-        v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, v12: 1, v16: 1,
-        onb: 9, stSkip: 1, part: "w", ch: 5, lv: 21, slots: { farm: 2 }, b: {},
+        v2: 1,
+        v3: 1,
+        v4: 1,
+        v5: 1,
+        v6: 1,
+        v7: 1,
+        v8: 1,
+        v9: 1,
+        v10: 1,
+        v11: 1,
+        v12: 1,
+        v16: 1,
+        onb: 9,
+        stSkip: 1,
+        part: "w",
+        ch: 5,
+        lv: 21,
+        slots: { farm: 2 },
+        b: {},
       },
     },
     srs: {},
     dev: true,
   });
   const q = H.C().quiz || (H.C().quiz = {});
-  [["farm", 0], ["farm", 1], ["body", 0], ["pet", 0], ["pet", 2]].forEach(([k, i]) => (q[H.tKey(k, i)] = true));
+  [
+    ["farm", 0],
+    ["farm", 1],
+    ["body", 0],
+    ["pet", 0],
+    ["pet", 2],
+  ].forEach(([k, i]) => (q[H.tKey(k, i)] = true));
   const cow = new Set();
   for (let d = 0; d < 14; d++) {
     H.CLOCK.skip(1);
@@ -310,7 +365,9 @@ console.log("OK");
     const p = H.fpPick(H.FEEDPOOL.cow, new Set(["cow", "milk"]));
     if (p) cow.add(p.k);
   }
-  console.log(`\n## Rotace slov (Z-177): kráva za 14 dní ${cow.size} různých slov: ${[...cow].join(", ")}`);
+  console.log(
+    `\n## Rotace slov (Z-177): kráva za 14 dní ${cow.size} různých slov: ${[...cow].join(", ")}`,
+  );
   assert.ok(cow.size >= 8, "u krávy se za 14 dní vystřídá aspoň 8 různých slov");
 }
 console.log("OK");

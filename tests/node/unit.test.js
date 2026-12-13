@@ -183,12 +183,12 @@ test("ekonomika: příjem podle ⭐ a jídla, obyvatelé", () => {
   // trh: základ × (⭐ / 3) × jídlo (bez vylepšení a výzdoby)
   assert.equal(
     G.rateH("market", 1),
-    G.ECO.BASE.market * (2 / 3) * G.ECO.UP.MULT[0] * G.decoMult() * G.ECO.PASSIVE,
+    G.ECO.BASE.market * (2 / 3) * G.ECO.UP.MULT[0] * G.decoMult() * G.ECO.PASSIVE * G.econPh().px,
   ); // Z-175 a
   G.addStar("market", 1);
   assert.equal(
     G.rateH("market", 1),
-    G.ECO.BASE.market * (3 / 3) * G.ECO.UP.MULT[0] * G.decoMult() * G.ECO.PASSIVE,
+    G.ECO.BASE.market * (3 / 3) * G.ECO.UP.MULT[0] * G.decoMult() * G.ECO.PASSIVE * G.econPh().px, // Z-182 násobek fáze
   );
   G.eco().food.cov = 0.5;
   assert.equal(G.foodMult(), 0.75, "polovina jídla → 75 % příjmu");

@@ -9,7 +9,7 @@ function fieldChange(i) {
     inf = fieldInfo(fd);
   if (!fd || !fd.crop) return fieldTap(i);
   const cr = inf.cr,
-    T = ECO.FARM.TIER[cr.tier],
+    T = cropT(cr),
     Lg = L(),
     back = CLOCK.now() - fd.t < REFUND_MS && !fd.rare;
   openModal(
@@ -56,13 +56,13 @@ function harvestField(i) {
         Lg = L();
       dailyMark("harvest");
       SND.play("harvest");
-      const pcs = invPcs(inf.y); // Z-180 a: kusy té plodiny do skladu
+      const pcs = inf.y; // Z-180 a, Z-181: výnos pole je v kusech
       invAdd(cr.id, pcs);
-      e.food.prod = (e.food.prod || 0) + inf.y;
+      e.food.prod = (e.food.prod || 0) + inf.y * INV_P;
       f.seen[cr.id] = 1;
       // Z-174 g: ⭐ za farmu jen po krmení i sklizni (🍖 Nakrmit zvířata) – samotná sklizeň hvězdu nedává
       // Z-46 automaticky znovu zasít stejnou plodinou
-      const T = ECO.FARM.TIER[cr.tier],
+      const T = cropT(cr),
         rep = (f.fields[i].rep || 0) + 1;
       let msg;
       if (c.coins >= T.seed) {
@@ -111,7 +111,7 @@ function animTap(k) {
   if (FARMDONE() < 2) return A.toast("🔒 Zvířata přijdou s 2. levelem farmy (Zvířata).");
   if (inf.st === "none")
     return openModal(
-      `<h2>${cpic(k, A_.e, "hico")} ${Lg === "es" ? { cow: "la vaca", sheep: "la oveja", hen: "la gallina" }[k] : { cow: "cow", sheep: "sheep", hen: "hen" }[k]} <small>${esc(A_.cs)}</small></h2>${animize(cpic(k, A_.e, "mpic"))}<p>Koupit za <b>${A_.price} 🪙</b>? Pak ji krmíš (krmivo ${A_.feed} 🪙) a každých ${A_.h} h dá ${A_.y}× ${A_.p.e} ${A_.p.cs}${A_.food ? " (jídlo)" : " – prodáš do obchodu za mince"}.</p><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ab">Koupit</button></div>`,
+      `<h2>${cpic(k, A_.e, "hico")} ${Lg === "es" ? { cow: "la vaca", sheep: "la oveja", hen: "la gallina" }[k] : { cow: "cow", sheep: "sheep", hen: "hen" }[k]} <small>${esc(A_.cs)}</small></h2>${animize(cpic(k, A_.e, "mpic"))}<p>Koupit za <b>${A_.price} 🪙</b>? Pak ji krmíš (krmivo ${A_.feed} 🪙) a každých ${hrsTxt(animH(k) * 36e5)} dá ${A_.y}× ${A_.p.e} ${A_.p.cs}${A_.food ? " (jídlo)" : " – prodáš do obchodu za mince"}.</p><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ab">Koupit</button></div>`,
       (b) =>
         (b.querySelector("#ab").onclick = () => {
           if (c.coins < A_.price) return A.toast(`${A_.price} 🪙 · ${shortTxt(A_.price)}`);
@@ -124,7 +124,7 @@ function animTap(k) {
     );
   if (inf.st === "hungry")
     return openModal(
-      `<h2>${cpic(k, A_.e, "hico")} Krmení</h2><p>Nakrmit za <b>${A_.feed} 🪙</b>? Za ${A_.h} h bude ${A_.p.e} ${A_.p.cs}.</p><button class="btn ghost wide" id="fcard">📋 Karta zvířete${rowsToFill(animRec(k)) ? " ✏️" : ""}</button><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="fb">🌾 Nakrmit</button></div>`,
+      `<h2>${cpic(k, A_.e, "hico")} Krmení</h2><p>Nakrmit za <b>${A_.feed} 🪙</b>? Za ${hrsTxt(animH(k) * 36e5)} bude ${A_.y}× ${A_.p.e} ${A_.p.cs}.</p><button class="btn ghost wide" id="fcard">📋 Karta zvířete${rowsToFill(animRec(k)) ? " ✏️" : ""}</button><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="fb">🌾 Nakrmit</button></div>`,
       (b) =>
         (((b.querySelector("#fcard").onclick = () => showCard(k)), b.querySelector("#fb")).onclick =
           () => {
@@ -169,12 +169,12 @@ function animTap(k) {
   ask(`${A_.e} → ${q ? q.e || "🧺" : A_.p.e}`, P_, () => {
     const e = eco();
     const pk = PROD_ID[k],
-      pcs = invPcs(A_.y); // Z-180 a: kusy produktu (vejce, mléko, vlna) do skladu
+      pcs = A_.y * upgAnimMult(); // Z-180 a, Z-181 b: kusy produktu (vejce, mléko, vlna) do skladu; Z-182 větší stodola
     if (A_.food) {
       invAdd(pk, pcs);
-      e.food.prod = (e.food.prod || 0) + A_.y;
+      e.food.prod = (e.food.prod || 0) + pcs * INV_P;
     } else {
-      const v = slots().shop != null && c.b.shop ? A_.y * A_.coin : 0;
+      const v = slots().shop != null && c.b.shop ? pcs * A_.coin : 0;
       if (v) c.coins += v;
       else invAdd(pk, pcs);
     }
@@ -194,7 +194,7 @@ function animTap(k) {
       (A_.food
         ? `+${pcs} ${A_.p.e} do skladu`
         : slots().shop != null && c.b.shop
-          ? `🧶 prodáno do obchodu: +${A_.y * A_.coin} 🪙`
+          ? `🧶 prodáno do obchodu: +${pcs * A_.coin} 🪙`
           : `+${pcs} 🧶 do skladu (prodáš, až bude obchod)`) + fed,
     );
   });
@@ -264,14 +264,19 @@ function farmScene() {
     fs = Math.round(P_.fh * 0.24);
   const flds = P_.f
     .map(([x, y], i) => {
+      if (i >= 8 && open < 8) return ""; // Z-183 d: pole 9 a 10 se ukážou, až je otevřených všech 8
       const fd = f.fields[i],
         inf = i < open ? fieldInfo(fd) : { st: "lock" },
         w = P_.fw,
         h = P_.fh;
       let inner = "";
-      if (inf.st === "lock")
-        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${Math.min(fs, (w * 0.9) / (15 * 0.56))}" text-anchor="middle" fill="#fff" font-weight="700">🔒 ${i < 6 ? 2 : 3}. level farmy</text>`;
-      else if (inf.st === "empty")
+      if (inf.st === "lock") {
+        // Z-183 d: zámek s levelem farmy, pole 9 a 10 s cenovkou (jako traktor)
+        const lk = fieldLock(i);
+        inner = lk.buy
+          ? `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(110,70,30,.55)" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="10 8"/><g class="flab fl-b rdy ftrp"><rect class="flb" x="${-w * 0.36}" y="${-fs * 0.85}" width="${w * 0.72}" height="${fs * 1.6}" rx="${fs * 0.8}"/><text class="flt" y="${fs * 0.3}" font-size="${fs * 0.85}" text-anchor="middle" font-weight="800">🟫 ${lk.t}</text></g>`
+          : `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(60,60,60,.45)"/><text y="6" font-size="${Math.min(fs, (w * 0.9) / (15 * 0.56))}" text-anchor="middle" fill="#fff" font-weight="700">${lk.t}</text>`;
+      } else if (inf.st === "empty")
         inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="10 8"/><text y="8" font-size="${fs * 1.1}" text-anchor="middle" fill="#fff" font-weight="800" stroke="rgba(60,30,10,.5)" stroke-width="3" paint-order="stroke">＋ ${Lg === "es" ? "Sembrar" : "Sow"} · zasít</text>`;
       else {
         const ready = inf.st === "ready",
@@ -332,7 +337,7 @@ function renderFarm() {
     Lg = L(),
     i = tCur("farm"),
     T = TOPIC.farm[i];
-  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${bfBar("farm")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + slab("farm", "farm", `Pole ${fieldsOpen()}/8${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
+  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${bfBar("farm")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + upgBar("farm") + slab("farm", "farm", `Pole ${fieldsOpen()}/${fieldsOpen() >= 8 ? 10 : 8}${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
   document.body.classList.toggle("lfs", LFS === "farm");
   body()
     .querySelectorAll("[data-fld]")
@@ -374,11 +379,17 @@ function renderFarm() {
                 es: "¡Nuevos cultivos para tu campo!",
                 cs: "Nové plodiny na pole!",
               }
-            : {
-                en: "2 more fields and new crops!",
-                es: "¡2 campos más y nuevos cultivos!",
-                cs: "2 nová pole a nové plodiny!",
-              },
+            : i < 7 // Z-183 d: po L2–L7 jedno nové pole
+              ? {
+                  en: "One more field!",
+                  es: "¡Un campo más!",
+                  cs: "Nové pole na farmě!",
+                }
+              : {
+                  en: "Well done, farmer!",
+                  es: "¡Muy bien, granjero!",
+                  cs: "Výborně, farmáři!",
+                },
         ),
         `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="62" font-size="60" text-anchor="middle">🚜</text></svg>`,
       );
@@ -388,7 +399,7 @@ function renderFarm() {
 
 // 13. 12. (Jakub): traktor = velký cíl na farmě – stojí vedle slepic s velkou cenovkou, ať je pořád na očích.
 // Po koupi (farm2().tractor = 1) zrychlí pěstování i produkci zvířat o 50 % (efekt počítá Z-181 h).
-const TRACTOR_PRICE = 1000;
+const TRACTOR_PRICE = upgPrice("tractor"); // Z-182 tabulka content/economy.js
 const TRP = { land: [1228, 268, 120], port: [665, 285, 110] };
 function tractorSVG(fs) {
   if (FARMDONE() < 1) return "";

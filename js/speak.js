@@ -76,6 +76,7 @@ const SP_EQ = [
   ["straight", "strait"], ["sink", "sync"], ["socks", "sox"], ["wood", "would"], ["czech", "check"],
   ["find", "fined"], ["jeans", "genes"], ["blond", "blonde"], ["build", "billed"],
   ["hay", "hey"], // Z-177 nová slova farmy (meat / meet už výše)
+  ["sow", "so", "sew"], // Z-183 slovesa farmy
   ["peas", "peace"], ["tea", "tee"], ["plum", "plumb"], ["sweet", "suite"], ["cash", "cache"], ["pears", "pairs"], // Z-178 trh
   ["eye", "i"], ["you", "u"], ["are", "r"], ["why", "y"],
 ];

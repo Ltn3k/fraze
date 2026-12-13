@@ -21,6 +21,7 @@ const FEEDPOOL = {
     "cat",
     "sun",
     "rain",
+    "feed", // Z-183 b slovesa z L5 Práce na farmě
   ],
   fieldAll: [
     "field",
@@ -40,6 +41,17 @@ const FEEDPOOL = {
     "water",
     "box",
     "scale",
+    // Z-183 b, c: slovesa (L5) a počasí (L8)
+    "sow",
+    "watering",
+    "plant",
+    "pick",
+    "harvest",
+    "winter",
+    "sunny",
+    "rainy",
+    "hot",
+    "cold",
   ],
   zooAll: ["keeper", "cage", "meat", "bone", "fish", "banana", "bucket", "ticket"],
 
@@ -47,6 +59,7 @@ const FEEDPOOL = {
   cow: [
     "cow",
     "milk",
+    "milking",
     "cheese",
     "grass",
     "hay",
@@ -78,6 +91,7 @@ const FEEDPOOL = {
   hen: [
     "hen",
     "egg",
+    "collect",
     "rooster",
     "chick",
     "feather",

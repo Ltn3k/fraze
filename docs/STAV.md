@@ -28,6 +28,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `data.js`, `words.js` | fráze a slovník trenéru |
 | `grammar.js` | karty gramatiky (Jak se to tvoří) |
 | `curriculum.js` | osnova hlavní budovy A1 (11 kapitol × 4 levely) |
+| `content/economy.js` · `js/upgrades.js` | ekonomická tabulka ECON (fáze, ceny ve dnech hraní, žebříček vylepšení, kusy zakázek) · ceny, koupě, efekty a cenovky vylepšení (Z-182) |
 | `sound.js` | přehrávání zvuků |
 | `dict.js` | slovník (obrazovka) |
 | `js/text.js` | úprava textu pro kontrolu odpovědí (společné pro trenér i hru) |
@@ -119,6 +120,70 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 Ve stejném stylu jako `img/cards/` (čtverec, světlé pozadí), uložit jako `img/cards/<anglické slovo>.webp`. Do té doby hra ukazuje emoji. Seznam (content/bonus.js):
 
 34: koala (koala), panda (panda), ostrich (pštros), peacock (páv), watermelon (vodní meloun), peach (broskev), mango (mango), lettuce (salát), radish (ředkvička), kiwi (kiwi), avocado (avokádo), mushroom (houba), broccoli (brokolice), garlic (česnek), shelf (police), curtain (závěs), vase (váza), candle (svíčka), drawer (šuplík), pan (pánev), pot (hrnec), kettle (konvice), apron (zástěra), spoon (lžíce), scarf (šála), gloves (rukavice), boots (kozačky), socks (ponožky), belt (pásek), sweater (svetr), hoodie (mikina), pajamas (pyžamo), raincoat (pláštěnka), sandals (sandály) (bez obrázku a bez čitelného emoji: jen slovo – pštros, pásek, ředkvička)
+
+## Farma a ekonomika s postupem (Z-181, Z-182, Z-183)
+
+**Pěstování (Z-181).** Pole bez pravidla „přes noc“, tři rytmy se stejnou výnosností 0,5 kusu za hodinu: rychlé 4 h → 2 ks (rajčata, jahody, mrkev, cibule, fazole), střední 8 h → 4 ks (jablka, brambory, kukuřice, zelí, hrozny), pomalé 12 h → 6 ks (dýně, banány, ananas). Osivo 1 / 2 / 3 🪙 (při 5 / 3 by stálo víc než polovinu denního příjmu – farma se sklízí víckrát denně). Zvířata: slepice 4 h → 2 vejce, ovce 8 h → 4 vlny, kráva 12 h → 6 mléka. Zralé pole i hotový produkt čekají, nic dalšího se nevyrábí; po sklizni hned další várka. Ranní 🍖 farmy nastartuje hladová zvířata; přes den ťuknutí na hladové zvíře = krátké krmení. Zoo jí jen ráno (opakování slov, ze skladu nic), přes den nehladoví (`zooHungry()` = dnes nenakrmená). Traktor: časy × 2/3.
+
+```
+## Farma (Z-181): kusy za den (8 polí 3 rychlá / 3 střední / 2 pomalá + slepice, ovce, kráva)
+ráno + večer: ~78.0 ks/den (město sní ~36 ks), osivo 28 🪙/den; mince z farmy jen přes zakázky (bonus)
+ráno + večer + traktor: ~78.0 ks/den (město sní ~36 ks), osivo 28 🪙/den; mince z farmy jen přes zakázky (bonus)
+3× denně: ~86.0 ks/den (město sní ~36 ks), osivo 31 🪙/den; mince z farmy jen přes zakázky (bonus)
+3× denně + traktor: ~102.0 ks/den (město sní ~36 ks), osivo 37 🪙/den; mince z farmy jen přes zakázky (bonus)
+4× denně: ~94.0 ks/den (město sní ~36 ks), osivo 34 🪙/den; mince z farmy jen přes zakázky (bonus)
+4× denně + traktor: ~94.0 ks/den (město sní ~36 ks), osivo 34 🪙/den; mince z farmy jen přes zakázky (bonus)
+```
+(Ráno + večer s traktorem dá stejně jako bez něj – pole stejně čeká do večera; traktor se vyplatí, kdo chodí 3× denně.)
+
+**Ekonomická tabulka (Z-182)** – `content/economy.js` (ECON), logika a cenovky `js/upgrades.js`. Fáze podle kapitoly (start / farma / střed / závěr): cílový příjem poctivého dne, násobek mincí za učení (lx), pasivní produkce (px) a 🪙 za kus v zakázce (opc). Ceny ve dnech poctivého hraní: drobnosti 0,5–1, zvířata 1–4, vylepšení 5–10, velké cíle 15–25 dní. Žebříčky (vždy jde koupit jen nejbližší, cenovky nad scénou budovy; traktor má vlastní cenovku ve scéně):
+- farma: 💦 zavlažování (+1 ks z várky) → 🏡 skleník (+2 ks u středních a pomalých) → 🚜 traktor 1000 (o 50 % rychleji) → 🌾 kombajn (+2 ks z každé várky) → 🛖 větší stodola (zvířata 2×); pole 9 a 10 za 300 / 600 🪙
+- zoo: 🚧 větší výběhy (+25 % návštěvníků) → 🍵 kavárna u zoo (+60 %)
+- trh: 🎪 další stánek (až 4 zakázky, nové po 4 h) → 🧮 váha a pokladna (+50 % odměna)
+Zakázky: kusy podle otevřených polí (2 pole 2–3, 4 pole 3–5, 7 polí 4–6, 8+ polí 5–8), zboží jen z odemčených plodin, asi každá třetí na plodinu, která zrovna neroste.
+
+```
+## Mince za den po fázích (Z-175, Z-182 c): učení : produkce : zakázky
+kap. 1 (začátek (kap. 1–2), 0 polí): poctivý ~47 🪙/den (cíl 50) = učení 100 % : produkce 0 % : zakázky 0 % · průměrný ~39 · nehrající ~0 · s extra úkoly ~67
+kap. 4 (farma (kap. 3–5), 3 polí): poctivý ~80 🪙/den (cíl 80) = učení 59 % : produkce 26 % : zakázky 15 % · průměrný ~68 · nehrající ~20 · s extra úkoly ~100
+kap. 7 (střed (kap. 6–8), 6 polí): poctivý ~91 🪙/den (cíl 90) = učení 58 % : produkce 25 % : zakázky 18 % · průměrný ~76 · nehrající ~22 · s extra úkoly ~111
+kap. 10 (závěr (kap. 9–11), 8 polí): poctivý ~110 🪙/den (cíl 115) = učení 56 % : produkce 26 % : zakázky 18 % · průměrný ~92 · nehrající ~28 · s extra úkoly ~130
+zvířata v zoo (fáze farma): malé 0.6 d, střední 1.3 d, velké 2.5 d
+
+## Dny 1–60 (Z-182 e): příjem a nákupy (vše se šetří, kupuje se nejlevnější další cíl)
+poctivý: příjem/den d1 47, d10 82, d20 80, d30 91, d45 110, d60 110
+  🦁 1. zvíře v zoo den 4 · 🎪 Další stánek den 9 · 💦 Zavlažování den 15 · 🌳 Větší výběhy den 23 · 🏡 Skleník den 31 · ⚖️ Váha a pokladna den 38 · 🚜 Traktor den 47
+průměrný: příjem/den d1 39, d10 73, d20 68, d30 76, d45 92, d60 92
+  🦁 1. zvíře v zoo den 4 · 🎪 Další stánek den 9 · 💦 Zavlažování den 17 · 🌳 Větší výběhy den 26 · 🏡 Skleník den 34 · ⚖️ Váha a pokladna den 43 · 🚜 Traktor den 54
+s extra úkoly: příjem/den d1 67, d10 102, d20 100, d30 111, d45 130, d60 130
+  🦁 1. zvíře v zoo den 4 · 🎪 Další stánek den 8 · 💦 Zavlažování den 12 · 🌳 Větší výběhy den 18 · 🏡 Skleník den 25 · ⚖️ Váha a pokladna den 32 · 🚜 Traktor den 40 · 🌾 Kombajn den 53
+velký cíl 🚜 Traktor: 1000 🪙 = 13.1 dne poctivého hraní (fáze farm)
+velký cíl 🌾 Kombajn: 1725 🪙 = 16.2 dne poctivého hraní (fáze late)
+velký cíl ☕ Kavárna u zoo: 1840 🪙 = 17.3 dne poctivého hraní (fáze late)
+velký cíl 🛖 Větší stodola: 2300 🪙 = 21.6 dne poctivého hraní (fáze late)
+```
+Pozor: aby produkce dělala ~25 %, den bez hraní dá teď ~20–28 🪙 (dřív ~10). Kdo chce nehrající den chudší, sníží px a zvedne lx v ECON.PHASES.
+
+**Farma s 9 levely (Z-183).** L1 Pole (kap. 3) · L2 Zvířata (5) · L3 Zahrada (6) · L4 Na poli (7) · **L5 Práce na farmě** – slovesa sow, water, plant, pick, harvest, feed, milk, collect (po kap. 8; v TGATE 8, protože věty potřebují „I want to …“ / „Do you want to …?“ z kap. 8 L3–L4) · L6 Mláďata a stáj (8½) · L7 Části zvířat (9) · **L8 Roční období a počasí** (10) · **L9 Kvíz farmy** (11). Posunuté levely mají pevné klíče (farm5, farm6), takže rozehrané hry si hotové levely nechají podle obsahu. Pole po jednom (L1 = 2 … L7 = 8), pole 9 a 10 za mince; starší hry si nechají svá pole (f.fo). Plodina jde zasít, až hráč zná její slovo (hotový level, kde se učí) – v nabídce osiva je zamčená šedě s důvodem.
+
+```
+## Farma (Z-183): pole a plodiny
+den 12: farma L1 → 2 polí · plodiny: potato, carrot, corn, tomato, onion
+den 24: farma L2 → 3 polí
+den 27: farma L3 → 4 polí · plodiny: bean, cabbage, strawberry, pumpkin, grapes
+den 31: farma L4 → 5 polí
+den 34: farma L5 → 6 polí
+den 35: farma L6 → 7 polí
+den 37: farma L7 → 8 polí
+den 42: farma L8
+den 8: apple (z trhu)
+den 8: banana (z trhu)
+den 22: pineapple (z trhu)
+pole 9 a 10: za 300 / 600 🪙
+```
+Věta „The tomatoes like the sun.“ v L8 není – slovo *sun* se do kap. 10 nikde neučí (curriculum_check); místo ní „It is a hot day.“.
+
+**Chybějící kartičky pro brainstorm (generovat až po schválení Jakubem):** sow (sít), watering (zalévat – konvička), plant (sázet), pick (trhat), harvest (sklízet), feed (krmit), milking (dojit), collect (sbírat vejce), sunny, rainy, cold, hot. Obrázky vylepšení do scén (zatím emoji na štítcích): zavlažování, skleník, kombajn, větší stodola, větší výběhy, kavárna u zoo, další stánek, váha a pokladna. Pozadí farmy nemá záhony 9 a 10 (pole jsou dole jako obrys s cenovkou) – dokreslit do img/farma.webp a img/farma-vyska.webp.
 
 ## Trh L4–L11 (Z-178)
 
@@ -390,6 +455,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 23:30 – Z-181 (pole 4 / 8 / 12 h a zvířata 4 / 8 / 12 h bez pravidla přes noc, výroba čeká na sklizeň, traktor × 2/3, zoo krmené jen ráno), Z-182 (ekonomická tabulka content/economy.js, žebříček vylepšení farmy, zoo a trhu s cenovkami, příjem po fázích 60 : 25 : 15, zakázky podle velikosti farmy, econ_sim dny 1–60), Z-183 (farma 9 levelů: L5 Práce na farmě, L8 Roční období a počasí, L9 kvíz; pole po jednom, pole 9 a 10 za mince, plodiny až po naučení slova).
 - 13. 12. 21:30 – Z-179 (dům, postava a mazlíček: úvodní obrazovka se scénou, ▶ Učit se a čipy; cvičení přes celou obrazovku v learnFS; krok plánu dne → rovnou cvičení).
 - 13. 12. 20:30 – Z-180 (sklad po plodinách a produktech eco().inv, zakázky berou svou položku, košík skladu v liště a panel, sklad na trhu pod zakázkami, převod starých her).
 - 13. 12. 19:30 – Z-178 (trh L4–L11: další ovoce, zelenina, Kolik?, U stánku, Jaké to je?, Chci a mám rád, Rozhovor u stánku, kvíz Velký nákup; rozhovor s prodavačem roste s levely trhu).

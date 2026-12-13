@@ -137,10 +137,10 @@ function fieldHarvestQ(i) {
     e = eco(),
     c = C();
   dailyMark("harvest");
-  invAdd(cr.id, invPcs(inf.y)); // Z-180 a
+  invAdd(cr.id, inf.y); // Z-180 a, Z-181: kusy
   e.food.prod = (e.food.prod || 0) + inf.y;
   f.seen[cr.id] = 1;
-  const T = ECO.FARM.TIER[cr.tier],
+  const T = cropT(cr),
     rep = (f.fields[i].rep || 0) + 1;
   if (c.coins >= T.seed) {
     c.coins -= T.seed;
@@ -158,6 +158,18 @@ function bfFinish(id, ok, n, extra = "") {
   const first = !bfDone(id);
   bfFed()[id] = CLOCK.today();
   let msg = `🍖 Zvířata jsou nakrmená (${ok}/${n})`;
+  // Z-181 c: ranní krmení farmy „nastartuje“ intervaly hladových zvířat (bez placení krmiva)
+  if (id === "farm") {
+    const f2 = farm2();
+    Object.keys(ECO.FARM.ANIM).forEach((k) => {
+      const a = f2.anim[k];
+      if (a && a.own && !a.t) {
+        a.t = CLOCK.now();
+        a.stop = 0;
+      }
+    });
+  }
+  // Z-181 d: zoo nejí ze skladu (13. 12. Jakub) – ranní krmení = opakování slov, pak celý den nehladoví
   if (first) {
     addStar(id, 1);
     const got = earnL(id === "farm" ? ECO.PAY.farm : ECO.PAY.bfeed, id);
@@ -224,7 +236,7 @@ function farmFeed() {
           "farm",
           ok1 + ok2,
           an.length + hv.length,
-          food ? ` · 🧺 +${food} porcí, pole znovu zaseté` : "",
+          food ? ` · 🧺 +${food} ks do skladu, pole znovu zaseté` : "",
         );
       },
       (w) => {
