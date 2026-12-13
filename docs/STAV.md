@@ -418,3 +418,4 @@ OK
 - 13. 12. (brainstorm): Poskládej slovo na počítači – obrázek, české slovo s počitadlem, políčka a písmena pod sebou uprostřed (dřív obrázek vlevo nahoře). Jen desktop media query. VER 12131505.
 - 13. 12. (brainstorm): Opraven posun obrázků u vět: Mazlíček L3 „Má“ (srst ukazovala misku, kost srst, miska nic) a Trh L3 Ceny (všech 6 vět o jedno vedle, pozůstatek po odebrání eura Z-125). Nový test tests/sent_target_check.py hlídá, že každá věta ukazuje svůj obrázek. VER 12131512.
 - 13. 12. (brainstorm): Kontrola odpovědí uznává „can not“ i bez apostrofu v odpovědi (dřív se převod spouštěl jen při apostrofu, „i can not sing“ ≠ „I can't sing“). VER 12131515.
+- 13. 12. (brainstorm): „can not“ zvlášť se NEUZNÁVÁ (rozhodl Jakub – gramaticky správně je jen cannot / can't), převod odstraněn úplně. VER 12131518.

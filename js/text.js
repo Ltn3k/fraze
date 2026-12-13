@@ -12,7 +12,6 @@ const UNCONTRACT = [
   [/\b(\w+)'s got\b/g, "$1 has got"],
   [/\bwon't\b/g, "will not"],
   [/\bcan't\b/g, "cannot"],
-  [/\bcan not\b/g, "cannot"],
   [/\b(\w+)n't\b/g, "$1 not"],
   [/\bi'm\b/g, "i am"],
   [/\b(you|we|they)'re\b/g, "$1 are"],
@@ -38,7 +37,6 @@ function norm(s) {
     .replace(/['’‘`´"“”„«»\-‐–—]/g, "")
     .replace(/[?？¿¡.,!;:…]/g, " ")
     .replace(/\s+/g, " ")
-    .replace(/\bcan not\b/g, "cannot") // 13. 12.: „can not“ i bez apostrofu v odpovědi
     .replace(/\bgrey\b/g, "gray") // 8. 12.: americký pravopis, britské grey se uznává
     .trim();
   return { t, q };
