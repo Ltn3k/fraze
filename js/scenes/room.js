@@ -19,9 +19,8 @@ function roomTargets(arr) {
   return arr.map((t) => {
     if (t.k === "table" || t.k === "chair") {
       const [ax, ay] = roomAnchor(t.k);
-      return { ...t, ax, ay, lx: t.k === "chair" ? 34 : 134 }; // 8. 12. (beta) štítky chair a table dál od sebe
+      return { ...t, ax, ay }; // 13. 12. štítky podle ROOM_P (židle nad židlí, stůl pod stolem)
     }
-    if (t.k === "floor") return { ...t, ax: 168, ay: 336, lx: 236, ly: 378 };
     return t;
   });
 }

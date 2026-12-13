@@ -125,13 +125,14 @@ const AMBR = [
     ],
   ];
 
+// 13. 12. (Jakub): štítky u svých věcí, ne v jedné řadě nahoře / dole (překrývaly se a nebylo jasné, kam míří)
 const ROOM_P = [
-  [150, 60, 150, 22],
-  [80, 130, 45, 22],
-  [255, 160, 255, 22],
-  [40, 345, 40, 378],
-  [176, 292, 190, 378],
-  [116, 284, 110, 378],
+  [175, 160, 165, 112], // zeď – štítek na volné stěně mezi oknem a dveřmi, kotva pod ním na stěně
+  [70, 118, 70, 50], // okno – štítek nad oknem
+  [255, 160, 250, 62], // dveře – štítek nad dveřmi
+  [215, 300, 228, 334], // podlaha – volná podlaha vpravo dole
+  [176, 292, 100, 380], // stůl (kotvu bere roomAnchor podle stylu)
+  [116, 284, 45, 250], // židle – štítek nad židlí vlevo
 ];
 
 const ROWY = (n, top, step) => [...Array(n)].map((_, i) => top + i * step);
