@@ -175,7 +175,24 @@ function renderPetV() {
   }
   const i = tCur("pet"),
     T = TOPIC.pet[i];
-  body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${petHungry() ? `<button class="feedbar" data-act="feed" type="button"><span class="fbi">🍖</span><span class="fbt"><b>Nakrmit</b><small>${esc(p.name)} má ${missedDays() ? "velký " : ""}hlad · zopakuj ${petN()} slov a vět</small></span></button>` : ""}${lvNav("pet")}<div id="game"></div><div class="cards" id="pinfo"></div>`;
+  hubAuto("pet");
+  // Z-179 a: úvodní obrazovka – mazlíček, Level, ▶ Učit se, čipy Nakrmit / Věci a obojek / Hry
+  const kk0 = p.kind === "cat" ? "cat" : "dog",
+    things = petShop(p.kind).some((x) => own[x.id]);
+  const chips = [
+    petHungry()
+      ? `<button class="hchip feedbar gold" data-act="feed" type="button">🍖<span><b>Nakrmit</b><small>${esc(p.name)} má ${missedDays() ? "velký " : ""}hlad · zopakuj ${petN()} slov a vět</small></span></button>`
+      : "",
+    things
+      ? hubChip(
+          "pet-things",
+          cpic(`collar-${kk0}-default`, "🎀", "hci"),
+          bi({ en: "Things", es: "Cosas", cs: "Věci a obojek" }),
+        )
+      : "",
+    hubChip("games-pet", "🎮", bi({ en: "Games", es: "Juegos", cs: "Hry" })),
+  ].join("");
+  body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${hubHTML("pet", p.name, petScene(p.kind), chips)}`;
   const locked = lockCard("pet"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(T.targets(p.kind));
   topicGame($("#game"), {
@@ -222,6 +239,13 @@ function renderPetV() {
         `<img src="img/map/${p.kind === "cat" ? "cat" : "dog"}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`,
       ),
   });
+}
+// Z-179 věci a obojek jako okno z úvodní obrazovky mazlíčka
+function petThingsModal() {
+  const c = C(),
+    own = c.own || (c.own = {}),
+    p = c.pet;
+  if (!p) return;
   // Z-147 nákup věcí pro mazlíčka je v Obchodě (polička „Pro mazlíčka“); tady se jen ukazují
   const cards = [];
   const got = petShop(p.kind).filter((x) => own[x.id] && !x.col);
@@ -239,5 +263,5 @@ function renderPetV() {
       `<div class="ccard slim"><div><b>${bi({ en: "Collar", es: "Collar", cs: "Obojek" })}</b><div class="colsw">${opt.map((x) => `<button type="button" class="colb${x.col === cur ? " on" : ""}" data-act="pcol-${x.col || "def"}"><img src="img/cards/${x.card}.webp" alt=""><small>${esc(x.cs)}</small></button>`).join("")}</div></div></div>`,
     );
   }
-  $("#pinfo").innerHTML = cards.join("");
+  hubModal(cards.join("") || "<p>Zatím nic. Věci pro mazlíčka koupíš v obchodě.</p>");
 }

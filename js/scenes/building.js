@@ -119,6 +119,61 @@ function slab(k, id, warn) {
 function learnFS(k, title) {
   return `<div class="learnfs" id="learnfs"${LFS === k ? "" : " hidden"}><div class="lfh">${backBtn('data-act="lfclose"', "Zpět do scény")}<b>${esc(title)}</b></div>${lvNav(k)}<div id="game"></div></div>`;
 }
+// ── Z-179 úvodní obrazovka budovy (dům, postava, mazlíček): scéna + štítek levelu + „▶ Učit se“ + čipy ──
+// Cvičení je v learnFS přes celou obrazovku (jako trh, farma a zoo). Krok plánu dne pro tuto budovu → rovnou
+// cvičení (jednou denně a za level), jinak úvodní obrazovka.
+const HUB_AUTO = {};
+function hubAuto(k) {
+  const i = tCur(k),
+    key = CLOCK.today() + ":" + i,
+    g = typeof gdCur === "function" ? gdCur() : null;
+  if (
+    LFS !== k &&
+    g &&
+    g.bk === k &&
+    HUB_AUTO[k] !== key &&
+    tOpen(k, i) &&
+    !tDone(k, i) &&
+    !lockCard(k)
+  ) {
+    LFS = k;
+    HUB_AUTO[k] = key;
+  }
+  document.body.classList.toggle("lfs", LFS === k);
+  if (LFS !== k && typeof tourTick === "function") setTimeout(() => tourTick("hub"), 900); // Z-179 d bublina u „Učit se“
+}
+const hubChip = (act, ico, txt, cls = "") =>
+  `<button class="hchip${cls ? " " + cls : ""}" data-act="${act}" type="button">${ico}<span>${txt}</span></button>`;
+function hubHTML(k, title, svg, chips) {
+  const cur = tCur(k),
+    N = TOPIC[k].length,
+    dn = TOPIC[k].filter((_, i) => tDone(k, i)).length,
+    T = TOPIC[k][cur],
+    Lg = L(),
+    done = tDone(k, cur);
+  return `<div class="hub"><div class="hubsc"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg}</svg></div><div class="hubbar"><div class="hublab"><b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b><span>${esc(T.t[Lg])}</span><small>${esc(T.t.cs)}</small><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i></div><button class="btn gold hubgo" data-act="learn-${k}" type="button">▶ ${done ? "Procvičit" : "Učit se"} – Level ${cur + 1}</button>${chips ? `<div class="hubchips">${chips}</div>` : ""}</div></div>${learnFS(k, title)}`;
+}
+// akce z okna (mimo #cityBody) – předat obsluze klepnutí ve městě
+function actGo(a) {
+  const t = document.createElement("button");
+  t.dataset.act = a;
+  t.hidden = true;
+  body().appendChild(t);
+  t.click();
+  t.remove();
+}
+function hubModal(html) {
+  openModal(`${html}<button class="btn ghost wide" data-close>Zavřít</button>`, (b) =>
+    b.querySelectorAll("[data-act]").forEach(
+      (x) =>
+        (x.onclick = (e) => {
+          e.preventDefault();
+          closeModal();
+          actGo(x.dataset.act);
+        }),
+    ),
+  );
+}
 let LVGRID = "";
 // mřížka levelů (dřívější řada tlačítek) jako vyskakovací panel
 const lvGrid = () =>

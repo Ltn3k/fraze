@@ -58,4 +58,11 @@ const TOUR = [
     sel: ['#cityBody .mico[data-act="house"]'],
     t: "🏠 <b>Dům</b> a další budovy – v nich se učíš slovíčka. Otevírají se postupně po kapitolách.",
   },
+  {
+    // Z-179 d: úvodní obrazovka domu, postavy a mazlíčka
+    id: "hubgo",
+    at: "hub",
+    sel: ["#cityBody .hubgo"],
+    t: "▶ <b>Učit se</b> – tady začneš (nebo dokončíš) level této budovy. Cvičení se otevře přes celou obrazovku, šipkou Zpět se vrátíš sem k zařizování, nákupu a hrám.",
+  },
 ];

@@ -390,6 +390,7 @@ OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 13. 12. 21:30 – Z-179 (dům, postava a mazlíček: úvodní obrazovka se scénou, ▶ Učit se a čipy; cvičení přes celou obrazovku v learnFS; krok plánu dne → rovnou cvičení).
 - 13. 12. 20:30 – Z-180 (sklad po plodinách a produktech eco().inv, zakázky berou svou položku, košík skladu v liště a panel, sklad na trhu pod zakázkami, převod starých her).
 - 13. 12. 19:30 – Z-178 (trh L4–L11: další ovoce, zelenina, Kolik?, U stánku, Jaké to je?, Chci a mám rád, Rozhovor u stánku, kvíz Velký nákup; rozhovor s prodavačem roste s levely trhu).
 - 13. 12. 17:30 – Z-177 (rotace souvisejících slov při krmení, sklizni a produktu zvířat z bank content/feedpools.js; nové levely Farma L4–L6 a Zoo L8, zásobník Na snídani; slova jen známá a s kartičkou).

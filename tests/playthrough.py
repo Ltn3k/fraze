@@ -150,6 +150,14 @@ async def do_building(pg, k):
             await pg.wait_for_timeout(400)
             await close_modals(pg, "obchod")
     await snap(pg, f"budova {k}")
+    # Z-179 dům, postava, mazlíček: úvodní obrazovka → ▶ Učit se → cvičení přes celou obrazovku
+    if k in ("living", "body", "pet"):
+        go = pg.locator(f'#cityBody [data-act="learn-{k}"]')
+        if await go.count() and await pg.evaluate("()=>document.getElementById('learnfs')?.hidden !== false"):
+            await go.first.click(force=True)
+            await pg.wait_for_timeout(400)
+        if not await pg.evaluate("()=>document.getElementById('learnfs') && !document.getElementById('learnfs').hidden"):
+            problems.append(f"Budova {k}: „Učit se“ neotevřelo cvičení")
     for _ in range(12):
         todo = await pg.evaluate("()=>window.CityDebug.todo().map(t=>t.k+':'+t.i)")
         before = [t for t in todo if t.startswith(k + ":")]

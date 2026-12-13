@@ -2163,3 +2163,18 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .btn.off{opacity:.55;filter:grayscale(.6)}
 .hud .invbtn{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap}.hud .invbtn .uic{width:26px;height:26px;flex:none}
 .bchip.invbtn{display:inline-flex;align-items:center;gap:3px}.bchip.invbtn .uic{width:20px;height:20px;border-radius:5px}
+/* Z-179 úvodní obrazovka domu, postavy a mazlíčka: scéna přes plochu, štítek levelu, ▶ Učit se, čipy */
+#city:is([data-v=house],[data-v=me],[data-v=petv]) #cityBody{display:flex;flex-direction:column;overflow:hidden}
+.hub{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.hubsc{flex:1 1 0;min-height:140px;display:flex;justify-content:center;align-items:center}
+.hubsc svg{height:100%;max-height:100%;width:auto;max-width:100%;border-radius:22px;background:var(--card);box-shadow:0 4px 14px var(--sh)}
+.hubbar{flex:none;display:flex;flex-direction:column;gap:8px;width:100%;max-width:560px;margin:0 auto}
+.hublab{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px;row-gap:3px;background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 2px 0 var(--edge)}
+.hublab b{font:800 15px var(--fh);color:#1F4D3A;background:#F2D675;border-radius:8px;padding:2px 8px}.hublab span{font:800 18px var(--fh);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hublab small{grid-column:2;font-size:13px;opacity:.8;margin-top:-2px}.hublab .sbar{grid-column:1/-1}
+.hubgo{font:800 21px var(--fh);padding:13px 16px;min-height:54px}
+.hubchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 15px var(--fb,inherit);cursor:pointer;box-shadow:0 2px 0 var(--edge)}
+.hchip.dim{opacity:.6}.hchip .hci{width:22px;height:22px;border-radius:6px}
+.hchip.feedbar{border-radius:14px;width:100%;justify-content:flex-start;text-align:left;margin:0;background:linear-gradient(#F2D675,#C9A227);color:#1F4D3A;border-color:#E2B23A}.hchip.feedbar span{display:flex;flex-direction:column}.hchip.feedbar small{font-size:12.5px;opacity:.9}
+@media(min-height:900px){.hubgo{min-height:60px}}

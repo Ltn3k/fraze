@@ -39,7 +39,24 @@ function renderHouse() {
     i = tCur("living"),
     T = TOPIC.living[i];
   const RM = T.room || T.hdr || ROOMS[0];
-  body().innerHTML = `${topHead(RM[Lg], RM.cs)}${lvNav("living")}<div id="game"></div><div class="cards" id="hinfo"></div>`;
+  hubAuto("living");
+  // Z-179 a: úvodní obrazovka – pokoj, Level, ▶ Učit se, čipy Zařídit / Nákup / Hry
+  const chips = [
+    tDone("living", 0)
+      ? hubChip(
+          "room-edit",
+          cpic("sofa", "🛋️", "hci"),
+          bi({ en: "Arrange", es: "Decorar", cs: "Zařídit" }),
+        )
+      : "",
+    tDone("living", 0)
+      ? c.b.shop
+        ? hubChip("go-store", "🛒", bi({ en: "Shopping", es: "De compras", cs: "Nákup" }))
+        : hubChip("shop-locked", "🔒", bi({ en: "Shopping", es: "De compras", cs: "Nákup" }), "dim")
+      : "",
+    hubChip("games-house", "🎮", bi({ en: "Games", es: "Juegos", cs: "Hry" })),
+  ].join("");
+  body().innerHTML = `${topHead(RM[Lg], RM.cs)}${hubHTML("living", RM[Lg], T.scene ? SCENES[T.scene]() : roomSVG(own, false, null, i), chips)}`;
   const locked = lockCard("living"); // Z-155 zamčený level: zešedlá scéna s důvodem
   topicGame($("#game"), {
     locked,
@@ -71,19 +88,7 @@ function renderHouse() {
         A.CRIT[2],
       ),
   });
-  const cards = [];
-  // Z-166 d: obývák se zařizuje mimo lekci – okno s pokojem, klepnutím na kus výběr koupených stylů
-  if (tDone("living", 0))
-    cards.push(
-      `<div class="ccard"><div><b>${cpic("sofa", "🛋️", "hico")} ${bi({ en: "Your living room", es: "Tu salón", cs: "Tvůj obývák" })}</b><span>Klepni na kus nábytku a vyber styl, nebo ho odeber. Nové styly a podlahu koupíš v obchodě.</span></div><button class="btn" data-act="room-edit">${bi({ en: "Arrange", es: "Decorar", cs: "Zařídit" })}</button></div>`,
-    );
-  if (tDone("living", 0))
-    cards.push(
-      c.b.shop
-        ? `<div class="ccard"><div><b>🛒 ${bi({ en: "Shopping", es: "De compras", cs: "Nákup" })}</b><span>${shopLv() >= SHOPB.length ? "Nábytek a barvy na zeď koupíš v obchodě." : "Nábytek si v obchodě prohlédneš. Nakupovat půjde po 4. levelu obchodu."}</span></div><button class="btn" data-act="go-store">${bi({ en: "Go to the shop", es: "Ir a la tienda", cs: "Jít do obchodu" })}</button></div>`
-        : `<div class="ccard"><div><b>🔒 🛒 ${bi({ en: "Shopping", es: "De compras", cs: "Nákup" })}</b><span>Nábytek koupíš v obchodě. Obchod se otevře po kapitole ${needLv({ id: "shop" })} v hlavní budově.</span></div></div>`,
-    );
-  $("#hinfo").innerHTML = cards.join("");
+  // Z-179 karty Zařídit / Nákup jsou čipy na úvodní obrazovce (hubHTML), ve cvičení nic
   if ((c.newFurn || []).length) {
     const nf = c.newFurn;
     c.newFurn = [];

@@ -97,7 +97,19 @@ function renderMe() {
     Lg = L(),
     i = tCur("body"),
     T = TOPIC.body[i];
-  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`)}${lvNav("body")}<div id="game"></div><div class="cards" id="minfo"></div>`;
+  hubAuto("body");
+  // Z-179 a: úvodní obrazovka – postava, Level, ▶ Učit se, čipy Šatník / Hry
+  const chips = [
+    wardrobe().length
+      ? hubChip(
+          "wardrobe",
+          cpic("t-shirt", "👕", "hci"),
+          bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" }),
+        )
+      : "",
+    hubChip("games-me", "🎮", bi({ en: "Games", es: "Juegos", cs: "Hry" })),
+  ].join("");
+  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets) : null), chips)}`;
   const locked = lockCard("body"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(typeof T.targets === "function" ? T.targets(p.g) : T.targets);
   topicGame($("#game"), {
@@ -144,6 +156,11 @@ function renderMe() {
         `<img src="img/map/${p.g === "f" ? "girl" : "boy"}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`,
       ),
   });
+}
+// Z-179 šatník jako okno z úvodní obrazovky postavy
+function wardrobeModal() {
+  const p = P(),
+    Lg = L();
   const w = wardrobe();
   // Z-165 zimní oblečení: koupené se dá obléct a zase svléct (vrátit původní)
   const win = (p.clo || {}).winter,
@@ -155,7 +172,7 @@ function renderMe() {
     const it = SHOPCLO.find((x) => x.id === k);
     return it ? it[Lg][0] : k === "t-shirt" ? "T-shirt" : k;
   };
-  $("#minfo").innerHTML = w.length
-    ? `<div class="ccard slim"><div><b>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</b><div class="wardr">${w.map(([k, cs]) => `<div class="wi">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<b>${esc(nm(k))}</b><small>${esc(cs)}</small></div>`).join("")}</div>${wbtn}</div></div>`
-    : "";
+  hubModal(
+    `<h2>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</h2><div class="wardr">${w.map(([k, cs]) => `<div class="wi">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<b>${esc(nm(k))}</b><small>${esc(cs)}</small></div>`).join("")}</div>${wbtn}`,
+  );
 }

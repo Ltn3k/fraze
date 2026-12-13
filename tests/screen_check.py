@@ -263,7 +263,7 @@ async def main():
           const none=h();for(const k in c.bOff)c.bOff[k]='2000-01-01';buildOffer();const rem=h();closeModal();return {a,b:b2,none,rem}}""")
         ok("Farma" in bo["a"] and "Obchod" in bo["b"] and not bo["none"] and "čeká" in bo["rem"], f"[pixel5] nová budova: okno „{bo['a']}“ → „{bo['b']}“, další den „{bo['rem']}“")
         # Z-155 zamčený level v budově: zešedlá scéna s důvodem, jen Procvičovat a Hry, 🔒 u šipky řekne důvod
-        rl = await pg.evaluate("""async()=>{const c=C();c.ch=5;c.quiz=c.quiz||{};c.quiz[tKey('pet',0)]=1;delete c.quiz[tKey('pet',1)];c.tsel={};const d=dayS();d.nl=DAY_NEW;d.nm=DAY_MAIN;d.nb=DAY_BLD;save();CityDebug.go('petv');
+        rl = await pg.evaluate("""async()=>{const c=C();c.ch=5;c.quiz=c.quiz||{};c.quiz[tKey('pet',0)]=1;delete c.quiz[tKey('pet',1)];c.tsel={};const d=dayS();d.nl=DAY_NEW;d.nm=DAY_MAIN;d.nb=DAY_BLD;save();LFS='pet';CityDebug.go('petv');
           await new Promise(r=>setTimeout(r,400));const g=document.getElementById('game');
           return {scene:!!g.querySelector('.lockv .scene svg'),why:g.querySelector('.lockov b')?.textContent||'',btns:[...g.querySelectorAll('.lockbtns .btn')].map(b=>b.textContent.trim()),
             arrow:(lockWhy('pet',2)||{}).t||''}}""")
@@ -309,7 +309,7 @@ async def main():
         await ctx.close()
         # Z-116 c: dokončit L1 domu → hned Zpět a zavřít hru (časovače se ztratí) → znovu vstoupit = L2
         ctx, pg = await page(b, "pixel5", st(ch=1, lv=4, quiz={}, qs={}))
-        await pg.evaluate("()=>{const c=C();c.qs={living:{step:5}};TOPIC.living[0].sents.forEach(x=>st(x.id).c=NEED-1);save();CityDebug.go('house')}")
+        await pg.evaluate("()=>{const c=C();c.qs={living:{step:5}};TOPIC.living[0].sents.forEach(x=>st(x.id).c=NEED-1);save();LFS='living';CityDebug.go('house')}")
         await pg.wait_for_timeout(900)
         n = await pg.evaluate("""()=>{const cards=[...document.querySelectorAll('#sl .card.cc')];const T=TOPIC.living[0];
           cards.forEach(cel=>{const cs=cel.querySelector('.cs').textContent;const it=T.sents.find(s=>cs.startsWith(tx(s,'cs')));const a=tx(it,L())[0];
@@ -404,7 +404,7 @@ async def main():
             ok(m and "Sklizeň" in m["txt"] and not m["scroll"] and m["out"] == 0, f"[{dev}] okno sklizně na farmě: {m and {k: m[k] for k in ('scroll', 'out')}}")
             await ctx.close()
         # Z-176 scéna postavy: levely Já 1–4 (kluk i holka) – štítky se nepřekrývají a nevyčnívají ze scény
-        BODYCHK = """async(i)=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey('body',j)]=true;c.tsel=c.tsel||{};c.tsel.body=i;save();CityDebug.go('me');
+        BODYCHK = """async(i)=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey('body',j)]=true;c.tsel=c.tsel||{};c.tsel.body=i;save();LFS='body';CityDebug.go('me');
           await new Promise(r=>setTimeout(r,900));const fr=[...document.querySelectorAll('#game .scene .frame')].map(f=>f.getBoundingClientRect()).filter(r=>r.width);
           const sc=document.querySelector('#game .scene')?.getBoundingClientRect();let ov=[];for(let a=0;a<fr.length;a++)for(let b=a+1;b<fr.length;b++){const A=fr[a],B=fr[b];
           if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(a+'×'+b)}
@@ -417,6 +417,26 @@ async def main():
                     r = await pg.evaluate(BODYCHK, i)
                     ok(r["n"] >= 6 and not r["ov"] and r["out"] == 0, f"[{dev}] postava ({'kluk' if g == 'm' else 'holka'}) L{i + 1}: {r['n']} štítků, překryvy {r['ov'] or 'žádné'}, mimo scénu {r['out']}")
                 await ctx.close()
+        # Z-179 dům, postava, mazlíček: úvodní obrazovka (scéna, ▶ Učit se, čipy, bez rolování) a cvičení v learnFS
+        # bez karet, čipů a odkazů na nákup; krok plánu dne pro budovu → rovnou cvičení
+        HUBCHK = """async(v)=>{closeModal();LFS=null;document.body.classList.remove('lfs');CityDebug.go(v);await new Promise(r=>setTimeout(r,700));const cb=document.getElementById('cityBody');
+          const go=document.querySelector('.hubgo');const r=go?go.getBoundingClientRect():null;
+          const hub={go:!!go&&r.bottom<=innerHeight+1&&r.top>=0,chips:document.querySelectorAll('.hubchips .hchip').length,scroll:cb.scrollHeight>cb.clientHeight+2};
+          go&&go.click();await new Promise(r=>setTimeout(r,500));const f=document.getElementById('learnfs');
+          const bad=f?f.querySelectorAll('.ccard,#hinfo,#minfo,#pinfo,.bchips,.hchip').length:-1;
+          return {...hub,lfs:!!f&&!f.hidden,bad,game:!!f&&!!f.querySelector('#game svg, #game .scene, #game .card')}}"""
+        for dev in ("pixel5", "small", "desk"):
+            ctx, pg = await page(b, dev, st(ch=5, lv=21))
+            await pg.evaluate("()=>{const c=C();c.pet=c.pet||{kind:'dog',name:'Rex'};const q=c.quiz||(c.quiz={});q[tKey('living',0)]=true;q[tKey('body',0)]=true;q[tKey('body',1)]=true;c.b.shop=true;save()}")
+            for v in ("house", "me", "petv"):
+                r = await pg.evaluate(HUBCHK, v)
+                ok(r["go"] and r["chips"] >= 1 and not r["scroll"] and r["lfs"] and r["bad"] == 0 and r["game"], f"[{dev}] {v}: úvodní obrazovka (▶ Učit se, {r['chips']} čipy, rolování {r['scroll']}) → cvičení přes celou obrazovku bez karet ({r['bad']})")
+            # krok plánu dne pro dům → rovnou cvičení
+            a = await pg.evaluate("""async()=>{closeModal();LFS=null;const c=C();c.gd={d:CLOCK.today(),on:1,s:[{k:'b0',act:'house',bk:'living',bi:tCur('living'),t:'x',e:'🏠'}]};HUB_AUTO.living=null;save();CityDebug.go('house');
+              await new Promise(r=>setTimeout(r,500));const f=document.getElementById('learnfs');const a=!!f&&!f.hidden;
+              document.querySelector('[data-act=lfclose]')?.click();CityDebug.go('house');await new Promise(r=>setTimeout(r,300));const f2=document.getElementById('learnfs');return {a,again:!!f2&&!f2.hidden}}""")
+            ok(a["a"] and not a["again"], f"[{dev}] krok plánu u domu → rovnou cvičení, podruhé týž den úvodní obrazovka: {a}")
+            await ctx.close()
         # Z-180 sklad: košík v liště a panel skladu (bez rolování), na trhu sklad pod zakázkami (telefon na rozkliknutí)
         INVPREP = """()=>{const c=C();closeModal();c.slots=Object.assign(c.slots||{},{farm:2,market:1});c.bt={};const q=c.quiz||(c.quiz={});for(let i=0;i<11;i++)q[tKey('market',i)]=true;q[tKey('farm',0)]=true;
           eco().inv={apple:12,tomato:5,potato:9,corn:3,egg:4,milk:2,wool:3,strawberry:6,carrot:7,onion:2,cabbage:4,grapes:5};eco().t=eco().active=CLOCK.now();invSync();

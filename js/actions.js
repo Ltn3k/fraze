@@ -30,8 +30,7 @@ document.addEventListener("click", (e) => {
       if (g.k === "bf") return bFeed(g.bid); // Z-174 f krok „Nakrmit zvířata“: rovnou krmení
     }
     // 13. 12. (Jakub): na začátku dne nejdřív opakování (krmení mazlíčka / zvířat), až pak učení – jiná budova nabídne nejdřív krok
-    if (g && (g.k === "pet" || g.k === "bf") && g.act !== a && REVFIRST.has(a))
-      return revFirst(g);
+    if (g && (g.k === "pet" || g.k === "bf") && g.act !== a && REVFIRST.has(a)) return revFirst(g);
   }
   if (a === "wl") {
     // Z-174 c lekce ze zásobníku slov (krok plánu nebo lekce navíc)
@@ -210,6 +209,10 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "go-store") return goWalk("store");
+  if (a === "shop-locked")
+    return A.toast(`🔒 Obchod se otevře po kapitole ${needLv({ id: "shop" })} v hlavní budově.`); // Z-179
+  if (a === "wardrobe") return wardrobeModal(); // Z-179 šatník z úvodní obrazovky postavy
+  if (a === "pet-things") return petThingsModal();
   if (a === "shopb-go2") {
     view = "shopb";
     return render();
