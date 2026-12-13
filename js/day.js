@@ -726,7 +726,10 @@ function gdRefill(g) {
   let i = g.s.findIndex((x) => x.sl && !gdStepDone(x));
   if (!bt) return;
   // 13. 12. (Jakub): level, který se otevřel během dne (např. Já po gramatice), se přidá na konec, i když už není volný slot
-  if (i < 0) i = g.s.length;
+  if (i < 0) {
+    if (g.carry) return; // návratový den po pauze je kratší (Z-172) – nic se nepřidává
+    i = g.s.length;
+  }
   const act = BKEY[bt.k] || bt.k,
     nm = BNAME[act] ? BNAME[act].cs : { me: "Já", pet: "Mazlíček", house: "Dům" }[act] || act;
   g.s[i] = {
