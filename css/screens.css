@@ -2066,3 +2066,5 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .snpad .ib{width:56px;height:52px;font-size:20px}
 .snpad>div{gap:6px}
 .snq b:empty{display:none}
+.gpick .btn{display:flex;align-items:center;justify-content:center;gap:2px;line-height:1.15}.gpick .btn[disabled]{opacity:.5}
+.gpick .btn{font-size:16px;min-height:72px}

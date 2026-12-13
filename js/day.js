@@ -511,11 +511,13 @@ function bonusPack(P) {
   );
 }
 // minihry po porci: jen naučená slova, podle chytrého opakování, malá odměna
+// minihry u truhly – nová hra stačí přidat sem (a do GAMES v games.js)
+const TRUHLA_HRY = ["pexeso", "snake", "listen", "catch", "spell"];
 function afterGames() {
   dayS().gp = 1; // Z-170 c krok „Hra u truhly“ v plánu po A1
   const ws = fgWords();
-  const g = ws.filter(gPic).length >= 6 ? "pexeso" : ws.length >= 4 ? "listen" : null;
-  if (!g) return A.toast("Na minihry potřebuješ aspoň 6 naučených slov s obrázkem.");
+  const g = ws.length >= 3 ? "pexeso" : null;
+  if (!g) return A.toast("Na minihry potřebuješ aspoň 3 naučená slova.");
   const end = () => {
     // Z-159 d / Z-173 c: po konci dne neomezeně, jen pro radost; malá odměna jen 1× za kalendářní den
     const c = C();
@@ -528,17 +530,32 @@ function afterGames() {
     view = "map";
     render();
   };
-  // 13. 12. (Jakub): u truhly víc her – výběr Pexeso / Had (s rekordem)
-  if (g === "pexeso" && !afterGames.pick) {
+  // 13. 12. (Jakub): u truhly vždy výběr miniher (bude jich přibývat) – seznam TRUHLA_HRY, nedostupné šedě s důvodem
+  const pick = afterGames.pick;
+  afterGames.pick = "";
+  if (!pick) {
+    const nPic = ws.filter(gPic).length;
+    const can = (G_) => (G_.pic ? nPic : ws.length) >= G_.need;
+    const list = TRUHLA_HRY.map((id) => GAMES.find((x) => x.id === id)).filter(Boolean);
     return openModal(
-      `<h2>🎮 ${bi({ en: "Games", es: "Juegos", cs: "Hry" })}</h2><p class="pokyn">Vyber si hru z naučených slov.</p><div class="gpick"><button class="btn ghost" id="gp1">🃏 Pexeso</button><button class="btn ghost" id="gp2">🐍 Had <small>🏆 ${snBest()}</small></button></div><button class="btn ghost wide" data-close>Zavřít</button>`,
-      (b) => {
-        b.querySelector("#gp1").onclick = () => (closeModal(), (afterGames.pick = "pexeso"), afterGames(), (afterGames.pick = ""));
-        b.querySelector("#gp2").onclick = () => (closeModal(), (afterGames.pick = "snake"), afterGames(), (afterGames.pick = ""));
-      },
+      `<h2>🎮 ${bi({ en: "Games", es: "Juegos", cs: "Hry" })}</h2><p class="pokyn">Vyber si hru z naučených slov.</p><div class="gpick">${list
+        .map(
+          (G_) =>
+            `<button class="btn ghost" data-g="${G_.id}"${can(G_) ? "" : " disabled"}><span>${G_.e} ${esc(G_.cs)}</span><small>${can(G_) ? (G_.id === "snake" ? `🏆 rekord ${snBest()}` : esc(G_.en)) : `potřebuješ ${G_.need} slov${G_.pic ? " s obrázkem" : ""}`}</small></button>`,
+        )
+        .join("")}</div><button class="btn ghost wide" data-close>Zavřít</button>`,
+      (b) =>
+        b.querySelectorAll("[data-g]").forEach(
+          (x) =>
+            (x.onclick = () => {
+              closeModal();
+              afterGames.pick = x.dataset.g;
+              afterGames();
+            }),
+        ),
     );
   }
-  if (afterGames.pick === "snake") return gStart("snake", null, false, ws, end);
+  if (pick !== "pexeso") return gStart(pick, null, false, pick === "spell" ? ws.slice(0, 12) : ws, end);
   if (g === "pexeso") {
     PXPOOL = ws
       .filter(gPic)
