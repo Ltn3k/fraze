@@ -115,8 +115,13 @@ function topicGame(
     });
     return `<div class="ktask">${picHTML(pc, "kpic")}<b>${esc(cs || t.cs)}</b></div>`;
   };
-  const draw = () =>
-    [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
+  const draw = () => {
+    // 13. 12. (Jakub): během cvičení (od kroku 2) bez lišty levelu – víc místa, obrázek co největší a bez posouvání
+    document.body.dataset.tex = step >= 2 || practice ? "1" : "";
+    const r = [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
+    requestAnimationFrame(() => fitScene(el));
+    return r;
+  };
   // Z-80 položky pro kartičky / poznej / doplň druhou stranu
   const dIt = (t) => ({
     id: key + ":" + t.k,
@@ -855,3 +860,25 @@ const withLabel = (arr) =>
     const v = String(t[L()]).split("|");
     return { ...t, label: v[0], alts: v };
   });
+
+// 13. 12. (Jakub): obrázek cvičení co největší, ale tak, aby se celé cvičení vešlo na obrazovku bez posouvání (telefon, scéna na výšku)
+function fitScene(el) {
+  const sc = el && el.querySelector(".scene");
+  if (!sc || innerWidth >= 760 || !document.body.contains(sc)) return;
+  const R = sc.getBoundingClientRect();
+  if (!R.width || R.height <= R.width) return;
+  const ar = R.width / R.height,
+    box = document.getElementById("cityBody") || document.scrollingElement,
+    sc0 = box.scrollTop;
+  sc.style.maxWidth = "none";
+  sc.style.width = "100%";
+  const full = sc.getBoundingClientRect(),
+    over = box.scrollHeight - box.clientHeight; // o kolik je obsah delší než obrazovka při plné šířce
+  const h = Math.max(240, full.height - Math.max(0, over) - 6);
+  sc.style.maxWidth = Math.min(full.width, h * ar) + "px";
+  box.scrollTop = sc0;
+}
+addEventListener("resize", () => {
+  const g = document.getElementById("game");
+  if (g) requestAnimationFrame(() => fitScene(g));
+});

@@ -6,6 +6,7 @@ let RVIEW = null;
 function render() {
   try {
     lvNames(); // Z-158 jméno hráče ve větách osnovy
+    document.body.dataset.tex = ""; // lišta levelu viditelná (cvičení si ji skryje samo)
     renderInner();
     CRASH = 0;
     if (view === "map") {
