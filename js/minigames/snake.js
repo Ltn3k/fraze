@@ -13,10 +13,11 @@ function snakeGame(head) {
   let snake, dir, queue, items, target, alive, started, score, grow, last, raf, stepMs;
   // 13. 12. (Jakub): jen jedna lišta (Zpět, slovo, body, rekord) – víc místa pro hrací plochu
   body().innerHTML = `<div class="snwrap"><div class="snhud">${backBtn('data-go="tomap"', "Mapa")}<button class="ib snspk" id="gs" aria-label="Přehrát slovo">🔊</button><b class="snword" id="snw"></b><span class="snsc">🍎 <b id="snsc">0</b><small>🏆 rekord <span id="snbest">${snBest()}</span></small></span></div>
-<div class="snb" id="snb"><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.<br><small>Ovládání: přejeď prstem po kříži dole nebo klepni na směr.</small></span><button class="btn gold" id="sngo">Start</button></div></div>
+<div class="snb" id="snb"><div class="snit" id="snit"></div><svg id="snsvg" viewBox="0 0 ${SN_C} ${SN_R}"></svg><div class="snstart" id="snst"><b>🐍 Had</b><span>Sněz jen to, co je napsané nahoře.<br>Špatný obrázek, zeď nebo vlastní ocas = konec.<br><small>Ovládání: přejeď prstem po kříži dole nebo klepni na směr.</small></span><button class="btn gold" id="sngo">Start</button></div></div>
 <div class="snpad" id="snpad" aria-label="Ovládání – přejeď prstem nebo klepni na směr"><button data-d="0,-1" class="u" aria-label="Nahoru"></button><button data-d="-1,0" class="l" aria-label="Doleva"></button><i></i><button data-d="1,0" class="r" aria-label="Doprava"></button><button data-d="0,1" class="d" aria-label="Dolů"></button></div></div>`;
   const B = body().querySelector("#snb"),
-    S = body().querySelector("#snsvg");
+    S = body().querySelector("#snsvg"),
+    IT = body().querySelector("#snit");
   B._st = () => ({ snake, items, target, dir, alive }); // pro testy
   const say = () => target && A.say && A.say(target.label);
   body().querySelector("#gs").onclick = say;
@@ -41,8 +42,15 @@ function snakeGame(head) {
           !items.some((i) => Math.abs(i.x - x) < SN_I + 2 && Math.abs(i.y - y) < SN_I + 2) &&
           Math.hypot(x + 2 - h.x, y + 2 - h.y) > 9;
       } while (!ok && ++n < 400);
-      items.push({ w, x, y, src: (w.pic && w.pic.src) || "", e: (w.pic && (w.pic.e || w.pic.txt)) || "?" });
+      items.push({ w, x, y });
     });
+    // 13. 12. obrázky přes picHTML – i čísla, hodiny a barvy (kreslené v kódu), ne jen soubory
+    IT.innerHTML = items
+      .map(
+        (i) =>
+          `<div class="sni" style="left:${(i.x / SN_C) * 100}%;top:${(i.y / SN_R) * 100}%;width:${(SN_I / SN_C) * 100}%;height:${(SN_I / SN_R) * 100}%">${picHTML(i.w.pic, "snpic")}</div>`,
+      )
+      .join("");
     body().querySelector("#snw").textContent = target.label;
     say();
   };
@@ -59,16 +67,7 @@ function snakeGame(head) {
       [hx, hy] = pts[0],
       a = Math.atan2(dir[1], dir[0]) * (180 / Math.PI) + 90;
     S.innerHTML =
-      `<defs><linearGradient id="sng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="sns0"/><stop offset="1" class="sns1"/></linearGradient></defs>` +
-      items
-        .map(
-          (i) =>
-            `<circle cx="${i.x + SN_I / 2}" cy="${i.y + SN_I / 2}" r="${SN_I * 0.66}" class="snglow"/><rect x="${i.x + 0.15}" y="${i.y + 0.15}" width="${SN_I - 0.3}" height="${SN_I - 0.3}" rx=".7" class="sncard"/>` +
-            (i.src
-              ? `<image href="${i.src}" x="${i.x + 0.3}" y="${i.y + 0.3}" width="${SN_I - 0.6}" height="${SN_I - 0.6}" preserveAspectRatio="xMidYMid meet"/>`
-              : `<text x="${i.x + SN_I / 2}" y="${i.y + SN_I / 2 + 0.9}" font-size="2.6" text-anchor="middle">${esc(i.e)}</text>`),
-        )
-        .join("") +
+      `<defs><linearGradient id="sng" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${SN_C}" y2="${SN_R}"><stop offset="0" class="sns0"/><stop offset="1" class="sns1"/></linearGradient></defs>` +
       `<polyline points="${P}" fill="none" class="snshadow" stroke-width=".98" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .18)"/>` +
       `<polyline points="${P}" fill="none" class="snedge" stroke-width=".98" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<polyline points="${P}" fill="none" stroke="url(#sng)" stroke-width=".72" stroke-linecap="round" stroke-linejoin="round"/>` +
@@ -161,6 +160,7 @@ function snakeGame(head) {
     snake = [...Array(8)].map((_, k) => ({ x: 9 - k, y: 32 }));
     dir = [1, 0];
     items = [];
+    IT.innerHTML = "";
   };
   function start() {
     cancelAnimationFrame(raf);

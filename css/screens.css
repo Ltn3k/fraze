@@ -2076,3 +2076,13 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .snb .sns0{stop-color:#ffe27a}.snb .sns1{stop-color:#f2a33a}.snb .snglow{fill:rgba(242,201,76,.10)}.snb .sncard{fill:#fffdf6}.snb .snshadow{stroke:rgba(0,0,0,.35)}.snb .snedge{stroke:#b86d12}.snb .snedgef{fill:#b86d12}.snb .snheadf{fill:#ffe27a}.snb .sneye{fill:#fff}.snb .snpup{fill:#1b1b1b}.snb .sntongue{stroke:#e0485f;fill:none}
 .snhud .backb{flex:none}.snhud .snspk{flex:none}.snstart small{font-size:13px;opacity:.85}
 #city[data-v=game] #cityBody:has(.snwrap){padding-top:8px}
+/* 13. 12. Had: předměty v HTML vrstvě pod hadem (picHTML – i čísla, hodiny, barvy) */
+.snit{position:absolute;inset:0}
+.snb svg{pointer-events:none}
+.sni{position:absolute;display:grid;place-items:center;padding:2px;box-sizing:border-box}
+.sni::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:rgba(242,201,76,.10)}
+.sni .snpic{position:relative;width:100%!important;height:100%!important;max-width:none;max-height:none;margin:0;border-radius:18%;background:#fffdf6;object-fit:contain;box-sizing:border-box}
+.sni img.snpic{padding:4%}
+.sni .cnum.snpic b{font-size:60cqw}
+.sni span.cemo.snpic{display:grid;place-items:center;font-size:clamp(18px,7vw,34px)}
+.sni .cswatch.snpic{border-radius:50%!important;border:3px solid #fffdf6}
