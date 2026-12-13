@@ -210,9 +210,11 @@ const PLANT_OF = { apple: "tree", banana: "tree", tomato: "tall", bean: "tall", 
 // [poměr šířka / výška, výška vůči listu] z img/plants/<druh>-<1 mladá | 2 vzrostlá>.webp
 const PLANT_M = { "tree-2": [0.836, 0.429], "tall-2": [0.636, 0.522], "low-2": [1.278, 0.278], "corn-2": [0.531, 0.603], "tops-2": [1.1, 0.324], "vine-2": [1.787, 0.285], "tree-1": [0.756, 0.407], "tall-1": [0.797, 0.385], "low-1": [1.231, 0.214], "corn-1": [0.917, 0.362], "tops-1": [1.143, 0.261], "vine-1": [1.421, 0.26] };
 function fPlants(id, ready, w, h) {
-  const k = `${PLANT_OF[id] || "low"}-${ready ? 2 : 1}`,
+  const kind = PLANT_OF[id] || "low",
+    // 13. 12. (Jakub): strom i během růstu jako strom (menší), mladý stromek vypadal jako keřík
+    k = `${kind}-${ready || kind === "tree" ? 2 : 1}`,
     [ar, rh] = PLANT_M[k],
-    ph = Math.min(h * 0.95, rh * h * 2.1 * (ready ? 1 : 0.8)),
+    ph = Math.min(h * 0.95, rh * h * 2.1 * (ready ? 1 : kind === "tree" ? 0.72 : 0.8)),
     pw = Math.min(ph * ar, w * 0.32),
     ph2 = pw / ar,
     base = h * 0.06;
