@@ -187,7 +187,7 @@ TOPIC.pet.push(
       ),
       SX(
         "p3_2",
-        2,
+        1,
         (c) => (c.pet === "cat" ? "Míček je růžový." : "Kost je bílá."),
         (c) => E(c.pet === "cat" ? "The ball is pink." : "The bone is white."),
         (c) => [c.pet === "cat" ? "La pelota es rosa." : "El hueso es blanco."],
@@ -196,7 +196,7 @@ TOPIC.pet.push(
       ),
       SX(
         "p3_3",
-        3,
+        2,
         (c) => (c.pet === "cat" ? "Srst je oranžová." : "Srst je hnědá."),
         (c) => E(`The fur is ${c.pet === "cat" ? "orange" : "brown"}.`),
         (c) => [`El pelo es ${c.pet === "cat" ? "naranja" : "marrón"}.`],
@@ -206,7 +206,7 @@ TOPIC.pet.push(
       ),
       SX(
         "p3_4",
-        4,
+        3,
         (c) => (c.pet === "cat" ? "Miska je růžová." : "Miska je červená."),
         (c) => E(`The bowl is ${c.pet === "cat" ? "pink" : "red"}.`),
         (c) => [c.pet === "cat" ? "El cuenco es rosa." : "El cuenco es rojo."],

@@ -158,7 +158,7 @@ TOPIC.market = [
     sents: [
       SX(
         "m3_0",
-        5,
+        4,
         "Kolik to stojí? Dvě mince.",
         E(
           "How much is it? It is two coins.",
@@ -182,7 +182,7 @@ TOPIC.market = [
       ),
       SX(
         "m3_1",
-        1,
+        0,
         "Máš peníze?",
         E("Do you have money?", "Have you got money?", "Do you have any money?"),
         ["¿Tienes dinero?"],
@@ -191,7 +191,7 @@ TOPIC.market = [
       ),
       SX(
         "m3_2",
-        2,
+        1,
         "Moje taška je červená.",
         E("My bag is red."),
         ["Mi bolsa es roja."],
@@ -200,7 +200,7 @@ TOPIC.market = [
       ),
       SX(
         "m3_3",
-        3,
+        2,
         "Je to kilo.",
         E("It is a kilo.", "It is one kilo.", "One kilo, please."), // Z-169 c („please“ se ještě neučilo)
         ["Es un kilo.", "Un kilo, por favor."],
@@ -209,7 +209,7 @@ TOPIC.market = [
       ),
       SX(
         "m3_4",
-        4,
+        3,
         "Tvoje peněženka je tady.",
         E("Your wallet is here."),
         ["Tu cartera está aquí."],
@@ -218,7 +218,7 @@ TOPIC.market = [
       ),
       SX(
         "m3_5",
-        5,
+        4,
         "Mám tři mince.",
         E("I have three coins."),
         ["Tengo tres monedas."],
