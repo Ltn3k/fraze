@@ -1,5 +1,18 @@
 // Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act).
 
+const REVFIRST = new Set(["main", "house", "me", "zoo", "farm", "market", "shop", "lesson"]);
+function revFirst(g) {
+  openModal(
+    `<h2>${g.e} Nejdřív opakování</h2><p>Den začíná opakováním – zvířata mají hlad. Pak se otevře učení.</p><p><b>${esc(g.t)}</b></p><button class="btn gold wide" id="rfGo">${g.e} Začít</button><button class="btn ghost wide" data-close>Zavřít</button>`,
+  );
+  $("#rfGo").onclick = () => {
+    closeModal();
+    if (g.k === "bf") return bFeed(g.bid);
+    if (petHungry()) return petFeed();
+    view = "petv";
+    render();
+  };
+}
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#cityBody")) return;
   const t = e.target.closest("[data-act],[data-go]");
@@ -16,6 +29,9 @@ document.addEventListener("click", (e) => {
       save();
       if (g.k === "bf") return bFeed(g.bid); // Z-174 f krok „Nakrmit zvířata“: rovnou krmení
     }
+    // 13. 12. (Jakub): na začátku dne nejdřív opakování (krmení mazlíčka / zvířat), až pak učení – jiná budova nabídne nejdřív krok
+    if (g && (g.k === "pet" || g.k === "bf") && g.act !== a && REVFIRST.has(a))
+      return revFirst(g);
   }
   if (a === "wl") {
     // Z-174 c lekce ze zásobníku slov (krok plánu nebo lekce navíc)

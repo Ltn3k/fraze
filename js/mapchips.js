@@ -303,7 +303,7 @@ function mapChips(picking) {
           : "";
       const bub =
         g && sk && !((C().gd || {}).bubOff || {})[g.k]
-          ? `<div class="gbub gbdn${PORT ? " gbfix" : ""}" style="${PORT ? "left:50%;top:84%" : pc(i.x, i.y + 16)}">${g.e} ${esc(g.t)}</div>` // 8. 12. (Jakub): na telefonu pod městem v prázdném prostoru, nezakrývá budovy (kde, ukazují jiskry)
+          ? `<button type="button" class="gbub gbdn gbtap${PORT ? " gbfix" : ""}" data-act="${i.act}" style="${PORT ? "left:50%;top:84%" : pc(i.x, i.y + 16)}">${g.e} ${esc(g.t)} ›</button>` // 13. 12. (Jakub): bublina je klepací a spustí svůj krok – dřív propouštěla klepnutí na budovu pod sebou (hlavní budova → gramatika místo krmení zoo) // 8. 12. (Jakub): na telefonu pod městem v prázdném prostoru, nezakrývá budovy (kde, ukazují jiskry)
           : ""; // Z-157 bublina kroku; Z-164 b pod budovou (mince jsou nad ní)
       return (
         mico(

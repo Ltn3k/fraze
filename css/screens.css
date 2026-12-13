@@ -2023,3 +2023,5 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 /* 12. 12. zlatá bublina kroku „lekce ze zásobníku“ – klepací (místo ikony 📚 na mapě) */
 .gbub.gbtn{pointer-events:auto;cursor:pointer;background:linear-gradient(#FFE89A,#F5C542);border-color:#B8860B;color:#3A2A00;animation:gbp 1.6s ease-in-out infinite}
 @keyframes gbp{50%{box-shadow:0 0 0 6px rgba(245,197,66,.35),0 4px 10px rgba(0,0,0,.2)}}
+/* 13. 12. bublina průvodce dnem je klepací (spustí svůj krok), nepropouští klepnutí na budovu pod sebou */
+.gbub.gbtap{pointer-events:auto;cursor:pointer}
