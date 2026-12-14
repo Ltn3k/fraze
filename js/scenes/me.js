@@ -98,17 +98,18 @@ function renderMe() {
     i = tCur("body"),
     T = TOPIC.body[i];
   hubAuto("body");
-  // Z-179 a: úvodní obrazovka – postava, Level, ▶ Učit se, čipy Šatník / Hry
-  const chips = [
-    wardrobe().length
-      ? hubChip(
-          "wardrobe",
-          cpic("t-shirt", "👕", "hci"),
-          bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" }),
-        )
-      : "",
-  ].join("");
-  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets) : null), chips)}`;
+  // Z-179 a: úvodní obrazovka – postava, Level, ▶ Učit se; 14. 12. (Jakub): šatník jen jako ikona trička nahoře vedle 🎮 (ne čip dole)
+  const ward = wardrobe().length
+    ? `<button class="ib wide gbtn gold wardb" data-act="wardrobe" aria-label="Šatník" title="Šatník"><span class="wardi">👕</span></button>`
+    : "";
+  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets) : null), "")}`;
+  hubTour("me", [
+    ["🧍", "Tvoje postava", "Tady se učíš slova o sobě: tělo, oblečení, jak vypadáš a co děláš."],
+    ["▶", "Učit se – Level", "Spustí další level. Hotové levely si můžeš kdykoli procvičit."],
+    ["🎮", "Hry", "Krátké hry se slovy, která odsud už znáš."],
+    ["👕", "Šatník", "Oblečení, které ses naučil nebo získal. Postavu v něm můžeš obléknout (objeví se po levelu Oblečení)."],
+    ["?", "Nápověda", "Zvuk, mikrofon a jak se hra ovládá."],
+  ]);
   const locked = lockCard("body"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(typeof T.targets === "function" ? T.targets(p.g) : T.targets);
   topicGame($("#game"), {

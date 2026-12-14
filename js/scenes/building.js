@@ -153,6 +153,21 @@ function hubHTML(k, title, svg, chips) {
     done = tDone(k, cur);
   return `<div class="hub"><div class="hubsc"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg}</svg></div><div class="hubbar"><div class="hublab"><b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b><span>${esc(T.t[Lg])}</span><small>${esc(T.t.cs)}</small><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i></div><button class="btn gold hubgo" data-act="learn-${k}" type="button">▶ ${done ? "Procvičit" : "Učit se"} – Level ${cur + 1}</button>${chips ? `<div class="hubchips">${chips}</div>` : ""}</div></div>${learnFS(k, title)}`;
 }
+// 14. 12. (Jakub): při prvním otevření úvodní obrazovky (Já, …) krátké seznámení – co tu najdu a k čemu to je
+function hubTour(k, rows) {
+  const c = C(),
+    t = c.htour || (c.htour = {});
+  if (t[k] || document.querySelector(".modal") || (typeof onbStage === "function" && onbStage())) return;
+  t[k] = 1;
+  save();
+  setTimeout(
+    () =>
+      openModal(
+        `<h2>👋 Co tu najdeš</h2><div class="tourl">${rows.map(([i, h, p]) => `<div class="tourr"><b class="touri">${i}</b><div><b>${esc(h)}</b><p>${esc(p)}</p></div></div>`).join("")}</div><button class="btn gold wide" data-close>Rozumím</button>`,
+      ),
+    350,
+  );
+}
 // akce z okna (mimo #cityBody) – předat obsluze klepnutí ve městě
 function actGo(a) {
   const t = document.createElement("button");
