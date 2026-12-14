@@ -107,7 +107,6 @@ function renderMe() {
           bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" }),
         )
       : "",
-    hubChip("games-me", "🎮", bi({ en: "Games", es: "Juegos", cs: "Hry" })),
   ].join("");
   body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets) : null), chips)}`;
   const locked = lockCard("body"); // Z-155 zamčený level: zešedlá scéna s důvodem

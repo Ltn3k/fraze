@@ -54,7 +54,6 @@ function renderHouse() {
         ? hubChip("go-store", "🛒", bi({ en: "Shopping", es: "De compras", cs: "Nákup" }))
         : hubChip("shop-locked", "🔒", bi({ en: "Shopping", es: "De compras", cs: "Nákup" }), "dim")
       : "",
-    hubChip("games-house", "🎮", bi({ en: "Games", es: "Juegos", cs: "Hry" })),
   ].join("");
   body().innerHTML = `${topHead(RM[Lg], RM.cs)}${hubHTML("living", RM[Lg], T.scene ? SCENES[T.scene]() : roomSVG(own, false, null, i), chips)}`;
   const locked = lockCard("living"); // Z-155 zamčený level: zešedlá scéna s důvodem

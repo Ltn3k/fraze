@@ -190,7 +190,6 @@ function renderPetV() {
           bi({ en: "Things", es: "Cosas", cs: "Věci a obojek" }),
         )
       : "",
-    hubChip("games-pet", "🎮", bi({ en: "Games", es: "Juegos", cs: "Hry" })),
   ].join("");
   body().innerHTML = `${topHead(p.name, "", `<div class="bchips"></div>`)}${hubHTML("pet", p.name, petScene(p.kind), chips)}`;
   const locked = lockCard("pet"); // Z-155 zamčený level: zešedlá scéna s důvodem
