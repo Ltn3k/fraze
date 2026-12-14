@@ -157,10 +157,17 @@ function mkLife() {
     MKT.push(setTimeout(fly, 12000 + Math.random() * 18000));
   };
   MKT.push(setTimeout(fly, 2500));
-  const busy = [0, 0];
-  const walk = (who, lane, dir) => {
-    if (view !== "market" || !document.body.contains(box) || document.hidden) return;
-    const L_ = P_.lanes[lane],
+  // 14. 12. (Jakub): chodci jen občas (jednou za 20–30 s), vždy jen jeden; projde celou scénou jedním směrem,
+  // příště se vrací zrcadlově opačně (žádná chůze pozpátku ani mizení uprostřed)
+  const dirs = {};
+  const walk = () => {
+    if (view !== "market" || !document.body.contains(box)) return;
+    const next = () => MKT.push(setTimeout(walk, 20000 + Math.random() * 10000));
+    if (document.hidden) return next();
+    const who = pick(MKP),
+      lane = Math.floor(Math.random() * P_.lanes.length),
+      dir = (dirs[who.id] = -(dirs[who.id] || (Math.random() < 0.5 ? 1 : -1))),
+      L_ = P_.lanes[lane],
       W = box.clientWidth,
       H = box.clientHeight,
       h = L_.h * H,
@@ -168,28 +175,20 @@ function mkLife() {
       dur = ((W + w * 2) / ((2 * who.st * h) / who.f)) * 1000; // rychlost = 2 kroky (délka kroku st × výška) za jeden cyklus – nohy neklouzají
     const el = document.createElement("i");
     el.className = `mkw mk-${who.id}${dir < 0 ? " left" : ""}`;
+    el.innerHTML = "<b></b>";
     el.style.cssText = `height:${h}px;width:${w}px;top:${L_.y * H - h}px;--f:${who.f}s;z-index:${lane ? 1 : 2}`;
     box.appendChild(el);
-    busy[lane] = 1;
     const x0 = dir > 0 ? -w : W,
       x1 = dir > 0 ? W : -w;
-    const an = el.animate(
-      [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }],
-      {
-        duration: dur,
-        easing: "linear",
-      },
-    );
-    an.onfinish = () => {
+    el.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], {
+      duration: dur,
+      easing: "linear",
+    }).onfinish = () => {
       el.remove();
-      busy[lane] = 0;
-      MKT.push(setTimeout(() => walk(who, lane, -dir), 4000 + Math.random() * 9000));
+      next();
     };
   };
-  if (P_.lanes.length) {
-    MKT.push(setTimeout(() => walk(MKP[0], 0, 1), 600));
-    MKT.push(setTimeout(() => walk(MKP[1], 1, -1), 3500));
-  }
+  if (P_.lanes.length) MKT.push(setTimeout(walk, 3000));
 }
 
 // 13. 12. (Jakub): zvíře na trhu – při každém otevření náhodně pes, kočka nebo králík na jednom z míst (P_.spots).

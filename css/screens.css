@@ -2027,17 +2027,19 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .bscene.mkp .slab{top:auto;bottom:14px;left:50%;translate:-50% 0}
 .mklife{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .mklife i{position:absolute;display:block;background-repeat:no-repeat}
-.mkw{left:0;background-size:600% 100%;animation:mkstep var(--f,.8s) steps(6) infinite;will-change:transform}
-.mkw.left{scale:-1 1}
-.mk-granny{background-image:url(../img/market/granny.webp)}
-.mk-porter{background-image:url(../img/market/porter.webp)}
+.mkw{left:0;will-change:transform}
+/* 14. 12.: zrcadlení jen na vnitřním <b> – scale na stejném prvku jako translateX převracel i směr pohybu (chůze pozpátku / mizení uprostřed) */
+.mkw b{position:absolute;inset:0;background-repeat:no-repeat;background-size:600% 100%;animation:mkstep var(--f,.8s) steps(6) infinite}
+.mkw.left b{scale:-1 1}
+.mk-granny b{background-image:url(../img/market/granny.webp)}
+.mk-porter b{background-image:url(../img/market/porter.webp)}
 @keyframes mkstep{from{background-position-x:0%}to{background-position-x:120%}}
 .mkchat{height:calc(var(--h)*100cqh);aspect-ratio:214/256;translate:-50% -100%;background:url(../img/market/chat.webp) 0 0/600% 100% no-repeat;animation:mkstep 3.6s steps(6) infinite}
 .mklife{container-type:size}
 .mkfoun{width:calc(var(--w)*100cqw);height:calc(var(--w)*45cqw);translate:-50% -50%}
 .mkfoun b{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.8);opacity:0;left:calc(18% + var(--k)*12%);top:calc(30% + (var(--k) * 37 % 40) * 1%);animation:mkspark 2.4s ease-in-out calc(var(--k)*.4s) infinite}
 @keyframes mkspark{0%,100%{opacity:0;scale:.4}50%{opacity:.9;scale:1}}
-@media(prefers-reduced-motion:reduce){.mkw,.mkchat,.mkfoun b{animation:none}}
+@media(prefers-reduced-motion:reduce){.mkw b,.mkchat,.mkfoun b{animation:none}}
 /* 13. 12. (Jakub): krok dne bez budovy (opakování 🔁, truhla) – zlaté jiskry kolem tlačítka dole místo bubliny */
 .hb.gspk{position:relative;animation:gspkGlow 1.6s ease-in-out infinite;border-color:#E8B92A}
 .hb.gspk::before,.hb.gspk::after{content:"";position:absolute;width:12px;height:12px;background:radial-gradient(circle,#fff 0 22%,#FFE680 45%,#E8B92A 100%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 3px #fff3a0);pointer-events:none;animation:gspkTw 1.6s ease-in-out infinite}

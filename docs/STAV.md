@@ -719,3 +719,4 @@ OK
 - 13. 12. (brainstorm, v12132141): sounds/dog.mp3 a cat.mp3 nahrazeny stejnými zvuky jako u mazlíčka (630648, 362652, CC0) – štěknutí/mňouknutí všude ve hře.
 - 13. 12. (brainstorm, v12132142): zvuky zvířat (SND.animal) hrají s hlasitostí AVOL 0.15 místo 0.45 (asi −10 dB) – jen tichý doplněk; klepnutí na mazlíčka zase přes SND.animal.
 - 13. 12. (brainstorm, v12132143): dev ⏭ / › přeskočení lekce nebo levelu budovy zapíše slova levelu mezi naučená (SR.res jako při správné odpovědi, devLearnLv / devLearnTopic) – statistiky „umíš N slov (dnes +N)“, opakování a minihry odpovídají jako po skutečném průchodu. Věty se mezi slova nepočítají (stejně jako v normální hře).
+- 14. 12. (brainstorm, v12132238): trh – chodci (babička, nosič) chodili pozpátku / mizeli uprostřed: zrcadlení (scale) bylo na stejném prvku jako translateX → přesunuto na vnitřní <b>. Chodí jen jeden najednou, jednou za 20–30 s, celou scénou jedním směrem; příště se ten samý vrací zrcadlově opačně.
