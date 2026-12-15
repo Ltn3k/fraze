@@ -66,6 +66,7 @@ test("nová krátká slova jsou zkontrolovaná pro mluvení", () => {
     if (!o || typeof o !== "object" || vis.has(o) || d > 12) return;
     vis.add(o);
     for (const k of Object.keys(o)) {
+      if (k === "tip") continue; // 15. 12. nápověda levelu (HTML) se nevyslovuje
       const v = o[k];
       if (k === "en") add(v);
       else if (k === "g" && v && v.en) add(v.en);

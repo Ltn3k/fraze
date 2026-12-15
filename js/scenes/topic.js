@@ -1,5 +1,29 @@
 // Level budovy (dům, postava, mazlíček, zoo, trh, farma): štítky na obrázku, věty, kvíz.
 
+// levely, které učí přídavná jména / barvy – tam ve španělštině vysvětlit shodu s rodem
+const TIP_AGREE = { pet: [1], market: [1, 7], body: [2] };
+const TIP_AG_ES = `<b>Barva nebo vlastnost se mění podle slova:</b> <span><b>el</b> perro → negr<b>o</b></span> · <span><b>la</b> nariz → negr<b>a</b></span><small>Tak i blanco/blanca, rojo/roja, pequeño/pequeña. Slova jako rosa, naranja, marrón, azul, verde, grande se nemění.</small>`;
+function lvTipHTML(key, Lg) {
+  let k0 = null,
+    i0 = -1;
+  for (const k in TOPIC)
+    TOPIC[k].forEach((T, i) => {
+      if (k0 == null && tKey(k, i) === key) {
+        k0 = k;
+        i0 = i;
+      }
+    });
+  if (k0 == null) return "";
+  const T = TOPIC[k0][i0];
+  let h = "";
+  if (T.tip && T.tip[Lg]) h = T.tip[Lg];
+  else if (Lg === "es" && (TIP_AGREE[k0] || []).includes(i0)) h = TIP_AG_ES;
+  else {
+    const ns = [...new Set((T.sents || []).map((x) => x.n && x.n[Lg]).filter(Boolean))].slice(0, 2);
+    if (ns.length) h = `<b>V tomto levelu:</b><small>${ns.map((x) => "• " + esc(x)).join("<br>")}</small>`;
+  }
+  return h ? `<div class="agtip">💡 ${h}</div>` : "";
+}
 function topicGame(
   el,
   { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas, locked, gb, xp, dlg, dli },
@@ -31,11 +55,9 @@ function topicGame(
   ];
   // Z-190 kavárna: po větách ještě krok Rozhovor (js/learn/dialog.js), level je hotový až po něm
   if (dlg && dlg.length) SN.push({ en: "Talk", es: "Conversa", cs: "Rozhovor" });
-  // 9. 12. (Jakub): u přídavných jmen (barvy…) ve španělštině vysvětlit shodu s rodem přímo v krocích, ne až po odpovědi
-  const agTip = () =>
-    Lg === "es" && (sents || []).some((x) => x.n && x.n.es)
-      ? `<div class="agtip">💡 <b>Barva nebo vlastnost se mění podle slova:</b> <span><b>el</b> perro → negr<b>o</b></span> · <span><b>la</b> nariz → negr<b>a</b></span><small>Tak i blanco/blanca, rojo/roja, pequeño/pequeña. Slova jako rosa, naranja, marrón, azul, verde, grande se nemění.</small></div>`
-      : "";
+  // 15. 12. (Jakub): nápověda nahoře vždy k tomu, co se učí TENTO level – vlastní tip levelu (T.tip), jinak
+  // poznámky z jeho vět (n); shoda přídavných jmen ve španělštině jen u levelů, které je učí (TIP_AGREE)
+  const agTip = () => lvTipHTML(key, Lg);
   const bar = () => {
     if (done) return "";
     const k = Math.max(1, step) - 1,

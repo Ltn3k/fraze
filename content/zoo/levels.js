@@ -155,6 +155,11 @@ TOPIC.zoo = [
   },
   {
     t: { en: "Numbers", es: "Números", cs: "Čísla" },
+    // 15. 12. (Jakub): nápověda k levelu – množné číslo zvířat
+    tip: {
+      en: "<b>Víc zvířat = + s:</b> one lion → two lion<b>s</b><small>Pozor, nepravidelné: mouse → mice, sheep → sheep, fish → fish.</small>",
+      es: "<b>Víc zvířat = + s / + es:</b> dos gato<b>s</b> · dos leon<b>es</b> (po souhlásce + es)<small>Delfín → delfines: v množném čísle čárka zmizí. Jeden = un / una podle rodu.</small>",
+    },
     bg: "water",
     targets: [
       ZN(0, "whale", "jedna velryba", "one whale", "una ballena", "🐋", 1, {

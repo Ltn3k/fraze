@@ -384,6 +384,11 @@ TOPIC.living.push({
       num: 1,
       t: { en: "Numbers 1–10", es: "Números 1–10", cs: "Čísla 1–10" },
       hdr: { en: "Numbers", es: "Números", cs: "Čísla" },
+      // 15. 12. (Jakub): nápověda k tomu, co se v levelu učí – jak se tvoří čísla
+      tip: {
+        en: "<b>Víc než jeden = + s:</b> one cat → two cat<b>s</b><small>Číslo stojí před slovem: three dogs, ten books. 1 = one, 2 = two, 3 = three…</small>",
+        es: "<b>Jeden = un / una podle rodu:</b> <b>un</b> gato · <b>una</b> casa<small>Víc než jeden = + s: dos gato<b>s</b>, tres casa<b>s</b>. Samotné číslo 1 = uno.</small>",
+      },
       scene: "num1",
       targets: NUM1.map(
         (n, i) =>
@@ -452,6 +457,10 @@ TOPIC.living.push({
       num: 1,
       t: { en: "Numbers to 100", es: "Números hasta 100", cs: "Čísla do 100" },
       hdr: { en: "Numbers", es: "Números", cs: "Čísla" },
+      tip: {
+        en: "<b>Jak se tvoří čísla:</b> <span>13–19 = …<b>teen</b> (thir<b>teen</b>, fif<b>teen</b>)</span> · <span>desítky = …<b>ty</b> (twen<b>ty</b>, thir<b>ty</b>, for<b>ty</b>)</span><small>21 = twenty<b>-</b>one (desítka + pomlčka + jednotka). Zvlášť: eleven 11, twelve 12. 100 = one hundred.</small>",
+        es: "<b>Jak se tvoří čísla:</b> <span>16–19 = <b>dieci</b>+ (diecisiete)</span> · <span>21–29 = <b>veinti</b>+ (veintiuno)</span> · <span>31–99 = desítka <b>y</b> jednotka (treinta <b>y</b> dos)</span><small>11–15 mají vlastní slova: once, doce, trece, catorce, quince. Desítky končí na -enta: cuarenta, cincuenta. 100 = cien.</small>",
+      },
       scene: "num2",
       targets: [
         ["eleven", "once", "jedenáct"],
