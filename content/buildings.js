@@ -13,12 +13,11 @@ const PLOTS = [
   { id: "farm", en: "Farm", es: "Granja", lv: 5 },
   { id: "shop", en: "Shop", es: "Tienda", lv: 6 },
   { id: "market", en: "Market", es: "Mercado", lv: 8 },
-  { id: "bus", en: "Bus stop", es: "Parada", lv: 9 },
+  { id: "station", en: "Station", es: "Estación", lv: 9 }, // 15. 12. (Jakub): místo zastávky nádraží – doprava a cestování (auto, autobus, vlak, tramvaj, letadlo…)
   { id: "cafe", en: "Café", es: "Café", lv: 10 },
   { id: "zoo", en: "Zoo", es: "Zoo", lv: 3 },
   { id: "school", en: "School", es: "Escuela", lv: 12 },
   { id: "doctor", en: "Doctor", es: "Médico", lv: 13 },
-  { id: "station", en: "Station", es: "Estación", lv: 14 },
 ];
 
 const SGATE = [6, 7, 8, 8]; // Z-158 kap. 4+ posunuté o jednu

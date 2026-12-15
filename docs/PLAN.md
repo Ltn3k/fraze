@@ -210,8 +210,8 @@ Brány budov a odměny se posunuly s kapitolami (od dřívější kap. 4 o jednu
 - **have / have got:** v A1 se učí jen *have* a *have got* se uznává jako správná varianta. V A2 přidat krátkou zmínku: „Britové často říkají *I've got* = *I have*“ (otázka *Have you got…?*, zápor *I haven't got…*), ať ho hráč pozná.
 
 ## Katalog budov (návrh)
-- **Vnitřní okruh, vesnice A1 (6 parcel):** Dům, Farma, Market, Café, Shop (oblečení), Zoo
-- **Vnější okruh, městečko A2 (12 parcel):** Nádraží/zastávka, Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
+- **Vnitřní okruh, vesnice A1 (6 parcel):** Zoo, Trh, Farma, Obchod (oblečení), Kavárna, **Nádraží** (15. 12.: místo autobusové zastávky – dopravní prostředky a cestování: auto, autobus, vlak, tramvaj, letadlo, kolo, loď, jízdenka, nástupiště, odjezd/příjezd, zpoždění…). Hlavní budova, dům, mazlíček a postava parcelu nezabírají.
+- **Vnější okruh, městečko A2 (12 parcel):** Letiště (navazuje na nádraží), Lékař a lékárna, Škola, Park a hřiště (sport), Pošta, Banka, Restaurace, Knihovna, Kino, Hasiči, Policie, Kadeřnictví/salon
 - **Přístav (molo u řeky):** lodě, vodní doprava, ryby, počasí na moři
 - **Další rozšíření, B1:** letiště, nemocnice, radnice/úřad, kancelář/firma, továrna, muzeum, divadlo, TV a noviny, univerzita, stadion, nákupní centrum, hotel, autoservis a čerpací stanice
 - Celkem kolem 33 budov. Každá pokrývá jednu oblast slovní zásoby.

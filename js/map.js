@@ -1,7 +1,7 @@
 // Mapa města: rozměry a natočení, parcely, denní doba, kreslení mapy (mapSVG), vykreslení obrazovky mapy (renderMap).
 
 const INNER = [0, 1, 2, 3, 4, 5],
-  OUTER = { 6: { id: "doctor", ch: 10 }, 7: { id: "bus", ch: 10 } };
+  OUTER = { 6: { id: "doctor", ch: 10 }, 7: { id: "station", ch: 10 } };
 let PORT = false,
   mapFitT = 0;
 // Z-65 na výšku: otevřená klávesnice zmenší výšku okna, ale telefon je pořád na výšku
