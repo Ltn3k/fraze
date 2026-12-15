@@ -191,5 +191,10 @@ Tip: ve španělštině „umím plavat“ = „sé nadar“ (saber), ne „pued
 ## Ranní úkol kavárny (Z-188)
 „☕ Obsluž první hosty“: náhodný rozhovor z naučených levelů, **v roli číšníka**. Hráč říká repliky číšníka a host je přehrává. Počet replik podle tabulky Z-188 (5–8).
 
-## Obrázky k vygenerování (Higgsfield, až Jakub schválí)
-Budova kavárny na mapu (a noční verze, pokud ji budovy mají), interiér kavárny pro scénu (pult, stolky, číšník), postavy: číšník, kamarádka Anna (bez lidských šatů u zvířat, platí jen pro zvířata), kamarád. Kartičky slov, které ještě nejsou v img/cards: sugar, cake, ice cream, cookie, piece, menu, bill, card, cash, waiter, breakfast, bread, butter, jam, toast, lunch, soup, salad, fish (jídlo), chicken (jídlo), rice, pasta, dinner, wine, glass, dessert, delicious, pay, sit, spoon, fork, knife, weekend, tired, happy. Před generováním ověřit, které už v img/cards jsou (Z-185 h).
+## Obrázky (vygenerováno 15. 12., Higgsfield)
+- **Budova kavárny na mapě** už byla: `img/map/cafe.webp`, noční `img/map/noc/cafe.webp`.
+- **Interiér pro úvodní obrazovku:** `img/scenes/cafe.webp` (2336×1744, počítač) a `img/scenes/cafe-port.webp` (1080×1910, telefon). Pult s kávovarem a vitrínou dortů, číšník, stolky, okno s markýzou, tabule jen s obrázky (bez textu).
+- **Postavy do bublin rozhovoru:** `img/cafe/npc-waiter.webp` (číšník), `npc-anna.webp` (kamarádka Anna), `npc-friend.webp` (kamarád). Průhledné, delší strana 320 px. Hráč 🙂 = obrázek postavy hráče (kluk / holka).
+- **Kartičky (384×384, img/cards):** sugar, ice-cream, cookie, piece, coffee, tea, juice, chocolate, menu, bill, card, cash, breakfast, butter, jam, toast, lunch, salad, **chicken-meal** (kuře jako jídlo, ne zvíře z farmy), pasta, dinner, wine, glass, dessert, waiter, tired, happy, pay. Pro nádraží: tram, taxi, ticket, suitcase (train, plane, bike, boat už byly).
+- Bez obrázku (abstraktní, ukazovat jen slovo): delicious, sit, weekend, piece of cake jako fráze.
+- **Zapsat do `CARDS` v content/images.js** (jinak je hra nenabídne).
