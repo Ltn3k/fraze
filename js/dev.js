@@ -20,9 +20,16 @@ function devStates() {
 }
 function devTopic() {
   return (
-    { house: "living", me: "body", petv: "pet", zoo: "zoo", farm: "farm", market: "market" }[
-      view
-    ] || null
+    {
+      house: "living",
+      me: "body",
+      petv: "pet",
+      zoo: "zoo",
+      farm: "farm",
+      market: "market",
+      cafe: "cafe", // Z-190
+      station: "station", // Z-193
+    }[view] || null
   );
 }
 function devLabel() {
@@ -30,7 +37,7 @@ function devLabel() {
     k = devTopic();
   if (k) {
     const i = tCur(k);
-    return `${{ living: "Dům", body: "Postava", pet: "Mazlíček", zoo: "Zoo", farm: "Farma", market: "Trh" }[k] || k} · L ${i + 1}/${TOPIC[k].length}${tDone(k, i) ? " ✓" : ""}`;
+    return `${{ living: "Dům", body: "Postava", pet: "Mazlíček", zoo: "Zoo", farm: "Farma", market: "Trh", cafe: "Kavárna", station: "Nádraží" }[k] || k} · L ${i + 1}/${TOPIC[k].length}${tDone(k, i) ? " ✓" : ""}`;
   }
   if (view === "shopb")
     return `Obchod · L ${Math.min(shopLv() + 1, SHOPB.length)}/${SHOPB.length}${shopLv() >= SHOPB.length ? " ✓" : ""}`;
