@@ -7,8 +7,20 @@
 <meta name="theme-color" content="#eaf1ff">
 <title>Frázový trenér</title>
 <script>
+  // 15. 12. testovací účty (One, Max, Bob): přihlášený účet si pamatuje prohlížeč, postup se ukládá zvlášť pro každý účet
+  window.ACCOUNTS = ["One", "Max", "Bob"];
+  window.ACCT = (() => {
+    try {
+      const n = localStorage.getItem("fraze-acct") || "";
+      return window.ACCOUNTS.includes(n) ? n : "";
+    } catch (e) {
+      return "";
+    }
+  })();
+</script>
+<script>
 // Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
-window.VER = "12132245";
+window.VER = "12132246";
 // načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
 window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
 LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
@@ -18,6 +30,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
 
 <!-- ── ÚVODNÍ STRÁNKA ── -->
 <section id="home" class="screen"><div class="hdark">
+ <button class="hlogin" id="hLogin" type="button">👤 <b id="hLoginN">Login</b></button>
  <div class="hero">
   <span class="logo">🏡 Moje město</span>
   <h1>Uč se <span id="hLw">anglicky</span> <em>hrou</em></h1>
@@ -181,7 +194,8 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
     NEED = 2,
     HOLD = 450,
     HIST = 5,
-    KEY = "frazovy-trener-v1";
+    // 15. 12. (Jakub): testovací účty – postup každého účtu zvlášť (přihlášení jen přezdívkou, bez hesla)
+    KEY = "frazovy-trener-v1" + (window.ACCT ? "@" + window.ACCT : "");
   const MAXLV = Math.ceil(P.length / BATCH);
   const $ = (s) => document.querySelector(s);
   // esc, noAcc, norm: js/text.js (společné s hrou)
@@ -965,6 +979,12 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
   });
   $("#toCity").addEventListener("click", () => show("city"));
   $("#hPlay").addEventListener("click", () => show("city"));
+  // 15. 12. testovací účty: tlačítko Login nahoře na úvodní stránce
+  if (window.ACCT) {
+    $("#hLoginN").textContent = window.ACCT;
+    $("#hLogin").classList.add("on");
+  }
+  $("#hLogin").addEventListener("click", () => loginModal());
   $("#hTrainer").addEventListener("click", () => {
     if (S.started) {
       show("app");

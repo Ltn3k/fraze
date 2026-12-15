@@ -2252,3 +2252,13 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .tourr b{color:#14532D}
 .thead .wardb{padding:0 6px}.thead .wardb .wardi{font-size:28px!important;line-height:1;display:inline!important}
 .tourl+.btn.gold{color:#3b2a00}
+
+/* 15. 12. testovací účty – tlačítko v liště a přihlašovací okno */
+.hdark{position:relative}
+.hlogin{position:absolute;top:14px;right:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:800 15px var(--fh,inherit);cursor:pointer}
+.hlogin.on{background:linear-gradient(#ffd75e,#e2a41c);color:#3b2a00;border-color:#9c7b14;box-shadow:0 2px 0 #9c7b14}
+.lginp{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px;padding:12px 14px;font:600 18px var(--fb,inherit);border:2px solid #9AC9A8;border-radius:12px;background:#fff;color:#1C2B22}
+.lgerr{color:#B42318;font-weight:700;margin:-4px 0 8px}
+.lgq{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.lgq .btn.on{outline:2px solid #e2a41c}
+#lgGo{color:#3b2a00}

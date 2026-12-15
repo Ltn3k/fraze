@@ -100,6 +100,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "devtoggle") return devToggle();
   if (a === "settings") return settingsModal();
+  if (a === "login") return loginModal();
   if (a === "gram" && LS) {
     const lv = SRC().lv,
       x = xFor(lv); // Z-152 velký výklad, jinak karta Z-81, jinak nabídka témat

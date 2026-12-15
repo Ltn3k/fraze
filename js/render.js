@@ -124,6 +124,46 @@ function switchLang(l) {
   // Z-118: nové město začíná startovními slovy, okno kapitoly 1 až při jejím otevření
   A.toast(l === "es" ? "Učíš se španělsky 🇪🇸" : "Učíš se anglicky 🇬🇧");
 }
+// 15. 12. (Jakub): přihlášení k testovacímu účtu jen přezdívkou (One, Max, Bob) – každý účet má vlastní postup
+function loginModal() {
+  const cur = window.ACCT || "";
+  const go = (n) => {
+    try {
+      if (n) localStorage.setItem("fraze-acct", n);
+      else localStorage.removeItem("fraze-acct");
+    } catch (e) {}
+    location.reload();
+  };
+  openModal(
+    `<h2>👤 Účet</h2><p class="small">${cur ? `Přihlášen: <b>${esc(cur)}</b> – postup se ukládá k tomuto účtu.` : "Hraješ jako host. Přihlas se přezdívkou, postup se pak ukládá k účtu."}</p>
+<label class="small" for="lgNick">Přezdívka</label><input id="lgNick" class="lginp" autocomplete="username" autocapitalize="words" placeholder="např. One" value="${esc(cur)}">
+<label class="small" for="lgPass">Heslo</label><input id="lgPass" class="lginp" type="password" autocomplete="current-password" placeholder="(zatím prázdné)">
+<p class="small lgerr" id="lgErr" hidden></p>
+<button class="btn gold wide" id="lgGo">Přihlásit</button>
+<div class="lgq">${window.ACCOUNTS.map((n) => `<button class="btn ghost${n === cur ? " on" : ""}" data-lg="${n}">👤 ${n}</button>`).join("")}</div>
+${cur ? `<button class="btn ghost wide" id="lgOut">Odhlásit (hrát jako host)</button>` : ""}<button class="btn ghost wide" data-close>Zavřít</button>`,
+    (b) => {
+      const inp = b.querySelector("#lgNick"),
+        err = b.querySelector("#lgErr");
+      const tryIn = () => {
+        const v = inp.value.trim(),
+          n = window.ACCOUNTS.find((x) => x.toLowerCase() === v.toLowerCase());
+        if (!n) {
+          err.hidden = false;
+          err.textContent = v ? `Účet „${v}“ neexistuje. Zkus One, Max nebo Bob.` : "Napiš přezdívku.";
+          return;
+        }
+        if (n === cur) return closeModal();
+        go(n);
+      };
+      b.querySelector("#lgGo").onclick = tryIn;
+      inp.onkeydown = (e) => e.key === "Enter" && tryIn();
+      b.querySelectorAll("[data-lg]").forEach((x) => (x.onclick = () => (x.dataset.lg === cur ? closeModal() : go(x.dataset.lg))));
+      const o = b.querySelector("#lgOut");
+      if (o) o.onclick = () => go("");
+    },
+  );
+}
 function settingsModal() {
   const l = A.S.lang,
     o = l === "es" ? "en" : "es",
@@ -131,7 +171,7 @@ function settingsModal() {
   openModal(
     `<h2>${uic("settings", "hico")} Nastavení</h2><p class="small">Učím se</p><div class="lpick big"><button data-sl="en" class="${l === "en" ? "on" : ""}"><span>🇬🇧</span><b>Angličtina</b></button><button data-sl="es" class="${l === "es" ? "on" : ""}"><span>🇪🇸</span><b>Španělština</b></button></div>
 <p class="small">Postup v každém jazyce zůstává uložený. Teď: <b>${N[l]}</b>, přepnout na ${N[o]}.</p>
-<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div><button class="btn ghost wide" id="stTheme" style="margin-top:8px">${A.S.theme === "dark" ? "🌙 Vzhled: tmavý" : "☀️ Vzhled: světlý"}</button><button class="btn ghost wide" id="stSpk">${speakLbl()}</button><button class="btn ghost wide" id="stMic">${MICI} Vyzkoušet mikrofon</button>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn wide" data-close>Hotovo</button>`,
+<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div><button class="btn ghost wide" id="stTheme" style="margin-top:8px">${A.S.theme === "dark" ? "🌙 Vzhled: tmavý" : "☀️ Vzhled: světlý"}</button><button class="btn ghost wide" id="stSpk">${speakLbl()}</button><button class="btn ghost wide" id="stMic">${MICI} Vyzkoušet mikrofon</button>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn ghost wide" id="stAcct" style="margin-bottom:8px">👤 Účet: ${window.ACCT ? esc(window.ACCT) : "host – přihlásit"}</button><button class="btn wide" data-close>Hotovo</button>`,
     (b) => {
       b.querySelectorAll("[data-sl]").forEach(
         (x) =>
@@ -181,6 +221,7 @@ function settingsModal() {
         closeModal();
         devToggle();
       };
+      b.querySelector("#stAcct").onclick = () => loginModal();
       b.querySelector("#stSt").onclick = () => {
         closeModal();
         starterHub();
