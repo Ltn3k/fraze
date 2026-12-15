@@ -38,6 +38,16 @@ new MutationObserver(() => {
 // 💡 nápověda při psaní (5. 12., Jakub): 1. klepnutí = první 2 písmena, 2. klepnutí = celé slovo.
 // Žárovka je přímo v políčku vpravo, takže je vidět i s otevřenou klávesnicí.
 const hintN = (a) => (String(a).length <= 2 ? 1 : 2);
+// 15. 12. (Jakub): člen na začátku (el, la, los, las, un, una…, the, a, an) se do nápovědy nepočítá –
+// 1. nápověda ukáže člen + první 2 písmena samotného slova („el pe…“), ne jen „el…“
+const hintPre = (w) => {
+  const m = String(w).match(/^((?:el|la|los|las|lo|un|una|unos|unas|the|a|an)\s+|[¿¡]+)(.*)$/i);
+  if (m && m[2]) {
+    const r = hintPre(m[2]);
+    return m[1] + r;
+  }
+  return w.slice(0, hintN(w)) + "…";
+};
 // nápověda se ukáže v zadání (místo „?“ v mezeře věty, jinak pod českým slovem v rámečku), ne v políčku (5. 12.)
 function showHintIn(scope, txt) {
   if (!scope) return;
@@ -94,7 +104,7 @@ function holdBulb(btns, scope, word, onLevel) {
     st.on = true;
     st.lv = Math.min(st.lv + 1, 2);
     honHint(); // Z-175 c
-    swapPrompt(scope, st.lv >= 2 ? w : w.slice(0, hintN(w)) + "…");
+    swapPrompt(scope, st.lv >= 2 ? w : hintPre(w));
     onLevel && onLevel(st.lv);
     if (st.lv >= 2)
       try {
