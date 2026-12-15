@@ -97,7 +97,7 @@ const feedSize = () => {
   const m = missedDays();
   return m ? Math.min(20, 14 + 2 * m) : 10;
 };
-// Z-174 f: mazlíček + krmení budovy v plánu dne dohromady feedSize() položek (mazlíček nejméně 4)
+// Z-174 f: mazlíček + krmení budovy v plánu dne dohromady feedSize() položek (mazlíček nejméně 8 – 15. 12.)
 const petN = () => {
   const g = C().gd,
     st = g && g.d === CLOCK.today() && Array.isArray(g.s) ? g.s.find((x) => x.k === "pet") : null;
@@ -684,7 +684,7 @@ function dayPlan() {
   const c = C(),
     s = [];
   const bf = c.pet ? bfPick() : null;
-  if (c.pet && petHungry()) s.push(petStep(Math.max(4, feedSize() - bfLoad(bf))));
+  if (c.pet && petHungry()) s.push(petStep(Math.max(8, feedSize() - bfLoad(bf))));
   if (bf) s.push(bfStep(bf));
   const endCh = c.lv <= LV.length && CHEND.includes(c.lv),
     nSlot = testPending() || endCh ? 1 : DAY_BLD,
@@ -870,7 +870,7 @@ function morningWin() {
         : [],
     bf0 = left.length ? bfPick() : null,
     plan = left.length
-      ? (petHungry() ? [petStep(Math.max(4, feedSize() - bfLoad(bf0)))] : []).concat(
+      ? (petHungry() ? [petStep(Math.max(8, feedSize() - bfLoad(bf0)))] : []).concat(
           bf0 ? [bfStep(bf0)] : [],
           wl,
           left,

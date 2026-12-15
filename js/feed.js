@@ -25,8 +25,8 @@ const stashDoneToday = (id) => bonusDone()[id] === CLOCK.today();
 // ── krmení zvířat v budovách (zoo, farma) ──
 // Do plánu dne nejvýš jedno krmení budovy, budovy se střídají. Strop opakování: mazlíček + budova cca 10 položek
 // (po pauze nejvýš 20) – mazlíček se ten den zkrátí. Hladová zvířata se netrestají (jen 🍖 bublina, nic se neztratí).
-const BF_N = { zoo: 5, farm: 3 }; // farma: 3 krmení + 3 sklizeň
-const BF_H = 3;
+const BF_N = { zoo: 8, farm: 4 }; // 15. 12. (Jakub): ranní krmení delší – zoo 8, farma 4 krmení + 4 sklizeň (dřív 5 / 3+3)
+const BF_H = 4;
 const bfLoad = (id) => (!id ? 0 : id === "farm" ? BF_N.farm + BF_H : BF_N[id] || 0);
 const bfFed = () => {
   const e = eco();
