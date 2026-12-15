@@ -1,6 +1,6 @@
-Beta test 15. 12. 2026 10:35, verze 12132243, commit b97b41e
+Beta test 15. 12. 2026 10:42, verze 12132243, commit b97b41e
 
-Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, osnova má 0 nálezů, ale run_all je červený (emoji_check a 7 kontrol ve screen_check). Z 28 úkolů HOTOVO je 20 OK a 8 vracím, k tomu 14 nových nálezů.
+Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, osnova má 0 nálezů, ale run_all je červený (emoji_check a 7 kontrol ve screen_check). Z 28 úkolů HOTOVO je 20 OK a 8 vracím, k tomu 15 nových nálezů.
 
 ## Ověření úkolů
 - Z-141 – OK
@@ -30,6 +30,17 @@ Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 tes
 - Z-183 – OK
 - Z-184 – OK
 
+Novinky od posledního testu (seznam ze spuštění):
+- Konec dne (Z-184) – OK. Mapa je zamčená, okno se vejde bez posouvání, jdou 4 balíčky po 5 slovech a 2× Pokračovat hned, potřetí „Zase zítra“.
+- Opakování vždy 10 položek – OK od 21 naučených slov, míň slov jsem v běžném postupu neměřil.
+- Ranní krmení mazlíček / zoo 8, farma 4 + 4 – OK v běžný den, po pauze rozbilo návratové krmení (Z-172).
+- Nápověda přeskočí člen – OK („el perro“ → „el pe…“, „¿Dónde está?“ → „¿Dó…“).
+- Psaní vět, zadání další karty – OK. Další česká věta skončí 8 px pod horní lištou a políčko zůstane aktivní (Pixel 5 bez skutečné klávesnice). Vzhled hotových karet je v nálezu 15.
+- Trh, chodci – OK na telefonu: za 95 s prošli tři, vždy jeden, jen dopředu, s pauzou 22–29 s. Na monitoru nechodí nikdo, v kódu je to tak záměrně.
+- Já, 👕 nahoře a okno „Co tu najdeš“ – okno funguje, výhrady jsou v nálezech 11 a 12. Ikonu 👕 jsem zkontroloval jen v kódu.
+- Tišší klik a zvuky zvířat – neověřeno, zvuk tady nejde poslechnout.
+- Dev přeskočení zapisuje slova – OK (po přeskočení levelu Věci přibylo všech 6 slov).
+
 ## Nové nálezy
 1. Mapa na telefonu, horní lišta – mince, sklad a obyvatelé překryjí 🔊 a na 360 px i ⚙️, takže střed 🔊 trefí mince. Štítky zúžit, nebo tlačítka vlevo sloučit do jednoho.
 2. Mazlíček L5, kvíz – s koupeným modrým obojkem je ve scéně modrý, ale na „What color is the collar?“ projde jen Red (u kočky Pink). Odpověď brát podle C().pet.col.
@@ -45,3 +56,4 @@ Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 tes
 12. Okno „Co tu najdeš“ (Já) – vyskočí hned při prvním otevření s pěti odstavci, slibuje „co děláš“ (žádný takový level není) a šatník, který se objeví až po L2. Zkrátit na Učit se a Hry.
 13. Testy – emoji_check padá na 👕 v okně „Co tu najdeš“. Ve screen_check jsou 3 chyby zastaralé (Já už nemá čipy) a 2 způsobí totéž okno, které překryje mapu; zamčená budova ve hře funguje. Zbylé 2 jsou skutečné (Z-172).
 14. Drobné texty – ranní okno píše „Trh je postavená“ (má být „postavený“) a okno před testem kap. 11 mluví o „další kapitole“, která není. Doplnit rod budovy a pro poslední kapitolu vlastní větu.
+15. Dům L1, psaní vět (krok 5/5) – hotová karta ukazuje českou větu dvakrát: zelený pruh zůstane a malý český řádek pod ním je napůl zakrytý. V hlavní budově se pruh správně schová, udělat to stejně i v budovách.
