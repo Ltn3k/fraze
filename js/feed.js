@@ -235,6 +235,23 @@ function bfFinish(id, ok, n, extra = "") {
   render();
   A.toast(msg + extra);
 }
+// 15. 12. (Jakub): ranní krmení musí mít plný počet z tabulky (Z-188) – když banka otázek budovy dá málo,
+// doplnit zvířaty budovy a pak ostatními naučenými slovy (slabá a k opakování první)
+function bfFill(items, n, pool) {
+  const out = items.slice(),
+    has = new Set(out.map((x) => x.cs));
+  const add = (w) => {
+    if (out.length >= n || !w || !w.cs || has.has(w.cs)) return;
+    has.add(w.cs);
+    out.push(w);
+  };
+  shuffle((pool || []).slice()).forEach(add);
+  if (out.length < n && typeof fgWords === "function")
+    fgWords()
+      .sort((a, b) => a._r - b._r || Math.random() - 0.5)
+      .forEach((w) => add({ cs: w.cs, a: w.a, k: w.pic && w.pic.key, e: w.pic && w.pic.e }));
+  return shuffle(out);
+}
 // 🍖 Nakrmit zvířata (zoo: 5 slov; farma: 1. krmení 3 slova, 2. sklizeň 3 položky – ⭐ jen za obojí)
 function bFeed(id) {
   if (id === "farm") return farmFeed();
@@ -260,7 +277,7 @@ function bFeed(id) {
   const srcs = owned().length ? owned().map((a) => a.id) : pool.map((x) => x.k),
     n = bfLoad(id),
     fq = fpQuestions(srcs, fpZooKeys, n),
-    items = fq.length >= 3 ? fq : shuffle(pool.slice()).slice(0, n);
+    items = bfFill(fq.length >= 3 ? fq : [], n, pool);
   wordRun("🍖", items, (ok) => bfFinish(id, ok, items.length));
 }
 function farmFeed() {
@@ -269,7 +286,7 @@ function farmFeed() {
     used = new Set(),
     fsrc = fpFarmSrc(),
     fq = fsrc.length ? fpQuestions(fsrc, fpFarmKeys, nF, used) : [],
-    an = fq.length ? fq : shuffle(bfAnimals("farm").slice()).slice(0, nF),
+    an = bfFill(fq, nF, bfAnimals("farm")),
     rf = readyFields().slice(0, nH),
     crops = bfCrops(),
     cropQ = (cr, j) => {

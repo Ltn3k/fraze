@@ -83,7 +83,8 @@ const zArrived = (id) => tomorrowOk((zoo2().bought || {})[id] || 0);
 // Z-173 a: po „Pokračovat hned“ má mazlíček hlad jen ráno – krmení platí celý kalendářní den (calToday)
 const petHungry = () => {
   const p = C().pet;
-  return !!p && p.fed !== CLOCK.today() && p.fedCal !== calToday();
+  // 15. 12. (Jakub): po „⏩ Pokračovat hned“ (nový herní den) má mazlíček zase hlad – krmení = ranní opakování hlavní budovy
+  return !!p && p.fed !== CLOCK.today();
 };
 // Z-172 kolik herních dnů hráč vynechal (od posledního dne, kdy hru otevřel)
 function missedDays() {
