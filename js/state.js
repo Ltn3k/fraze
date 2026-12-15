@@ -286,7 +286,12 @@ function C() {
   return c;
 }
 const save = () => A.save();
-const ctx = () => ({ name: P().name || "Alex", pet: C().pet && C().pet.kind, g: P().g });
+const ctx = () => ({
+  name: P().name || "Alex",
+  pet: C().pet && C().pet.kind,
+  g: P().g,
+  col: (C().pet && C().pet.col) || "", // Z-186 b nasazený obojek
+});
 const tx = (it, f) => {
   const v = it[f];
   return typeof v === "function" ? v(ctx()) : v;

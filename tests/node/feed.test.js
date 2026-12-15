@@ -47,6 +47,7 @@ function city3() {
   const z = G.zoo2();
   z.own.fox = 1;
   z.bought = { fox: G.CLOCK.now() - 5 * 864e5 };
+  G.farm2().anim.hen = { own: 1 }; // Z-186 f: farma do ranního úkolu, až má zvíře nebo zasetá pole
   return G;
 }
 // odpovídá automaticky správně (bez chyb a nápovědy)
@@ -59,36 +60,43 @@ const autoOk = (G, stopAt = 1e9) => {
 };
 const slotSteps = (s) => s.filter((x) => /^(b\d|wl|rev$|games$)/.test(x.k));
 
-test("Z-174 a, f: plán dne – krmení mazlíčka + jedné budovy (15. 12.: každé aspoň 8), budovy se střídají, sloty vyplněné", () => {
+test("Z-186 f: farma jen s 1. levelem (bez zvířat a polí) do ranního úkolu nepatří", () => {
+  const G = city3();
+  delete G.farm2().anim.hen;
+  assert.ok(!G.bfCands().includes("farm"));
+  G.farm2().fields[0] = { crop: "potato", t: G.CLOCK.now() };
+  assert.ok(G.bfCands().includes("farm"));
+});
+
+test("Z-188: plán dne – mazlíček a všechny budovy s ranním úkolem, položek na místo podle tabulky, strop 25", () => {
   const G = city3();
   assert.deepEqual([...G.bfCands()].sort(), ["farm", "zoo"]);
-  const seen = [];
-  for (let d = 0; d < 4; d++) {
+  const M = G.ECON.MORNING;
+  for (let d = 0; d < 3; d++) {
     G.CLOCK.skip(1);
     G.dayS();
     G.morningWin();
     const s = G.C().gd.s,
       bf = s.filter((x) => x.k === "bf"),
       p = s.find((x) => x.k === "pet");
-    assert.equal(bf.length, 1, "v plánu právě jedno krmení budovy");
-    seen.push(bf[0].bid);
-    assert.ok(p.n >= 8 && G.bfLoad(bf[0].bid) >= 8, `mazlíček ${p.n} a budova ${G.bfLoad(bf[0].bid)} – obojí aspoň 8 (15. 12.)`);
+    assert.deepEqual([...bf.map((x) => x.bid)].sort(), ["farm", "zoo"], "obě budovy každý den");
+    assert.equal(p.n, M[2], "3 místa → 7 na místo");
+    bf.forEach((x) => assert.equal(G.bfLoad(x.bid), M[2]));
     assert.ok(slotSteps(s).length >= 1, "slot nového učiva nikdy prázdný");
     G.C().pet.fed = G.CLOCK.today();
   }
-  assert.ok(
-    seen.every((x, i) => i === 0 || x !== seen[i - 1]),
-    "budovy se střídají: " + seen,
-  );
-  // po pauze: krmení dohromady nejvýš 20
+  // tabulka podle počtu míst (jen mazlíček = 10, 2 místa = 8, …), minimum 5
+  assert.deepEqual([...M], [10, 8, 7, 6, 5]);
+  // po pauze: víc, ale celkem nejvýš 25
   G.CLOCK.skip(4);
   G.dayS();
   G.C().gd = null;
   G.morningWin();
   const s = G.C().gd.s,
     p = s.find((x) => x.k === "pet"),
-    bf = s.find((x) => x.k === "bf");
-  assert.ok(p.n + G.bfLoad(bf && bf.bid) <= 20 && p.n > 10, "po pauze víc, ale ≤ 20");
+    bf = s.filter((x) => x.k === "bf");
+  const tot = p.n + bf.reduce((a, x) => a + x.n, 0);
+  assert.ok(p.n > M[2] && tot <= G.ECON.MORNING_CAP, `po pauze víc, ale ≤ 25 (${tot})`);
 });
 
 test("Z-174 b, c: prázdný slot = lekce ze zásobníku (jen slova s kartičkou), pak opakování; lekce se nenabízí 2×", () => {
@@ -151,7 +159,7 @@ test("Z-174 f: zoo – krmení 5 slov, odměna 1× denně, hladová zvířata se
   const s0 = G.stars("zoo"),
     n = autoOk(G);
   G.bFeed("zoo");
-  assert.equal(n(), G.BF_N.zoo);
+  assert.equal(n(), G.bfLoad("zoo"));
   assert.equal(G.stars("zoo"), s0 + 1);
   G.CLOCK.skip(3); // tři dny nenakrmeno
   G.ecoTick();

@@ -116,6 +116,17 @@ function invBtn(cls = "hb wide") {
   return `<button class="${cls} invbtn" data-act="inv" aria-label="Sklad">${cpic("basket", "🧺", "uic")} <b>${n}</b></button>`;
 }
 // panel skladu (přes mapu, bez rolování; zavře klepnutí mimo nebo ✕)
+// Z-187 d: zakázky trhu s odpočtem i v náhledu skladu (z mapy)
+function invOrders() {
+  const os = typeof ordersTick === "function" ? ordersTick().filter((o) => o.b === "market") : [];
+  if (!os.length) return "";
+  return `<h3 class="invoh">📋 Zakázky na trhu</h3><div class="invol">${os
+    .map(
+      (o) =>
+        `<div class="invo">${o.g.e} <b>${o.n}× ${esc(o.g.cs)}</b><small>${ordTxt(o)}</small>${ordTime(o)}</div>`,
+    )
+    .join("")}</div>`;
+}
 function invPanel() {
   ecoTick();
   const L_ = invList(),
@@ -125,7 +136,7 @@ function invPanel() {
       L_.length
         ? `<div class="invg">${L_.map((x) => `<div class="invt">${cpic(x.pic, x.e, "invp")}<b>${x.n}</b><small>${esc(x.cs)}</small></div>`).join("")}</div>`
         : `<p>Sklad je prázdný. Sklízej farmu a sbírej produkty zvířat.</p>`
-    }<button class="btn ghost wide" data-close>✕ Zavřít</button>`,
+    }${invOrders()}<button class="btn ghost wide" data-close>✕ Zavřít</button>`,
   );
 }
 // hromadný přírůstek s krátkým přeletem ikonky do košíku v liště

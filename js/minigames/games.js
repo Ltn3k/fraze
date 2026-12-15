@@ -58,10 +58,10 @@ function gWords(bid, dev) {
       label: a[0],
       en,
       es: t.es,
-      emo: t.emo,
+      emo: tEmo(t),
       k: t.k || en,
       grp,
-      pic: picFor({ cs: t.cs, en, es: t.es, emo: t.emo }),
+      pic: picFor({ cs: t.cs, en, es: t.es, emo: tEmo(t) }),
       ...extra,
     });
   };

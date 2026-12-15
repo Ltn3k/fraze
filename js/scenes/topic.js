@@ -111,7 +111,7 @@ function topicGame(
       cs: t.cs,
       en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k,
       es: t.es,
-      emo: t.emo,
+      emo: tEmo(t),
     });
     return `<div class="ktask">${picHTML(pc, "kpic")}<b>${esc(cs || t.cs)}</b></div>`;
   };
@@ -134,7 +134,7 @@ function topicGame(
           cs: t.cs,
           en: (t.pk && cardSrc(t.pk) && t.pk) || (t.sg && t.sg.en) || t.en || t.k,
           es: t.es,
-          emo: t.emo,
+          emo: tEmo(t),
         }),
         "kpic",
       ),
@@ -163,7 +163,7 @@ function topicGame(
                 cs: t.cs,
                 en: (t.pk && cardSrc(t.pk) && t.pk) || t.en || t.k,
                 es: t.es,
-                emo: t.emo,
+                emo: tEmo(t),
               }),
               "kpic",
             ),
@@ -259,7 +259,7 @@ function topicGame(
             true,
           );
           A.say(tt.label);
-          SR.res(tt.cs, tt.alts || [tt.label], !miss, tt.emo);
+          SR.res(tt.cs, tt.alts || [tt.label], !miss, tEmo(tt));
           sv.onclick = null;
           setTimeout(() => {
             k++;
@@ -396,7 +396,7 @@ function topicGame(
         fr.innerHTML = lab(targets[i]);
         ch.remove();
         A.say(targets[i].label);
-        SR.res(targets[i].cs, targets[i].alts || [targets[i].label], true, targets[i].emo);
+        SR.res(targets[i].cs, targets[i].alts || [targets[i].label], true, tEmo(targets[i]));
         if (++placed === targets.length)
           setTimeout(() => {
             if (practice) {
@@ -578,7 +578,7 @@ function topicGame(
         t.cs,
         null,
         t.cs,
-        t.emo,
+        tEmo(t),
       );
     };
     paint();
@@ -612,7 +612,7 @@ function topicGame(
         null,
         null,
         (targets[s.ti] || {}).cs,
-        (targets[s.ti] || {}).emo,
+        tEmo(targets[s.ti] || {}),
       );
     };
     paint();

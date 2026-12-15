@@ -169,7 +169,9 @@ function devLearnLv(items) {
   const Lg = L();
   (items || [])
     .filter((it) => it.t !== "s")
-    .forEach((it) => SR.res(tx(it, "cs"), tx(it, Lg), true, /^[\x00-\x7f]*$/.test(it.pic || "") ? "" : it.pic));
+    .forEach((it) =>
+      SR.res(tx(it, "cs"), tx(it, Lg), true, /^[\x00-\x7f]*$/.test(it.pic || "") ? "" : it.pic),
+    );
 }
 function devLearnTopic(k, T) {
   const Lg = L(),
@@ -179,7 +181,7 @@ function devLearnTopic(k, T) {
         : T.targets || [];
   tg.forEach((t) => {
     const a = Lg === "es" ? String(t.es || "").split("|") : [t.en || t.k];
-    if (t.cs && a[0]) SR.res(t.cs, a, true, t.emo);
+    if (t.cs && a[0]) SR.res(t.cs, a, true, tEmo(t));
   });
 }
 function devStep() {
@@ -187,7 +189,8 @@ function devStep() {
   if (view === "lesson" && LS) {
     if (LS.learn) {
       const isS = SRC().lv.w[0].t === "s";
-      if (LS.learn < (isS ? 6 : 5)) { // 5. 12.: + krok 🎤 Řekni
+      if (LS.learn < (isS ? 6 : 5)) {
+        // 5. 12.: + krok 🎤 Řekni
         LS.learn++;
         LS.solved = null;
         LS.order = null;
@@ -248,7 +251,7 @@ function devBar() {
     document.body.appendChild(b);
   }
   document.body.classList.add("devon");
-  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span data-dev="diag" title="Ťukni: stav dne (proč je / není noc)">${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button>`;
+  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span data-dev="diag" title="Ťukni: stav dne (proč je / není noc)">${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button><button data-dev="road" title="Náhled silnice a dopravy (Z-189)"${A.S.silnice ? ' class="on"' : ""}>🛣️</button>`;
   b.querySelectorAll("[data-dev]").forEach(
     (x) =>
       (x.onclick = () => {
@@ -257,11 +260,19 @@ function devBar() {
         if (v === "reset") return askReset();
         if (v === "games") return devGamesMenu();
         if (v === "reload") return devReload();
+        if (v === "road") {
+          A.S.silnice = !A.S.silnice; // Z-189 náhled silnice a dopravy (jako ?silnice=1)
+          A.save();
+          devBar();
+          return render();
+        }
         if (v === "diag") return devDiag();
         if (v === "step") return devStep();
         if (v === "day") {
           CLOCK.skip(1);
-          A.toast(`☀️ Další den – ${CLOCK.date().toLocaleString("cs", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}`);
+          A.toast(
+            `☀️ Další den – ${CLOCK.date().toLocaleString("cs", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}`,
+          );
           return render();
         }
         devMove(+v);
@@ -283,8 +294,13 @@ function devDiag() {
     d = dayS(),
     g = c.gd || {},
     yn = (v) => (v ? "✅ ano" : "❌ ne"),
-    st = (g.s || []).map((x) => `${gdStepDone(x) ? "✅" : "⬜"} ${x.e || ""} ${esc(x.t || x.k)}`).join("<br>") || "–",
-    bt = (typeof bTodo === "function" ? bTodo() : []).map((x) => `${x.k} L${x.i + 1}`).join(", ") || "–";
+    st =
+      (g.s || [])
+        .map((x) => `${gdStepDone(x) ? "✅" : "⬜"} ${x.e || ""} ${esc(x.t || x.k)}`)
+        .join("<br>") || "–",
+    bt =
+      (typeof bTodo === "function" ? bTodo() : []).map((x) => `${x.k} L${x.i + 1}`).join(", ") ||
+      "–";
   openModal(
     `<h2>🌙 Stav dne</h2><p style="font:600 14px/1.5 Nunito,sans-serif;text-align:left">
 Herní den: <b>${esc(CLOCK.today())}</b> · verze ${esc(window.VER || "")}<br>
@@ -414,7 +430,8 @@ if (typeof addEventListener === "function")
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target,
       tag = t && t.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable))
+      return;
     if (typeof A === "undefined" || !A.S || !document.getElementById("city")) return;
     e.preventDefault();
     A.S.dev = !A.S.dev;

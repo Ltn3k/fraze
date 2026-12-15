@@ -37,12 +37,12 @@ function fpIndex() {
       if (T.qa) return;
       const tg =
         typeof T.targets === "function"
-          ? T.targets(C().pet ? C().pet.kind : "dog")
+          ? T.targets(b === "pet" ? (C().pet ? C().pet.kind : "dog") : (P() && P().g) || "m")
           : T.targets || [];
       tg.forEach((t) => {
         const w = { b, i };
-        add(t.pk || t.k || t.en, t.cs, t[Lg], t.emo, w);
-        if (low(t.en) !== low(t.pk || t.k)) add(t.en, t.cs, t[Lg], t.emo, w);
+        add(t.pk || t.k || t.en, t.cs, t[Lg], tEmo(t), w);
+        if (low(t.en) !== low(t.pk || t.k)) add(t.en, t.cs, t[Lg], tEmo(t), w);
       });
     }),
   );

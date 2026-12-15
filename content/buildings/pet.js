@@ -1,3 +1,6 @@
+// Z-186 b barvy obojků (C().pet.col) pro odpověď na „What color is the collar?“
+const COL_EN = { blue: "blue", green: "green", yellow: "yellow", purple: "purple" },
+  COL_ES = { blue: "azul", green: "verde", yellow: "amarillo", purple: "morado" };
 // Z-134 d: Mazlíček – levely (rozděleno z content/buildings.js; společné zkratky T3, SX, ZT… jsou tam).
 TOPIC.pet.push(
   {
@@ -308,14 +311,17 @@ TOPIC.pet.push({
         cs: "Jakou barvu má obojek?",
       },
       {
-        en: (c) =>
-          c.pet === "cat"
-            ? ["Pink.", "It is pink.", "It's pink.", "The collar is pink."]
-            : ["Red.", "It is red.", "It's red.", "The collar is red."],
-        es: (c) =>
-          c.pet === "cat"
-            ? ["Rosa.", "Es rosa.", "El collar es rosa."]
-            : ["Rojo.", "Es rojo.", "El collar es rojo."],
+        // Z-186 b: barva podle nasazeného obojku (C().pet.col), jinak výchozí červený / růžový
+        en: (c) => {
+          const w = COL_EN[c.col] || (c.pet === "cat" ? "pink" : "red"),
+            W = w[0].toUpperCase() + w.slice(1);
+          return [`${W}.`, `It is ${w}.`, `It's ${w}.`, `The collar is ${w}.`];
+        },
+        es: (c) => {
+          const w = COL_ES[c.col] || (c.pet === "cat" ? "rosa" : "rojo"),
+            W = w[0].toUpperCase() + w.slice(1);
+          return [`${W}.`, `Es ${w}.`, `El collar es ${w}.`];
+        },
       },
     ),
     Q(

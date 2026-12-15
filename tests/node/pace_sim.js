@@ -268,10 +268,10 @@ function pattern(name, play, cont) {
     H.morningWin();
     const s = c.gd.s,
       p = s.find((x) => x.k === "pet"),
-      bf = s.find((x) => x.k === "bf");
+      bf = s.filter((x) => x.k === "bf");
     if (/zebra/i.test(JSON.stringify(c.arrSeen || {})))
       arr = Object.keys(c.arrSeen).filter((k) => k === "zzebra").length;
-    maxFeed = Math.max(maxFeed, (p ? p.n : 0) + (bf ? H.bfLoad(bf.bid) : 0));
+    maxFeed = Math.max(maxFeed, (p ? p.n : 0) + bf.reduce((a, x) => a + (x.n || 0), 0)); // Z-188 všechny budovy
     const sl = s.filter((x) => /^(b\d|wl|rev$|games$)/.test(x.k));
     assert.ok(
       sl.length >= 1,
@@ -305,7 +305,7 @@ function pattern(name, play, cont) {
     }
     H.CLOCK.skip(1);
   }
-  assert.ok(maxFeed <= 20, `${name}: krmení ${maxFeed} > 20`);
+  assert.ok(maxFeed <= H.ECON.MORNING_CAP, `${name}: krmení ${maxFeed} > ${H.ECON.MORNING_CAP} (Z-188 strop)`);
   assert.ok(arr <= 1, `${name}: příjezd zvířete se opakuje`);
   console.log(
     `${name}: odehráno ${played} herních dnů, krmení max ${maxFeed}, daysDone ${c.daysDone || 0}`,

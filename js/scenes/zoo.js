@@ -84,8 +84,13 @@ function zooSVG(i, k = "zoo") {
         const col = colorOf(t.cs);
         if (col)
           return `<circle cx="${t.ax}" cy="${t.ay - 22}" r="26" fill="${COLOR_HEX[col]}" stroke="${col === "white" ? "#9a8f80" : "#fff"}" stroke-width="3"/>`;
-        const src = cardSrc((t.sg && t.sg.en) || t.k) || cardSrc(emoCard(t.emo)),
+        const src = cardSrc((t.sg && t.sg.en) || t.k) || (t.wo ? null : cardSrc(emoCard(t.emo))),
           s = n === 1 ? 62 : n > 4 ? 26 : n > 2 ? 30 : 36;
+        // Z-186 g, h: bez kartičky a s matoucím emoji → české slovo na štítku
+        if (!src && t.wo) {
+          const w = Math.max(56, String(t.cs).length * 8 + 16);
+          return `<g><rect x="${t.ax - w / 2}" y="${t.ay - 42}" width="${w}" height="40" rx="10" class="wotile" stroke="rgba(0,0,0,.18)"/><text class="wotxt" x="${t.ax}" y="${t.ay - 22}" font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="central">${esc(t.cs.split(" (")[0])}</text></g>`;
+        }
         if (src)
           return offs
             .map(([dx, dy]) => {

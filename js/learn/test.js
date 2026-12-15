@@ -31,7 +31,7 @@ function testInfo() {
   const g = TCFG(ch);
   if (testBlockers().length)
     return openModal(
-      `<h2>🔒 ${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Test kapitoly ${ch}` })}</h2><p>Než půjdeš na test, dokonči otevřené levely v budovách. Procvičíš v nich slovíčka, která budeš v další kapitole potřebovat.</p><div class="tdchips">${todoChips()}</div><button class="btn ghost wide" data-close style="margin-top:12px">OK</button>`,
+      `<h2>🔒 ${bi({ en: `Chapter ${ch} test`, es: `Examen del capítulo ${ch}`, cs: `Test kapitoly ${ch}` })}</h2><p>Než půjdeš na test, dokonči otevřené levely v budovách. ${ch >= CHS.length ? "Procvičíš v nich slovíčka, která v posledním testu úrovně A1 využiješ." : "Procvičíš v nich slovíčka, která budeš v další kapitole potřebovat."}</p><div class="tdchips">${todoChips()}</div><button class="btn ghost wide" data-close style="margin-top:12px">OK</button>`,
       (b) =>
         b
           .querySelectorAll("[data-go]")

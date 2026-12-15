@@ -63,9 +63,12 @@ test("Z-180 c: zakázka „3× jablka“ odebere 3 jablka a nic jiného; bez jab
   G.A.CRIT = G.A.CRIT || ["", "", ""];
   G.sb.askWord = (x) => x.onOk({ bad: false });
   G.fulfil("x");
-  assert.equal(G.C().orders.length, 1, "bez dost jablek se nesplní");
+  // Z-187: dodá se po částech – 2 jablka, zakázka zůstane na 1 kus
+  assert.equal(G.C().orders.length, 1, "bez dost jablek se nesplní celá");
+  assert.equal(o.n, 1);
+  assert.equal(G.inv().apple || 0, 0);
   G.invAdd("apple", 2);
-  assert.match(G.ordTxt(o), /máš 4\/3 ✓/);
+  assert.match(G.ordTxt(o), /máš 2\/1 ✓/);
   G.fulfil("x");
   assert.equal(G.inv().apple, 1);
   assert.equal(G.inv().tomato, 10, "rajčata zůstala");

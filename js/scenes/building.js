@@ -93,7 +93,7 @@ function bhead(id, title, cs) {
     v = Math.floor((e.bank || {})[id] || 0),
     op = ECO.BASE[id] && orderPool(id).length;
   const chips =
-    `<span class="bchip" title="Obyvatelé města">${uic("people")}${population()}</span>${invBtn("bchip")}` + // Z-180 d sklad (košík) v liště i v budovách
+    `<span class="bchip bpop" title="Obyvatelé města">${uic("people")}${population()}</span>${invBtn("bchip")}` + // Z-180 d sklad (košík) v liště i v budovách
     (fd
       ? `<button class="bchip rv feed${rd ? " dim" : " hun"}" data-act="review-${id}" aria-label="Nakrmit zvířata" title="${rd ? "Nakrmit zvířata (dnes už bez odměny)" : "Nakrmit zvířata: +1 ⭐ jednou denně"}">🍖${rd ? "" : "<small>+1⭐</small>"}</button>`
       : `<button class="bchip rv${rd ? " dim" : ""}" data-act="review-${id}" aria-label="Opakovat slova" title="${rd ? "Opakovat slova (dnes už bez odměny)" : "Opakovat slova: +1 ⭐ jednou denně"}">${uic("repeat")}${rd ? "" : "<small>+1⭐</small>"}</button>`) +
@@ -117,7 +117,7 @@ function slab(k, id, warn) {
   return `<button class="slab${st.todo ? " todo" : ""}" data-act="learn-${k}" style="--x:${x};--y:${y}" aria-label="Učení a úkoly"><span class="sl1">${st.todo ? `<i class="odot w"></i>` : uic(st.done ? "done" : "play", "sli")}<b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b><span>${esc(T.t[Lg])}</span></span><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i>${warn ? `<small>${warn}</small>` : ""}</button>`;
 }
 function learnFS(k, title) {
-  return `<div class="learnfs" id="learnfs"${LFS === k ? "" : " hidden"}><div class="lfh">${backBtn('data-act="lfclose"', "Zpět do scény")}<b>${esc(title)}</b></div>${lvNav(k)}<div id="game"></div></div>`;
+  return `<div class="learnfs" id="learnfs"${LFS === k ? ' data-shown="1"' : " hidden"}><div class="lfh">${backBtn('data-act="lfclose"', "Zpět do scény")}<b>${esc(title)}</b></div>${lvNav(k)}<div id="game"></div></div>`;
 }
 // ── Z-179 úvodní obrazovka budovy (dům, postava, mazlíček): scéna + štítek levelu + „▶ Učit se“ + čipy ──
 // Cvičení je v learnFS přes celou obrazovku (jako trh, farma a zoo). Krok plánu dne pro tuto budovu → rovnou
@@ -157,7 +157,8 @@ function hubHTML(k, title, svg, chips) {
 function hubTour(k, rows) {
   const c = C(),
     t = c.htour || (c.htour = {});
-  if (t[k] || document.querySelector(".modal") || (typeof onbStage === "function" && onbStage())) return;
+  if (t[k] || document.querySelector(".modal") || (typeof onbStage === "function" && onbStage()))
+    return;
   t[k] = 1;
   save();
   setTimeout(
@@ -234,5 +235,8 @@ function lvNav(k) {
 // Z-138 c: velké zlaté tlačítko her s počtem a hvězdami („🎮 Hry 3 · ⭐ 4/9“)
 function gBtn(gb) {
   const s = gStats(gb);
-  return `<button class="ib wide gbtn${s.n ? " gold" : ""}" data-act="games-${gb}" aria-label="Hry">${uic("games")} <span><em class="gw">Hry </em>${s.n ? `${s.n} · ⭐ ${s.s}/${s.max}` : ""}</span></button>`;
+  // Z-186 j: bez her (zamčené) jen ikona – nápis „Hry“ se do úzkého tlačítka nevešel
+  if (!s.n)
+    return `<button class="ib gbtn" data-act="games-${gb}" aria-label="Hry">${uic("games")}</button>`;
+  return `<button class="ib wide gbtn gold" data-act="games-${gb}" aria-label="Hry">${uic("games")} <span><em class="gw">Hry </em>${s.n} · ⭐ ${s.s}/${s.max}</span></button>`;
 }

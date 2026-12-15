@@ -12,7 +12,9 @@ function render() {
     if (view === "map") {
       partyFlush(); // Z-168 f odložené oslavy
       setTimeout(coinsFit, 700); // Z-170 a bubliny mincí jen nad vlastní budovou (po animaci objevení)
+      if (typeof trafficStart === "function") setTimeout(trafficStart, 0); // Z-189 vlak a auta
     }
+    if (typeof bfbFit === "function") requestAnimationFrame(bfbFit); // Z-186 c
     if (view === "map" && typeof honReset === "function" && $("#cmodal").hidden)
       (honReset(), honHook()); // Z-175 c nové cvičení začíná na mapě
     if (view === "map" && typeof NOHEAR !== "undefined") NOHEAR = false; // 8. 12. „Nemůžu poslouchat“ jen pro jednu lekci

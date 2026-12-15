@@ -195,6 +195,9 @@ document.addEventListener("click", (e) => {
   if (a.startsWith("learn-")) {
     LFS = a.slice(6);
     const f = document.getElementById("learnfs");
+    // Z-185 d: cvičení vykreslené ve skrytém okně má štítky rozmístěné naslepo (nulové rozměry) –
+    // při prvním otevření ho vykreslit znovu viditelné; po „Zpět do scény“ a znovu ▶ už jen ukázat (rozdělaný krok zůstane)
+    if (f && !f.dataset.shown) return render();
     if (f) {
       f.hidden = false;
       f.scrollTop = 0;

@@ -390,7 +390,8 @@ function mapChips(picking) {
     // 13. 12. (Jakub): každý nesplněný krok musí být vidět – když krok nemá jiskry u budovy (zásobník slov, opakování 🔁,
     // hra u truhly, …), ukáže se zlatá klepací bublina dole, která krok spustí
     const ACT2 = { games: "dayfun" };
-    if (false && g && (g.k.startsWith("wl") || !SPK_HIT)) // 13. 12. bez bublin – krok bez budovy má jiskry na tlačítku dole (🔁 / truhla), viz hudB
+    if (false && g && (g.k.startsWith("wl") || !SPK_HIT))
+      // 13. 12. bez bublin – krok bez budovy má jiskry na tlačítku dole (🔁 / truhla), viz hudB
       out.push(
         `<button class="gbub gbdn gbtn${PORT ? " gbfix" : ""}" data-act="${g.k.startsWith("wl") ? "wl" : ACT2[g.act] || g.act}" type="button" style="left:50%;top:${PORT ? 84 : 86}%">${g.e} ${esc(g.t)} ›</button>`,
       );
@@ -465,6 +466,7 @@ function coinsFit() {
     W = window.innerWidth,
     hit = (r, b) =>
       r.left < b.right - 2 && r.right > b.left + 2 && r.top < b.bottom - 2 && r.bottom > b.top + 2;
+  const placed = []; // Z-185 g: mince se nesmí překrývat navzájem
   body.querySelectorAll(".micoin").forEach((c) => {
     c.style.translate = "";
     const id = (c.dataset.act || "").replace(/^collect-/, ""),
@@ -480,7 +482,9 @@ function coinsFit() {
         top: r0.top + dy2,
         bottom: r0.bottom + dy2,
       }),
-      bad = (dx2, dy2) => blds.some((b) => b.a !== mine && hit(at(dx2, dy2), b.r));
+      bad = (dx2, dy2) =>
+        blds.some((b) => b.a !== mine && hit(at(dx2, dy2), b.r)) ||
+        placed.some((p) => hit(at(dx2, dy2), p));
     if (bad(dx, dy)) {
       const tries = [];
       for (let k = 1; k <= 8; k++)
@@ -499,5 +503,6 @@ function coinsFit() {
       if (ok) [dx, dy] = ok;
     }
     if (dx || dy) c.style.translate = `calc(-50% + ${Math.round(dx)}px) ${Math.round(dy)}px`; // základ v CSS je -50% 0
+    placed.push(at(dx, dy));
   });
 }

@@ -114,7 +114,7 @@ function renderGame() {
           ? meScene(
               P().g,
               TOPIC.body[w.lvl] && TOPIC.body[w.lvl].targets
-                ? bodyWard(TOPIC.body[w.lvl].targets)
+                ? bodyWard(TOPIC.body[w.lvl].targets, P().g)
                 : null,
             )
           : petScene((C().pet && C().pet.kind) || "dog");

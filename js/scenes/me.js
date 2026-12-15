@@ -38,7 +38,7 @@ function chooseAvatar() {
 const partsOf = (a) => a.map(([en, cs, es, x, y, r]) => ({ en, cs, es, x, y, r }));
 // Z-167 a: scéna Já je vždy lekce (tělo, vzhled, oblečení) → postava bez outfitu, štítky vlasů a trička musí sedět.
 // Outfit je vidět na mapě a v šatníku (náhled „Takhle tě vidí ve městě“).
-// Z-176 ward = kartičky vedle postavy [klíč, emoji, x, y] (oblečení, popis člověka, záda) – bodyWard(T.targets)
+// Z-176 ward = kartičky vedle postavy [klíč, emoji, x, y] (oblečení, popis člověka, záda) – bodyWard(T.targets, p.g)
 const meScene = (g, ward) =>
   `<image href="img/scenes/me-${g === "f" ? "girl" : "boy"}.webp?v=${SCENE_V}" width="300" height="400"/>${(
     ward || []
@@ -102,11 +102,19 @@ function renderMe() {
   const ward = wardrobe().length
     ? `<button class="ib wide gbtn gold wardb" data-act="wardrobe" aria-label="Šatník" title="Šatník"><span class="wardi">👕</span></button>`
     : "";
-  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets) : null), "")}`;
+  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets, p.g) : null), "")}`;
   hubTour("me", [
     ["▶", "Učit se", "Další level o tobě: tělo, oblečení, jak vypadáš."],
     ["🎮", "Hry", "Krátké hry se slovy, která už znáš."],
-    ...(ward ? [[cpic("t-shirt", "👕", "touric"), "Šatník", "Oblečení, které máš. Postavu v něm můžeš obléknout."]] : []),
+    ...(ward
+      ? [
+          [
+            cpic("t-shirt", "👕", "touric"),
+            "Šatník",
+            "Oblečení, které máš. Postavu v něm můžeš obléknout.",
+          ],
+        ]
+      : []),
   ]);
   const locked = lockCard("body"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(typeof T.targets === "function" ? T.targets(p.g) : T.targets);
@@ -118,7 +126,7 @@ function renderMe() {
     qa: T.qa,
     vb: [0, 0, 300, 400],
     targets: tg,
-    svg: () => meScene(p.g, T.targets ? bodyWard(T.targets) : null),
+    svg: () => meScene(p.g, T.targets ? bodyWard(T.targets, p.g) : null),
     tap: nounLevel(tg),
     parts: partsOf(BODYP),
     areas: p.g === "f" ? "me-girl" : "me-boy",

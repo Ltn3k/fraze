@@ -13,8 +13,8 @@ const BW = (k, cs, en, es, x, y, emo, ly) => ({
   pk: k,
   ward: 1,
 });
-const bodyWard = (tg) =>
-  (Array.isArray(tg) ? tg : tg("m")).filter((t) => t.ward).map((t) => [t.k, t.emo, t.ax, t.ay]);
+const bodyWard = (tg, g = "m") =>
+  (Array.isArray(tg) ? tg : tg(g)).filter((t) => t.ward).map((t) => [t.k, t.emo, t.ax, t.ay]);
 
 TOPIC.body.push(
   {
@@ -111,17 +111,28 @@ TOPIC.body.push(
   },
   {
     t: { en: "Clothes", es: "Ropa", cs: "Oblečení" },
-    // Z-176 L2: tričko, ponožky a boty jsou na postavě, ostatní jako kartičky vedle ní
-    targets: [
-      {
-        ...T3("tshirt", "tričko", "T-shirt|shirt", "la camiseta", 150, 168, 265, 300),
-        pk: "t-shirt",
-      },
+    // Z-176 L2: tričko, ponožky a boty jsou na postavě, ostatní jako kartičky vedle ní.
+    // Z-185 e: holka má na sobě šaty – na postavě ukazují šaty, tričko je kartička (pořadí cílů stejné kvůli větám)
+    targets: (g) => [
+      g === "f"
+        ? {
+            ...BW("tshirt", "tričko", "T-shirt|shirt", "la camiseta", 268, 110, "👕"),
+            pk: "t-shirt",
+          }
+        : {
+            ...T3("tshirt", "tričko", "T-shirt|shirt", "la camiseta", 150, 168, 265, 300),
+            pk: "t-shirt",
+          },
       BW("trousers", "kalhoty", "trousers|pants", "los pantalones", 32, 110, "👖"),
       T3("shoes", "boty", "shoes", "los zapatos", 114, 370, 265, 382),
       BW("jacket", "bunda", "jacket", "la chaqueta", 32, 200, "🧥"),
       BW("cap", "čepice", "cap|hat", "la gorra|el gorro", 32, 290, "🧢"),
-      BW("dress", "šaty (jedny)", "dress", "el vestido", 268, 110, "👗"),
+      g === "f"
+        ? {
+            ...T3("dress", "šaty (jedny)", "dress", "el vestido", 150, 190, 265, 300),
+            ar: "tshirt",
+          } // oblast šatů na postavě
+        : BW("dress", "šaty (jedny)", "dress", "el vestido", 268, 110, "👗"),
       BW("skirt", "sukně", "skirt", "la falda", 268, 200, "👚"),
       T3("socks", "ponožky", "socks", "los calcetines", 117, 342, 35, 382),
     ],
@@ -151,11 +162,11 @@ TOPIC.body.push(
       SX(
         "b2c_2",
         2,
-        "Boty jsou červené.",
-        E("The shoes are red."),
-        ["Los zapatos son rojos."],
-        ["The _ are red.", ["shoes"]],
-        ["Los _ son rojos.", ["zapatos"]],
+        "Boty jsou bílé.", // Z-185 e: barvy, které zná pejskař i kočkař (bílá, modrá)
+        E("The shoes are white."),
+        ["Los zapatos son blancos."],
+        ["The _ are white.", ["shoes"]],
+        ["Los _ son blancos.", ["zapatos"]],
       ),
       SX(
         "b2c_3",
@@ -169,11 +180,11 @@ TOPIC.body.push(
       SX(
         "b2c_4",
         4,
-        "Čepice je hnědá.",
-        E("The cap is brown.", "The hat is brown."),
-        ["La gorra es marrón.", "El gorro es marrón."],
-        ["The _ is brown.", ["cap", "hat"]],
-        ["La _ es marrón.", ["gorra"]],
+        "Je to čepice?",
+        E("Is it a cap?", "Is this a cap?", "Is it a hat?"),
+        ["¿Es una gorra?", "¿Es esto una gorra?", "¿Es un gorro?"],
+        ["Is it a _?", ["cap", "hat"]],
+        ["¿Es una _?", ["gorra"]],
       ),
       SX(
         "b2c_5",

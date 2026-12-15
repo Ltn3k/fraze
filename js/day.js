@@ -97,11 +97,11 @@ const feedSize = () => {
   const m = missedDays();
   return m ? Math.min(20, 14 + 2 * m) : 10;
 };
-// Z-174 f: mazlíček + krmení budovy v plánu dne dohromady feedSize() položek (mazlíček nejméně 8 – 15. 12.)
+// Z-174 f / Z-188: velikost krmení mazlíčka z plánu dne (tabulka ECON.MORNING)
 const petN = () => {
   const g = C().gd,
     st = g && g.d === CLOCK.today() && Array.isArray(g.s) ? g.s.find((x) => x.k === "pet") : null;
-  return st && st.n ? st.n : feedSize();
+  return st && st.n ? st.n : morningPlan().n || feedSize(); // Z-188 tabulka ranního úkolu
 };
 function petFeed(done) {
   const fin = () => {
@@ -119,7 +119,7 @@ function petFeed(done) {
   };
   const n = petN();
   // 15. 12.: návratová větev (slova z místa přerušení, pak věty) podle pauzy, ne podle počtu (krmení je od 15. 12. delší)
-  if (!missedDays() || n < 10) return srsReview(n, fin, n, Math.min(4, Math.ceil(n / 2)));
+  if (!missedDays() || n < 8) return srsReview(n, fin, n, Math.min(4, Math.ceil(n / 2)));
   // Z-172 b po pauze: 1. slova z místa, kde se hra přerušila (Poskládej slovo), 2. věty z posledních levelů
   const ws = feedWords(),
     nw = Math.min(8, ws.filter(spellable).length);
@@ -659,19 +659,17 @@ const petStep = (n) => {
     k: "pet",
     act: "pet",
     e: p.kind === "cat" ? "🐱" : "🐶",
-    t: `Nakrmit: ${p.name} · zopakovat ${n} slov a vět`,
+    t: `Nakrmit: ${p.name} · ${n} slov a vět`, // Z-188 krátce – ráno je víc kroků krmení
     n,
   };
 };
-const bfStep = (id) => ({
+const bfStep = (id, n = bfLoad(id)) => ({
   k: "bf",
   act: id,
   bid: id,
   e: "🍖",
-  t:
-    id === "farm"
-      ? `Farma: nakrmit zvířata a sklidit pole · ${bfLoad(id)} slov`
-      : `Zoo: nakrmit zvířata · ${bfLoad(id)} slov`,
+  n,
+  t: id === "farm" ? `Farma: nakrmit a sklidit · ${n} slov` : `Zoo: nakrmit zvířata · ${n} slov`,
 });
 const wlStep = (P, n = 0) => ({
   k: "wl" + n,
@@ -684,9 +682,15 @@ const wlStep = (P, n = 0) => ({
 function dayPlan() {
   const c = C(),
     s = [];
-  const bf = c.pet ? bfPick() : null;
-  if (c.pet && petHungry()) s.push(petStep(Math.max(missedDays() ? 12 : 8, feedSize() - bfLoad(bf))));
-  if (bf) s.push(bfStep(bf));
+  // Z-188: mazlíček + všechny budovy s ranním úkolem, položek na místo podle ECON.MORNING
+  const mp = morningPlan();
+  if (c.pet && petHungry()) s.push(petStep(mp.n));
+  if (c.pet) mp.b.filter((id) => !bfDone(id)).forEach((id) => s.push(bfStep(id, mp.n)));
+  // Z-185 g (Z-170 c): po A1 je plán krmení → Opakování → Hra u truhly → slova v budovách
+  const a1 = c.lv > LV.length,
+    REV = { k: "rev", act: "srs", e: "🔁", t: "Opakování: 10 slov a vět (🔁 vlevo dole)" },
+    GAMES = { k: "games", act: "games", e: "🎮", t: "Hra u truhly 🎁 – pro radost" };
+  if (a1) s.push(REV, GAMES);
   const endCh = c.lv <= LV.length && CHEND.includes(c.lv),
     nSlot = testPending() || endCh ? 1 : DAY_BLD,
     left = bldLocked() ? 0 : Math.max(0, nSlot - (dayS().nb || 0)),
@@ -708,10 +712,12 @@ function dayPlan() {
   if (free && !bldLocked()) {
     const st = stashList(free);
     st.forEach((P, n) => s.push({ ...wlStep(P, n), sl: 1 }));
-    const fill = [
-      { k: "rev", act: "srs", e: "🔁", t: "Opakování: 10 slov a vět (🔁 vlevo dole)", sl: 1 },
-      { k: "games", act: "games", e: "🎮", t: "Hra u truhly 🎁 – pro radost", sl: 1 },
-    ];
+    const fill = a1
+      ? []
+      : [
+          { ...REV, sl: 1 },
+          { ...GAMES, sl: 1 },
+        ];
     fill.slice(0, free - st.length).forEach((x) => s.push(x));
   }
   const slotAt = s.findIndex((x) => x.sl);
@@ -831,7 +837,8 @@ function morningWin() {
     ) {
       seen["b" + id] = 1;
       night.push(
-        `${PIC[id] || "🏗️"} ${(STORY.find((m) => m.id === id) || {}).cs || id} je postavená`,
+        // Z-186 k: rod budovy (trh, obchod = postavený; zoo = postavené; farma, kavárna = postavená)
+        `${PIC[id] || "🏗️"} ${(STORY.find((m) => m.id === id) || {}).cs || id} je ${{ market: "postavený", shop: "postavený", zoo: "postavené", station: "postavené" }[id] || "postavená"}`,
       );
     }
   });
@@ -848,12 +855,14 @@ function morningWin() {
         night.push(`${x.e} Do zoo přijelo zvíře: ${x.cs}`);
       }
     });
+  // Z-185 b: jen pole, které opravdu dozrálo (Z-181 bez pravidla „přes noc“)
   if (
     c.farm2 &&
-    Array.isArray(c.farm2.f) &&
-    c.farm2.f.some((f) => f && f.t && tomorrowOk(f.t) && !f.h)
+    Array.isArray(c.farm2.fields) &&
+    c.farm2.fields.slice(0, fieldsOpen()).some((f) => f && f.crop && fieldInfo(f).st === "ready")
   )
     night.push("🌾 Na farmě dozrálo pole");
+  morningWin.night = night; // pro testy
   if (c.pet && petHungry())
     night.push(
       `${c.pet.kind === "cat" ? "🐱" : "🐶"} ${c.pet.name} ${missedDays() ? "má velký hlad – dlouho nejedl" + (c.pet.kind === "cat" ? "a" : "") : "má hlad"}`,
@@ -869,10 +878,10 @@ function morningWin() {
       left.length && missedDays() && !left.some((x) => x.k.startsWith("wl"))
         ? stashList(1).map((P) => wlStep(P, 9))
         : [],
-    bf0 = left.length ? bfPick() : null,
+    mp0 = morningPlan(),
     plan = left.length
-      ? (petHungry() ? [petStep(Math.max(missedDays() ? 12 : 8, feedSize() - bfLoad(bf0)))] : []).concat(
-          bf0 ? [bfStep(bf0)] : [],
+      ? (petHungry() ? [petStep(mp0.n)] : []).concat(
+          mp0.b.filter((id) => !bfDone(id)).map((id) => bfStep(id, mp0.n)),
           wl,
           left,
         )
@@ -886,8 +895,7 @@ function morningWin() {
     nw = c.lv <= LV.length ? LV[c.lv - 1].w.length : 0;
   c.morn = CLOCK.today();
   if (bfT) c.bfLast = bfT.bid; // Z-174 f budovy se střídají
-  if (bfT)
-    night.push(bfT.bid === "zoo" ? "🦁 Zvířata v zoo mají hlad" : "🐄 Zvířata na farmě mají hlad"); // Z-174 f
+  // Z-188: hlad zvířat v zoo a na farmě už neopakovat v „Přes noc“ – je v krocích plánu (okno se na telefonu vejde)
   c.gd = {
     d: CLOCK.today(),
     s: plan,

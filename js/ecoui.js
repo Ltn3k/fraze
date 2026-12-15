@@ -102,7 +102,7 @@ function ecoPanel() {
      : ""
  }<br>
  <b>Jídlo pro příjem</b> ${Math.floor(m * 100 + 1e-9)} % ${m < 1 ? (fs.built ? (e.food.stock < 1 ? "– dojde jídlo, sklízej farmu" : "– brzdí doprava") : "– postav farmu (otevře se po kapitole 3)") : "– všichni mají dost"}</div>
- <p class="small">Mince se ve skladu budov hromadí nejvýš 24 hodin. Hodnocení ⭐ zvedneš opakováním slov budovy a dokončenými levely; za den bez hraní klesne o 1 ⭐ za každý den bez hraní.</p>
+ <p class="small">Mince se ve skladu budov hromadí nejvýš 24 hodin. Hodnocení ⭐ zvedneš opakováním slov budovy, dokončenými levely a zakázkami.</p>
  <button class="btn ghost wide" id="spend" style="margin-bottom:8px">🧑‍💼 Správce na dovolenou (když nebudeš hrát)</button><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ecoall">🪙 Vybrat vše</button></div>`,
     (b) => {
       b.querySelector("#ecoall").onclick = () => {
@@ -169,7 +169,8 @@ function reviewWords(id) {
     .filter((T, i) => tDone(k, i) && T.targets)
     .flatMap((T) => {
       let t = T.targets;
-      if (typeof t === "function") t = t(C().pet ? C().pet.kind : "dog");
+      if (typeof t === "function")
+        t = t(k === "pet" ? (C().pet ? C().pet.kind : "dog") : (P() && P().g) || "m");
       return t;
     })
     .map((t) => ({ cs: t.cs, a: String(t[Lg]).split("|") }));

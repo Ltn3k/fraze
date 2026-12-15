@@ -10,7 +10,7 @@ const SLOTP = [
   [80, 234.5],
   [80, 134.5],
   [-70, 193],
-  [463.5, 193],
+  [190, 346], // Z-189 nádraží dole na okruhu (cedulka, dokud není)
 ];
 
 // Z-28 telefon na výšku: img/map-vesnice-vyska.webp (1520×2688, ve SVG 760×1344), dům 380,643, parcely změřené na obrázku; vnější parcely se nezobrazují
@@ -21,6 +21,8 @@ const SLOTP_P = [
   [200, 271.4],
   [86.1, 219.7],
   [86.1, 116.9],
+  null,
+  [194.7, 340], // Z-189 nádraží dole na okruhu
 ];
 
 const DECO_POS = [

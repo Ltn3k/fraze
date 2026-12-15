@@ -91,7 +91,13 @@ const FARMDONE = () => TOPIC.farm.filter((_, i) => tDone("farm", i)).length;
 function farm2() {
   const c = C();
   if (!c.farm2) {
-    c.farm2 = { fields: Array.from({ length: 10 }, () => ({})), anim: {}, seen: {}, wool: 0 };
+    c.farm2 = {
+      fields: Array.from({ length: 10 }, () => ({})),
+      anim: {},
+      seen: {},
+      wool: 0,
+      v183: 1,
+    }; // v183 = nová farma (pole po jednom)
     const o = c.farm;
     if (o && o.crop && CROPS.find((x) => x.id === o.crop))
       c.farm2.fields[0] = { crop: o.crop, t: o.t, rep: 0 };
@@ -110,10 +116,10 @@ const farmLvDone = () => TOPIC.farm.slice(0, FIELD_LV).filter((_, i) => tDone("f
 function fieldsOpen() {
   const f = farm2();
   if (f.fo == null) {
-    // starší hra: dřív 4 / 6 / 8 polí podle levelů farmy
+    // starší hra (farma založená před Z-183): dřív 4 / 6 / 8 polí podle levelů farmy
     const d = FARMDONE(),
       used = f.fields.some((x) => x && (x.crop || x.last));
-    f.fo = d || used ? 4 + (d >= 2 ? 2 : 0) + (d >= 3 ? 2 : 0) : 0;
+    f.fo = !f.v183 && (d || used) ? 4 + (d >= 2 ? 2 : 0) + (d >= 3 ? 2 : 0) : 0;
   }
   const base = Math.min(8, 1 + Math.max(1, farmLvDone()));
   if (base > f.fo) f.fo = base;

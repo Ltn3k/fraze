@@ -101,7 +101,12 @@ const SHOPB = [
     w: [
       ["Pohovka je velká.", "The sofa is big.", "El sofá es grande.", "🛋️"],
       ["Je to nová lampa.", "It is a new lamp.", "Es una lámpara nueva.", "💡"],
-      ["Šaty jsou velmi malé.", "The dress is very small.|The dresses are very small.", "El vestido es muy pequeño.|Los vestidos son muy pequeños.", "👗"], // 13. 12. šaty = jedny i víc
+      [
+        "Šaty jsou velmi malé.",
+        "The dress is very small.|The dresses are very small.",
+        "El vestido es muy pequeño.|Los vestidos son muy pequeños.",
+        "👗",
+      ], // 13. 12. šaty = jedny i víc
       [
         "Je bunda stará?",
         "Is the jacket old?",
@@ -272,13 +277,35 @@ const ZT = (i, k, cs, en, es, emo, n = 1) => ({
 });
 
 // Z-178 cíl na pozici z 6 (3 × 2, prostřední štítek níž) pro levely trhu s delšími slovy
+// Z-186 g, h: slova, kde náhradní emoji mate (klec = past, lavička = poleno, sloveso = věc…) – dokud není kartička,
+// ve scéně se ukáže české slovo na štítku místo obrázku (seznam pro kartičky ve STAV)
+const WORD_ONLY = new Set([
+  "sow",
+  "watering",
+  "plant",
+  "pick",
+  "harvest",
+  "feed",
+  "milking",
+  "collect",
+  "cage",
+  "bench",
+  "path",
+  "nuts",
+  "fresh",
+  "ripe",
+  "cheap",
+]);
+const tEmo = (t) => (t && t.wo ? undefined : t && t.emo); // emoji jen u slov, kde nemate
 const ZT6 = (i, k, cs, en, es, emo, n = 1) => ({
+  ...(WORD_ONLY.has(k) ? { wo: 1 } : {}),
   ...T3(k, cs, en, es, ZP6[i][0], ZP6[i][1] + 22, ZP6[i][0], ZP6[i][1] + ZP6[i][2]),
   emo,
   n,
 });
 // Z-177 cíl na pozici z 8 (4 × 2) pro levely s 8 slovy
 const ZT8 = (i, k, cs, en, es, emo, n = 1) => ({
+  ...(WORD_ONLY.has(k) ? { wo: 1 } : {}),
   ...T3(k, cs, en, es, ZP8[i][0], ZP8[i][1] + 22, ZP8[i][0], ZP8[i][1] + ZP8[i][2]),
   emo,
   n,
@@ -369,7 +396,7 @@ const TOPIC = {
 // která kapitola hlavní budovy musí být hotová, aby šel level budovy otevřít
 const TGATE = {
   living: [1, 2, 3, 5, 7],
-  body: [0.75, 2.25, 3.75, 6, 7], // Z-174 e: L2 „Jak vypadám“ 3.5 → 2.25 (rovnoměrnější dny) // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
+  body: [0.75, 2.5, 3.75, 6, 7], // Z-185 e: L2 Oblečení až po kap. 3 L2 („Is it a …?“) // Z-174 e: L2 „Jak vypadám“ 3.5 → 2.25 (rovnoměrnější dny) // Z-160 L1 den 2 (po kap. 1 L3 – věty „It is…“ potřebují být)
   pet: [1, 1.75, 5, 6, 7], // Z-160 L1 den 3 (po testu kap. 1, stejný den); Z-161 L2 den 6
   zoo: [1, 2.5, 4, 5, 6, 7, 8, 10], // Z-177 L8 V zoo po kapitole 10; Z-174 e: L2 Safari 3.75 → 2.5 (tělo 2.25 pořád před safari); // Z-161 zoo po testu kap. 1 (postaví se den 3, L1 den 4); 9. 12. (Jakub) Safari až po těle L2 („Jak vypadám“, 3.5) – nejdřív lidské tělo, pak další zvířata
 }; // brány: kapitoly hlavní budovy, zlomek = levely rozjeté kapitoly (1.5 = kap. 1 + 2 levely kap. 2)

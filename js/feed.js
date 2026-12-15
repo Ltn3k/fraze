@@ -25,9 +25,40 @@ const stashDoneToday = (id) => bonusDone()[id] === CLOCK.today();
 // ── krmení zvířat v budovách (zoo, farma) ──
 // Do plánu dne nejvýš jedno krmení budovy, budovy se střídají. Strop opakování: mazlíček + budova cca 10 položek
 // (po pauze nejvýš 20) – mazlíček se ten den zkrátí. Hladová zvířata se netrestají (jen 🍖 bublina, nic se neztratí).
-const BF_N = { zoo: 8, farm: 4 }; // 15. 12. (Jakub): ranní krmení delší – zoo 8, farma 4 krmení + 4 sklizeň (dřív 5 / 3+3)
-const BF_H = 4;
-const bfLoad = (id) => (!id ? 0 : id === "farm" ? BF_N.farm + BF_H : BF_N[id] || 0);
+// Z-188: velikost ranního úkolu z tabulky ECON.MORNING (místa = mazlíček + budovy s ranním úkolem); farma napůl
+// krmení a sklizeň. BF_N / BF_H zůstávají jako výchozí (3 místa = 7 na místo).
+const BF_N = { zoo: 7, farm: 4 };
+const BF_H = 3;
+// místa s ranním úkolem dnes: mazlíček vždy, budovy (bfCands) – od 6. místa jen ty, které nejdéle nebyly (rotace)
+function morningPlan() {
+  const M = ECON.MORNING,
+    pet = C().pet ? ["pet"] : [],
+    fed = eco().fedB || {},
+    bs = bfCands()
+      .slice()
+      .sort((a, b) => String(fed[a] || "").localeCompare(String(fed[b] || ""))),
+    maxB = M.length - pet.length,
+    use = bs.slice(0, Math.max(0, maxB));
+  if (bs.includes("zoo") && zooNewToday() && !use.includes("zoo")) use[use.length - 1] = "zoo";
+  const places = pet.length + use.length;
+  if (!places) return { n: 0, b: [] };
+  let per = M[Math.min(places, M.length) - 1];
+  const m = typeof missedDays === "function" ? missedDays() : 0;
+  if (m) per = Math.round((per * feedSize()) / 10); // Z-172 po pauze víc (úměrně), strop níž
+  per = Math.max(ECON.MORNING_MIN, Math.min(per, Math.floor(ECON.MORNING_CAP / places)));
+  return { n: per, b: use };
+}
+// počet položek ranního úkolu budovy: z dnešního plánu (krok bf), jinak z tabulky
+function bfLoad(id) {
+  if (!id) return 0;
+  const g = C().gd,
+    st =
+      g && g.d === CLOCK.today() && Array.isArray(g.s)
+        ? g.s.find((x) => x.k === "bf" && x.bid === id)
+        : null;
+  return (st && st.n) || morningPlan().n || BF_N[id] || 5;
+}
+const bfSplit = (n) => [Math.ceil(n / 2), Math.floor(n / 2)]; // farma: krmení, sklizeň
 const bfFed = () => {
   const e = eco();
   return e.fedB || (e.fedB = {});
@@ -49,13 +80,13 @@ function bfAnimals(id) {
     TOPIC.zoo
       .filter((T, i) => tDone("zoo", i) && T.targets)
       .flatMap((T) => T.targets)
-      .forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), k: t.k, e: t.emo }));
+      .forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), k: t.k, e: tEmo(t) }));
   } else if (id === "farm") {
     TOPIC.farm
       .filter((T, i) => tDone("farm", i))
       .flatMap((T) => T.targets)
       .filter((t) => /^(hen|cow|pig|sheep)$/.test(t.k))
-      .forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), k: t.k, e: t.emo }));
+      .forEach((t) => add({ cs: t.cs, a: String(t[Lg]).split("|"), k: t.k, e: tEmo(t) }));
   }
   return out;
 }
@@ -88,7 +119,13 @@ function bfCands() {
   };
   const out = [];
   if (ok("zoo") && bfAnimals("zoo").length >= 3) out.push("zoo");
-  if (ok("farm") && bfAnimals("farm").length + bfCrops().length >= 3) out.push("farm");
+  // Z-186 f: farma do ranního úkolu, až má co krmit nebo sklízet (zvíře nebo zasetá pole)
+  const f2 = typeof farm2 === "function" ? farm2() : null,
+    live =
+      f2 &&
+      (Object.values(f2.anim || {}).some((a) => a && a.own) ||
+        (f2.fields || []).some((x) => x && x.crop));
+  if (ok("farm") && live && bfAnimals("farm").length + bfCrops().length >= 3) out.push("farm");
   return out;
 }
 // zvíře, které přijelo dnes ráno (přes noc), je taky hladové → ten den se krmí zoo
@@ -107,6 +144,8 @@ function bfPick() {
   if (cs.includes("zoo") && zooNewToday()) return "zoo";
   return cs.find((id) => id !== C().bfLast) || cs[0];
 }
+// Z-188: všechny budovy s ranním úkolem, které dnes ještě nejedly
+const bfToday = () => morningPlan().b.filter((id) => !bfDone(id));
 // otázky jedna po druhé s obrázkem (askWord); onEnd(správně napoprvé)
 function wordRun(title, items, onEnd, onEach) {
   let i = 0,
@@ -190,17 +229,19 @@ function bFeed(id) {
   if (pool.length < 3) return A.toast("Nejdřív dokonči aspoň jeden level této budovy.");
   // Z-177 d4: otázky z bank vlastněných zvířat (jejich skupina + zooAll + animalBody), jinak jména zvířat jako dřív
   const srcs = owned().length ? owned().map((a) => a.id) : pool.map((x) => x.k),
-    fq = fpQuestions(srcs, fpZooKeys, BF_N[id] || 5),
-    items = fq.length >= 3 ? fq : shuffle(pool.slice()).slice(0, BF_N[id] || 5);
+    n = bfLoad(id),
+    fq = fpQuestions(srcs, fpZooKeys, n),
+    items = fq.length >= 3 ? fq : shuffle(pool.slice()).slice(0, n);
   wordRun("🍖", items, (ok) => bfFinish(id, ok, items.length));
 }
 function farmFeed() {
   // Z-177 d1: krmení – každá otázka z banky náhodného známého zvířete farmy + farmAll + animalBody
-  const used = new Set(),
+  const [nF, nH] = bfSplit(bfLoad("farm")), // Z-188 napůl krmení a sklizeň
+    used = new Set(),
     fsrc = fpFarmSrc(),
-    fq = fsrc.length ? fpQuestions(fsrc, fpFarmKeys, BF_N.farm, used) : [],
-    an = fq.length ? fq : shuffle(bfAnimals("farm").slice()).slice(0, BF_N.farm),
-    rf = readyFields().slice(0, BF_H),
+    fq = fsrc.length ? fpQuestions(fsrc, fpFarmKeys, nF, used) : [],
+    an = fq.length ? fq : shuffle(bfAnimals("farm").slice()).slice(0, nF),
+    rf = readyFields().slice(0, nH),
     crops = bfCrops(),
     cropQ = (cr, j) => {
       // Z-177 d2: sklizeň – slovo z banky plodiny + fieldAll; jméno plodiny aspoň v 1 ze 3 otázek
@@ -218,7 +259,7 @@ function farmFeed() {
     // 2. část: nejdřív zralá pole (opravdu se sklidí), zbytek doplní slova pole a plodin
     hv = rf.map((i, j) => ({ ...cropQ(fieldInfo(farm2().fields[i]).cr, j), field: i }));
   const csrc = crops.map((c) => c.cr);
-  while (hv.length < BF_H && csrc.length) {
+  while (hv.length < nH && csrc.length) {
     const cr = csrc[Math.floor(Math.random() * csrc.length)],
       q = hv.length === 0 ? cropQ(cr, 0) : fpPick(fpCropKeys(cr.id), used);
     if (!q) break;
@@ -245,6 +286,17 @@ function farmFeed() {
     );
   if (!an.length) return part2(0);
   wordRun("🍖 Krmení", an, part2);
+}
+// Z-186 c: 🍖 Nakrmit nesmí zakrýt kartu levelu – na telefonu se posune nad ni
+function bfbFit() {
+  const b = document.querySelector(".bfbub"),
+    s = document.querySelector(".slab");
+  if (!b || !s || getComputedStyle(b).position !== "fixed") return;
+  b.style.bottom = "";
+  const rb = b.getBoundingClientRect(),
+    rs = s.getBoundingClientRect();
+  if (rb.left < rs.right && rb.right > rs.left && rb.top < rs.bottom && rb.bottom > rs.top)
+    b.style.bottom = Math.round(window.innerHeight - rs.top + 8) + "px";
 }
 // 🍖 bublina v zoo / na farmě (plovoucí, nemění rozložení scény), dokud zvířata dnes nedostala najíst (bez trestu – jen připomínka)
 function bfBar(id) {

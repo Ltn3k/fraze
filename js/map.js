@@ -51,6 +51,10 @@ function mapVB() {
     MOY = -26;
     MS = 2;
     MIMG = NIGHT() ? "img/map-vesnice-noc.webp?v=12062230" : "img/map-vesnice.webp?v=12051340";
+    if (typeof roadOn === "function" && roadOn())
+      MIMG = NIGHT()
+        ? `img/map-vesnice-silnice-noc.webp?v=${MAPV}`
+        : `img/map-vesnice-silnice.webp?v=${MAPV}`; // Z-189
     return (VB = { x: 0, y: 0, w: MW, h: MH });
   }
   MW = 760;
@@ -61,6 +65,10 @@ function mapVB() {
   MIMG = NIGHT()
     ? "img/map-vesnice-vyska-noc.webp?v=12062230"
     : "img/map-vesnice-vyska.webp?v=12051340";
+  if (typeof roadOn === "function" && roadOn())
+    MIMG = NIGHT()
+      ? `img/map-vesnice-vyska-silnice-noc.webp?v=${MAPV}`
+      : `img/map-vesnice-vyska-silnice.webp?v=${MAPV}`; // Z-189
   // Z-107 mapa přesně na výšku plochy hry (obrazovka se neposouvá; panel budov už není pod mapou)
   const bd = document.getElementById("cityBody"),
     W = Math.max(300, innerWidth),
@@ -191,11 +199,15 @@ function walkSVG(p, c) {
     : "";
   return `<g class="tap" data-act="me">${dog}${av}</g>`;
 }
-function plotCover(k, sign) {
+function plotCover(k, sign, gate) {
   // 5. 12. (Jakub): parcely jsou z mapy pryč (tráva v podkladu) – na volném místě jen cedulka se zámkem
   const [x, y] = sp(k);
+  // Z-189 b: u nádraží závora (červenobílé rameno)
+  const bar = gate
+    ? `<g transform="translate(14,6)"><rect x="-1.5" y="-10" width="3" height="14" fill="#5b4a35"/><rect x="0" y="-10" width="34" height="3.5" rx="1.5" class="gatebar"/></g>`
+    : "";
   return sign
-    ? `<g transform="translate(${x},${y})"><g class="tap" data-act="plotlock-${k}"><rect x="-44" y="-36" width="88" height="76" fill="transparent"/><ellipse cx="-4.5" cy="14" rx="9" ry="3" fill="rgba(40,60,20,.25)"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g></g>`
+    ? `<g transform="translate(${x},${y})"><g class="tap" data-act="plotlock-${k}"><rect x="-44" y="-36" width="88" height="76" fill="transparent"/>${bar}<ellipse cx="-4.5" cy="14" rx="9" ry="3" fill="rgba(40,60,20,.25)"/><rect x="-6" y="-2" width="3" height="16" fill="#7a5530"/><rect x="-20" y="-16" width="30" height="16" rx="3" fill="#c98b4f" stroke="#7a5530" stroke-width="1.5"/><text x="-5" y="-4.5" font-size="10" text-anchor="middle">🔒</text></g></g>`
     : "";
 }
 function mapSVG(pick, walkTo) {
@@ -211,7 +223,9 @@ function mapSVG(pick, walkTo) {
   INNER.forEach((k) => {
     if (!used.includes(k) && !pick) out.push(plotCover(k, true));
   });
-  if (!PORT) Object.keys(OUTER).forEach((k) => out.push(plotCover(+k, true)));
+  // Z-189 b: nádraží (parcela 7) je dole na okruhu – dokud není, zamčená cedulka se závorou (i na telefonu)
+  if (!PORT) out.push(plotCover(6, true));
+  if (typeof roadOn !== "function" || !roadOn()) out.push(plotCover(7, true, true));
   PLOTS.forEach((pl) => {
     const k = S_[pl.id];
     if (k == null) return;
@@ -288,7 +302,7 @@ function mapSVG(pick, walkTo) {
       );
     });
   const L_ = todLayer(t);
-  return `<svg class="map tod-${t}${PORT ? " port" : ""}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Map"><image href="${MIMG}" width="${MW}" height="${MH}"/><g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
+  return `<svg class="map tod-${t}${PORT ? " port" : ""}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Map"><image href="${MIMG}" width="${MW}" height="${MH}"/>${typeof trafficSVG === "function" ? trafficSVG() : ""}<g transform="translate(${MOX},${MOY}) scale(${MS})">${out.join("")}</g><g pointer-events="none">${L_}</g></svg>`;
 }
 function nextUnlocks() {
   const c = C();
@@ -372,7 +386,8 @@ function renderMap() {
   // 8. 12. (Jakub): mapa se počítá podle výšky plochy v okamžiku vykreslení – když se plocha mezitím zvětší
   // (zavřená oslava, klávesnice, přechod z lekce), zůstala mapa uříznutá. Po chvíli zkontrolovat a překreslit.
   clearTimeout(mapFitT);
-  const vh0 = VB.h, vw0 = VB.w;
+  const vh0 = VB.h,
+    vw0 = VB.w;
   mapFitT = setTimeout(function chk(n = 0) {
     if (view !== "map") return;
     const bd = document.getElementById("cityBody"),

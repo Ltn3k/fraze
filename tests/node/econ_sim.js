@@ -93,9 +93,45 @@ console.log("\nOK");
 // ── Z-175 / Z-182: mince za den po fázích (skutečné ECO.PAY, ecoTick, ECON) ──
 // učení: krmení mazlíčka, 2 levely budov, gramatika (odpovědi × ECO.PAY.ans + BONUS), krmení budovy (zoo / farma
 // střídavě), závěrečná hra, truhla – × poctivost (průměrný hráč ~0,7) × ECON fáze lx; produkce: pasivní příjem budov
-// (skutečný ecoTick za 7 dní); zakázky: 2 za den na trhu, kusy podle polí ve fázi (ECON.ORD_PCS).
+// (skutečný ecoTick za 7 dní); zakázky (Z-187): poctivý hráč sklízí 3× denně a prodá vše, co vypěstuje (poptávka je vyšší).
 const FIELDS_AT = (ch) =>
   ch < 3 ? 0 : Math.min(8, 1 + Math.max(1, Math.round((ch - 3) * 0.9 + 1)));
+const ANIMS_AT = (ch) => ["hen", "sheep", "cow"].slice(0, ch >= 5 ? Math.min(3, ch - 4) : 0);
+// sklizeň za den: pole střídavě rychlá / střední / pomalá plodina, zvířata; výroba čeká na sklizeň (Z-181 g)
+function harvest(G, fo, anims, times, spd = 1, plus = 0) {
+  const GR = G.ECO.FARM.GROW,
+    AN = G.ECO.FARM.ANIM,
+    mix = ["fast", "mid", "fast", "mid", "slow", "fast", "mid", "slow", "fast", "mid"];
+  const units = [
+    ...mix.slice(0, fo).map((g) => ({ h: GR[g].h, y: GR[g].y + plus, seed: GR[g].seed })),
+    ...anims.map((k) => ({ h: AN[k].h, y: AN[k].y, seed: 0 })),
+  ];
+  let pcs = 0,
+    seed = 0;
+  const t0 = units.map(() => times[0]);
+  for (let d = 0; d < 7; d++)
+    for (const h of times) {
+      const now = d * 24 + h;
+      units.forEach((u, i) => {
+        if (now - t0[i] >= u.h * spd - 1e-9 && !(d === 0 && h === times[0])) {
+          pcs += u.y;
+          seed += u.seed;
+          t0[i] = now;
+        }
+      });
+    }
+  return { pcs: pcs / 7, seed: seed / 7 };
+}
+const TIMES = { "ráno + večer": [8, 20], "3× denně": [8, 13, 19], "4× denně": [8, 12, 16, 20] };
+// Z-187: mince ze zakázek = prodané kusy × opc + základ za zakázku − osivo; prodá se nejvýš poptávka (125 % kapacity)
+function ordCoins(G, ph, fo, anims, times, spd = 1) {
+  const hv = harvest(G, fo, anims, times, spd),
+    cap = fo * 12 * (spd < 1 ? 1.5 : 1) + anims.length * 12 * (spd < 1 ? 1.5 : 1),
+    sold = Math.min(hv.pcs, cap * G.ECON.ORD.DEMAND),
+    n = Math.max(2, (cap * G.ECON.ORD.DEMAND) / G.ECON.ORD.WAVES.length / G.ECON.ORD.PER_WAVE),
+    cnt = sold / n;
+  return { coins: sold * ph.opc + cnt * G.ECON.ORD_BASE - hv.seed, sold, cap, n, seed: hv.seed };
+}
 function dayCoins(ch) {
   const G = fresh(ch);
   const c = G.C();
@@ -122,12 +158,14 @@ function dayCoins(ch) {
   }
   passive /= 7;
   const learn = (h) =>
-    ((P.pet + 2 * P.lvB + G.BONUS + (P.bfeed + P.farm) / 2) * h + mainAns * P.ans) * ph.lx +
+    ((P.pet + 2 * P.lvB + G.BONUS + (ch >= 1 ? P.bfeed : 0) + (ch >= 3 ? P.farm : 0)) * h +
+      mainAns * P.ans) *
+      ph.lx +
     fg +
     chest;
   const fo = FIELDS_AT(ch),
-    r = G.ECON.ORD_PCS.find((x) => fo <= x[0]),
-    orders = ch >= 3 ? 2 * (G.ECON.ORD_BASE + ((r[1] + r[2]) / 2) * ph.opc) : 0;
+    oc = ch >= 3 ? ordCoins(G, ph, fo, ANIMS_AT(ch), TIMES["3× denně"]) : { coins: 0 },
+    orders = Math.max(0, oc.coins);
   const extra = P.stash + P.game;
   const mk = (h, x = 0) => {
     const l = learn(h) + x;
@@ -329,5 +367,45 @@ console.log("OK");
     assert.ok(r.pcs <= rate * (r.tr ? 1.5 : 1) + 1e-9, "víc než strop výnosnosti"),
   );
   assert.ok(rows[0].pcs < rows[4].pcs, "častější sklízení dá víc");
+}
+// ── Z-187 a, f: poptávka trhu vs. produkce farmy na každé úrovni farmy, příjem s plnou farmou ──
+{
+  console.log("\n## Trh (Z-187): poptávka vs. produkce farmy (kusy za den)");
+  const G = fresh(11);
+  const c = G.C();
+  c.slots = { farm: 2, market: 1, zoo: 3 };
+  c.quiz = c.quiz || {};
+  for (let j = 0; j < G.TOPIC.market.length; j++) c.quiz[G.tKey("market", j)] = 1;
+  const f = G.farm2();
+  const rows = [];
+  for (let lv = 1; lv <= 10; lv++) {
+    const tr = lv === 10;
+    if (lv <= 9) c.quiz[G.tKey("farm", lv - 1)] = 1;
+    // zvířata se kupují od L2 (slepice), L3 ovce, L4 kráva
+    ["hen", "sheep", "cow"].forEach((k, j) => {
+      if (lv >= j + 2) f.anim[k] = { own: 1, t: G.CLOCK.now() };
+    });
+    if (tr) f.tractor = 1;
+    const cap = G.farmCap(),
+      dem = G.ordDemand(),
+      fo = G.fieldsOpen(),
+      an = Object.keys(f.anim).filter((k) => f.anim[k].own),
+      hv3 = harvest(G, fo, an, TIMES["3× denně"], tr ? 2 / 3 : 1).pcs,
+      hv4 = harvest(G, fo, an, TIMES["4× denně"], tr ? 2 / 3 : 1).pcs;
+    rows.push({ lv, cap, dem, hv4 });
+    console.log(
+      `farma ${tr ? "L9 + traktor" : "L" + lv}: ${fo} polí, ${an.length} zvířat · max. produkce ${cap} ks · poptávka ${dem} ks · sklizeň 3× denně ~${Math.round(hv3)}, 4× denně ~${Math.round(hv4)}`,
+    );
+    assert.ok(dem > cap && dem > hv4, `L${lv}: poptávka převyšuje produkci`);
+  }
+  // f: poctivý den s plnou farmou a traktorem (sklízí 3× denně) – nejvýš zhruba dvojnásobek dnešních ~56 🪙
+  const D = dayCoins(10),
+    ph = D.ph,
+    oc = ordCoins(G, ph, 8, ["hen", "sheep", "cow"], TIMES["3× denně"], 2 / 3),
+    tot = D["poctivý"].learn + D["poctivý"].prod + Math.max(0, oc.coins);
+  console.log(
+    `plná farma + traktor: zakázky ~${Math.round(oc.coins)} 🪙/den (prodáno ~${Math.round(oc.sold)} ks, osivo ${Math.round(oc.seed)} 🪙) → poctivý den ~${Math.round(tot)} 🪙 (${(tot / 56).toFixed(1)}× dnešních 56)`,
+  );
+  assert.ok(tot <= 56 * 2.3, `s plnou farmou nejvýš zhruba dvojnásobek (${Math.round(tot)})`);
 }
 console.log("OK");

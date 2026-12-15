@@ -279,6 +279,48 @@ async def main():
           return {has,skip0,sumK,gone:!B.querySelector('.xpl'),seen:!!C().xpl.plural,bulb:!!B.querySelector('.gbulb')}}""")
         ok(rx["has"] and not rx["skip0"] and "Shrnutí" in rx["sumK"] and rx["gone"] and rx["seen"] and rx["bulb"], f"[pixel5] výklad „Jak se to tvoří“ před 1. lekcí množného čísla: {rx}")
         await ctx.close()
+        # Z-185 / Z-186 / Z-187 / Z-189 (beta 15. 12.): klikací vylepšení, štítky po ▶, záložky obchodu, lišta mapy,
+        # Nakrmit nad kartou, tabule zakázek s odpočtem, silnice a doprava
+        GO = """async([v,pre])=>{closeModal();const c=C();c.pet.fed=CLOCK.today();c.ddDay=CLOCK.today();c.quiz=c.quiz||{};eval(pre||'');save();
+          LFS=null;document.body.classList.remove('lfs');CityDebug.go(v);await new Promise(r=>setTimeout(r,1100));closeModal();await new Promise(r=>setTimeout(r,300));}"""
+        MK = "TOPIC.market.forEach((_,i)=>c.quiz[tKey('market',i)]=1);c.quiz.farm=1;eco().inv={apple:30,tomato:4};const z=zoo2();z.own=z.own||{};z.own.lion=1;(z.bought||(z.bought={})).lion=CLOCK.now()-3*864e5"
+        for dev in ("desk", "pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=7, lv=29, coins=3000))
+            for v in ("farm", "zoo", "market"):
+                await pg.evaluate(GO, [v, MK])
+                r = await pg.evaluate("""()=>{const u=[...document.querySelectorAll('.upgc')];const hit=u.map(x=>{const q=x.getBoundingClientRect();if(q.right>innerWidth||q.left<0)return 'mimo';const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!(e&&e.closest('.upgc'))});
+                  const b=document.querySelector('.bfbub'),s=document.querySelector('.slab');let ov=false;if(b&&s){const p=b.getBoundingClientRect(),q=s.getBoundingClientRect();ov=p.left<q.right&&p.right>q.left&&p.top<q.bottom&&p.bottom>q.top}
+                  const bc=document.querySelector('.bchips');return {n:u.length,ok:hit.filter(x=>x===true).length,hit,bfOverSlab:ov,chipsCut:bc?bc.scrollWidth>bc.clientWidth+1:false}}""")
+                ok(r["n"] > 0 and r["ok"] >= 1 and r["hit"][0] is True and not r["bfOverSlab"] and (dev == "desk" or not r["chipsCut"]),
+                   f"[{dev}] {v}: cenovky vylepšení jdou klepnout, Nakrmit nezakrývá kartu levelu, čipy hlavičky celé: {r}")
+                if v == "market":
+                    o = await pg.evaluate("""()=>{const os=ordersTick().filter(o=>o.b==='market');const cb=document.getElementById('cityBody');
+                      const t=[...document.querySelectorAll('.mkor .ordt')].map(x=>x.textContent);return {n:os.length,t,scroll:cb.scrollHeight>cb.clientHeight+2}}""")
+                    ok(o["n"] == 0 or (len(o["t"]) == o["n"] and all("⏳" in x for x in o["t"])),
+                       f"[{dev}] trh: každá zakázka na tabuli má odpočet ⏳: {o}")
+            if dev != "desk":
+                h = await pg.evaluate("""async()=>{closeModal();view='map';render();await new Promise(r=>setTimeout(r,900));closeModal();const L=[...document.querySelectorAll('.hud.l > *')].map(e=>e.getBoundingClientRect().right),R=[...document.querySelectorAll('.hud.r > *')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().left);
+                  return {l:Math.round(Math.max(...L)),r:Math.round(Math.min(...R))}}""")
+                ok(h["r"] > h["l"], f"[{dev}] mapa: horní lišta – mince a sklad nepřekryjí ⚙️ a 🔊: {h}")
+                await pg.evaluate(GO, ["store", "c.b=Object.assign(c.b||{},{shop:1})"])
+                t = await pg.evaluate("()=>{const el=document.querySelector('.dmodes.cats');if(!el)return {};el.scrollLeft=0;const b=el.firstElementChild.getBoundingClientRect(),r=el.getBoundingClientRect();return {cut:b.left<r.left-1,first:el.firstElementChild.textContent.trim().slice(0,14)}}")
+                ok(not t.get("cut"), f"[{dev}] obchod: první záložka není vlevo useknutá: {t}")
+            # Z-185 d: štítky po ▶ Učit se (scéna se počítala ve skrytém okně)
+            for v in ("me", "house"):
+                lb = await pg.evaluate("""async(v)=>{closeModal();const c=C();c.quiz=c.quiz||{};c.quiz[tKey(v==='me'?'body':'living',0)]=1;save();LFS=null;document.body.classList.remove('lfs');CityDebug.go(v);await new Promise(r=>setTimeout(r,1000));closeModal();
+                  const go=document.querySelector('.hubgo');if(!go)return {nohub:1};go.click();await new Promise(r=>setTimeout(r,1100));const sc=document.querySelector('#learnfs .scene');if(!sc)return {noscene:1};const R=sc.getBoundingClientRect();
+                  const bad=[...sc.querySelectorAll('.frame')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&(q.left<R.left-1||q.right>R.right+1)}).map(e=>e.textContent.trim().slice(0,10));
+                  const nx=document.querySelector('#learnfs .gbtns button');const q=nx?nx.getBoundingClientRect():null;return {bad,next:q?Math.round(q.bottom)<=innerHeight:false}}""", v)
+                ok(not lb.get("bad") and lb.get("next") and "nohub" not in lb, f"[{dev}] {v}: po ▶ Učit se štítky celé a „Další“ vidět: {lb}")
+            # Z-189 náhled silnice: podklad se silnicí, vlak a auto pod budovami, nejsou klikací
+            rd = await pg.evaluate("""async()=>{closeModal();A.S.silnice=true;view='map';render();await new Promise(r=>setTimeout(r,2500));closeModal();
+              const img=document.querySelector('svg.map > image').getAttribute('href');const v=[...document.querySelectorAll('.traffic .veh')];const tr=document.querySelector('.traffic');
+              const order=[...tr.parentNode.children].indexOf(tr);const r={road:/silnice/.test(img),veh:v.length,pe:getComputedStyle(tr).pointerEvents,order,train:v.filter(x=>x.id.startsWith('tr')&&x.style.opacity==='1').length};
+              A.S.silnice=false;render();return r}""")
+            ok(rd["road"] and rd["veh"] == 4 and rd["pe"] == "none" and rd["order"] == 1 and rd["train"] >= 3,
+               f"[{dev}] silnice (?silnice=1): podklad se silnicí, vlak + auto pod budovami, neklikací: {rd}")
+            await ctx.close()
+
         # Z-184 konec dne: zamčená mapa, dlaždice a večerní okno bez posouvání (počítač 1280×800, 1366×768, Pixel 5)
         for dev, vw in (("desk", None), ("desk", (1366, 768)), ("pixel5", None)):
             ctx, pg = await page(b, dev, st(ch=5, lv=20, coins=300))
@@ -424,7 +466,7 @@ async def main():
             await pg.wait_for_timeout(1300)
             mo = await pg.evaluate(fit)
             bf = await pg.evaluate("()=>{const g=C().gd;return g&&g.s.filter(x=>x.k==='bf').map(x=>x.bid)}")
-            ok(mo and bf and len(bf) == 1 and "hlad" in mo["txt"] and not mo["scroll"] and mo["out"] == 0, f"[{dev}] ranní okno s krmením budovy {bf}: {mo and {k: mo[k] for k in ('scroll', 'out')}}")
+            ok(mo and bf and sorted(bf) == ["farm", "zoo"] and "hlad" in mo["txt"] and not mo["scroll"] and mo["out"] == 0, f"[{dev}] ranní okno s krmením budovy {bf}: {mo and {k: mo[k] for k in ('scroll', 'out')}}")
             for bid in ("zoo", "farm"):
                 r = await pg.evaluate(f"""async()=>{{closeModal();eco().fedB={{}};CityDebug.go('{bid}');await new Promise(r=>setTimeout(r,700));const f=document.querySelector('#cityBody .bfbub');
                   const ch=document.querySelector('#cityBody .bchip.feed');if(!f)return {{bar:false,chip:!!ch}};const r=f.getBoundingClientRect();return {{bar:true,chip:!!ch,cut:r.right>innerWidth+1||r.bottom>innerHeight+1||f.scrollWidth>f.clientWidth+2,t:f.textContent}}}}""")

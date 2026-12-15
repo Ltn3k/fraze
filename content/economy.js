@@ -7,12 +7,20 @@ const ECON = {
   // lx = násobek mincí za učení, px = násobek pasivní produkce budov, opc = 🪙 za kus v zakázce (+ ORD_BASE)
   PHASES: [
     { id: "start", cs: "začátek (kap. 1–2)", ch: 0, inc: 50, lx: 1, px: 1.6, opc: 1 },
-    { id: "farm", cs: "farma (kap. 3–5)", ch: 3, inc: 80, lx: 1, px: 2, opc: 1 },
-    { id: "mid", cs: "střed (kap. 6–8)", ch: 6, inc: 90, lx: 1.15, px: 2.2, opc: 1.2 },
-    { id: "late", cs: "závěr (kap. 9–11)", ch: 9, inc: 115, lx: 1.45, px: 1.6, opc: 1.2 },
+    { id: "farm", cs: "farma (kap. 3–5)", ch: 3, inc: 85, lx: 1, px: 2, opc: 1 },
+    { id: "mid", cs: "střed (kap. 6–8)", ch: 6, inc: 100, lx: 1.15, px: 2.2, opc: 0.6 },
+    { id: "late", cs: "závěr (kap. 9–11)", ch: 9, inc: 120, lx: 1.45, px: 1.6, opc: 0.6 },
   ],
   MIX: { learn: 0.6, prod: 0.25, orders: 0.15 },
+  // Z-188 ranní úkol: položek na jedno místo podle počtu míst (mazlíček + budovy s ranním úkolem), min. 5, celkem
+  // nejvýš 25; od 6. místa se budovy (kromě mazlíčka) střídají – kdo dlouho nebyl, má přednost
+  MORNING: [10, 8, 7, 6, 5],
+  MORNING_MIN: 5,
+  MORNING_CAP: 25,
   ORD_BASE: 2,
+  // Z-187 zakázky na trhu: poptávka 125 % produkce farmy (farmCap), ve vlnách ráno / v poledne / večer,
+  // každá zakázka platí TTL hodin (odpočet „⏳ 5 h 20 min“), po vypršení tiše zmizí, bez trestu
+  ORD: { DEMAND: 1.25, WAVES: [7, 12, 18], TTL: 12, PER_WAVE: 2, REFILL_H: 1.5 },
   // Z-182 d: kusy v zakázce podle počtu otevřených polí [do polí, min, max]
   ORD_PCS: [
     [2, 2, 3],

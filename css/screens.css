@@ -1858,10 +1858,10 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .bscene.mk2{max-height:none;overflow:hidden}
 .bscene.mk2 .bldhead{max-height:42vh;object-position:50% 65%}
 /* 13. 12.: na monitoru zase scéna trhu na celý rám a cvičení přes ni (jako zoo a farma) – řádek Z-142 f zrušen */
-}
 /* Z-142 f: čipy v hlavičce trhu na telefonu na vlastním řádku, nic se neusekne (zoo a farma mají scénu na celou výšku – tam dál posun do strany) */
 @media(max-width:520px){
  #city[data-v=market] .thead.bh{flex-wrap:wrap;row-gap:4px}
+ #city[data-v=market]{--bhH:100px} /* Z-186 c hlavička s čipy na 2 řádky – scéna o to nižší */
  #city[data-v=market] .thead.bh .bchips{order:9;flex:1 0 100%;overflow:visible;flex-wrap:wrap;justify-content:flex-start}
 }
 /* Z-164 a: hodně štítků v malé scéně (kalendář) – na monitoru štítky jako na telefonu, ať se nepřekrývají */
@@ -2021,8 +2021,8 @@ svg.map g.spkon image{animation:spkRim 2.2s ease-in-out infinite}
 .mico.todo,.mico.todo2{pointer-events:none}
 .mico .micoin{pointer-events:auto}
 /* 13. 12. (Jakub): živý trh – na výšku scéna na celou výšku (jako zoo), lidé a kašna */
-.bscene.mkp{width:100vw;height:calc(100dvh - 64px);margin:0 0 0 calc(50% - 50vw);max-height:none;overflow:hidden}
-.bscene.mkp .mkin{position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:var(--ar);width:max(100vw,calc((100dvh - 64px)*var(--ar)))}
+.bscene.mkp{width:100vw;height:calc(100dvh - var(--bhH,64px));margin:0 0 0 calc(50% - 50vw);max-height:none;overflow:hidden}
+.bscene.mkp .mkin{position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:var(--ar);width:max(100vw,calc((100dvh - var(--bhH,64px))*var(--ar)))}
 .bscene.mkp .bldhead{position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;margin:0;border-radius:0;object-fit:cover;aspect-ratio:auto}
 .bscene.mkp .slab{top:auto;bottom:14px;left:50%;translate:-50% 0}
 .mklife{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
@@ -2183,7 +2183,7 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .ftrp .flb{animation:ftrGlow 1.8s ease-in-out infinite}@keyframes ftrGlow{50%{filter:brightness(1.15)}}
 .sowb.off img,.sowb.off .we{filter:grayscale(1);opacity:.55}.sowb.off{border-style:dashed}
 /* Z-182 b cenovky vylepšení v budově */
-.upgbar{position:absolute;top:6px;left:6px;right:6px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;pointer-events:none}.upgbar .upgc{pointer-events:auto;box-shadow:0 3px 8px -3px rgba(0,0,0,.45)}.upgbar::-webkit-scrollbar{display:none}
+.upgbar{position:absolute;top:6px;left:6px;right:6px;z-index:6;display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;pointer-events:none}.upgbar .upgc{pointer-events:auto;box-shadow:0 3px 8px -3px rgba(0,0,0,.45)}.upgbar::-webkit-scrollbar{display:none}
 .upgc{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
 .upgc span{font-weight:800}.upgc.nx{background:#ffd23f;color:#2a1d14;border-color:#c99a00}.upgc.own{background:#e3f4e1;color:#1f5a1a}.upgc.lk{color:var(--ink)}
 /* Z-184 konec dne: zamčená mapa, větší dlaždice, večerní okno */
@@ -2262,3 +2262,40 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .lgq{display:flex;gap:8px;justify-content:center;margin:10px 0}
 .lgq .btn.on{outline:2px solid #e2a41c}
 #lgGo{color:#3b2a00}
+@media(min-width:900px) and (orientation:landscape){.upgbar{top:auto;bottom:10px;left:10px;right:auto;max-width:calc(100% - 20px)}}
+/* Z-185 g: záložky obchodu – vystředěné, když se vejdou, jinak od levého okraje (center useknul „Furniture“) */
+.dmodes.cats{justify-content:flex-start}.dmodes.cats>:first-child{margin-left:auto}.dmodes.cats>:last-child{margin-right:auto}
+.mico.cn .micoin,.mico.todo .micoin,.mico.todo2 .micoin{bottom:auto!important;top:calc(50% - 17px)!important} /* Z-185 g: ikonka se neukazuje – mince na jejím místě u budovy, ne vysoko nad ní */
+/* Z-187 d odpočet zakázek */
+.ordt{display:inline-block;font-style:normal;font-size:11.5px;font-weight:800;color:#1F4D3A;background:#e3f4e1;border-radius:999px;padding:1px 7px;margin-top:2px;white-space:nowrap}
+.ordt.late{background:#ffe2c2;color:#8a3b00}
+.mkot .ordt{display:inline-block}
+.mkor .ordt{align-self:center;margin:0 4px}
+.invoh{margin:12px 0 4px;font-size:15px}
+.invol{display:grid;gap:4px;margin-bottom:8px}
+.invo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff8ec;border:1px solid #e7d9bf;border-radius:10px;padding:5px 9px;font-size:13px;color:#2a1d14}
+.invo small{color:#5b4a35}
+/* Z-186 a: na telefonu se horní lišta vejde – obyvatelé a +X/h jsou v přehledu mincí (klepnutí na mince) */
+@media(max-width:430px){.mapbox .hud.r .hpop,.mapbox .hud.r .hinc{display:none}.mapbox .hud.r{gap:5px}.mapbox .hud.r .hb.wide{padding:0 8px}}
+@media(max-width:380px){.mapbox .hud.l{gap:4px}.mapbox .hud.l .hb{min-width:40px;width:40px;height:40px;padding:0}.mapbox .hud.r .hb{height:40px}}
+/* Z-186 c: na telefonu se čipy v hlavičce zoo a farmy vejdou celé (scéna má celou výšku, řádek navíc nejde) –
+   obyvatelé jsou v přehledu mincí, ve hlavičce budovy na telefonu jen sklad, krmení, zakázky a mince */
+@media(max-width:520px){#city:is([data-v=zoo],[data-v=farm],[data-v=market]) .bchips .bpop{display:none}}
+@media(max-width:380px){#city:is([data-v=zoo],[data-v=farm],[data-v=market]) .bchips .bchip small{display:none}#city:is([data-v=zoo],[data-v=farm],[data-v=market]) .bchips{gap:4px}}
+/* Z-186 d: zoo bez zvířat na počítači – nápověda „Kup první zvíře“ jako karta vlevo dole ve scéně, ne pod hlavičkou */
+@media(min-width:900px) and (orientation:landscape){#city[data-v=zoo] #cityBody>.buildhint{position:absolute;z-index:6;left:24px;bottom:64px;max-width:440px;margin:0;box-shadow:0 0 0 2px #ffd23f inset,0 8px 20px -6px rgba(0,0,0,.45)}}
+.wotile{fill:#FFF8EC}.wotxt{fill:#2a1d14} /* Z-186 g slovo místo matoucího obrázku */
+body.lfs .bfbub{display:none} /* cvičení přes celou obrazovku – Nakrmit nesmí zakrýt lištu levelu */
+/* Z-186 i: tlačítko Další v cvičení přes celou obrazovku vždy vidět – připnuté dole */
+.learnfs .gbtns{position:sticky;bottom:0;z-index:3;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:4px;background:linear-gradient(transparent,var(--bg) 35%)}
+.card.cc.compact .cs.crow,.card.cc.compact .crow{display:none} /* Z-186 l: hotová karta v budovách bez zeleného pruhu (jako v hlavní budově) */
+/* Z-189 silnice a doprava */
+.gatebar{fill:#d9473b;stroke:#fff;stroke-width:1.2;stroke-dasharray:5 5}
+.traffic .veh{transition:opacity .25s}
+.traffic .vlight{fill:#ffd84a;opacity:0}
+.traffic.night .vlight{opacity:.95}
+.traffic.night .veh image{filter:brightness(.72)}
+.traffic.night :is(.v-loco,.v-wagon) image{filter:brightness(.8) drop-shadow(0 0 3px rgba(255,214,90,.9))}
+.traffic.night .station{filter:brightness(.75)}
+/* Z-188: ráno víc kroků krmení (mazlíček + všechny budovy) – při 6+ krocích těsnější seznam, ať se okno vejde */
+.mplan:has(li:nth-child(6)){gap:4px}.mplan:has(li:nth-child(6)) li{padding:5px 10px}

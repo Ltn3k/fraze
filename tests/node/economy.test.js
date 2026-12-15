@@ -93,3 +93,43 @@ test("Z-182 c: fáze podle kapitoly", () => {
   assert.equal(G.econPh(0).id, "start");
   assert.equal(G.econPh(10).id, "late");
 });
+
+test("Z-187: zakázky ve vlnách ráno / poledne / večer, odpočet, vypršení bez trestu, poptávka nad produkcí", () => {
+  const G = fresh({ coins: 100 });
+  done(G, ["farm", G.tKey("market", 0)]);
+  const day = new Date();
+  day.setHours(6, 0, 0, 0);
+  let T = day.getTime();
+  G.CLOCK.now = () => T;
+  const mk = () => G.C().orders.filter((o) => o.b === "market");
+  G.C().orders = [];
+  G.ordersTick();
+  assert.equal(mk().length, 0, "před ranní vlnou nic");
+  T += 1.5 * 36e5; // 7:30
+  G.ordersTick();
+  const K = G.ECON.ORD.PER_WAVE;
+  assert.equal(mk().length, K, "ranní vlna");
+  const o = mk()[0];
+  assert.equal(o.exp - o.t0, G.ECON.ORD.TTL * 36e5);
+  assert.match(G.ordTime(o), /⏳ 11 h 30 min/);
+  T += 5 * 36e5; // 12:30
+  G.ordersTick();
+  assert.equal(mk().length, 2 * K, "polední vlna");
+  T = o.exp - 30 * 6e4; // poslední půlhodina
+  assert.match(G.ordTime(o), /late/);
+  const coins = G.C().coins,
+    stars = JSON.stringify(G.C().stars || {});
+  T = o.exp + 1;
+  G.ordersTick();
+  assert.ok(!mk().some((x) => x.id === o.id), "vypršená zmizela");
+  assert.equal(G.C().coins, coins, "bez ztráty mincí");
+  assert.equal(JSON.stringify(G.C().stars || {}), stars, "bez ztráty hvězd");
+  // poptávka = 125 % kapacity farmy; traktor ji zvedne
+  const d0 = G.ordDemand();
+  assert.ok(d0 > G.farmCap() && G.farmCap() > 0);
+  G.upgSet("tractor");
+  assert.ok(G.ordDemand() > d0);
+  // produkty zvířat v nabídce, když je zvíře
+  G.farm2().anim.hen = { own: 1 };
+  assert.ok(G.orderPool("market").some((g) => g.id === "egg"));
+});

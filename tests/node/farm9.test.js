@@ -75,6 +75,7 @@ test("Z-183 d: rozehraná hra s 6 hotovými levely (staré číslování) nepři
   const G = fresh({ ch: 11, lv: 45 });
   done(G, ["farm", "farm2", "farm3", "farm4", "farm5", "farm6"]);
   const f = G.farm2();
+  delete f.v183; // farma založená před Z-183
   f.fields[0] = { crop: "potato", t: G.CLOCK.now() };
   assert.equal(G.fieldsOpen(), 8, "kdo měl 8, má 8");
   assert.equal(G.FARMDONE(), 6);
@@ -82,6 +83,7 @@ test("Z-183 d: rozehraná hra s 6 hotovými levely (staré číslování) nepři
   // a starší hra s jen 1 hotovým levelem měla 4 pole – zůstanou
   const H = fresh();
   done(H, ["farm"]);
+  delete H.farm2().v183;
   H.farm2().fields[2] = { crop: "carrot", t: H.CLOCK.now() };
   assert.equal(H.fieldsOpen(), 4);
 });
