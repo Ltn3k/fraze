@@ -118,7 +118,8 @@ function petFeed(done) {
     done && done();
   };
   const n = petN();
-  if (n <= 10) return srsReview(n, fin, n, Math.min(4, Math.ceil(n / 2)));
+  // 15. 12.: návratová větev (slova z místa přerušení, pak věty) podle pauzy, ne podle počtu (krmení je od 15. 12. delší)
+  if (!missedDays() || n < 10) return srsReview(n, fin, n, Math.min(4, Math.ceil(n / 2)));
   // Z-172 b po pauze: 1. slova z místa, kde se hra přerušila (Poskládej slovo), 2. věty z posledních levelů
   const ws = feedWords(),
     nw = Math.min(8, ws.filter(spellable).length);
@@ -684,7 +685,7 @@ function dayPlan() {
   const c = C(),
     s = [];
   const bf = c.pet ? bfPick() : null;
-  if (c.pet && petHungry()) s.push(petStep(Math.max(8, feedSize() - bfLoad(bf))));
+  if (c.pet && petHungry()) s.push(petStep(Math.max(missedDays() ? 12 : 8, feedSize() - bfLoad(bf))));
   if (bf) s.push(bfStep(bf));
   const endCh = c.lv <= LV.length && CHEND.includes(c.lv),
     nSlot = testPending() || endCh ? 1 : DAY_BLD,
@@ -870,7 +871,7 @@ function morningWin() {
         : [],
     bf0 = left.length ? bfPick() : null,
     plan = left.length
-      ? (petHungry() ? [petStep(Math.max(8, feedSize() - bfLoad(bf0)))] : []).concat(
+      ? (petHungry() ? [petStep(Math.max(missedDays() ? 12 : 8, feedSize() - bfLoad(bf0)))] : []).concat(
           bf0 ? [bfStep(bf0)] : [],
           wl,
           left,

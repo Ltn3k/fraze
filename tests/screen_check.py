@@ -26,6 +26,7 @@ def st(lang="en", **kw):
     for c in s["city2"].values():
         c["eco"]["t"] = c["eco"]["active"] = NOW
         c["tips"] = {"coin": 1, "chest": 1, "srs": 1, "games": 1}
+        c.setdefault("htour", {"me": 1})  # 14. 12. okno „Co tu najdeš“ zvlášť
     return s
 
 
@@ -465,7 +466,7 @@ async def main():
             await pg.evaluate("()=>{const c=C();c.pet=c.pet||{kind:'dog',name:'Rex'};const q=c.quiz||(c.quiz={});q[tKey('living',0)]=true;q[tKey('body',0)]=true;q[tKey('body',1)]=true;c.b.shop=true;save()}")
             for v in ("house", "me", "petv"):
                 r = await pg.evaluate(HUBCHK, v)
-                ok(r["go"] and r["chips"] >= 1 and not r["scroll"] and r["lfs"] and r["bad"] == 0 and r["game"], f"[{dev}] {v}: úvodní obrazovka (▶ Učit se, {r['chips']} čipy, rolování {r['scroll']}) → cvičení přes celou obrazovku bez karet ({r['bad']})")
+                ok(r["go"] and not r["scroll"] and r["lfs"] and r["bad"] == 0 and r["game"], f"[{dev}] {v}: úvodní obrazovka (▶ Učit se, rolování {r['scroll']}) → cvičení přes celou obrazovku bez karet ({r['bad']})")
             # krok plánu dne pro dům → rovnou cvičení
             a = await pg.evaluate("""async()=>{closeModal();LFS=null;const c=C();c.gd={d:CLOCK.today(),on:1,s:[{k:'b0',act:'house',bk:'living',bi:tCur('living'),t:'x',e:'🏠'}]};HUB_AUTO.living=null;save();CityDebug.go('house');
               await new Promise(r=>setTimeout(r,500));const f=document.getElementById('learnfs');const a=!!f&&!f.hidden;

@@ -2247,6 +2247,7 @@ body[data-tex="1"] #cityBody .lvnav,body[data-tex="1"] #cityBody .lockban{displa
 .tourl{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px;text-align:left}
 .tourr{display:flex;gap:12px;align-items:center;background:#F3F8F4;border:1px solid #D6E7DB;border-radius:14px;padding:9px 12px}
 .touri{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(#ffd75e,#e2a41c);color:#3b2a00;box-shadow:0 2px 0 #9c7b14}
+.touri .touric,.touri img{width:30px;height:30px;object-fit:contain}
 .tourr p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#2F3B33}
 .tourr b{color:#14532D}
 .thead .wardb{padding:0 6px}.thead .wardb .wardi{font-size:28px!important;line-height:1;display:inline!important}

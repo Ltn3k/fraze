@@ -104,11 +104,9 @@ function renderMe() {
     : "";
   body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets) : null), "")}`;
   hubTour("me", [
-    ["🧍", "Tvoje postava", "Tady se učíš slova o sobě: tělo, oblečení, jak vypadáš a co děláš."],
-    ["▶", "Učit se – Level", "Spustí další level. Hotové levely si můžeš kdykoli procvičit."],
-    ["🎮", "Hry", "Krátké hry se slovy, která odsud už znáš."],
-    ["👕", "Šatník", "Oblečení, které ses naučil nebo získal. Postavu v něm můžeš obléknout (objeví se po levelu Oblečení)."],
-    ["?", "Nápověda", "Zvuk, mikrofon a jak se hra ovládá."],
+    ["▶", "Učit se", "Další level o tobě: tělo, oblečení, jak vypadáš."],
+    ["🎮", "Hry", "Krátké hry se slovy, která už znáš."],
+    ...(ward ? [[cpic("t-shirt", "👕", "touric"), "Šatník", "Oblečení, které máš. Postavu v něm můžeš obléknout."]] : []),
   ]);
   const locked = lockCard("body"); // Z-155 zamčený level: zešedlá scéna s důvodem
   const tg = withLabel(typeof T.targets === "function" ? T.targets(p.g) : T.targets);

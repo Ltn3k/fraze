@@ -163,7 +163,7 @@ function hubTour(k, rows) {
   setTimeout(
     () =>
       openModal(
-        `<h2>👋 Co tu najdeš</h2><div class="tourl">${rows.map(([i, h, p]) => `<div class="tourr"><b class="touri">${i}</b><div><b>${esc(h)}</b><p>${esc(p)}</p></div></div>`).join("")}</div><button class="btn gold wide" data-close>Rozumím</button>`,
+        `<h2>👋 Co tu najdeš</h2><div class="tourl">${rows.map(([i, h, p]) => `<div class="tourr"><b class="touri">${String(i).startsWith("<") ? i : esc(i)}</b><div><b>${esc(h)}</b><p>${esc(p)}</p></div></div>`).join("")}</div><button class="btn gold wide" data-close>Rozumím</button>`,
       ),
     350,
   );
