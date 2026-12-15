@@ -77,7 +77,7 @@ const SP_EQ = [
   ["find", "fined"], ["jeans", "genes"], ["blond", "blonde"], ["build", "billed"],
   ["hay", "hey"], // Z-177 nová slova farmy (meat / meet už výše)
   ["sow", "so", "sew"], // Z-183 slovesa farmy
-  ["peas", "peace"], ["tea", "tee"], ["plum", "plumb"], ["sweet", "suite"], ["cash", "cache"], ["pears", "pairs"], // Z-178 trh
+  ["peas", "peace", "piece"], ["wine", "whine"], ["would", "wood"], ["course", "coarse"], ["hi", "high"], ["check", "cheque", "czech"], ["great", "grate"], ["hour", "our"], ["plane", "plain"], // Z-190 kavárna, Z-193 nádraží, ["tea", "tee"], ["plum", "plumb"], ["sweet", "suite"], ["cash", "cache"], ["pears", "pairs"], // Z-178 trh
   ["eye", "i"], ["you", "u"], ["are", "r"], ["why", "y"],
 ];
 // jen jedním směrem: slyšené → slovo ve hře (fur rozpoznávání skoro vždy vrátí jako for / far / her)

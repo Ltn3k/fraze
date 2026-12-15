@@ -103,7 +103,7 @@ const unlockTxt = (n) =>
     : n % 1
       ? `Otevře se po kapitole ${Math.floor(n) + 1}, levelu ${gateLv(n) - (Math.floor(n) ? CHEND[Math.floor(n) - 1] : 0)} – ${LV[gateLv(n) - 1].t.cs}`
       : `Otevře se po kapitole ${n} – ${CHS[n - 1] ? CHS[n - 1].t.cs : ""}`;
-const IMPL = ["zoo", "shop", "farm", "market"];
+const IMPL = ["zoo", "shop", "farm", "market", "cafe"]; // Z-190 kavárna po kap. 8
 const avail = (pl) =>
   IMPL.includes(pl.id) && (C().ch >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null));
 // Z-161 zoo po testu kap. 1 (STORY), trh po kap. 2
@@ -225,7 +225,8 @@ function mapSVG(pick, walkTo) {
   });
   // Z-189 b: nádraží (parcela 7) je dole na okruhu – dokud není, zamčená cedulka se závorou (i na telefonu)
   if (!PORT) out.push(plotCover(6, true));
-  if (typeof roadOn !== "function" || !roadOn()) out.push(plotCover(7, true, true));
+  if ((typeof roadOn !== "function" || !roadOn()) && S_.station == null)
+    out.push(plotCover(7, true, true));
   PLOTS.forEach((pl) => {
     const k = S_[pl.id];
     if (k == null) return;
@@ -244,6 +245,15 @@ function mapSVG(pick, walkTo) {
     } else if (pl.id === "market")
       out.push(
         `<g class="tap" data-act="market" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${mimg("market", 88, 22)}</g>`,
+      );
+    else if (pl.id === "station")
+      // Z-193 obrázek nádraží je ve vrstvě dopravy (js/traffic.js), tady jen klikací místo
+      out.push(
+        `<g class="tap" data-act="station" ${T}><rect x="-46" y="-50" width="92" height="76" fill="transparent"/></g>`,
+      );
+    else if (pl.id === "cafe")
+      out.push(
+        `<g class="tap" data-act="cafe" ${T}><rect x="-44" y="-36" width="88" height="80" fill="transparent"/>${mimg("cafe", 86, 22)}</g>`,
       );
     else if (pl.id === "farm")
       out.push(
@@ -313,11 +323,45 @@ function nextUnlocks() {
     )
     .join("");
 }
+// Z-190 kavárna: výběr parcely pro každou budovu správně (dřív jen zoo / obchod)
+const PICK_ES = {
+    zoo: "el zoo",
+    shop: "la tienda",
+    market: "el mercado",
+    farm: "la granja",
+    cafe: "el café",
+  },
+  PICK_CS = { zoo: "zoo", shop: "obchod", market: "trh", farm: "farmu", cafe: "kavárnu" };
 function renderPick(pl) {
-  body().innerHTML = `<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({ en: `Where shall we build the ${pl.en.toLowerCase()}?`, es: `¿Dónde construimos ${pl.id === "zoo" ? "el zoo" : "la tienda"}?`, cs: `Kde postavíme ${pl.id === "zoo" ? "zoo" : "obchod"}?` })}</b><span class="pokyn">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
+  body().innerHTML = `<div class="pickh"><span class="pbig">${PIC[pl.id]}</span><div><b>${bi({ en: `Where shall we build the ${pl.en.toLowerCase()}?`, es: `¿Dónde construimos ${PICK_ES[pl.id] || "el edificio"}?`, cs: `Kde postavíme ${PICK_CS[pl.id] || "budovu"}?` })}</b><span class="pokyn">Klepni na volnou parcelu.</span></div></div><div class="mapwrap">${mapSVG(true)}</div>`;
+}
+// Z-193 nádraží se nestaví na vnitřní parcele: po kap. 10 se samo začne stavět dole na okruhu (parcela 7), hotové ráno
+function stationAuto() {
+  const c = C();
+  if (slots().station != null || !PROG.open("station")) return;
+  slots().station = 7;
+  (c.b || (c.b = {})).station = true;
+  bStartBuild("station");
+  save();
+  setTimeout(
+    () =>
+      party(
+        bi({ en: "BUILDING STARTED", es: "OBRA EMPEZADA", cs: "STAVBA ZAČALA" }),
+        "🚉",
+        bi({
+          en: "The station is ready tomorrow – trains and cars will come!",
+          es: "¡La estación estará lista mañana!",
+          cs: "Nádraží bude hotové zítra ráno – přijede vlak a po silnici auta!",
+        }),
+        A.CRIT[1],
+        2600,
+      ),
+    600,
+  );
 }
 function renderMap() {
   onbAdvance();
+  stationAuto();
   const c = C(),
     cards = [],
     pend = pending(),

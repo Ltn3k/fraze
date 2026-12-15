@@ -13,6 +13,21 @@ function render() {
       partyFlush(); // Z-168 f odložené oslavy
       setTimeout(coinsFit, 700); // Z-170 a bubliny mincí jen nad vlastní budovou (po animaci objevení)
       if (typeof trafficStart === "function") setTimeout(trafficStart, 0); // Z-189 vlak a auta
+      // Z-191 ?den=33: dev skok na den (s potvrzením), jednou za načtení stránky
+      if (!render.den) {
+        render.den = 1;
+        let n = 0;
+        try {
+          n = +new URLSearchParams(location.search).get("den") || 0;
+        } catch (e) {}
+        if (n > 0)
+          setTimeout(() => {
+            A.S.dev = true;
+            save();
+            devBar();
+            devJump(n);
+          }, 400);
+      }
     }
     if (typeof bfbFit === "function") requestAnimationFrame(bfbFit); // Z-186 c
     if (view === "map" && typeof honReset === "function" && $("#cmodal").hidden)
@@ -92,6 +107,8 @@ function renderInner() {
   if (view === "zoo") return renderZoo();
   if (view === "farm") return renderFarm();
   if (view === "market") return renderMarket();
+  if (view === "cafe") return renderCafe(); // Z-190
+  if (view === "station") return renderStation(); // Z-193
   if (view === "walk" && WALK) return renderWalk();
   if (view === "store") return renderStore();
   if (view === "shopb") return renderShopB();
@@ -152,7 +169,9 @@ ${cur ? `<button class="btn ghost wide" id="lgOut">Odhlásit (hrát jako host)</
           n = window.ACCOUNTS.find((x) => x.toLowerCase() === v.toLowerCase());
         if (!n) {
           err.hidden = false;
-          err.textContent = v ? `Účet „${v}“ neexistuje. Zkus One, Max nebo Bob.` : "Napiš přezdívku.";
+          err.textContent = v
+            ? `Účet „${v}“ neexistuje. Zkus One, Max nebo Bob.`
+            : "Napiš přezdívku.";
           return;
         }
         if (n === cur) return closeModal();
@@ -160,7 +179,9 @@ ${cur ? `<button class="btn ghost wide" id="lgOut">Odhlásit (hrát jako host)</
       };
       b.querySelector("#lgGo").onclick = tryIn;
       inp.onkeydown = (e) => e.key === "Enter" && tryIn();
-      b.querySelectorAll("[data-lg]").forEach((x) => (x.onclick = () => (x.dataset.lg === cur ? closeModal() : go(x.dataset.lg))));
+      b.querySelectorAll("[data-lg]").forEach(
+        (x) => (x.onclick = () => (x.dataset.lg === cur ? closeModal() : go(x.dataset.lg))),
+      );
       const o = b.querySelector("#lgOut");
       if (o) o.onclick = () => go("");
     },

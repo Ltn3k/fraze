@@ -162,6 +162,8 @@ const SLAB = {
   farm: { land: [0.515, 0.28], port: [0.47, 0.165] },
   zoo: { land: [0.52, 0.655], port: [0.5, 0.835] },
   market: { land: [0.5, 0.55], port: [0.5, 0.55] },
+  cafe: { land: [0.5, 0.8], port: [0.5, 0.8] }, // Z-190
+  station: { land: [0.5, 0.8], port: [0.5, 0.8] }, // Z-193
 };
 
 // Z-52 postava a mazlíček: malované obrázky 3:4 (img/scenes/me-*, pet-*), klikací části těla, oblečení jako kartičky (šatník)

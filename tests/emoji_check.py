@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out")
-VIEW = {"living": "house", "body": "me", "pet": "petv", "zoo": "zoo", "farm": "farm", "market": "market"}
+VIEW = {"living": "house", "body": "me", "pet": "petv", "zoo": "zoo", "farm": "farm", "market": "market", "cafe": "cafe", "station": "station"}  # Z-190, Z-193
 
 SCAN = r"""() => {
   const D = window.CityDebug, UI = new Set(["💡"]), re = /\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu, out = [];
@@ -31,8 +31,8 @@ SCAN = r"""() => {
 
 def state():
     c = {"v2": 1, "v3": 1, "v4": 1, "v5": 1, "v6": 1, "v7": 1, "v12": 1, "morn": (__import__("datetime").datetime.now() - __import__("datetime").timedelta(hours=4)).strftime("%Y-%m-%d"), "ch": 10, "lv": 999, "part": "w", "coins": 5000, "st": {},
-         "pet": {"kind": "dog", "name": "Rex", "fed": 9e15}, "b": {"shop": True}, "tour": 1, "htour": {"me": 1}, "tips": {k: 1 for k in ("main", "guide", "hint", "games", "coin", "hudcoin", "chest", "srs", "house")},
-         "slots": {"zoo": 1, "market": 5, "farm": 2, "shop": 3}, "goods": {}, "avatar": 1, "quiz": {}, "orders": []}
+         "pet": {"kind": "dog", "name": "Rex", "fed": 9e15}, "b": {"shop": True, "station": True}, "tour": 1, "htour": {"me": 1}, "tips": {k: 1 for k in ("main", "guide", "hint", "games", "coin", "hudcoin", "chest", "srs", "house")},
+         "slots": {"zoo": 1, "market": 5, "farm": 2, "shop": 3, "cafe": 0, "station": 7}, "goods": {}, "avatar": 1, "quiz": {}, "orders": []}
     return {"lang": "en", "langs": {}, "guideSeen": 1, "helpSeen": {"en": 1}, "dev": True,
             "cityP": {"name": "Tester", "g": "m"}, "city2": {"en": c}, "srs": {"en": {}}}
 
@@ -54,7 +54,7 @@ async def main():
             if k not in VIEW:
                 continue
             for i in range(n):
-                for step in range(1, 6):
+                for step in range(1, 6):  # krok Rozhovor (6) kontroluje screen_check
                     await pg.evaluate("""([k,i,step])=>{const c=window.CityDebug.state(),key=i?k+(i+1):k;c.quiz=c.quiz||{};
                         for(let j=0;j<8;j++){const kk=j?k+(j+1):k;if(j<i)c.quiz[kk]=true;else delete c.quiz[kk]}
                         c.tsel=c.tsel||{};c.tsel[k]=i;c.qs=c.qs||{};c.qs[key]={step}}""", [k, i, step])

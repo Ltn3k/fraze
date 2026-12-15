@@ -667,9 +667,16 @@ const bfStep = (id, n = bfLoad(id)) => ({
   k: "bf",
   act: id,
   bid: id,
-  e: "🍖",
-  n,
-  t: id === "farm" ? `Farma: nakrmit a sklidit · ${n} slov` : `Zoo: nakrmit zvířata · ${n} slov`,
+  e: id === "cafe" ? "☕" : id === "station" ? "🚉" : "🍖",
+  n: id === "cafe" || id === "station" ? 1 : n,
+  t:
+    id === "cafe"
+      ? "Kavárna: obsluž první hosty · 1 rozhovor" // Z-190 c
+      : id === "station"
+        ? "Nádraží: vyprav první vlak · 1 rozhovor" // Z-193
+        : id === "farm"
+          ? `Farma: nakrmit a sklidit · ${n} slov`
+          : `Zoo: nakrmit zvířata · ${n} slov`,
 });
 const wlStep = (P, n = 0) => ({
   k: "wl" + n,

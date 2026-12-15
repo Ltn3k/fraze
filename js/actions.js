@@ -1,6 +1,17 @@
 // Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act).
 
-const REVFIRST = new Set(["main", "house", "me", "zoo", "farm", "market", "shop", "lesson"]);
+const REVFIRST = new Set([
+  "main",
+  "house",
+  "me",
+  "zoo",
+  "farm",
+  "market",
+  "shop",
+  "cafe",
+  "station",
+  "lesson",
+]);
 function revFirst(g) {
   openModal(
     `<h2>${g.e} Nejdřív opakování</h2><p>Den začíná opakováním – zvířata mají hlad. Pak se otevře učení.</p><p><b>${esc(g.t)}</b></p><button class="btn gold wide" id="rfGo">${g.e} Začít</button><button class="btn ghost wide" data-close>Zavřít</button>`,
@@ -141,7 +152,10 @@ document.addEventListener("click", (e) => {
     view = "me";
     return render();
   }
-  if (a.startsWith("building-") || (["zoo", "farm", "market", "shop"].includes(a) && !bReady(a)))
+  if (
+    a.startsWith("building-") ||
+    (["zoo", "farm", "market", "shop", "cafe", "station"].includes(a) && !bReady(a))
+  )
     return A.toast("🏗️ Tady se staví. Hotovo zítra ráno!"); // Z-132
   if (a === "zoo") {
     view = "zoo";
@@ -155,6 +169,17 @@ document.addEventListener("click", (e) => {
     view = "market";
     return render();
   }
+  if (a === "cafe") {
+    view = "cafe";
+    return render();
+  }
+  if (a === "station") {
+    view = "station";
+    return render();
+  }
+  if (a === "cafe-talk") return cafeTalk(); // Z-190 rozhovory naučených levelů
+  if (a === "station-talk") return cafeTalk(null, { k: "station" }); // Z-193
+
   if (a === "eco") return ecoPanel();
   if (a === "inv") return invPanel(); // Z-180 d
   if (a === "road") return roadModal(); // Z-132

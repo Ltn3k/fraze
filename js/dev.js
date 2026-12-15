@@ -251,7 +251,7 @@ function devBar() {
     document.body.appendChild(b);
   }
   document.body.classList.add("devon");
-  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span data-dev="diag" title="Ťukni: stav dne (proč je / není noc)">${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button><button data-dev="road" title="Náhled silnice a dopravy (Z-189)"${A.S.silnice ? ' class="on"' : ""}>🛣️</button>`;
+  b.innerHTML = `<button data-dev="off" title="Vypnout vývojářský režim">🛠</button><button data-dev="-1" aria-label="Zpět">‹</button><span data-dev="diag" title="Ťukni: stav dne (proč je / není noc)">${esc(devLabel())}</span><button data-dev="1" aria-label="Dál">›</button><button data-dev="step" title="Přeskočit krok">⏭</button><button data-dev="reset" title="Začít hru od nuly">🔄</button><button data-dev="games" title="Všechny minihry">🎮</button><button data-dev="day" title="Další den (posun času, Z-134)">☀️</button><button data-dev="reload" title="Načíst novou verzi (postup zůstane)">⬇️</button><button data-dev="road" title="Náhled silnice a dopravy (Z-189)"${A.S.silnice ? ' class="on"' : ""}>🛣️</button><button data-dev="jump" title="Skok na den N (Z-191)">📅</button>`;
   b.querySelectorAll("[data-dev]").forEach(
     (x) =>
       (x.onclick = () => {
@@ -267,6 +267,7 @@ function devBar() {
           return render();
         }
         if (v === "diag") return devDiag();
+        if (v === "jump") return devJump();
         if (v === "step") return devStep();
         if (v === "day") {
           CLOCK.skip(1);
@@ -277,6 +278,40 @@ function devBar() {
         }
         devMove(+v);
       }),
+  );
+}
+// Z-191 📅 Skok na den N: poctivé hraní dnů 1…N−1 přehrané na skutečném stavu (js/dev/sim.js), před tím záloha
+function devJump(n) {
+  const bak = simBak();
+  openModal(
+    `<h2>📅 Skok na den</h2><p class="pokyn">Hra odehraje dny 1 až N−1 jako poctivý hráč (stejná simulace jako test tempa) a ty začneš ráno dne N.</p><div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0"><label for="djN"><b>Den</b></label><input id="djN" class="tin djn" type="number" min="1" max="200" value="${+n || dayNo() || 1}"><button class="btn" id="djGo" type="button">Přejít</button></div>${bak ? `<button class="btn ghost wide" id="djUndo" type="button">↩ Vrátit před skok</button>` : ""}<button class="btn ghost wide" data-close>Zavřít</button>`,
+    (b) => {
+      b.querySelector("#djGo").onclick = () => {
+        const N = +b.querySelector("#djN").value || 1;
+        openModal(
+          `<h2>📅 Den ${N}</h2><p>Přepíše současný postup. Pokračovat?</p><p class="small">Současný stav se uloží – vrátíš ho tlačítkem „↩ Vrátit před skok“ (📅 v dev liště).</p><div style="display:flex;gap:8px"><button class="btn ghost" data-close style="flex:1">Ne</button><button class="btn" id="djYes" style="flex:1">Ano, přejít</button></div>`,
+          (b2) =>
+            (b2.querySelector("#djYes").onclick = () => {
+              closeModal();
+              const r = simJump(N);
+              LFS = null;
+              view = "map";
+              render();
+              setTimeout(() => A.toast(`📅 Den ${r.day} · kap. ${r.ch} · ${r.words} slov`), 1500);
+            }),
+        );
+      };
+      const u = b.querySelector("#djUndo");
+      if (u)
+        u.onclick = () => {
+          closeModal();
+          if (simUndo()) {
+            view = "map";
+            render();
+            A.toast("↩ Postup před skokem je zpátky");
+          }
+        };
+    },
   );
 }
 // 7. 12. (Jakub): na telefonu není Ctrl+Shift+R – stáhne čerstvou stránku mimo mezipaměť, postup (localStorage) zůstane

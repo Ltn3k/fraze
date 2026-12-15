@@ -18,6 +18,8 @@ function bTodo() {
   if (slots().zoo != null && bReady("zoo")) ks.push("zoo");
   if (slots().farm != null && bReady("farm")) ks.push("farm");
   if (slots().market != null && bReady("market")) ks.push("market");
+  if (slots().cafe != null && bReady("cafe")) ks.push("cafe"); // Z-190
+  if (slots().station != null && bReady("station")) ks.push("station"); // Z-193
   if (c.pet) ks.push("pet");
   ks.forEach((k) => {
     const i = TOPIC[k].findIndex((_, j) => !tDone(k, j));

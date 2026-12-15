@@ -1,0 +1,61 @@
+// Z-191 dev „📅 Skok na den N“: stav hry po skoku odpovídá simulaci tempa (js/dev/sim.js – stejná jako pace_sim),
+// hodiny jsou posunuté o N−1 dní, záloha jde vrátit.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const load = require("./load.js");
+
+const mk = () =>
+  load({
+    lang: "en",
+    langs: {},
+    cityP: { name: "T", g: "m" },
+    city2: { en: { v2: 1, onb: 9, ch: 2, lv: 9, coins: 777, quiz: { living: true } } },
+    srs: {},
+    dev: true,
+  });
+
+for (const N of [1, 12, 33, 44]) {
+  test(`Z-191: skok na den ${N} = simulace tempa`, () => {
+    const G = mk();
+    const d0 = G.CLOCK.today(),
+      before = JSON.stringify(G.S);
+    const R = G.simPace(N, { after: 1 }),
+      want = R.days[N - 1] || R.days[R.days.length - 1];
+    const r = G.simJump(N),
+      c = G.C();
+    // ráno dne N = stav po dni N−1
+    const prev = R.days[N - 2] || { ch: 0, bDone: {}, done: 0 };
+    assert.equal(r.day, N);
+    assert.equal(c.ch, Math.max(prev.ch, want.ch), "kapitola");
+    const nQ = Object.entries(prev.bDone).reduce((a, [k, v]) => a + (k === "shop" ? 0 : v), 0);
+    assert.equal(Object.keys(c.quiz).length, nQ, "hotové levely budov");
+    assert.equal(c.daysDone, N - 1, "daysDone");
+    assert.equal(
+      (Date.parse(G.CLOCK.today()) - Date.parse(d0)) / 864e5,
+      N - 1,
+      "hodiny posunuté o N−1 dní",
+    );
+    assert.ok(r.words >= 20, "slova v opakování (SR)");
+    // stavby podle simulace (postavené do rána dne N)
+    Object.entries(R.readyDay)
+      .filter(([, d]) => d <= N - 1 + 1 && d <= N)
+      .forEach(([id]) => assert.ok(c.slots[id] != null, "postavená " + id));
+    if (N >= 12) {
+      assert.ok(Object.keys(G.zoo2().own).length >= 1, "aspoň 1 zvíře v zoo");
+      assert.ok(
+        Object.values(G.eco().stars).some((x) => x >= 3),
+        "hvězdy budov",
+      );
+    }
+    if (N >= 33)
+      assert.ok(
+        c.farm2.fields.some((f) => f && f.crop),
+        "osetá pole",
+      );
+    assert.ok(c.coins >= 0);
+    // ↩ Vrátit před skok
+    assert.ok(G.simUndo());
+    assert.equal(JSON.stringify(G.S), before, "stav před skokem je zpátky");
+    assert.equal(G.C().coins, 777);
+  });
+}

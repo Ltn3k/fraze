@@ -40,8 +40,8 @@ function morningPlan() {
     maxB = M.length - pet.length,
     use = bs.slice(0, Math.max(0, maxB));
   if (bs.includes("zoo") && zooNewToday() && !use.includes("zoo")) use[use.length - 1] = "zoo";
-  const places = pet.length + use.length;
-  if (!places) return { n: 0, b: [] };
+  const places = pet.length + use.filter((id) => id !== "cafe" && id !== "station").length; // Z-190 / Z-193 = 1 rozhovor, nepočítá se do slov
+  if (!places) return { n: 0, b: use };
   let per = M[Math.min(places, M.length) - 1];
   const m = typeof missedDays === "function" ? missedDays() : 0;
   if (m) per = Math.round((per * feedSize()) / 10); // Z-172 po pauze víc (úměrně), strop níž
@@ -126,6 +126,11 @@ function bfCands() {
       (Object.values(f2.anim || {}).some((a) => a && a.own) ||
         (f2.fields || []).some((x) => x && x.crop));
   if (ok("farm") && live && bfAnimals("farm").length + bfCrops().length >= 3) out.push("farm");
+  // Z-190 c: kavárna – ☕ Obsluž první hosty (naučený rozhovor v roli číšníka), až je hotový aspoň 1 level
+  if (ok("cafe") && typeof cafeLearned === "function" && cafeLearned().length) out.push("cafe");
+  // Z-193: nádraží – 🚉 Vypravit první vlak (rozhovor v roli pokladní / paní)
+  if (ok("station") && typeof cafeLearned === "function" && cafeLearned("station").length)
+    out.push("station");
   return out;
 }
 // zvíře, které přijelo dnes ráno (přes noc), je taky hladové → ten den se krmí zoo
@@ -196,7 +201,12 @@ const readyFields = () =>
 function bfFinish(id, ok, n, extra = "") {
   const first = !bfDone(id);
   bfFed()[id] = CLOCK.today();
-  let msg = `🍖 Zvířata jsou nakrmená (${ok}/${n})`;
+  let msg =
+    id === "cafe"
+      ? `☕ První hosté jsou obsloužení (${ok}/${n})`
+      : id === "station"
+        ? `🚉 První vlak je vypravený (${ok}/${n})`
+        : `🍖 Zvířata jsou nakrmená (${ok}/${n})`;
   // Z-181 c: ranní krmení farmy „nastartuje“ intervaly hladových zvířat (bez placení krmiva)
   if (id === "farm") {
     const f2 = farm2();
@@ -211,7 +221,10 @@ function bfFinish(id, ok, n, extra = "") {
   // Z-181 d: zoo nejí ze skladu (13. 12. Jakub) – ranní krmení = opakování slov, pak celý den nehladoví
   if (first) {
     addStar(id, 1);
-    const got = earnL(id === "farm" ? ECO.PAY.farm : ECO.PAY.bfeed, id);
+    const got = earnL(
+      id === "farm" ? ECO.PAY.farm : ECO.PAY.bfeed,
+      id === "cafe" || id === "station" ? "main" : id,
+    ); // Z-190, Z-193 kavárna sama nevydělává – odměna za učení jako jinde
     msg += ` · +1 ⭐ · +${got} 🪙${WAIT}`;
     const e = eco();
     (e.revDay || (e.revDay = {}))[id] = CLOCK.dayStr(); // 🔁 u budovy dnes už bez odměny (jako dřív)
@@ -225,6 +238,22 @@ function bfFinish(id, ok, n, extra = "") {
 // 🍖 Nakrmit zvířata (zoo: 5 slov; farma: 1. krmení 3 slova, 2. sklizeň 3 položky – ⭐ jen za obojí)
 function bFeed(id) {
   if (id === "farm") return farmFeed();
+  // Z-190 c: kavárna – náhodný naučený rozhovor, hráč hraje číšníka
+  if (id === "cafe")
+    return cafeTalk((ok) => bfFinish("cafe", ok ? 1 : 0, 1), {
+      role: "o",
+      only: true,
+      top: `<p class="pokyn dlgmorn">☕ <b>Obsluž první hosty</b> – dnes jsi číšník.</p>`,
+    });
+  // Z-193 nádraží: náhodný naučený rozhovor, hráč hraje pokladní / průvodčího (paní ve vlaku)
+  if (id === "station")
+    return cafeTalk((ok) => bfFinish("station", ok ? 1 : 0, 1), {
+      k: "station",
+      role: "o",
+      only: true,
+      who: ["clerk", "lady"],
+      top: `<p class="pokyn dlgmorn">🚉 <b>Vyprav první vlak</b> – dnes jsi na nádraží ty.</p>`,
+    });
   const pool = bfAnimals(id);
   if (pool.length < 3) return A.toast("Nejdřív dokonči aspoň jeden level této budovy.");
   // Z-177 d4: otázky z bank vlastněných zvířat (jejich skupina + zooAll + animalBody), jinak jména zvířat jako dřív

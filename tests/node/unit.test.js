@@ -218,7 +218,16 @@ test("obsah: levely hlavní budovy a budov se načtou", () => {
   assert.ok(G.LV.length >= 40);
   for (const k of ["living", "body", "pet", "zoo", "market", "farm"])
     assert.ok(G.TOPIC[k].length > 0, k);
-  assert.deepEqual(plain(Object.keys(G.TOPIC)), ["living", "body", "pet", "zoo", "market", "farm"]);
+  assert.deepEqual(plain(Object.keys(G.TOPIC)), [
+    "living",
+    "body",
+    "pet",
+    "zoo",
+    "market",
+    "farm",
+    "cafe",
+    "station",
+  ]); // Z-190 kavárna, Z-193 nádraží
   for (const k of Object.keys(G.TOPIC))
     assert.equal(G.TGATE[k].length >= G.TOPIC[k].length, true, `TGATE.${k}`);
 });

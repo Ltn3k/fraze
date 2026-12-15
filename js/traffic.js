@@ -21,7 +21,11 @@ const TR = { LAP: 75, STOP: 4, CAR_GAP: [20, 40], CAR_RUN: 14 };
 const roadPreview = () =>
   (typeof location !== "undefined" && /[?&]silnice=1/.test(location.search)) ||
   !!(typeof A !== "undefined" && A.S && A.S.silnice);
-const roadOn = () => !!((C().b && C().b.station) || roadPreview());
+const roadOn = () =>
+  !!(
+    (C().b && C().b.station && (typeof bReady !== "function" || bReady("station"))) ||
+    roadPreview()
+  );
 
 const rGeo = () => (PORT ? ROAD.port : ROAD.land);
 function rPt(t, off = 0) {

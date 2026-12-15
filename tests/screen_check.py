@@ -540,15 +540,59 @@ async def main():
             ok(r and r["chips"] == 12 and not r["ov"] and not r["sc"] and r["top"] and r["mas"][0].startswith("máš 12/3"), f"[{dev}] trh: sklad pod zakázkami {r}")
             await ctx.close()
         # Z-177 levely s 8 slovy (farma L4–L6, zoo L8): štítky se nepřekrývají a nevyčnívají z obrázku
-        L8CHK = """async([bb,i])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey(bb,j)]=true;c.slots=Object.assign(c.slots||{},{farm:2,zoo:0,market:1});c.bt={};c.tsel=c.tsel||{};c.tsel[bb]=i;save();CityDebug.go(bb);
+        L8CHK = """async([bb,i])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey(bb,j)]=true;c.slots=Object.assign(c.slots||{},{farm:2,zoo:0,market:1,cafe:4,station:7});c.bt={};c.tsel=c.tsel||{};c.tsel[bb]=i;save();CityDebug.go(bb);
           await new Promise(r=>setTimeout(r,800));const e=[...document.querySelectorAll('[data-act]')].find(x=>/Level \\d/.test(x.textContent));if(e)e.click();await new Promise(r=>setTimeout(r,1000));
           const fr=[...document.querySelectorAll('.frame')].map(f=>f.getBoundingClientRect()).filter(r=>r.width);let ov=[];for(let a=0;a<fr.length;a++)for(let b=a+1;b<fr.length;b++){const A=fr[a],B=fr[b];if(A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1)ov.push(a+'×'+b)}
           const sc=document.querySelector('#game svg')?.getBoundingClientRect();return {n:fr.length,want:TOPIC[bb][i].targets.length,ov,out:sc?fr.filter(r=>r.left<sc.left-2||r.right>sc.right+2).length:-1}}"""
         for dev in ("pixel5", "small"):
             ctx, pg = await page(b, dev, st(ch=11, lv=44))
-            for bb, i in (("farm", 3), ("farm", 4), ("farm", 5), ("zoo", 7), ("market", 3), ("market", 4), ("market", 5), ("market", 7), ("market", 9)):  # Z-178 trh L4–L10
+            for bb, i in (("farm", 3), ("farm", 4), ("farm", 5), ("zoo", 7), ("market", 3), ("market", 4), ("market", 5), ("market", 7), ("market", 9), ("cafe", 0), ("cafe", 1), ("cafe", 2), ("cafe", 3), ("cafe", 4), ("cafe", 5), ("cafe", 6), ("cafe", 7), ("station", 0), ("station", 1), ("station", 2), ("station", 3), ("station", 4), ("station", 5)):  # Z-178 trh L4–L10, Z-190 kavárna
                 r = await pg.evaluate(L8CHK, [bb, i])
                 ok(r["n"] == r["want"] and not r["ov"] and r["out"] == 0, f"[{dev}] {bb} L{i + 1} ({r['want']} slov): překryvy {r['ov'] or 'žádné'}, mimo obrázek {r['out']}")
+            await ctx.close()
+        # Z-190 kavárna: úvodní obrazovka a rozhovor (poslech, výběr / dlaždice / psaní, ranní úkol) bez posouvání, tmavý text na světlém
+        DLG = """async([i,phase])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<8;j++)delete q[tKey('cafe',j)];for(let j=0;j<i;j++)q[tKey('cafe',j)]=true;
+          c.slots=Object.assign(c.slots||{},{cafe:4});c.bt={};c.tsel={cafe:i};(c.htour||(c.htour={})).cafe=1;(c.qs||(c.qs={}))[tKey('cafe',i)]={step:6};save();
+          LFS='cafe';CF_AUTO=CLOCK.today()+i;view='cafe';render();await new Promise(r=>setTimeout(r,700));
+          if(phase>1){const n=TOPIC.cafe[i].dlg[0].lines.length;for(let k=0;k<n;k++){document.querySelector('[data-dlg=next]').click();await new Promise(r=>setTimeout(r,60))}}
+          await new Promise(r=>setTimeout(r,400));const f=document.getElementById('learnfs');
+          const sc=f.scrollHeight>f.clientHeight+2||document.scrollingElement.scrollHeight>innerHeight+2;
+          const col=x=>getComputedStyle(x).color.match(/\\d+/g).slice(0,3).reduce((a,v)=>a+ +v,0);
+          const t=[...document.querySelectorAll('.dlgt,.dlgcs,.dlgopt')].map(col),bg=[...document.querySelectorAll('.dlgb,.dlgopt')].map(x=>getComputedStyle(x).backgroundColor);
+          const vis=s=>{const e=document.querySelector(s);if(!e)return false;const R=e.getBoundingClientRect();return R.width>0&&R.bottom<=innerHeight+1&&R.top>=0};
+          return {sc,dark:t.length>0&&t.every(v=>v<330),light:bg.every(b=>!/rgb\\((\\d{1,2}|1\\d\\d), /.test(b)),ph:document.querySelector('.dlgph .on')?.textContent,
+            opts:document.querySelectorAll('[data-o]').length,tiles:document.querySelectorAll('.dlgans [data-t]').length,inp:!!document.querySelector('.dlgans .ain'),
+            vis:vis('[data-dlg=next]')||vis('.dlgans .dlgopt:last-child')||vis('.dlgans .tiles')||vis('[data-dlg=ok]')}}"""
+        for dev in ("desk", "pixel5"):
+            ctx, pg = await page(b, dev, st(ch=11, lv=60))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.evaluate("async()=>{const c=C();closeModal();c.slots=Object.assign(c.slots||{},{cafe:4});c.bt={};(c.htour||(c.htour={})).cafe=1;c.quiz[tKey('cafe',0)]=true;save();LFS=null;CF_AUTO=CLOCK.today()+1;view='cafe';render();await new Promise(r=>setTimeout(r,700))}")
+            h = await pg.evaluate("()=>{const s=document.querySelector('.slab'),t=document.querySelector('.cafechips .hchip'),i=document.querySelector('.bscene .bldhead');const R=s&&s.getBoundingClientRect();return {slab:!!R&&R.bottom<=innerHeight&&R.width>0,talk:!!t,img:i&&i.naturalWidth>0,sc:document.scrollingElement.scrollHeight>innerHeight+2}}")
+            ok(h["slab"] and h["talk"] and h["img"] and not h["sc"], f"[{dev}] kavárna: úvodní obrazovka {h}")
+            for i, phase, what in ((0, 1, "poslech"), (0, 2, "výběr ze 3"), (3, 2, "dlaždice"), (5, 2, "psaní")):
+                r = await pg.evaluate(DLG, [i, phase])
+                want = {"poslech": True, "výběr ze 3": r["opts"] == 3, "dlaždice": r["tiles"] >= 3, "psaní": r["inp"]}[what]
+                ok(want and not r["sc"] and r["dark"] and r["light"] and r["vis"], f"[{dev}] kavárna L{i + 1} rozhovor – {what}: {r}")
+            await pg.evaluate("async()=>{LFS=null;view='map';render();await new Promise(r=>setTimeout(r,300));bFeed('cafe');await new Promise(r=>setTimeout(r,700))}")
+            m = await pg.evaluate("()=>({opts:document.querySelectorAll('[data-o],.dlgans [data-t],.dlgans .ain').length>0,swap:!!document.querySelector('[data-dlg=swap]'),morn:!!document.querySelector('.dlgmorn'),sc:document.getElementById('learnfs').scrollHeight>document.getElementById('learnfs').clientHeight+2})")
+            ok(m["opts"] and not m["swap"] and m["morn"] and not m["sc"], f"[{dev}] kavárna: ranní úkol ☕ Obsluž první hosty {m}")
+            ok(not errs, f"[{dev}] kavárna bez chyb v konzoli: {errs[:2]}")
+            await ctx.close()
+        # Z-191 dev 📅 Skok na den N: po skoku na den 1, 12, 33, 44 jdou otevřít mapa i budovy bez chyb, stav sedí se simulací
+        for dev in ("desk", "pixel5"):
+            ctx, pg = await page(b, dev, st(ch=2, lv=9))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            for n in (1, 12, 33, 44):
+                r = await pg.evaluate("""async(n)=>{closeModal();const r=simJump(n);LFS=null;view='map';render();await new Promise(x=>setTimeout(x,500));closeModal();
+                  const R=simPace(n,{after:1}),p=R.days[n-2]||{ch:0};const vs=['map','house','me','petv'].concat(['zoo','market','farm','cafe'].filter(k=>slots()[k]!=null&&bReady(k)));
+                  const bad=[];for(const v of vs){try{LFS=null;view=v;render();await new Promise(x=>setTimeout(x,250));closeModal();if(!document.querySelector('#cityBody').children.length)bad.push(v)}catch(e){bad.push(v+': '+e.message)}}
+                  view='map';render();return {r,simCh:p.ch,ch:C().ch,days:C().daysDone,bad,vs:vs.length}}""", n)
+                ok(r["ch"] == max(r["simCh"], r["r"]["ch"]) and r["days"] == n - 1 and not r["bad"], f"[{dev}] 📅 skok na den {n}: {r['r']} · obrazovek {r['vs']} · chyby {r['bad'] or 'žádné'}")
+            ok(not errs, f"[{dev}] 📅 skok bez chyb v konzoli: {errs[:2]}")
+            u = await pg.evaluate("()=>{const ok=simUndo();return {ok,ch:C().ch}}")
+            ok(u["ok"], f"[{dev}] ↩ Vrátit před skok: {u}")
             await ctx.close()
         await b.close()
     os.makedirs(OUT, exist_ok=True)

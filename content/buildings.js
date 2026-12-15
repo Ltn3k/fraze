@@ -13,7 +13,7 @@ const PLOTS = [
   { id: "farm", en: "Farm", es: "Granja", lv: 5 },
   { id: "shop", en: "Shop", es: "Tienda", lv: 6 },
   { id: "market", en: "Market", es: "Mercado", lv: 8 },
-  { id: "station", en: "Station", es: "Estación", lv: 9 }, // 15. 12. (Jakub): místo zastávky nádraží – doprava a cestování (auto, autobus, vlak, tramvaj, letadlo…)
+  { id: "station", en: "Station", es: "Estación", lv: 10 }, // 15. 12. (Jakub): místo zastávky nádraží – doprava a cestování; Z-193 po kap. 10
   { id: "cafe", en: "Café", es: "Café", lv: 10 },
   { id: "zoo", en: "Zoo", es: "Zoo", lv: 3 },
   { id: "school", en: "School", es: "Escuela", lv: 12 },
@@ -30,6 +30,8 @@ const BNAME = {
   zoo: { en: "Zoo", es: "Zoo", cs: "Zoo", e: "🦁", go: "zoo" },
   pet: { en: "Pet", es: "Mascota", cs: "Mazlíček", e: "🐶", go: "pet" },
   shop: { en: "Shop", es: "Tienda", cs: "Obchod", e: "🏪", go: "shop" },
+  cafe: { en: "Café", es: "Café", cs: "Kavárna", e: "☕", go: "cafe" }, // Z-190
+  station: { en: "Station", es: "Estación", cs: "Nádraží", e: "🚉", go: "station" }, // Z-193
 };
 
 const NUMW = {
@@ -271,6 +273,7 @@ const ZN = (i, k, cs, en, es, emo, n, sg) => ({
 });
 
 const ZT = (i, k, cs, en, es, emo, n = 1) => ({
+  ...(typeof WORD_ONLY !== "undefined" && WORD_ONLY.has(k) ? { wo: 1 } : {}), // Z-193 i u ZT
   ...T3(k, cs, en, es, ZP[i][0], ZP[i][1] + 22, ZP[i][0], ZP[i][1] + 54),
   emo,
   n,
@@ -280,6 +283,21 @@ const ZT = (i, k, cs, en, es, emo, n = 1) => ({
 // Z-186 g, h: slova, kde náhradní emoji mate (klec = past, lavička = poleno, sloveso = věc…) – dokud není kartička,
 // ve scéně se ukáže české slovo na štítku místo obrázku (seznam pro kartičky ve STAV)
 const WORD_ONLY = new Set([
+  "delicious", // Z-190 kavárna: abstraktní slova, kartička nebude
+  "to", // Z-193 nádraží: abstraktní slova a slova, kde emoji mate
+  "next",
+  "late",
+  "free",
+  "help",
+  "take",
+  "price",
+  "one-way",
+  "return",
+  "departure",
+  "arrival",
+  "ticket-office",
+  "sit",
+  "weekend",
   "sow",
   "watering",
   "plant",

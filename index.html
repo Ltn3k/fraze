@@ -20,7 +20,7 @@
 </script>
 <script>
 // Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
-window.VER = "12151511";
+window.VER = "12151619";
 // načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
 window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
 LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
@@ -1148,6 +1148,8 @@ LOAD([
   "content/zoo/levels.js",
   "content/zoo/animals.js",
   "content/farm.js",
+  "content/buildings/cafe.js",
+  "content/buildings/station.js",
   "content/feedpools.js",
   "content/economy.js",
   "sound.js",
@@ -1193,6 +1195,7 @@ LOAD([
   "js/learn/chwords.js",
   "js/learn/learn.js",
   "js/learn/test.js",
+  "js/learn/dialog.js",
   "js/scenes/building.js",
   "js/scenes/houseart.js",
   "js/scenes/topic.js",
@@ -1210,6 +1213,7 @@ LOAD([
   "js/feed.js",
   "js/feedpool.js",
   "js/scenes/market.js",
+  "js/scenes/cafe.js",
   "js/scenes/converse.js",
   "js/scenes/shop.js",
   "js/minigames/games.js",
@@ -1218,6 +1222,7 @@ LOAD([
   "js/minigames/play.js",
   "js/minigames/catch.js",
   "js/minigames/snake.js",
+  "js/dev/sim.js",
   "js/dev.js",
   "js/render.js",
   "js/actions.js",

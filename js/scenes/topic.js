@@ -2,7 +2,7 @@
 
 function topicGame(
   el,
-  { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas, locked, gb, xp },
+  { key, svg, vb, targets, sents, onDone, qa, tap, parts, areas, locked, gb, xp, dlg, dli },
 ) {
   const IMG = () => (typeof areas === "function" ? areas() : areas),
     hotK = () =>
@@ -29,6 +29,8 @@ function topicGame(
     { en: "Fill in", es: "Completa", cs: "Doplň" },
     { en: "Sentences", es: "Frases", cs: "Věty" },
   ];
+  // Z-190 kavárna: po větách ještě krok Rozhovor (js/learn/dialog.js), level je hotový až po něm
+  if (dlg && dlg.length) SN.push({ en: "Talk", es: "Conversa", cs: "Rozhovor" });
   // 9. 12. (Jakub): u přídavných jmen (barvy…) ve španělštině vysvětlit shodu s rodem přímo v krocích, ne až po odpovědi
   const agTip = () =>
     Lg === "es" && (sents || []).some((x) => x.n && x.n.es)
@@ -39,7 +41,7 @@ function topicGame(
     const k = Math.max(1, step) - 1,
       s0 = SN[k];
     // 6. 12. (Jakub): z každého kroku jde zpět na předchozí (znovu si projít slova)
-    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${k}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/5</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>${agTip()}`;
+    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${k}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/${SN.length}</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>${agTip()}`;
   };
   const lines = targets
     .map(
@@ -118,7 +120,11 @@ function topicGame(
   const draw = () => {
     // 13. 12. (Jakub): během cvičení (od kroku 2) bez lišty levelu – víc místa, obrázek co největší a bez posouvání
     document.body.dataset.tex = step >= 2 || practice ? "1" : "";
-    const r = [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
+    el.classList.remove("dlgon");
+    const r =
+      dlg && dlg.length && step >= 6 && !done
+        ? talk()
+        : [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
     requestAnimationFrame(() => fitScene(el));
     return r;
   };
@@ -704,8 +710,9 @@ function topicGame(
         }, 600);
         if (cards.every((x) => x.S2.done)) {
           // Z-116 c hotový level se uloží hned (ne až po animaci) – odchod ani zavření hry ho neztratí
-          const fin = !done && sents.every((x) => st(x.id).c >= NEED);
-          if (fin) markDone();
+          const fin = !done && sents.every((x) => st(x.id).c >= NEED),
+            talkNext = fin && dlg && dlg.length; // Z-190 ještě rozhovor
+          if (fin && !talkNext) markDone();
           setTimeout(() => {
             if (done) {
               finishRun(key);
@@ -713,6 +720,7 @@ function topicGame(
               step = 0;
               return render();
             }
+            if (talkNext) return go(6);
             if (fin) {
               onDone(true);
             } else {
@@ -762,6 +770,20 @@ function topicGame(
       });
       inp.addEventListener("blur", judge);
       cel.querySelector(".say").onclick = () => A.say(ans[0]);
+    });
+  }
+  // ── Z-190 rozhovor: poslech, tvoje repliky, celý rozhovor; pak je level hotový ──
+  function talk() {
+    document.body.dataset.tex = "1";
+    return dialogStep(el, {
+      dlgs: dlg,
+      li: dli || 0,
+      top: bar(),
+      onEnd: () => {
+        markDone();
+        el.classList.remove("dlgon");
+        onDone(true);
+      },
     });
   }
   // ── kvíz: otázky a odpovědi v cizím jazyce ──

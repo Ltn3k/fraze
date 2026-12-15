@@ -2,7 +2,7 @@
 
 // ══ EKONOMIKA (Z-05, Z-06, Z-08 základ) – všechny konstanty tady ══
 const ECO = {
-  BASE: { market: 6, cafe: 5, shop: 4, zoo: 3 }, // mince za hodinu při 3 ⭐ a plném jídle
+  BASE: { market: 6, shop: 4, zoo: 3 }, // mince za hodinu při 3 ⭐ a plném jídle (Z-190 kavárna nevydělává)
   STAFF: { zoo: 3, shop: 2, farm: 3, market: 2, cafe: 2 }, // zaměstnanci
   HOME: 2, // obyvatelé domu
   BANK_H: 24, // sklad mincí nejvýš na 24 h

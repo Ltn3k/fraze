@@ -77,6 +77,8 @@ const VIEW_GB = {
   shopb: "shop",
   me: "me",
   petv: "pet",
+  cafe: "cafe",
+  station: "station",
 };
 function topHead(title, cs, extra = "", sub = "", cls = "") {
   const gb = VIEW_GB[view];

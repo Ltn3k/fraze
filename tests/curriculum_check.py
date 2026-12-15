@@ -28,8 +28,11 @@ JS = r"""() => {
    const tg = T.targets; let targets = typeof tg === "function" ? tg(k) : tg; if (typeof targets === "function") targets = targets(c); targets = targets || [];
    bld.push({b: key, i: i+1, gate: D.TGATE[key][i] || 1, t: (T.t && (T.t.cs || T.t.en)) || "kvíz",
      words: targets.map(x => x.en), pl: D.levelPlurals ? D.levelPlurals(T, 'en').map(e => e.pl) : [], pl_es: D.levelPlurals ? D.levelPlurals(T, 'es').map(e => e.pl) : [], tk: targets.map(x => ({k: x.k, en: x.en, es: x.es})),
-     sents_es: (T.sents || []).map(s => ({cs: v(s.cs), es: first(s.es)})),
-     sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en), tip: (s.n && s.n.en) || ""})),
+     sents_es: (T.sents || []).map(s => ({cs: v(s.cs), es: first(s.es)})).concat(
+       (T.dlg || []).flatMap(d => d.lines.filter(l => !l.pin).map(l => ({cs: l.cs, es: first(l.es)})))),
+     // Z-190 repliky rozhovorů – pevné fráze 📌 (pin) jsou povolené, jejich slova se počítají jako vysvětlená
+     sents: (T.sents || []).map(s => ({cs: v(s.cs), en: first(s.en), tip: (s.n && s.n.en) || ""})).concat(
+       (T.dlg || []).flatMap(d => d.lines.map(l => ({cs: l.cs, en: l.pin ? "" : l.en, tip: l.pin ? l.en : ""})))),
      qa: (T.qa || []).map(q => { const Q = v(q.q) || {}; const a = v(q.a) || {}; const ae = v(a.en);
        return {cs: Q.cs, en: Q.en, ans: Array.isArray(ae) ? ae[0] : ae} })});
  });

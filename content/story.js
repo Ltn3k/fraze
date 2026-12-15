@@ -9,6 +9,7 @@ const STORY = [
   { id: "shopgoods", ch: 5, kind: "goods", cs: "Zboží", over: "" }, // zboží v obchodě s nábytkem
   { id: "shop", ch: 6, kind: "build", cs: "Obchod", over: "stavba obchodu" },
   { id: "cafe", ch: 8, kind: "build", cs: "Kavárna", over: "stavba kavárny" },
+  { id: "station", ch: 10, kind: "build", cs: "Nádraží", over: "stavba nádraží" }, // Z-193 (stojí dole na okruhu, parcela 7)
   { id: "park", ch: 10, kind: "later", cs: "Park", over: "" },
   { id: "visit", ch: 11, kind: "later", cs: "Návštěva", over: "" },
 ];

@@ -36,6 +36,12 @@ def city(ch=5, lv=24, **kw):
          "eco": {"t": now, "active": now, "bank": {"market": 12}, "stars": {}, "food": {"stock": 60, "cov": 1, "unit": "p"}, "tr": 1, "wbShown": 1},
          "zoo2": {"own": {"fox": 1}, "cards": {"fox": [1]}, "seen": {"fox": 1}, "t": now, "cv": 2}, "orders": [], "stSkip": 1,
          "morn": GDAY, "bOff": {k: GDAY for k in ("zoo", "market", "farm", "shop", "cafe")}}  # Z-157/Z-154 ranní okno a okno budovy dnes už viděné
+    # Z-190 / Z-193: od kap. 8 stojí kavárna, od kap. 10 nádraží (jinak by vyskočila nabídka stavby)
+    if ch >= 8:
+        c["slots"]["cafe"] = 0
+    if ch >= 10:
+        c["slots"]["station"] = 7
+        c["b"]["station"] = True
     c.update(kw)
     return c
 

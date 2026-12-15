@@ -82,6 +82,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `js/learn/grammar.js` | 321 | Karta gramatiky (Z-81): vzor, příklady, všimni si, procvičení. |
 | `js/learn/chwords.js` | 101 | Slova kapitoly (Z-86): před prvním levelem kapitoly slova, která kapitola použije. |
 | `js/learn/learn.js` | 354 | Učení nové látky v levelu (renderLearn): kroky kartičky → poznej → spoj → doplň → napiš. |
+| `js/learn/dialog.js` | 260 | Z-190 cvičení Rozhovor: bubliny s postavami, zvuk a český překlad; poslech → tvoje repliky (výběr ze 3 / dlaždice / psaní a mikrofon podle levelu) → celý rozhovor; prohození rolí. |
 | `js/learn/test.js` | 355 | Test kapitoly, opakovaný pokus, konec levelu a kapitoly (oslava, odměna). |
 | `js/scenes/building.js` | 112 | Obrazovka budovy (Z-73): levely budovy, zámky, hlavička, navigace mezi levely. |
 | `js/scenes/houseart.js` | 242 | Kresby domu: čísla, hodiny, kalendář (Z-84), místnosti, nábytek, scény levelů. |
@@ -95,6 +96,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `js/scenes/farm.js` | 196 | Farma: plodiny, pole, setí, výběr produktu. |
 | `js/scenes/farmplay.js` | 311 | Farma: změna plodiny, zvířata, sklizeň, scéna a obrazovka farmy. |
 | `js/scenes/market.js` | 36 | Trh: obrazovka trhu. |
+| `js/scenes/cafe.js` | 130 | Z-190 kavárna a Z-193 nádraží: obrazovka (obrázek na celý rám, štítek levelu, 💬 Rozhovory), cafeTalk = rozhovor pro procvičení i ranní úkol. |
 | `js/scenes/converse.js` | 258 | Nákup jako rozhovor (obchod a trh). |
 | `js/scenes/shop.js` | 252 | Obchod: cesta do obchodu, obchod s nábytkem a výzdobou, levely obchodu, nákup. |
 | `js/minigames/games.js` | 325 | Minihry (Z-53–Z-59): nabídka her v budově, slova pro hru, začátek a konec hry, hodnocení. |
@@ -102,6 +104,7 @@ globální rozsah skriptů (jméno z jednoho souboru je vidět v dalších). **P
 | `js/minigames/clock.js` | 81 | Minihra Nastav hodiny (Z-84). |
 | `js/minigames/play.js` | 231 | Minihry: poslouchej a ukaž, poskládej slovo, najdi, kam to patří (vykreslení hry). |
 | `js/minigames/catch.js` | 101 | Minihra Chytej. |
+| `js/dev/sim.js` | 330 | Z-191 simulace poctivého hraní: simPace (tempo, používá i tests/node/pace_sim.js) a simJump (📅 Skok na den N na skutečném stavu, záloha, simUndo). |
 | `js/dev.js` | 348 | Vývojářský režim: lišta pro přechod mezi levely, stavy pro testy, ukázky zvuků, ladění oblastí. |
 | `js/render.js` | 184 | Vykreslení obrazovky: render s ochranou proti pádu (Z-97), přepínání obrazovek, výběr jazyka, nastavení, úvod. |
 | `js/actions.js` | 229 | Klepnutí ve městě: jedna obsluha pro všechna tlačítka a budovy (data-act). |
@@ -187,6 +190,20 @@ Věta „The tomatoes like the sun.“ v L8 není – slovo *sun* se do kap. 10 
 
 **Chybějící kartičky pro brainstorm (generovat až po schválení Jakubem):** sow (sít), watering (zalévat – konvička), plant (sázet), pick (trhat), harvest (sklízet), feed (krmit), milking (dojit), collect (sbírat vejce), sunny, rainy, cold, hot. Obrázky vylepšení do scén (zatím emoji na štítcích): zavlažování, skleník, kombajn, větší stodola, větší výběhy, kavárna u zoo, další stánek, váha a pokladna. Pozadí farmy nemá záhony 9 a 10 (pole jsou dole jako obrys s cenovkou) – dokreslit do img/farma.webp a img/farma-vyska.webp.
 
+## Kavárna (Z-190), skok na den (Z-191), nádraží (Z-193)
+
+**Kavárna (content/buildings/cafe.js, js/scenes/cafe.js).** Postaví se po kap. 8 na volné vnitřní parcele (výběr parcely jako u trhu). 8 levelů: L1–L3 po kap. 8, L4–L5 po kap. 9, L6 po kap. 10, L7–L8 po kap. 11 (`TGATE.cafe`). Každý level má 5–7 slov, 4 věty (fráze, 📌 pevné s tipem) a 2 rozhovory. Rozhovor je v levelu 6. krok („6/6 Rozhovor“) a level je hotový až po něm. Kavárna nemá pasivní příjem (není v `ECO.BASE`), odměna za level je stejná jako jinde. Obrazovka je jako trh: interiér na celý rám (`img/scenes/cafe.webp` / `cafe-port.webp`), štítek levelu dole, nad ním 💬 Rozhovory (náhodný naučený rozhovor, bez odměny) a 🎮 v hlavičce.
+
+**Rozhovor (js/learn/dialog.js).** Řádek rozhovoru `[kdo, en, es, cs, 📌]`, kdo = `me` nebo postava (`CAFE_WHO`: číšník, Anna, kamarád s obrázkem `img/cafe/npc-*.webp`; paní a pokladní zatím emoji). Fáze: 1. Poslech (▶ Další, 🔁 Přehrát znovu), 2. Tvoje repliky skryté – L1–L2 výběr ze 3, L3–L5 dlaždice slov, L6–L8 psaní nebo 🎤 (kontrola `check()` a u řeči `micField`), 🔄 prohození role (hraješ číšníka / kamarádku), 3. Celý rozhovor (🔁 Přehrát celý). Kontrola osnovy (curriculum_check) bere i repliky; 📌 repliky jsou povolené pevné fráze.
+
+**Ranní úkol (Z-188).** ☕ „Kavárna: obsluž první hosty · 1 rozhovor“ a 🚉 „Nádraží: vyprav první vlak · 1 rozhovor“ – náhodný naučený rozhovor v roli číšníka / pokladní (u nádraží přednost rozhovorům s pokladní a paní). Rozhovor se nepočítá do počtu slov ranního úkolu (`morningPlan`), odměna jako krmení (⭐ + mince za učení).
+
+**Nádraží (content/buildings/station.js).** Otevře se po kap. 10 (STORY, PLOTS lv 10): stavba začne sama dole na okruhu (parcela 7, `stationAuto` v js/map.js) a ráno je hotová – pak se přepne silnice a rozjede doprava (`roadOn` = `C().b.station` + hotová stavba). 6 levelů (L1–L4 po kap. 10, L5–L6 po kap. 11), každý 5–6 slov, 4 věty a 1 rozhovor. Obrazovka zatím: budova nádraží z mapy na nebi a trávě, dokud brainstorm nedodá interiér (hala, pokladna, nástupiště) a postavu pokladní. **Chybějící kartičky (brainstorm):** platform, stop (zastávka), seat, sea, mountains, airport, holiday, trip, hour, minute; slova jen s textem (WORD_ONLY): to, next, late, free, help, take, price, one way, return, departure, arrival, ticket office; kavárna: delicious, sit, weekend.
+
+**📅 Skok na den N (Z-191, dev).** V dev liště 📅 (nebo `?den=33` v adrese) → číslo dne → „Přepíše současný postup. Pokračovat?“. Hra odehraje dny 1…N−1 stejnou simulací jako test tempa (`simPace` v js/dev/sim.js, pace_sim ji používá) na skutečném stavu: slova levelů do chytrého opakování (SR), levely budov, kapitoly a testy, stavby (přes noc), ranní krmení a úkoly budov (⭐, mince), pole (sklizeň a setí), nákupy jako econ_sim (1. zvíře v zoo, pak vylepšení od nejlevnějšího, pak další zvířata), mince z budov, daysDone, hodiny posunuté o N−1 dní (A.S.devD). Hráč začíná ráno dne N (ranní okno). Před prvním skokem se celá hra uloží (`frazovy-trener-skok`), „↩ Vrátit před skok“ ji vrátí. Toast „📅 Den 33 · kap. 8 · 365 slov“.
+
+Kontrola stavu po skoku (node tests/node/jump.test.js, screen_check): den 1 → kap. 0, 26 slov · den 12 → kap. 3, 140 slov, 152 🪙, zoo + trh + farma · den 33 → kap. 8, 365 slov, kavárna se staví · den 44 → kap. 10, 490 slov, 738 🪙, 8 osetých polí.
+
 ## Trh a ranní úkol (Z-187, Z-188), silnice a doprava (Z-189)
 
 **Zakázky podle kapacity farmy (Z-187).** `farmCap()` (js/orders.js) = kolik farma vyrobí za den při nepřetržitém sklízení: otevřená pole × nejrychlejší odemčená plodina (časy Z-181, zavlažování / skleník / kombajn, traktor) + zvířata (stodola). Poptávka = `ECON.ORD.DEMAND` (1,25) × kapacita, rozdělená do vln **7:00, 12:00, 18:00** (`ECON.ORD.WAVES`), v každé vlně 2 zakázky (3 s dalším stánkem). Každá zakázka platí **12 h** (`ECON.ORD.TTL`) s odpočtem „⏳ 5 h 20 min“ na tabuli trhu, v okně zakázek i ve skladu z mapy (poslední hodina oranžově). Po vypršení tiše zmizí, bez trestu. Když tabule zůstane prázdná, po 1,5 h přijde doplnění. Zakázky chtějí i mléko, vejce a vlnu, když jsou zvířata. **Velkou zakázku jde dodat po částech** („Dodat 10“ – kolik je na skladě, zbytek zůstane do vypršení): pozdější zakázky mají 15–40 kusů, jinak by se nedaly splnit. **Cena:** `ordPay = 2 + n × opc`, `opc` podle fáze 1 / 1 / 0,6 / 0,6 – osivo stojí 0,5 🪙 za kus, takže čistý zisk z kusu je malý a zakázky dělají 15–18 % příjmu.
@@ -208,7 +225,7 @@ plná farma + traktor: zakázky ~25 🪙/den (prodáno ~86 ks, osivo 31 🪙) �
 
 **Ranní úkol podle počtu míst (Z-188).** `ECON.MORNING = [10, 8, 7, 6, 5]`, `MORNING_MIN = 5`, `MORNING_CAP = 25` (content/economy.js). Místa = mazlíček + všechny budovy s ranním úkolem (dnes zoo a farma; farma až má zvíře nebo zasetá pole – Z-186 f). Mazlíček + zoo + farma = 7 + 7 + 7, farma napůl krmení a sklizeň. Po pauze víc (úměrně Z-172), ale celkem nejvýš 25. Od 6. místa se budovy (kromě mazlíčka) střídají – kdo dlouho nebyl, má přednost (`morningPlan()` v js/feed.js). Až trh, obchod, kavárna a nádraží dostanou ranní úkol, stačí je přidat do `bfCands()`.
 
-**Silnice a doprava (Z-189, js/traffic.js).** Podklad se silnicí (den / noc, výška / šířka) a doprava se zapnou, až je nádraží postavené (`C().b.station`). Pro náhled stačí `?silnice=1` v adrese nebo 🛣️ v dev liště (`A.S.silnice`). Dokud nádraží není, je dole na okruhu zamčená cedulka se závorou (parcela 7, i na telefonu). Vlak (lokomotiva + 2 vagony) objede kolej za 75 s a u nádraží stojí 4 s. Auto nebo autobus jede každých 20–40 s půl okruhu jedním směrem a objeví se a zmizí, vždy jen jedno vozidlo. Pohled vozidla se vybírá z 5 obrázků podle směru (8 výsečí, hystereze 8°), zrcadlení je na vnitřním prvku. Nahoře jsou vozidla menší (0,85×), dole větší (1,1×). V noci svítí světla a okna vlaku. Jedno `requestAnimationFrame`, které se zastaví mimo mapu a při skrytém okně. Při `prefers-reduced-motion` vlak stojí u nádraží a auta nejezdí. Vozidla jsou pod budovami a nejsou klikací. **Učivo nádraží (levely, ranní úkol) zatím není – navrhne brainstorm.**
+**Silnice a doprava (Z-189, js/traffic.js).** Podklad se silnicí (den / noc, výška / šířka) a doprava se zapnou, až je nádraží postavené (`C().b.station`). Pro náhled stačí `?silnice=1` v adrese nebo 🛣️ v dev liště (`A.S.silnice`). Dokud nádraží není, je dole na okruhu zamčená cedulka se závorou (parcela 7, i na telefonu). Vlak (lokomotiva + 2 vagony) objede kolej za 75 s a u nádraží stojí 4 s. Auto nebo autobus jede každých 20–40 s půl okruhu jedním směrem a objeví se a zmizí, vždy jen jedno vozidlo. Pohled vozidla se vybírá z 5 obrázků podle směru (8 výsečí, hystereze 8°), zrcadlení je na vnitřním prvku. Nahoře jsou vozidla menší (0,85×), dole větší (1,1×). V noci svítí světla a okna vlaku. Jedno `requestAnimationFrame`, které se zastaví mimo mapu a při skrytém okně. Při `prefers-reduced-motion` vlak stojí u nádraží a auta nejezdí. Vozidla jsou pod budovami a nejsou klikací. **Učivo nádraží je hotové (Z-193, níže).**
 
 ## Trh L4–L11 (Z-178)
 
@@ -456,30 +473,31 @@ den 4: otevřít zoo, living L2, pet L1, kap. 2 L1 · přes noc: mazlíček rán
 den 5: kap. 2 L2, living L3, zoo L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
 den 6: kap. 2 L3, pet L2, 📚 zoo1 · přes noc: mazlíček ráno hladový, zvíře na cestě
 den 7: kap. 2 L4, 📚 zoo2, test kap. 2 · přes noc: mazlíček ráno hladový, stavba Trh, zvíře na cestě
-den 8: otevřít market, kap. 3 L1, body L2, market L1 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 9: kap. 3 L2, living L4, zoo L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 10: kap. 3 L3, living L5, market L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
-den 11: kap. 3 L4, 📚 mk1, test kap. 3 · přes noc: mazlíček ráno hladový, stavba Farma, zvíře na cestě
+den 8: otevřít market, kap. 3 L1, market L1, 📚 mk1 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 9: kap. 3 L2, living L4, body L2 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 10: zoo L2, market L2, kap. 3 L3 · přes noc: mazlíček ráno hladový, zvíře na cestě
+den 11: living L5, kap. 3 L4, test kap. 3 · přes noc: mazlíček ráno hladový, stavba Farma, zvíře na cestě
 den 12: otevřít farm, kap. 4 L1, farm L1, 📚 mk2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
 den 13: kap. 4 L2, 📚 home1, 📚 home2 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
 den 14: kap. 4 L3, body L3, 📚 me1 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
 den 15: kap. 4 L4, 📚 me2, test kap. 4 · přes noc: mazlíček ráno hladový, zvíře na cestě, pole zraje
 
-Milníky: pet den 1, zoo den 4, market den 8, farm den 12, shop den 24, cafe den 32
-Kapitoly hotové: 1: den 3, 2: den 7, 3: den 11, 4: den 15, 5: den 19, 6: den 23, 7: den 27, 8: den 31, 9: den 35, 10: den 39, 11: den 43
+Milníky: pet den 1, zoo den 4, market den 8, farm den 12, shop den 25, cafe den 33, station den 42
+Kapitoly hotové: 1: den 3, 2: den 7, 3: den 11, 4: den 15, 5: den 19, 6: den 24, 7: den 28, 8: den 32, 9: den 37, 10: den 41, 11: den 47
 
-Nová slova za den (dny 2–16): průměr 11.7, min 5, max 24 · zásobník (10 lekcí) došel den 17
+Nová slova za den (dny 2–40): průměr 12.6, min 5, max 24 · zásobník (21 lekcí) došel den 41
 OK
 
 ## Vzorce hraní (Z-174 h)
-každý den: odehráno 21 herních dnů, krmení max 10, daysDone 21
-ob den: odehráno 11 herních dnů, krmení max 16, daysDone 11
-3 dny hraní / 4 pauza: odehráno 9 herních dnů, krmení max 20, daysDone 9
-každý den + ⏩ Pokračovat hned: odehráno 42 herních dnů, krmení max 10, daysDone 21
+každý den: odehráno 21 herních dnů, krmení max 16, daysDone 21
+ob den: odehráno 11 herních dnů, krmení max 24, daysDone 11
+3 dny hraní / 4 pauza: odehráno 9 herních dnů, krmení max 24, daysDone 9
+každý den + ⏩ Pokračovat hned: odehráno 42 herních dnů, krmení max 16, daysDone 21
 OK
 ```
 
 ## Historie změn (doplňuje vývoj, nejnovější nahoře)
+- 15. 12. 16:20 – Z-190 kavárna (8 levelů s rozhovory, nové cvičení Rozhovor js/learn/dialog.js – poslech, výběr / dlaždice / psaní podle levelu, prohození rolí, celý rozhovor; obrazovka s interiérem, 💬 Rozhovory, ranní úkol ☕ Obsluž první hosty; kavárna nemá pasivní příjem; 32 nových kartiček v CARDS), Z-191 dev 📅 Skok na den N / `?den=N` (společná simulace js/dev/sim.js pro pace_sim i hru, záloha a ↩ Vrátit), Z-193 nádraží (6 levelů po kap. 10/11, samo se staví na parcele 7, silnice až s hotovou stavbou, ranní úkol 🚉 Vyprav první vlak). Simulace tempa teď hraje i kavárnu a nádraží: kap. 11 den 47 (dřív 44). Testy cafe.test.js, jump.test.js, screen_check (kavárna desk + pixel5, skok na den 1/12/33/44), curriculum_check i pro repliky.
 - 15. 12. 16:00 – Z-185 (ranní okno hlásí jen opravdu zralé pole, cenovky vylepšení na počítači klikací (dole vlevo), štítky po ▶ Učit se se vykreslí znovu viditelné, holka: šaty na postavě, tělo L2 po kap. 3 L2 a věty bez red/brown, průvodce 📖 přepsaný, záložky obchodu nesrezané, plán po A1 s Opakováním a Hrou, mince blíž budovám a bez překryvu, 67 kartiček do CARDS), Z-186 (lišta mapy na telefonu, odpověď o obojku podle barvy, Nakrmit nad kartou, čipy v hlavičce, nápověda zoo bez zvířat, farma do ranního úkolu až se zvířetem / polem, slovo místo matoucího emoji, Další připnuté dole, ikona her, rod budov, text testu kap. 11, karta vět bez zeleného pruhu), Z-187 (zakázky z kapacity farmy, vlny, odpočet 12 h, dodání po částech, produkty zvířat), Z-188 (ranní úkol pro mazlíčka a všechny budovy, tabulka ECON.MORNING), Z-189 (silnice, vlak a auta, náhled ?silnice=1).
 - 13. 12. 22:30 – Z-184 konec dne: větší dlaždice „Pro dnešek hotovo“ (na počítači 624 px, statistiky v pilulkách, krmení zvýrazněné ✨, dva řádky, velké zlaté „🎮 Zahrát si“ uprostřed), zamčená a ztmavená mapa za dlaždicí (jde jen dlaždice a horní lišta vlevo), nové tmavě zelené večerní okno (statistiky, truhla, 3 dlaždice 🔁 Opakování / ⭐ Bonusová slova X/4 / 🎮 Minihry, ⏩ Pokračovat hned 2× za kalendářní den, `A.S.contN`), bonusová slova až 4 balíčky denně (`BONUS_DAY = 4`), večerní opakování řadí slabá slova první a v kole 10 položek je zopakuje ještě jednou.
 - 13. 12. 23:30 – Z-181 (pole 4 / 8 / 12 h a zvířata 4 / 8 / 12 h bez pravidla přes noc, výroba čeká na sklizeň, traktor × 2/3, zoo krmené jen ráno), Z-182 (ekonomická tabulka content/economy.js, žebříček vylepšení farmy, zoo a trhu s cenovkami, příjem po fázích 60 : 25 : 15, zakázky podle velikosti farmy, econ_sim dny 1–60), Z-183 (farma 9 levelů: L5 Práce na farmě, L8 Roční období a počasí, L9 kvíz; pole po jednom, pole 9 a 10 za mince, plodiny až po naučení slova).

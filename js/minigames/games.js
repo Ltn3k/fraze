@@ -9,6 +9,8 @@ const GB = {
   shop: { cs: "Obchod", en: "Shop", e: "🛍️" },
   me: { cs: "Postava", en: "Me", e: "🙂", t: "body" },
   pet: { cs: "Mazlíček", en: "Pet", e: "🐾", t: "pet" },
+  cafe: { cs: "Kavárna", en: "Café", e: "☕", t: "cafe" }, // Z-190
+  station: { cs: "Nádraží", en: "Station", e: "🚉", t: "station" }, // Z-193
 };
 const GAMES = [
   { id: "pexeso", e: "🃏", cs: "Pexeso", en: "Memory", need: 6, pic: 1 },
