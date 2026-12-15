@@ -700,7 +700,7 @@ function topicGame(
         if (next && document.activeElement === inp) next.inp.focus({ preventScroll: true });
         setTimeout(() => {
           cel.classList.add("compact");
-          if (next) next.inp.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (next) cardTo(next.inp);
         }, 600);
         if (cards.every((x) => x.S2.done)) {
           // Z-116 c hotový level se uloží hned (ne až po animaci) – odchod ani zavření hry ho neztratí

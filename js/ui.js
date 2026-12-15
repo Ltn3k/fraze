@@ -414,13 +414,35 @@ function kbKeep() {
       box && [...box.querySelectorAll(".hrow2,.row2,.row3,#aok,#dwok")].find((x) => x.offsetParent),
     fr = f.getBoundingClientRect(),
     want = row ? Math.max(fr.bottom, row.getBoundingClientRect().bottom) : fr.bottom,
-    sc = f.closest(".sheet") || null;
+    sc = f.closest(".sheet,.learnfs") || null;
   let d = want - (vh - 56); // rezerva pro lištu klávesnice (návrhy slov) a okraj
   if (d <= 0) return;
   d = Math.min(d, fr.top - 8); // políčko nesmí odjet nahoru mimo obrazovku
+  // 15. 12.: u karet se zadáním nad políčkem nesmí odjet ani zadání (česká věta) pod horní lištu
+  const cd = f.closest(".card.cc");
+  if (cd) {
+    d = Math.min(d, cd.getBoundingClientRect().top - hdBot(cd) - 6);
+  }
   if (d <= 0) return;
   if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop += d;
   else scrollBy(0, d);
+}
+// 15. 12. (Jakub): po správné odpovědi přejít na další kartu tak, aby bylo vidět ZADÁNÍ (česká věta) těsně pod lištou,
+// ne políčko uprostřed (to odsunulo větu pod horní lištu). S klávesnicí se políčko dorovná, ale zadání nesmí zmizet.
+// spodní hrana lepicí hlavičky nad prvkem (lišta cvičení přes celou obrazovku, jinak hlavička budovy)
+function hdBot(el) {
+  const fs = el.closest(".learnfs"),
+    hd = fs ? fs.querySelector(".lfh") : document.querySelector("#city .thead");
+  return hd && hd.offsetParent ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+}
+function cardTo(inp) {
+  if (!inp) return;
+  const card = inp.closest(".card") || inp;
+  const top = hdBot(card);
+  const sc = card.closest(".sheet,.learnfs");
+  const d = card.getBoundingClientRect().top - top - 8;
+  if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollBy({ top: d, behavior: "smooth" });
+  else scrollBy({ top: d, behavior: "smooth" });
 }
 function okFlash() {
   SND.correct("answer");

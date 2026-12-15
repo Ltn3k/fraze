@@ -723,3 +723,4 @@ OK
 - 14. 12. (brainstorm, v12132239): úvodní obrazovky Já / mazlíček / dům – odstraněn spodní čip „🎮 Hry“ (hry zůstávají jen přes zlaté tlačítko 🎮 nahoře).
 - 14. 12. (brainstorm, v12132240): Já – šatník už není čip dole, ale zlaté tlačítko 👕 nahoře vedle 🎮. Nové hubTour(k, rows) v building.js: při prvním otevření úvodní obrazovky Já okno „👋 Co tu najdeš“ (postava, Učit se, Hry, Šatník, Nápověda), příznak C().htour[k] (pozor: C().tour používá onboarding).
 - 15. 12. (brainstorm, v12132241): 💡 1. nápověda přeskočí člen (el, la, los, las, un, una…, the, a, an) a úvodní ¿¡ – ukáže „el pe…“ místo „el…“ (hintPre v js/ui.js).
+- 15. 12. (brainstorm, v12132242): psaní vět po kartách – po správné odpovědi se další karta posune tak, aby její zadání (česká věta) bylo hned pod horní lištou (cardTo/hdBot v js/ui.js), ne políčko uprostřed; kbKeep s klávesnicí už nesmí odsunout zadání pod lištu a umí posouvat i uvnitř .learnfs.
