@@ -59,7 +59,7 @@ const autoOk = (G, stopAt = 1e9) => {
 };
 const slotSteps = (s) => s.filter((x) => /^(b\d|wl|rev$|games$)/.test(x.k));
 
-test("Z-174 a, f: plán dne – krmení mazlíčka + jedné budovy (strop 10), budovy se střídají, sloty vyplněné", () => {
+test("Z-174 a, f: plán dne – krmení mazlíčka + jedné budovy (15. 12.: každé aspoň 8), budovy se střídají, sloty vyplněné", () => {
   const G = city3();
   assert.deepEqual([...G.bfCands()].sort(), ["farm", "zoo"]);
   const seen = [];
@@ -72,7 +72,7 @@ test("Z-174 a, f: plán dne – krmení mazlíčka + jedné budovy (strop 10), b
       p = s.find((x) => x.k === "pet");
     assert.equal(bf.length, 1, "v plánu právě jedno krmení budovy");
     seen.push(bf[0].bid);
-    assert.ok(p.n >= 4 && p.n + G.bfLoad(bf[0].bid) <= 10, `mazlíček ${p.n} + budova ≤ 10`);
+    assert.ok(p.n >= 8 && G.bfLoad(bf[0].bid) >= 8, `mazlíček ${p.n} a budova ${G.bfLoad(bf[0].bid)} – obojí aspoň 8 (15. 12.)`);
     assert.ok(slotSteps(s).length >= 1, "slot nového učiva nikdy prázdný");
     G.C().pet.fed = G.CLOCK.today();
   }
