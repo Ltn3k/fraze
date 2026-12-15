@@ -104,7 +104,7 @@ function dailyGo(k) {
   closeModal();
   if (k === "review") return srsReview();
   if (k === "pet") return petFeed();
-  if (k === "pexeso") return pexStart();
+  if (k === "pexeso") return afterGames(); // 15. 12. (Jakub): úkol „Zahraj si minihru“ = výběr ze všech miniher u truhly, ne jen pexeso (každá hra se počítá)
   const act = {
     harvest: "farm",
     card: "zoo",
