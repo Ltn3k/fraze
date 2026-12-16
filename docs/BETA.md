@@ -1,59 +1,56 @@
-Beta test 15. 12. 2026 10:42, verze 12132243, commit b97b41e
+Beta test 16. 12. 2026 12:36, verze 12151657, commit 374164f
 
-Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, osnova má 0 nálezů, ale run_all je červený (emoji_check a 7 kontrol ve screen_check). Z 28 úkolů HOTOVO je 20 OK a 8 vracím, k tomu 15 nových nálezů.
+Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů a osnova má 0 nálezů, run_all je ale červený (3 kontroly ve screen_check). Z 34 úkolů HOTOVO je 31 OK a 3 vracím, k tomu 14 nových nálezů; nejvážnější je, že od dne 37 z plánu dne mizí gramatika.
 
 ## Ověření úkolů
+Úkoly Z-141 až Z-184 ověřené 15. 12. jsem tentokrát kontroloval jen testy a průchodem hrou, cíleně jsem zkoušel ty tehdy vrácené a Z-185 až Z-193.
 - Z-141 – OK
-- Z-142 – OK (nový překryv v liště mapy je v nálezu 1)
+- Z-142 – OK
 - Z-161 – OK
 - Z-162 – OK
 - Z-163 – OK
 - Z-164 – OK
-- Z-165 – OK (koupený obojek ale rozbíjí kvíz, nález 2)
+- Z-165 – OK
 - Z-166 – OK
 - Z-167 – OK
 - Z-168 – OK
 - Z-169 – OK
-- Z-170 – VRÁTIT: záložka „Furniture“ je na telefonu vlevo useknutá („niture“). Plán po A1 se skládá z krmení a dvou lekcí 📚, Opakování ani Hra u truhly v něm nejsou. Bubliny mincí se drží daleko od svých budov a překrývají se (181 × 80, 684 × 48).
-- Z-171 – VRÁTIT: průvodce 📖 pořád píše „Sedmý den v řadě je velká truhla; jeden vynechaný den v týdnu sérii nepřeruší“ (js/onboarding.js).
-- Z-172 – VRÁTIT: po 15. 12. se po 1–2 vynechaných dnech nespustí návratové krmení (slova z místa přerušení, pak věty). Zoo si bere 8 položek, na mazlíčka zbude 8–10 a petFeed() větví až nad 10. Řídit větev podle missedDays(), ne podle počtu.
+- Z-170 – OK (záložka „Furniture“ je celá; plán po A1 viz Z-188)
+- Z-171 – OK
+- Z-172 – OK
 - Z-173 – OK
-- Z-174 – VRÁTIT: 63 hotových kartiček z img/cards (bike, sun, cheese, goat…) stále chybí v CARDS v content/images.js. Hra proto nabízí jen 10 z 25 balíčků a zásobník dojde 17. den. Chybí i tractor a wheat pro farmu L4 a slova pro rotaci krmení Z-177.
+- Z-174 – OK (hra nabízí 21 z 25 balíčků, zbylé čekají na kartičky)
 - Z-175 – OK
-- Z-176 – VRÁTIT: holka má od 13. 12. šaty, ale L2 jí štítkem „T-shirt / tričko“ ukazuje na šaty. L2 se navíc otevírá po kap. 3 L1 a ptá se „Is it a T-shirt?“, i když „Is it…?“ učí až kap. 3 L2. Kdo má kočku, nezná v tu chvíli red a brown (učí je až trh L2). V L3 zůstávají ✂️, ⬆️ a 📏.
-- Z-177 – OK (rotace je ale chudá, dokud chybí kartičky, viz Z-174)
+- Z-176 – OK (v L3 zůstávají ⬆️ 📏 ✂️, čekají na kartičky)
+- Z-177 – OK
 - Z-178 – OK
-- Z-179 – VRÁTIT: po klepnutí na „Učit se“ jsou štítky v Já L2–L4 useknuté o okraj scény („users“, „cket“, „ong“, „hort“), na telefonu i na počítači. Po novém vykreslení sedí, umístění se tedy nejspíš počítá, dokud je learnFS skryté. Přepočítat štítky po otevření; stejně je useknuté „door“ v obýváku. screen_check to nevidí, protože level otevírá rovnou.
+- Z-179 – OK (štítky přes „Učit se“ celé na třech velikostech)
 - Z-180 – OK
-- Z-181 – VRÁTIT: časy pěstování sedí, ale ranní okno píše „Na farmě dozrálo pole“ i u pole, které ještě roste (dýně zasetá večer, zbývá 6 h). morningWin používá staré pravidlo „přes noc“; použít fieldInfo().st === "ready".
-- Z-182 – VRÁTIT: na počítači (1280×800) nejde koupit žádné vylepšení farmy, zoo ani trhu. Cenovky leží pod hlavičkou a pod „Nakrmit“, klepnutí je netrefí v žádném z 9 měřených bodů. Dát je pod hlavičku.
+- Z-181 – OK
+- Z-182 – OK (na 1280×800 jdou cenovky farmy, zoo i trhu trefit)
 - Z-183 – OK
 - Z-184 – OK
-
-Novinky od posledního testu (seznam ze spuštění):
-- Konec dne (Z-184) – OK. Mapa je zamčená, okno se vejde bez posouvání, jdou 4 balíčky po 5 slovech a 2× Pokračovat hned, potřetí „Zase zítra“.
-- Opakování vždy 10 položek – OK od 21 naučených slov, míň slov jsem v běžném postupu neměřil.
-- Ranní krmení mazlíček / zoo 8, farma 4 + 4 – OK v běžný den, po pauze rozbilo návratové krmení (Z-172).
-- Nápověda přeskočí člen – OK („el perro“ → „el pe…“, „¿Dónde está?“ → „¿Dó…“).
-- Psaní vět, zadání další karty – OK. Další česká věta skončí 8 px pod horní lištou a políčko zůstane aktivní (Pixel 5 bez skutečné klávesnice). Vzhled hotových karet je v nálezu 15.
-- Trh, chodci – OK na telefonu: za 95 s prošli tři, vždy jeden, jen dopředu, s pauzou 22–29 s. Na monitoru nechodí nikdo, v kódu je to tak záměrně.
-- Já, 👕 nahoře a okno „Co tu najdeš“ – okno funguje, výhrady jsou v nálezech 11 a 12. Ikonu 👕 jsem zkontroloval jen v kódu.
-- Tišší klik a zvuky zvířat – neověřeno, zvuk tady nejde poslechnout.
-- Dev přeskočení zapisuje slova – OK (po přeskočení levelu Věci přibylo všech 6 slov).
+- Z-185 – OK
+- Z-186 – VRÁTIT: (c) v hlavičce zoo a farmy na Pixel 5 je čip s mincemi k vybrání zase useknutý pod 🎮 (čip končí na 311–314 px, 🎮 začíná na 291). (i) „Další“ připnuté dole teď na 1280×800 zakrývá štítky slov v kroku Uč se: ve všech levelech kavárny a nádraží a v části trhu, farmy a zoo (water, knife, hour…); na telefonu „cap“ a „smile“ u postavy. Zmenšit scénu tak, aby se vešla nad tlačítko. Ostatní body, které jsem zkoušel, sedí.
+- Z-187 – OK (viz nález 8)
+- Z-188 – VRÁTIT: plán dne se ořízne na 6 kroků (s.slice(0, 6) v dayPlan()). S kavárnou je to mazlíček + 3 budovy + 2 levely slov, takže krok Gramatika vypadne. Skokem ověřeno ve dnech 37, 38 a 42–45. Po splnění kroků (38, 43) se den uzavře a hlavní budova se zamkne, hráč tedy gramatiku ten den vůbec nedostane. Po A1 stejně vypadne Hra u truhly. Gramatiku nikdy neořezávat, raději ubrat ranní budovu nebo level slov; pace_sim to nevidí, plán počítá vlastní logikou.
+- Z-189 – OK (vlak i auto jezdí, v klidu i přes náhled ?silnice=1)
+- Z-190 – VRÁTIT: rozhovor se od druhé tvojí repliky nevejde na obrazovku. Na 1280×800 i Pixel 5 jsou možnosti, dlaždice nebo OK pod okrajem (v L1 chybí až 162 px) a samo se to neposune. Na počítači je u „Děkuji!“ vidět jen první možnost ze tří. Zmenšit okno bublin a v kroku Rozhovor vynechat 💡 rámeček. screen_check zkouší jen první repliku.
+- Z-191 – OK (skok na dny 1–48 bez chyb, ?den=33 otevře okno s potvrzením)
+- Z-193 – OK (obsah a průchod; nevejde se stejně jako Z-190)
 
 ## Nové nálezy
-1. Mapa na telefonu, horní lišta – mince, sklad a obyvatelé překryjí 🔊 a na 360 px i ⚙️, takže střed 🔊 trefí mince. Štítky zúžit, nebo tlačítka vlevo sloučit do jednoho.
-2. Mazlíček L5, kvíz – s koupeným modrým obojkem je ve scéně modrý, ale na „What color is the collar?“ projde jen Red (u kočky Pink). Odpověď brát podle C().pet.col.
-3. Zoo na telefonu – zlaté „🍖 Nakrmit“ zakrývá kartu levelu („Level 3/8 Numbe…“) a čipy v hlavičce zoo, farmy a trhu jsou useknuté pod 🎮. Nakrmit dát nad kartu levelu a čipy zalomit.
-4. Zoo bez zvířat na počítači (snímek 903) – nápověda „Kup první zvíře“ leží pod hlavičkou a je nečitelná, scéna je dole uříznutá. Nápovědu posunout pod hlavičku.
-5. Velké cíle farmy – podle econ_sim dá farma 78 kusů denně a město sní 36. Traktor (1000 🪙) při sklizni 2× i 4× denně nepřidá nic a kombajn se stodolou jen zvětší přebytek. Dát přebytku využití (výkup, větší zakázky), nebo změnit účinek.
-6. Farma po L1 – nabízí „Nakrmit 8 slov“, i když nemá žádné zvíře ani oseté pole. Krok pojmenovat „Zopakovat slova farmy“, nebo farmu do krmení zatím nebrat.
-7. Farma L5 a zoo L8 – náhradní obrázky matou: cage = past na myši, bench = poleno, path = koleje, nuts = burák, plant = celá zahrada, dojit = láhev mléka, sbírat = vejce. Dodat kartičky přednostně těmto slovům, do té doby ukázat jen slovo.
-8. Trh L8 – cheap 📉, ripe 🌞 a fresh 🌿 začátečník z obrázku neuhodne. V krocích s obrázkem ukazovat české slovo, nebo dvojice (levný × drahý).
-9. Průvodce 📖 – tvrdí, že hodnocení klesá za každý den bez péče o 1 ⭐ a že zvířata v zoo jedí ze skladu. Obojí už neplatí (Z-135, Z-181), text přepsat a zkrátit.
-10. Cvičení „1/5 Uč se“ u postavy a v obýváku – „Další“ je na Pixel 5 i na 1280×800 pod okrajem, začátečník neví, jak dál. Tlačítko připnout dolů.
-11. Hlavička Já, mazlíčka a obchodu – než jsou hry odemčené, má 🎮 nápis „Hry“ natěsnaný pod ikonou a useknutý. Rozšířit tlačítko, nebo nechat jen ikonu.
-12. Okno „Co tu najdeš“ (Já) – vyskočí hned při prvním otevření s pěti odstavci, slibuje „co děláš“ (žádný takový level není) a šatník, který se objeví až po L2. Zkrátit na Učit se a Hry.
-13. Testy – emoji_check padá na 👕 v okně „Co tu najdeš“. Ve screen_check jsou 3 chyby zastaralé (Já už nemá čipy) a 2 způsobí totéž okno, které překryje mapu; zamčená budova ve hře funguje. Zbylé 2 jsou skutečné (Z-172).
-14. Drobné texty – ranní okno píše „Trh je postavená“ (má být „postavený“) a okno před testem kap. 11 mluví o „další kapitole“, která není. Doplnit rod budovy a pro poslední kapitolu vlastní větu.
-15. Dům L1, psaní vět (krok 5/5) – hotová karta ukazuje českou větu dvakrát: zelený pruh zůstane a malý český řádek pod ním je napůl zakrytý. V hlavní budově se pruh správně schová, udělat to stejně i v budovách.
+1. Krok Věty, 💡 nápověda – u 12 anglických a 10 španělských vět je v rámečku nad políčkem celá správná odpověď (nádraží L4 „When is the next train? = Kdy jede další vlak?“, kavárna L2 „Anything else?“, dům Čísla 1–10 „It is three.“). V kroku Věty vynechat poznámky, které obsahují odpověď.
+2. Krok Doplň v kavárně a na nádraží – obrázek a zvýrazněný rámeček ukazují jiné slovo, než se doplňuje: u „Samozřejmě. – Of _“ svítí vidlička, u „Co si dáte?“ hrnek. Začátečník napíše fork. U frází bez vlastního slova obrázek i rámeček vypnout.
+3. Kavárna L7 – zadání „Můžete mi přinést lžičku?“ nemá „prosím“, ale „Can I have a spoon?“ bez please je chyba, stejně jako doslovné „Can you bring me a spoon?“. Doplnit „prosím“ do češtiny a obě varianty uznat; týká se i rozhovoru „Volné místo“.
+4. Nádraží L6 a kavárna L8 – „Jedu vlakem do hor.“ = „I go to the mountains by train.“ učí chybu, pro jednu cestu by bylo „I'm going“. Změnit češtinu na „Jezdím vlakem do hor.“, v rozhovoru „Jdu do parku“ na „Chodím do parku“ a „Pojedu vlakem“ na „Jezdím vlakem“.
+5. Kroky Doplň a Věty na počítači (1280×800) – políčko leží po otevření pod okrajem (843–1031 px z 800), takže hráč vidí jen obrázek. Zmenšit scénu nebo posunout k políčku; v kroku Doplň je totéž na Pixel 5 (kavárna L1).
+6. Rozhovor, „🔁 Přehrát celý“ – po klepnutí na „Další rozhovor“ se starý rozhovor přehrává dál a mluví přes nový. Časovače při odchodu zrušit a další repliku pouštět až po skončení předchozí, ne po pevných 2,2 s.
+7. Rozhovor, „🔄 Hrát za…“ – když hráč klepne do 1,1 s po správné odpovědi, přeskočí se první replika nové role. Zrušit časovač při výměně.
+8. Trh, zakázky – na tabuli bývají dvě na totéž zboží zároveň (2× „22× mrkve“, 2× „5× jablka“) a na počítači je konec odměny „+1 ⭐“ useknutý. Zboží v jedné vlně neopakovat a odměnu zalomit.
+9. Test kap. 6 – u „před“ je v rámečku jen drobná kresba nahoře, skoro nečitelná; „za“ má stejnou kresbu. V .dqpic chybí velikost pro svg, doplnit jako u .dcpic.
+10. Toast „👏 Výborně! Teď: …“ – na telefonu v průchodu zakryl poslední odpověď testu a tlačítko Další v kartě „Jak se to tvoří“. V lekci a testu ho neukazovat nebo dát nahoru.
+11. Štítek levelu ve scéně – oranžový puntík leží přes „Level“ a název se lepí na číslo („Level 2/8Something…“, na 360 px i přes sebe). Přidat mezeru a delší název zkrátit dřív.
+12. Španělština v nádraží a kavárně – „¿Cómo vas al colegio?“ neuzná „a la escuela“, přitom hlavní budova učí jako první „la escuela“. „Perdone“ je v rozhovorech místo naučeného „perdón / disculpe“. Doplnit varianty, nebo slovo vysvětlit v tipu.
+13. Ranní okno a ranní úkol – „Dnes se naučíš: Slovesa · Kvíz · Kvíz“ nic neříká a „6 položek v hlavní budově“ se píše i bez kroku Gramatika. „Vyprav první vlak – dnes jsi na nádraží ty“ po L1 spustí rozhovor kamarádů o škole. U kvízu psát budovu, počet jen s krokem Gramatika a ranní úkol nádraží spustit až po L3.
+14. Testy – screen_check padá 2× na zastaralém očekávání (po „Pokračovat hned“ má mazlíček od v12151655 záměrně hlad) a 1× na skutečném přetečení rozhovoru L4 na Pixel 5. Přidat kontrolu dayPlan() pro každý den (krok Gramatika, dokud není A1) a rozhovor projít celý.
