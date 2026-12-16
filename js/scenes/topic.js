@@ -3,7 +3,11 @@
 // levely, které učí přídavná jména / barvy – tam ve španělštině vysvětlit shodu s rodem
 const TIP_AGREE = { pet: [1], market: [1, 7], body: [2] };
 const TIP_AG_ES = `<b>Barva nebo vlastnost se mění podle slova:</b> <span><b>el</b> perro → negr<b>o</b></span> · <span><b>la</b> nariz → negr<b>a</b></span><small>Tak i blanco/blanca, rojo/roja, pequeño/pequeña. Slova jako rosa, naranja, marrón, azul, verde, grande se nemění.</small>`;
-function lvTipHTML(key, Lg) {
+function lvFind(key) {
+  for (const k in TOPIC) for (let i = 0; i < TOPIC[k].length; i++) if (tKey(k, i) === key) return TOPIC[k][i];
+  return null;
+}
+function lvTipHTML(key, Lg, sent) {
   let k0 = null,
     i0 = -1;
   for (const k in TOPIC)
@@ -16,7 +20,8 @@ function lvTipHTML(key, Lg) {
   if (k0 == null) return "";
   const T = TOPIC[k0][i0];
   let h = "";
-  if (T.tip && T.tip[Lg]) h = T.tip[Lg];
+  if (sent && T.tipS && T.tipS[Lg]) h = T.tipS[Lg];
+  else if (T.tip && T.tip[Lg]) h = T.tip[Lg];
   else if (Lg === "es" && (TIP_AGREE[k0] || []).includes(i0)) h = TIP_AG_ES;
   else {
     const ns = [...new Set((T.sents || []).map((x) => x.n && x.n[Lg]).filter(Boolean))].slice(0, 2);
@@ -57,7 +62,8 @@ function topicGame(
   if (dlg && dlg.length) SN.push({ en: "Talk", es: "Conversa", cs: "Rozhovor" });
   // 15. 12. (Jakub): nápověda nahoře vždy k tomu, co se učí TENTO level – vlastní tip levelu (T.tip), jinak
   // poznámky z jeho vět (n); shoda přídavných jmen ve španělštině jen u levelů, které je učí (TIP_AGREE)
-  const agTip = () => lvTipHTML(key, Lg);
+  // 16. 12. (Jakub): při psaní (krok 3) a doplňování (krok 4) bez nápovědy – šla by opsat; u vět (krok 5) tip k větám (T.tipS)
+  const agTip = () => (step === 3 || step === 4 ? "" : lvTipHTML(key, Lg, step === 5));
   const bar = () => {
     if (done) return "";
     const k = Math.max(1, step) - 1,
@@ -649,7 +655,8 @@ function topicGame(
     el.innerHTML =
       bar() +
       // 6. 12. (Jakub): při psaní vět jen čistý obrázek – popisky v cizím jazyce by šly opsat
-      scene(false, () => ["hid", ""], true) +
+      // 16. 12. (Jakub): u čísel je tabulka čísel ve větách zbytečná – bez obrázku
+      ((lvFind(key) || {}).num ? "" : scene(false, () => ["hid", ""], true)) +
       `<p class="pokyn" style="text-align:center;margin-top:10px">${bi({ en: "Now write the whole sentence. Each one 2× correct.", es: "Ahora escribe la frase entera. Cada una 2× bien.", cs: "Teď napiš celou větu. Každou 2× správně." })}</p><div id="sl"></div>`;
     const list = el.querySelector("#sl"),
       cards = [];
