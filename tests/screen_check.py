@@ -451,7 +451,7 @@ async def main():
             await pg.wait_for_timeout(400)
             c2 = await pg.evaluate(fit)
             off = await pg.evaluate("()=>document.querySelector('#cmodal .cont.off')?.textContent||''")
-            ok(st2["morn"] and not st2["hungry"] and st2["dd"] == 0 and "Zase zítra" in off and c2 and not c2["scroll"] and c2["out"] == 0, f"[{dev}] po „Pokračovat hned“: ranní okno {st2['morn']}, hlad {st2['hungry']}, daysDone +{st2['dd']}, tlačítko „{off.strip()}“")
+            ok(st2["morn"] and st2["hungry"] and st2["dd"] == 0 and "Zase zítra" in off and c2 and not c2["scroll"] and c2["out"] == 0, f"[{dev}] po „Pokračovat hned“: ranní okno {st2['morn']}, hlad {st2['hungry']}, daysDone +{st2['dd']}, tlačítko „{off.strip()}“")
             await ctx.close()
         # Z-174 ranní okno s krmením budovy, 🍖 v zoo a na farmě, okno krmení a sklizně (telefon i malý telefon)
         for dev in ("pixel5", "small"):

@@ -3,7 +3,7 @@
 // ══ Z-42 Denní truhla: 3 úkoly, truhla 1× denně, série ══
 ECO.DAILY = { N: 3, COINS: [6, 8, 10, 12], BIG: 7 }; // Z-175 menší truhla (mince hlavně za učení)
 const DTASK = {
-  pet: { e: "🐾", cs: "Nakrm mazlíčka (zopakuj 10 slov a vět)", en: "Feed your pet" },
+  pet: { e: "🐾", cs: "Nakrm mazlíčka (zopakuj slova a věty)", en: "Feed your pet" },
   review: { e: "🔁", cs: "Zopakuj dnešní slova", en: "Review" },
   harvest: { e: "🧺", cs: "Skliď úrodu na farmě", en: "Harvest" },
   card: { e: "✏️", cs: "Doplň řádek karty zvířete", en: "Animal card" },
@@ -252,7 +252,7 @@ function contBtn() {
 function contAsk() {
   if (!contCan()) return;
   openModal(
-    `<h2>⏩ Otevřít další den hned?</h2><p class="pokyn">${CONT_MAX - contN() > 1 ? `Dnes ještě ${CONT_MAX - contN()}×.` : "Dnes už jen jednou."} Dokončí se stavby a přijedou zvířata jako přes noc a otevřou se nové levely. Mazlíček má hlad zase až ráno.</p><div class="row2"><button class="btn ghost" data-close>Ne, počkám</button><button class="btn gold" id="cgo">⏩ Ano, pokračovat</button></div>`,
+    `<h2>⏩ Otevřít další den hned?</h2><p class="pokyn">${CONT_MAX - contN() > 1 ? `Dnes ještě ${CONT_MAX - contN()}×.` : "Dnes už jen jednou."} Dokončí se stavby a přijedou zvířata jako přes noc a otevřou se nové levely. Mazlíček bude mít zase hlad – čeká tě ranní opakování.</p><div class="row2"><button class="btn ghost" data-close>Ne, počkám</button><button class="btn gold" id="cgo">⏩ Ano, pokračovat</button></div>`,
     (b) => (b.querySelector("#cgo").onclick = contGo),
   );
 }

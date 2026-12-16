@@ -20,8 +20,10 @@ function lvTipHTML(key, Lg, sent) {
   if (k0 == null) return "";
   const T = TOPIC[k0][i0];
   let h = "";
-  if (sent && T.tipS && T.tipS[Lg]) h = T.tipS[Lg];
+  // 16. 12. (beta): v kroku Věty jen tipS (pravidla bez hotových vět) – poznámky k větám by prozradily odpověď
+  if (sent) h = (T.tipS && T.tipS[Lg]) || "";
   else if (T.tip && T.tip[Lg]) h = T.tip[Lg];
+  else if (sent) h = "";
   else if (Lg === "es" && (TIP_AGREE[k0] || []).includes(i0)) h = TIP_AG_ES;
   else {
     const ns = [...new Set((T.sents || []).map((x) => x.n && x.n[Lg]).filter(Boolean))].slice(0, 2);

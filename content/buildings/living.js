@@ -391,8 +391,8 @@ TOPIC.living.push({
       },
       // 16. 12.: nápověda ke kroku Věty – proč se číslo ve větě mění
       tipS: {
-        en: "<b>Věty s čísly:</b> <span>It is three. = Je to tři.</span><small>Číslo se v angličtině nemění: one, two, three… Česky „jedna / jeden / jedno“ = vždy <b>one</b>.</small>",
-        es: "<b>Věty s čísly:</b> <span>Es tres. = Je to tři.</span><small>Samotné číslo 1 = <b>uno</b> (Es uno.). Před slovem se mění podle rodu: <b>un</b> gato (ten), <b>una</b> casa (ta). Ostatní čísla se nemění: dos gatos, dos casas.</small>",
+        en: "<b>Věty s čísly:</b> Je to … = <b>It is</b> + číslo slovem.<small>Číslo se v angličtině nemění: česky „jedna / jeden / jedno“ = vždy <b>one</b>.</small>",
+        es: "<b>Věty s čísly:</b> Je to … = <b>Es</b> + číslo slovem.<small>Samotné číslo 1 = <b>uno</b>. Před slovem se mění podle rodu: <b>un</b> gato (ten), <b>una</b> casa (ta). Ostatní čísla se nemění: dos gatos, dos casas.</small>",
       },
       scene: "num1",
       targets: NUM1.map(
@@ -464,12 +464,12 @@ TOPIC.living.push({
       hdr: { en: "Numbers", es: "Números", cs: "Čísla" },
       tip: {
         en: "<b>Jak se tvoří čísla:</b> <span>13–19 = …<b>teen</b> (thir<b>teen</b>, fif<b>teen</b>)</span> · <span>desítky = …<b>ty</b> (twen<b>ty</b>, thir<b>ty</b>, for<b>ty</b>)</span><small>21 = twenty<b>-</b>one (desítka + pomlčka + jednotka). Zvlášť: eleven 11, twelve 12. 100 = one hundred.</small>",
-        es: "<b>Jak se tvoří čísla:</b> <span>16–19 = <b>dieci</b>+ (diecisiete)</span> · <span>21–29 = <b>veinti</b>+ (veintiuno)</span> · <span>31–99 = desítka <b>y</b> jednotka (treinta <b>y</b> dos)</span><small>11–15 mají vlastní slova: once, doce, trece, catorce, quince. Desítky končí na -enta: cuarenta, cincuenta. 100 = cien.</small>",
+        es: "<b>Jak se tvoří čísla:</b> <span>16–19 = <b>dieci</b>+ (diecisiete)</span> · <span>21–29 = <b>veinti</b>+ (veintiuno)</span> · <span>31–99 = desítka <b>y</b> jednotka (treinta <b>y</b> dos)</span><small>11–15 mají vlastní slova: once, doce, trece, catorce, quince. Desítky od 40 končí na -enta: cuarenta, cincuenta (ale veinte, treinta). 100 = cien.</small>",
       },
       // 16. 12.: nápověda ke kroku Věty
       tipS: {
-        en: "<b>Věty s čísly:</b> <span>Is it twenty? = Je to dvacet?</span> · <span>It is not fifty. = Není to padesát.</span><small>100 = <b>a hundred</b> nebo <b>one hundred</b>. Čísla se v angličtině nemění podle rodu ani pádu.</small>",
-        es: "<b>Věty s čísly:</b> <span>¿Es veinte? = Je to dvacet?</span> · <span>No es cincuenta. = Není to padesát.</span><small>100 = <b>cien</b> (i před slovem: cien gatos); <b>ciento</b> jen ve 101–199 (ciento uno). Čísla končící na 1 se mění podle rodu: veinti<b>ún</b> gatos, veinti<b>una</b> casas. Ostatní se nemění.</small>",
+        en: "<b>Věty s čísly:</b> otázka = <b>Is it</b> …? · zápor = <b>It is not</b> …<small>100 = <b>a hundred</b> nebo <b>one hundred</b>. Čísla se v angličtině nemění podle rodu ani pádu.</small>",
+        es: "<b>Věty s čísly:</b> otázka = <b>¿Es</b> …? · zápor = <b>No es</b> …<small>100 = <b>cien</b> (i před slovem: cien gatos); <b>ciento</b> jen ve 101–199 (ciento uno). Čísla končící na 1 se mění podle rodu: veinti<b>ún</b> gatos, veinti<b>una</b> casas. Ostatní se nemění.</small>",
       },
       scene: "num2",
       targets: [
