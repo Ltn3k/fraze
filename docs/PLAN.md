@@ -258,3 +258,6 @@ Brány budov a odměny se posunuly s kapitolami (od dřívější kap. 4 o jednu
 - V testu kapitoly žárovka 💡 záměrně není. Test měří, co hráč umí. Pomoc je v lekcích a opravném kole.
 - (5. 12.) Obrázek slova v jednotném čísle ukazuje vždy **jen jednu věc** (jedno vejce, jedna jahoda). Množné číslo = obrázek opakovaný víckrát.
 
+
+## Nápady na později (brainstorm)
+- **🫙 Pokladnička v zoo (Jakub 17. 12.: „není to špatný nápad“, zatím nezadávat):** vstupné v zoo nepadá rovnou do peněz, ale do kasičky u vchodu. Kasička se plní (≈ 4 h do plna) a pak už nepřibývá – důvod se během dne vrátit a vybrat ji. Žádný nový zdroj peněz, jen rytmus návratů. Navázat na hvězdičky zoo (Z-196).
