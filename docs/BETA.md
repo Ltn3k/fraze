@@ -1,6 +1,6 @@
-Beta test 16. 12. 2026 12:36, verze 12151657, commit 374164f
+Beta test 16. 12. 2026 12:39, verze 12151657, commit 374164f
 
-Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů a osnova má 0 nálezů, run_all je ale červený (3 kontroly ve screen_check). Z 34 úkolů HOTOVO je 31 OK a 3 vracím, k tomu 14 nových nálezů; nejvážnější je, že od dne 37 z plánu dne mizí gramatika.
+Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů a osnova má 0 nálezů, run_all je ale červený (3 kontroly ve screen_check). Z 34 úkolů HOTOVO je 31 OK a 3 vracím, k tomu 15 nových nálezů; nejvážnější je, že od dne 37 z plánu dne mizí gramatika.
 
 ## Ověření úkolů
 Úkoly Z-141 až Z-184 ověřené 15. 12. jsem tentokrát kontroloval jen testy a průchodem hrou, cíleně jsem zkoušel ty tehdy vrácené a Z-185 až Z-193.
@@ -39,6 +39,13 @@ Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 tes
 - Z-191 – OK (skok na dny 1–48 bez chyb, ?den=33 otevře okno s potvrzením)
 - Z-193 – OK (obsah a průchod; nevejde se stejně jako Z-190)
 
+Opravy brainstormu (seznam ze spuštění):
+- Testovací účty One / Max / Bob – OK. Postup každého účtu i hosta zůstává zvlášť, odhlášení vrátí hosta.
+- Truhla „Zahraj si minihru“ – OK, nabídne výběr z 5 miniher.
+- Krmení po „Pokračovat hned“ – OK, mazlíček má hlad a on i zoo mají plný počet (8 + 8, s farmou 7 + 7 + 7; 7 + 7 otázek projito celých).
+- Nápověda v levelu – OK, patří ke svému levelu a v krocích Napiš a Doplň není; v kroku Věty ale prozrazuje odpovědi (nález 1).
+- Čísla do 100 – OK, vysvětlení je v obou jazycích, jedna nepřesnost je v nálezu 15.
+
 ## Nové nálezy
 1. Krok Věty, 💡 nápověda – u 12 anglických a 10 španělských vět je v rámečku nad políčkem celá správná odpověď (nádraží L4 „When is the next train? = Kdy jede další vlak?“, kavárna L2 „Anything else?“, dům Čísla 1–10 „It is three.“). V kroku Věty vynechat poznámky, které obsahují odpověď.
 2. Krok Doplň v kavárně a na nádraží – obrázek a zvýrazněný rámeček ukazují jiné slovo, než se doplňuje: u „Samozřejmě. – Of _“ svítí vidlička, u „Co si dáte?“ hrnek. Začátečník napíše fork. U frází bez vlastního slova obrázek i rámeček vypnout.
@@ -54,3 +61,4 @@ Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 tes
 12. Španělština v nádraží a kavárně – „¿Cómo vas al colegio?“ neuzná „a la escuela“, přitom hlavní budova učí jako první „la escuela“. „Perdone“ je v rozhovorech místo naučeného „perdón / disculpe“. Doplnit varianty, nebo slovo vysvětlit v tipu.
 13. Ranní okno a ranní úkol – „Dnes se naučíš: Slovesa · Kvíz · Kvíz“ nic neříká a „6 položek v hlavní budově“ se píše i bez kroku Gramatika. „Vyprav první vlak – dnes jsi na nádraží ty“ po L1 spustí rozhovor kamarádů o škole. U kvízu psát budovu, počet jen s krokem Gramatika a ranní úkol nádraží spustit až po L3.
 14. Testy – screen_check padá 2× na zastaralém očekávání (po „Pokračovat hned“ má mazlíček od v12151655 záměrně hlad) a 1× na skutečném přetečení rozhovoru L4 na Pixel 5. Přidat kontrolu dayPlan() pro každý den (krok Gramatika, dokud není A1) a rozhovor projít celý.
+15. Drobné texty – okno „Pokračovat hned“ tvrdí „Mazlíček má hlad zase až ráno“, ale má ho hned. Truhla píše „zopakuj 10 slov a vět“, i když jich krmení dá 7. Španělský tip k číslům „Desítky končí na -enta“ neplatí pro veinte a treinta, napsat „od 40“.
