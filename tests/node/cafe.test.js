@@ -334,6 +334,8 @@ test("Z-193: po kap. 10 se nádraží samo staví na parcele 7, silnice až rán
   G.CLOCK.skip(1);
   assert.equal(G.roadOn(), true);
   assert.ok(!G.bfCands().includes("station"), "ranní úkol až po 1. levelu");
+  G.C().quiz[G.tKey("station", 0)] = true;
+  assert.ok(!G.bfCands().includes("station"), "Z-195 f: po L1 ještě ne (rozhovor kamarádů)");
   G.C().quiz[G.tKey("station", 2)] = true;
   assert.ok(G.bfCands().includes("station"));
   const st = G.bfStep("station");
@@ -343,4 +345,16 @@ test("Z-193: po kap. 10 se nádraží samo staví na parcele 7, silnice až rán
     G.bTodo().some((x) => x.k === "station"),
     "levely nádraží v úkolech budov",
   );
+});
+
+test("Z-195 g: španělsky se místo „Perdone“ uzná i „Perdón“ / „Disculpe“", () => {
+  const G = mk("es");
+  const el = fakeEl(),
+    d = G.TOPIC.cafe[6].dlg[0];
+  let fin = 0;
+  const h = G.dialogStep(el, { dlgs: [d], li: 6, only: true, onEnd: () => fin++ });
+  assert.equal(d.lines[h.st.k].w, "me");
+  el.querySelector(".ain").value = "disculpe, puedo sentarme aqui";
+  clickBtn(el, '[data-dlg="ok"]');
+  assert.notEqual(h.st.k, 0, "Disculpe projde");
 });

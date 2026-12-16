@@ -754,6 +754,18 @@ function dayPlan() {
   if (slotAt >= 0 && mi > slotAt) s.splice(slotAt, 0, s.splice(mi, 1)[0]);
   // 13. 12. (Jakub): krok „⭐ Nová slovíčka“ (startovní balíčky) už v plánu dne není
   // 7. 12. (Jakub po betě): hra dne není krok průvodce – je dobrovolná u truhly 🎁
+  // Z-194 a: nejvýš 6 kroků, ale Gramatika (a test) ani Hra u truhly po A1 se neořezávají – ubírá se
+  // nejdřív výplň (opakování, lekce ze zásobníku), pak ranní budova (poslední v pořadí střídání), pak level slov
+  const drop = [(x) => x.sl, (x) => x.k === "bf", (x) => /^b\d$/.test(x.k)];
+  for (const f of drop)
+    while (s.length > 6) {
+      const j = s
+        .map((x, i) => (f(x) ? i : -1))
+        .filter((i) => i >= 0)
+        .pop();
+      if (j == null) break;
+      s.splice(j, 1);
+    }
   return s.slice(0, 6);
 }
 function gdStepDone(st) {
@@ -809,9 +821,16 @@ function gdCur() {
     return null;
   }
   if (g.cur !== st.k) {
-    if (g.cur) setTimeout(() => A.toast(`👏 Výborně! Teď: ${st.e} ${st.t}`), 400);
+    if (g.cur) g.tp = `${st.e} ${st.t}`;
     g.cur = st.k;
     save();
+  }
+  // Z-195 d: „Výborně! Teď…“ až na mapě – v lekci a testu by zakrylo odpověď a tlačítko Další
+  if (g.tp && typeof view !== "undefined" && view === "map" && !LFS) {
+    const m = g.tp;
+    g.tp = 0;
+    save();
+    setTimeout(() => A.toast(`👏 Výborně! Teď: ${m}`), 400);
   }
   return st;
 }
@@ -895,12 +914,21 @@ function morningWin() {
         )
       : dayPlan(),
     bfT = plan.find((x) => x.k === "bf"),
+    hasMain = c.lv <= LV.length && plan.some((x) => x.k === "main" && !x.tonly),
+    // Z-195 f: u kvízu (stejný název v několika budovách) napsat budovu
+    bName = (x) => {
+      const t = TOPIC[x.bk][x.bi].t.cs,
+        nm = BNAME[x.act]
+          ? BNAME[x.act].cs
+          : { me: "Já", pet: "Mazlíček", house: "Dům" }[x.act] || x.act;
+      return /^kvíz/i.test(t) ? `Kvíz – ${nm}` : t;
+    },
     learn = [
-      c.lv <= LV.length && plan.some((x) => x.k === "main") ? LV[c.lv - 1].t.cs : "",
-      ...plan.filter((x) => /^b\d/.test(x.k)).map((x) => TOPIC[x.bk][x.bi].t.cs),
+      hasMain ? LV[c.lv - 1].t.cs : "",
+      ...plan.filter((x) => /^b\d/.test(x.k)).map(bName),
       ...plan.filter((x) => x.pt).map((x) => x.pt),
     ].filter(Boolean),
-    nw = c.lv <= LV.length ? LV[c.lv - 1].w.length : 0;
+    nw = hasMain ? LV[c.lv - 1].w.length : 0; // „N položek v hlavní budově“ jen s krokem Gramatika
   c.morn = CLOCK.today();
   if (bfT) c.bfLast = bfT.bid; // Z-174 f budovy se střídají
   // Z-188: hlad zvířat v zoo a na farmě už neopakovat v „Přes noc“ – je v krocích plánu (okno se na telefonu vejde)

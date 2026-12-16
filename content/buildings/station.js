@@ -129,7 +129,7 @@ TOPIC.station = [
         [
           "me",
           "Excuse me, where is the station?",
-          "Perdone, ¿dónde está la estación?",
+          "Perdone, ¿dónde está la estación?|Perdón, ¿dónde está la estación?|Disculpe, ¿dónde está la estación?",
           "Promiňte, kde je nádraží?",
           1,
         ],
@@ -294,7 +294,7 @@ TOPIC.station = [
         [
           "me",
           "Excuse me, when is the next train to Brno?",
-          "Perdone, ¿cuándo sale el próximo tren a Brno?",
+          "Perdone, ¿cuándo sale el próximo tren a Brno?|Perdón, ¿cuándo sale el próximo tren a Brno?|Disculpe, ¿cuándo sale el próximo tren a Brno?",
           "Promiňte, kdy jede další vlak do Brna?",
           1,
         ],
@@ -332,7 +332,7 @@ TOPIC.station = [
     sents: [
       SX(
         "s5_0",
-        0,
+        1,
         "Je tohle místo volné?",
         E("Is this seat free?"),
         ["¿Está libre este asiento?"],
@@ -377,7 +377,7 @@ TOPIC.station = [
         [
           "me",
           "Excuse me, is this seat free?",
-          "Perdone, ¿está libre este asiento?",
+          "Perdone, ¿está libre este asiento?|Perdón, ¿está libre este asiento?|Disculpe, ¿está libre este asiento?",
           "Promiňte, je tohle místo volné?",
           1,
         ],

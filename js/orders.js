@@ -117,8 +117,19 @@ function ordersTick() {
       ch = true;
       if (now >= t + O.TTL * 36e5) return; // vlna, která by už vypršela, se nepřidá
       const n0 = Math.max(2, Math.round(per / K));
-      for (let k = 0; k < K; k++)
-        o.push(ordNew(b, pool, Math.round(n0 * (0.85 + Math.random() * 0.3)), t));
+      // Z-195 b: v jedné vlně každé zboží jen jednou (dokud je z čeho vybírat)
+      const used = new Set();
+      for (let k = 0; k < K; k++) {
+        const rest = pool.filter((g) => !used.has(g.id || g.en)),
+          z = ordNew(
+            b,
+            rest.length ? rest : pool,
+            Math.round(n0 * (0.85 + Math.random() * 0.3)),
+            t,
+          );
+        used.add(z.g.id || z.g.en);
+        o.push(z);
+      }
     });
     // Z-187 b: na tabuli je vždy aspoň jedna zakázka (doplnění nejdřív za REFILL_H po poslední)
     const mine = o.filter((x) => x.b === b),

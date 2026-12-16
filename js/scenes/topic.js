@@ -4,7 +4,8 @@
 const TIP_AGREE = { pet: [1], market: [1, 7], body: [2] };
 const TIP_AG_ES = `<b>Barva nebo vlastnost se mění podle slova:</b> <span><b>el</b> perro → negr<b>o</b></span> · <span><b>la</b> nariz → negr<b>a</b></span><small>Tak i blanco/blanca, rojo/roja, pequeño/pequeña. Slova jako rosa, naranja, marrón, azul, verde, grande se nemění.</small>`;
 function lvFind(key) {
-  for (const k in TOPIC) for (let i = 0; i < TOPIC[k].length; i++) if (tKey(k, i) === key) return TOPIC[k][i];
+  for (const k in TOPIC)
+    for (let i = 0; i < TOPIC[k].length; i++) if (tKey(k, i) === key) return TOPIC[k][i];
   return null;
 }
 function lvTipHTML(key, Lg, sent) {
@@ -27,7 +28,8 @@ function lvTipHTML(key, Lg, sent) {
   else if (Lg === "es" && (TIP_AGREE[k0] || []).includes(i0)) h = TIP_AG_ES;
   else {
     const ns = [...new Set((T.sents || []).map((x) => x.n && x.n[Lg]).filter(Boolean))].slice(0, 2);
-    if (ns.length) h = `<b>V tomto levelu:</b><small>${ns.map((x) => "• " + esc(x)).join("<br>")}</small>`;
+    if (ns.length)
+      h = `<b>V tomto levelu:</b><small>${ns.map((x) => "• " + esc(x)).join("<br>")}</small>`;
   }
   return h ? `<div class="agtip">💡 ${h}</div>` : "";
 }
@@ -65,7 +67,7 @@ function topicGame(
   // 15. 12. (Jakub): nápověda nahoře vždy k tomu, co se učí TENTO level – vlastní tip levelu (T.tip), jinak
   // poznámky z jeho vět (n); shoda přídavných jmen ve španělštině jen u levelů, které je učí (TIP_AGREE)
   // 16. 12. (Jakub): při psaní (krok 3) a doplňování (krok 4) bez nápovědy – šla by opsat; u vět (krok 5) tip k větám (T.tipS)
-  const agTip = () => (step === 3 || step === 4 ? "" : lvTipHTML(key, Lg, step === 5));
+  const agTip = () => (step === 3 || step === 4 || step >= 6 ? "" : lvTipHTML(key, Lg, step === 5)); // Z-194 b: v Rozhovoru bez 💡
   const bar = () => {
     if (done) return "";
     const k = Math.max(1, step) - 1,
@@ -151,11 +153,12 @@ function topicGame(
     // 13. 12. (Jakub): během cvičení (od kroku 2) bez lišty levelu – víc místa, obrázek co největší a bez posouvání
     document.body.dataset.tex = step >= 2 || practice ? "1" : "";
     el.classList.remove("dlgon");
+    if (el._dlgStop) (el._dlgStop(), (el._dlgStop = null)); // Z-194 c
     const r =
       dlg && dlg.length && step >= 6 && !done
         ? talk()
         : [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
-    requestAnimationFrame(() => fitScene(el));
+    requestAnimationFrame(() => (fitScene(el), fitLearn(el)));
     return r;
   };
   // Z-80 položky pro kartičky / poznej / doplň druhou stranu
@@ -626,29 +629,30 @@ function topicGame(
     const paint = () => {
       const s = order[k],
         g = typeof s.g[Lg] === "function" ? s.g[Lg](ctx()) : s.g[Lg],
-        [pre, post] = g[0].split("_");
+        [pre, post] = g[0].split("_"),
+        own = gapOwn(targets[s.ti], g[1], Lg); // Z-195 a: fráze bez vlastního slova – bez obrázku a rámečku
       el.innerHTML =
         bar() +
         scene(false, (t, i) =>
-          i === s.ti ? ["cur", "?"] : dn.has(i) ? ["ok", lab(t)] : ["", "&nbsp;"],
+          i === s.ti && own ? ["cur", "?"] : dn.has(i) ? ["ok", lab(t)] : ["", "&nbsp;"],
         );
       askBox(
-        `${ktask(targets[s.ti] || {}, tx(s, "cs"))}<p>${bi({ en: "Fill in the missing word.", es: "Completa la palabra.", cs: "Doplň chybějící slovo." })} <span class="small">(${k + 1}/${order.length})</span></p><p class="gcs hold crow" data-alt="${esc(tx(s, Lg).slice(0, 3).join("  ·  "))}"><span>${esc(tx(s, "cs"))}</span>${HOLDL}</p><p class="gap">${esc(pre)}<span>?</span>${esc(post)}</p>`,
+        `${own ? ktask(targets[s.ti] || {}, tx(s, "cs")) : `<div class="ktask nopic"><b>${esc(tx(s, "cs"))}</b></div>`}<p>${bi({ en: "Fill in the missing word.", es: "Completa la palabra.", cs: "Doplň chybějící slovo." })} <span class="small">(${k + 1}/${order.length})</span></p><p class="gcs hold crow" data-alt="${esc(tx(s, Lg).slice(0, 3).join("  ·  "))}"><span>${esc(tx(s, "cs"))}</span>${HOLDL}</p><p class="gap">${esc(pre)}<span>?</span>${esc(post)}</p>`,
         g[1],
         (r, hn) => {
           A.say(tx(s, Lg)[0]);
           if (hn) {
             order.push(s);
             A.toast("💡 S nápovědou se nepočítá – věta přijde ještě jednou na konci.");
-          } else dn.add(s.ti);
+          } else if (own) dn.add(s.ti);
           k++;
           if (k === order.length) setTimeout(() => go(5), 600);
           else paint();
         },
         null,
         null,
-        (targets[s.ti] || {}).cs,
-        tEmo(targets[s.ti] || {}),
+        own ? (targets[s.ti] || {}).cs : null,
+        own ? tEmo(targets[s.ti] || {}) : null,
       );
     };
     paint();
@@ -915,6 +919,26 @@ const withLabel = (arr) =>
   });
 
 // 13. 12. (Jakub): obrázek cvičení co největší, ale tak, aby se celé cvičení vešlo na obrazovku bez posouvání (telefon, scéna na výšku)
+// Z-195 a: doplňované slovo patří ke slovu levelu (target), nebo je to jiné slovo fráze („Of _“ → course)?
+function gapOwn(t, ans, Lg) {
+  if (!t) return false;
+  const norm = (x) =>
+    String(x || "")
+      .toLowerCase()
+      .replace(/^(el|la|los|las|un|una|a|an|the)\s+/, "")
+      .trim();
+  const forms = [t.label, t.en, t.es, t[Lg]]
+    .concat(t.alts || [])
+    .flatMap((x) => String(x || "").split("|"))
+    .map(norm)
+    .filter(Boolean);
+  return [].concat(ans || []).some((a) => {
+    const w = norm(a);
+    return (
+      w && forms.some((f) => f === w || (f.length > 2 && (w.startsWith(f) || f.startsWith(w))))
+    );
+  });
+}
 function fitScene(el) {
   const sc = el && el.querySelector(".scene");
   if (!sc || innerWidth >= 760 || !document.body.contains(sc)) return;
@@ -931,7 +955,43 @@ function fitScene(el) {
   sc.style.maxWidth = Math.min(full.width, h * ar) + "px";
   box.scrollTop = sc0;
 }
+// Z-194 e, f: v učení přes celou obrazovku (learnFS) se scéna zmenší, aby se vešla nad připnuté „Další“ (Uč se)
+// a aby po otevření kroku bylo vidět políčko / první odpověď (Doplň, Napiš, Věty); když ani tak, posune se k němu
+function fitLearn(el) {
+  const sc = el && el.querySelector(":scope > .scene"),
+    box = el && el.closest && el.closest(".learnfs");
+  if (!sc || !box || box.hidden || !document.body.contains(sc) || el.classList.contains("dlgon"))
+    return;
+  sc.style.removeProperty("--fitw");
+  sc.classList.remove("fitl");
+  const R = sc.getBoundingClientRect(),
+    B = box.getBoundingClientRect(),
+    bot = Math.min(innerHeight, B.bottom) - 10;
+  if (!R.width || !R.height) return;
+  const pin = el.querySelector(":scope > .gbtns"), // připnuté tlačítko dole (Uč se)
+    tgt = el.querySelector(
+      ".wbox .ain, .wbox .fmic, :scope > div > .card.cc, .gin .ain, .fmic, .tiles, .opts",
+    );
+  let need = 0;
+  if (pin && getComputedStyle(pin).position === "sticky")
+    need = pin.getBoundingClientRect().height + 8;
+  else if (tgt) {
+    const T = tgt.getBoundingClientRect();
+    if (T.top > R.bottom) need = T.bottom - R.bottom + 8;
+  }
+  if (!need || R.bottom + need <= bot) return;
+  const h = Math.max(Math.min(R.height, 200), bot - R.top - need),
+    w = Math.floor((h * R.width) / R.height);
+  if (w < R.width - 4) {
+    sc.style.setProperty("--fitw", w + "px");
+    sc.classList.add("fitl");
+  }
+  if (tgt && !pin) {
+    const T = tgt.getBoundingClientRect();
+    if (T.bottom > bot) box.scrollTop += T.bottom - bot + 8;
+  }
+}
 addEventListener("resize", () => {
   const g = document.getElementById("game");
-  if (g) requestAnimationFrame(() => fitScene(g));
+  if (g) requestAnimationFrame(() => (fitScene(g), fitLearn(g)));
 });

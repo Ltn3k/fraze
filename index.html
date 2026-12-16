@@ -20,7 +20,7 @@
 </script>
 <script>
 // Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
-window.VER = "12151658";
+window.VER = "12161329";
 // načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
 window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
 LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
@@ -761,10 +761,10 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
   // držíme odkaz na větu (jinak ji GC zahodí bez onend), cancel jen když něco hraje, speak s malým
   // odstupem, resume() při pauze, hlídač: když věta do 1,5 s nezačne, engine resetujeme a zkusíme znovu.
   let ttsU = null, ttsT = 0, ttsW = 0, ttsN = 0;
-  function say(text, retry) {
+  function say(text, retry, done) {
     try {
       const ss = window.speechSynthesis;
-      if (!ss || !text) return ss ? 0 : toast("Prohlížeč neumí přehrávat řeč");
+      if (!ss || !text) return ss ? done && done() : toast("Prohlížeč neumí přehrávat řeč");
       const n = ++ttsN;
       clearTimeout(ttsT);
       clearTimeout(ttsW);
@@ -782,6 +782,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
         u.onend = u.onerror = () => {
           if (ttsU === u) ttsU = null;
           clearTimeout(ttsW);
+          if (done && n === ttsN) done(); // Z-194 c: rozhovor pouští další repliku až po skončení předchozí
         };
         ttsU = u;
         if (ss.paused) ss.resume();
@@ -789,7 +790,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
         ttsW = setTimeout(() => {
           if (n !== ttsN || started) return;
           ss.cancel();
-          if (!retry) say(text, true);
+          if (!retry) say(text, true, done);
         }, 1500);
       }, busy ? 120 : 0);
     } catch (e) {}
@@ -1020,7 +1021,7 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
     esc,
     norm,
     noAcc,
-    say: (t) => say(t),
+    say: (t, done) => say(t, false, done),
     CRIT,
     SPK,
   };

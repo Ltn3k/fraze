@@ -59,3 +59,21 @@ for (const N of [1, 12, 33, 44]) {
     assert.equal(G.C().coins, 777);
   });
 }
+
+test("Z-194 a: plán dne má krok Gramatika každý den 1–48 (skokem), po A1 Hru u truhly; nejvýš 6 kroků", () => {
+  const G = mk();
+  for (let n = 1; n <= 48; n++) {
+    G.simJump(n);
+    const p = G.dayPlan(),
+      c = G.C(),
+      ks = p.map((x) => x.k).join(",");
+    assert.ok(p.length <= 6, `den ${n}: ${ks}`);
+    if (c.lv <= G.LV.length || G.testPending())
+      assert.ok(p.some((x) => x.k === "main") || G.mainLocked(), `den ${n} bez gramatiky: ${ks}`);
+    else
+      assert.ok(
+        p.some((x) => x.k === "games"),
+        `den ${n} po A1 bez hry u truhly: ${ks}`,
+      );
+  }
+});

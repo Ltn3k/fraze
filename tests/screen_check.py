@@ -563,6 +563,21 @@ async def main():
           return {sc,dark:t.length>0&&t.every(v=>v<330),light:bg.every(b=>!/rgb\\((\\d{1,2}|1\\d\\d), /.test(b)),ph:document.querySelector('.dlgph .on')?.textContent,
             opts:document.querySelectorAll('[data-o]').length,tiles:document.querySelectorAll('.dlgans [data-t]').length,inp:!!document.querySelector('.dlgans .ain'),
             vis:vis('[data-dlg=next]')||vis('.dlgans .dlgopt:last-child')||vis('.dlgans .tiles')||vis('[data-dlg=ok]')}}"""
+        DLGWALK = """async([i])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<8;j++)delete q[tKey('cafe',j)];for(let j=0;j<i;j++)q[tKey('cafe',j)]=true;
+ c.slots=Object.assign(c.slots||{},{cafe:4});c.bt={};c.tsel={cafe:i};(c.htour||(c.htour={})).cafe=1;(c.qs||(c.qs={}))[tKey('cafe',i)]={step:6};save();
+ LFS='cafe';CF_AUTO=CLOCK.today()+i;view='cafe';render();await new Promise(r=>setTimeout(r,600));
+ const n=TOPIC.cafe[i].dlg[0].lines.length;for(let k=0;k<n;k++){document.querySelector('[data-dlg=next]').click();await new Promise(r=>setTimeout(r,40))}
+ const out=[];const vis=e=>{if(!e)return false;const R=e.getBoundingClientRect(),B=(document.querySelector(".learnfs")||document.body).getBoundingClientRect();return R.width>0&&R.bottom<=Math.min(innerHeight,B.bottom)+1&&R.top>=0};
+ for(let g=0;g<12;g++){await new Promise(r=>setTimeout(r,500));
+   const ans=[...document.querySelectorAll('.dlgans [data-o],.dlgans [data-t],.dlgans .ain,.dlgans [data-dlg=ok]')];
+   if(!ans.length){const f=document.querySelector('[data-dlg=fin]');out.push({end:1,fin:vis(f)});break}
+   out.push({k:g,all:ans.every(vis),bad:ans.filter(x=>!vis(x)).length,n:ans.length});
+   const h=document.querySelector('.dlgl.mine .dlgb.hid');const ln=TOPIC.cafe[i].dlg[0].lines[+h.closest('.dlgl').dataset.i];const t=ln.en;
+   const o=[...document.querySelectorAll('[data-o]')].find(b=>b.textContent===t);
+   if(o){o.click()}else if(document.querySelector('.dlgans .ain')){const a=document.querySelector('.dlgans .ain');a.value=t;a.dispatchEvent(new Event('input'));document.querySelector('[data-dlg=ok]')?.click()}
+   else{for(const w of t.split(/\\s+/)){const b=[...document.querySelectorAll('.dlgans [data-t]')].find(x=>x.textContent===w&&!x.disabled);b&&b.click();await new Promise(r=>setTimeout(r,30))}}
+   await new Promise(r=>setTimeout(r,1300));}
+ return out}"""
         for dev in ("desk", "pixel5"):
             ctx, pg = await page(b, dev, st(ch=11, lv=60))
             errs = []
@@ -574,10 +589,42 @@ async def main():
                 r = await pg.evaluate(DLG, [i, phase])
                 want = {"poslech": True, "výběr ze 3": r["opts"] == 3, "dlaždice": r["tiles"] >= 3, "psaní": r["inp"]}[what]
                 ok(want and not r["sc"] and r["dark"] and r["light"] and r["vis"], f"[{dev}] kavárna L{i + 1} rozhovor – {what}: {r}")
+            # Z-194 b: celý rozhovor – u každé repliky hráče jsou všechny možnosti / dlaždice / políčko vidět v okně
+            for i in (0, 3, 5):
+                w = await pg.evaluate(DLGWALK, [i])
+                ok(all(x.get("all", True) and x.get("fin", True) for x in w) and w and w[-1].get("end"), f"[{dev}] kavárna L{i + 1} celý rozhovor – odpověď vždy vidět: {w}")
             await pg.evaluate("async()=>{LFS=null;view='map';render();await new Promise(r=>setTimeout(r,300));bFeed('cafe');await new Promise(r=>setTimeout(r,700))}")
             m = await pg.evaluate("()=>({opts:document.querySelectorAll('[data-o],.dlgans [data-t],.dlgans .ain').length>0,swap:!!document.querySelector('[data-dlg=swap]'),morn:!!document.querySelector('.dlgmorn'),sc:document.getElementById('learnfs').scrollHeight>document.getElementById('learnfs').clientHeight+2})")
             ok(m["opts"] and not m["swap"] and m["morn"] and not m["sc"], f"[{dev}] kavárna: ranní úkol ☕ Obsluž první hosty {m}")
             ok(not errs, f"[{dev}] kavárna bez chyb v konzoli: {errs[:2]}")
+            await ctx.close()
+        # Z-194 e, f: v kroku Uč se „Další“ nezakrývá štítky slov (všechny levely budov); v Napiš / Doplň je políčko po otevření vidět
+        LEARN = """async([k,i,step])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<i;j++)q[tKey(k,j)]=true;
+ c.slots=Object.assign(c.slots||{},{cafe:4,station:7});c.b.station=true;c.bt={};c.tsel={[k]:i};(c.htour||(c.htour={}))[k]=1;(c.qs||(c.qs={}))[tKey(k,i)]={step};save();
+ LFS=k;view={living:'house',body:'me',pet:'petv'}[k]||k;render();await new Promise(r=>setTimeout(r,900));
+ const nx=[...document.querySelectorAll('#learnfs button')].find(b=>/Další|Next|Hotovo/.test(b.textContent)&&b.getBoundingClientRect().width>0);
+ const N=nx&&nx.getBoundingClientRect();const fr=[...document.querySelectorAll('#learnfs .frame, #learnfs .lbl, #learnfs [class*=label]')].filter(e=>e.getBoundingClientRect().width>0);
+ const hid=N?fr.filter(e=>{const R=e.getBoundingClientRect();return R.bottom>N.top&&R.top<N.bottom&&R.right>N.left&&R.left<N.right}).map(e=>e.textContent.trim()):[];
+ const inp=document.querySelector('#learnfs .ain, #learnfs input');const I=inp&&inp.getBoundingClientRect();
+ const box=document.querySelector('#learnfs').getBoundingClientRect();
+ return {next:N&&[Math.round(N.top),Math.round(N.bottom)],hid,frames:fr.length,inp:I&&[Math.round(I.top),Math.round(I.bottom)],vh:innerHeight,box:Math.round(box.bottom)}}"""
+        for dev in ("desk", "pixel5"):
+            ctx, pg = await page(b, dev, st(ch=11, lv=60))
+            n = await pg.evaluate("()=>Object.fromEntries(['living','body','pet','zoo','market','farm','cafe','station'].map(k=>[k,TOPIC[k].length]))")
+            bad = []
+            for k, N in n.items():
+                for i in range(N):
+                    r = await pg.evaluate(LEARN, [k, i, 1])
+                    if r["hid"]:
+                        bad.append((k, i + 1, r["hid"]))
+            ok(not bad, f"[{dev}] Uč se: tlačítko Další nezakrývá štítky slov ({sum(n.values())} levelů) {bad[:4]}")
+            bad = []
+            for k, i in (("cafe", 0), ("cafe", 4), ("station", 2), ("market", 2), ("zoo", 3), ("farm", 1), ("living", 2), ("body", 1), ("pet", 1)):
+                for stp in (3, 4):
+                    r = await pg.evaluate(LEARN, [k, i, stp])
+                    if r["inp"] and r["inp"][1] > min(r["vh"], r["box"]) + 1:
+                        bad.append((k, i + 1, stp, r["inp"]))
+            ok(not bad, f"[{dev}] Napiš / Doplň: políčko po otevření vidět {bad[:4]}")
             await ctx.close()
         # Z-191 dev 📅 Skok na den N: po skoku na den 1, 12, 33, 44 jdou otevřít mapa i budovy bez chyb, stav sedí se simulací
         for dev in ("desk", "pixel5"):

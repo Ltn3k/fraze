@@ -116,7 +116,7 @@ function slab(k, id, warn) {
     T = TOPIC[k][cur],
     [x, y] = SLAB[id][farmOri()] || [0.5, 0.5],
     Lg = L();
-  return `<button class="slab${st.todo ? " todo" : ""}" data-act="learn-${k}" style="--x:${x};--y:${y}" aria-label="Učení a úkoly"><span class="sl1">${st.todo ? `<i class="odot w"></i>` : uic(st.done ? "done" : "play", "sli")}<b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b><span>${esc(T.t[Lg])}</span></span><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i>${warn ? `<small>${warn}</small>` : ""}</button>`;
+  return `<button class="slab${st.todo ? " todo" : ""}" data-act="learn-${k}" style="--x:${x};--y:${y}" aria-label="Učení a úkoly"><span class="sl1">${st.todo ? `<i class="odot w"></i>` : uic(st.done ? "done" : "play", "sli")}<b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b> <span>${esc(T.t[Lg])}</span></span><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i>${warn ? `<small>${warn}</small>` : ""}</button>`;
 }
 function learnFS(k, title) {
   return `<div class="learnfs" id="learnfs"${LFS === k ? ' data-shown="1"' : " hidden"}><div class="lfh">${backBtn('data-act="lfclose"', "Zpět do scény")}<b>${esc(title)}</b></div>${lvNav(k)}<div id="game"></div></div>`;
@@ -153,7 +153,7 @@ function hubHTML(k, title, svg, chips) {
     T = TOPIC[k][cur],
     Lg = L(),
     done = tDone(k, cur);
-  return `<div class="hub"><div class="hubsc"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg}</svg></div><div class="hubbar"><div class="hublab"><b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b><span>${esc(T.t[Lg])}</span><small>${esc(T.t.cs)}</small><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i></div><button class="btn gold hubgo" data-act="learn-${k}" type="button">▶ ${done ? "Procvičit" : "Učit se"} – Level ${cur + 1}</button>${chips ? `<div class="hubchips">${chips}</div>` : ""}</div></div>${learnFS(k, title)}`;
+  return `<div class="hub"><div class="hubsc"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg}</svg></div><div class="hubbar"><div class="hublab"><b>${Lg === "es" ? "Nivel" : "Level"} ${cur + 1}/${N}</b> <span>${esc(T.t[Lg])}</span><small>${esc(T.t.cs)}</small><i class="sbar"><i style="width:${Math.round((dn / N) * 100)}%"></i></i></div><button class="btn gold hubgo" data-act="learn-${k}" type="button">▶ ${done ? "Procvičit" : "Učit se"} – Level ${cur + 1}</button>${chips ? `<div class="hubchips">${chips}</div>` : ""}</div></div>${learnFS(k, title)}`;
 }
 // 14. 12. (Jakub): při prvním otevření úvodní obrazovky (Já, …) krátké seznámení – co tu najdu a k čemu to je
 function hubTour(k, rows) {

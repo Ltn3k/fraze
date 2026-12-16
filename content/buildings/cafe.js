@@ -57,7 +57,7 @@ TOPIC.cafe = [
       ),
       SX(
         "c1_2",
-        1,
+        3,
         "Čaj bez cukru, prosím.",
         E("A tea with no sugar, please.", "Tea with no sugar, please."),
         ["Un té sin azúcar, por favor.", "Té sin azúcar, por favor."],
@@ -251,7 +251,7 @@ TOPIC.cafe = [
         [
           "me",
           "Excuse me! The bill, please.",
-          "¡Perdone! La cuenta, por favor.",
+          "¡Perdone! La cuenta, por favor.|¡Perdón! La cuenta, por favor.|¡Disculpe! La cuenta, por favor.",
           "Promiňte! Účet, prosím.",
           1,
         ],
@@ -512,7 +512,7 @@ TOPIC.cafe = [
     sents: [
       SX(
         "c6_0",
-        2,
+        1,
         "Sklenku červeného vína, prosím.",
         E("A glass of red wine, please."),
         ["Una copa de vino tinto, por favor."],
@@ -630,7 +630,11 @@ TOPIC.cafe = [
         "c7_2",
         2,
         "Můžu dostat lžičku, prosím?",
-        E("Can I have a spoon, please?", "Could I have a spoon, please?", "Can you bring me a spoon, please?"),
+        E(
+          "Can I have a spoon, please?",
+          "Could I have a spoon, please?",
+          "Can you bring me a spoon, please?",
+        ),
         ["¿Me trae una cuchara, por favor?"],
         ["Can I have a _, please?", ["spoon"]],
         ["¿Me trae una _, por favor?", ["cuchara"]],
@@ -655,7 +659,7 @@ TOPIC.cafe = [
         [
           "me",
           "Excuse me, can I sit here?",
-          "Perdone, ¿puedo sentarme aquí?",
+          "Perdone, ¿puedo sentarme aquí?|Perdón, ¿puedo sentarme aquí?|Disculpe, ¿puedo sentarme aquí?",
           "Promiňte, můžu si sednout tady?",
           1,
         ],

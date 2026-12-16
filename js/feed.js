@@ -129,7 +129,8 @@ function bfCands() {
   // Z-190 c: kavárna – ☕ Obsluž první hosty (naučený rozhovor v roli číšníka), až je hotový aspoň 1 level
   if (ok("cafe") && typeof cafeLearned === "function" && cafeLearned().length) out.push("cafe");
   // Z-193: nádraží – 🚉 Vypravit první vlak (rozhovor v roli pokladní / paní)
-  if (ok("station") && typeof cafeLearned === "function" && cafeLearned("station").length)
+  // Z-195 f: až po L3 (první rozhovor u pokladny) – L1 je rozhovor kamarádů o škole
+  if (ok("station") && typeof cafeLearned === "function" && tDone("station", 2))
     out.push("station");
   return out;
 }

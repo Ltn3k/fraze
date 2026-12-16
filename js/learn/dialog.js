@@ -29,7 +29,29 @@ function dialogStep(el, o) {
     role = o.role || "me",
     phase = o.only ? 2 : 1, // only = rovnou hraní (ranní úkol)
     k = 0, // index repliky
-    errs = 0;
+    errs = 0,
+    gen = 0; // Z-194 c: každé překreslení zruší naplánované časovače (gen se zvýší)
+  const tms = [];
+  const stopT = () => {
+    gen++;
+    tms.splice(0).forEach(clearTimeout);
+  };
+  const later = (f, ms) => {
+    const g = gen;
+    tms.push(setTimeout(() => g === gen && el.isConnected !== false && f(), ms));
+  };
+  // Z-194 b: rozhovor vyplní místo do spodního okraje – bubliny se posouvají, odpověď je vždy dole vidět
+  const fit = () => {
+    if (!el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect(),
+      box = el.closest && el.closest(".learnfs"),
+      pb = box ? parseFloat(getComputedStyle(box).paddingBottom) || 0 : 0,
+      bot =
+        Math.min(window.innerHeight || 800, box ? box.getBoundingClientRect().bottom - pb : 1e4) -
+        4,
+      h = Math.max(260, Math.floor(bot - Math.max(0, r.top)));
+    el.style.setProperty("--dlgH", h + "px");
+  };
   const d = () => dlgs[di];
   const head = () => {
     const ph = [
@@ -40,21 +62,23 @@ function dialogStep(el, o) {
     const other = dlgWho(d(), d().who);
     return `${o.top || ""}<div class="dlghead"><b class="dlgti">💬 ${esc(d().t.cs)}</b>${dlgs.length > 1 && !o.only ? `<span class="dlgn">${di + 1}/${dlgs.length}</span>` : ""}${o.only ? "" : `<span class="dlgph">${ph.map((p) => `<i class="${p.n < phase ? "ok" : p.n === phase ? "on" : ""}">${p.n}. ${p.t}</i>`).join("")}</span>`}${phase === 2 && !o.noSwap ? `<button class="btn ghost sm dlgswap" type="button" data-dlg="swap">🔄 ${role === "me" ? `Hrát za: ${esc(other.cs)}` : "Hrát za sebe"}</button>` : ""}</div>`;
   };
-  const bub = (ln, i, hide) => {
+  const bub = (ln, i, hide, old) => {
     const wh = dlgWho(d(), ln.w),
       right = ln.w === "me",
       me = dlgMine(ln, role) && phase === 2;
     const face = wh.img
       ? `<img class="dlgav" src="${wh.img}" alt="${esc(wh.cs)}">`
       : `<span class="dlgav dlgem">${wh.e}</span>`;
-    return `<div class="dlgl${right ? " r" : ""}${me ? " mine" : ""}" data-i="${i}">${face}<div class="dlgb${hide ? " hid" : ""}"><span class="dlgw">${esc(wh.cs)}${ln.pin ? " 📌" : ""}</span><b class="dlgt">${hide ? "…" : esc(dlgTxt(ln, Lg))}</b>${hide ? "" : `<button class="say dlgsay" type="button" data-say="${i}" aria-label="Přehrát">${A.SPK}</button>`}<small class="dlgcs">${esc(ln.cs)}</small></div></div>`;
+    return `<div class="dlgl${right ? " r" : ""}${me ? " mine" : ""}${old ? " old" : ""}" data-i="${i}">${face}<div class="dlgb${hide ? " hid" : ""}"><span class="dlgw">${esc(wh.cs)}${ln.pin ? " 📌" : ""}</span><b class="dlgt">${hide ? "…" : esc(dlgTxt(ln, Lg))}</b>${hide ? "" : `<button class="say dlgsay" type="button" data-say="${i}" aria-label="Přehrát">${A.SPK}</button>`}<small class="dlgcs">${esc(ln.cs)}</small></div></div>`;
   };
   // viditelné repliky: v poslechu do k, při hraní do k (aktuální moje skrytá), v celém rozhovoru všechny
   const chat = () => {
     const L0 = d().lines,
       n = phase === 3 ? L0.length : Math.min(k + 1, L0.length);
     return `<div class="dlgchat" aria-live="polite">${L0.slice(0, n)
-      .map((ln, i) => bub(ln, i, phase === 2 && i === k && dlgMine(ln, role)))
+      .map((ln, i) =>
+        bub(ln, i, phase === 2 && i === k && dlgMine(ln, role), phase !== 3 && i < n - 2),
+      )
       .join("")}</div>`;
   };
   const say = (ln) => ln && A.say(dlgTxt(ln, Lg));
@@ -68,15 +92,18 @@ function dialogStep(el, o) {
         role = role === "me" ? "o" : "me";
         k = 0;
         errs = 0;
+        stopT();
         play();
       };
   };
   const scrollEnd = () => {
+    fit();
     const c = el.querySelector(".dlgchat");
     if (c) c.scrollTop = c.scrollHeight;
   };
   // ── 1) Poslech ──
   const listen = () => {
+    stopT();
     const L0 = d().lines;
     el.innerHTML =
       head() +
@@ -98,6 +125,7 @@ function dialogStep(el, o) {
   };
   // ── 2) Tvoje repliky ──
   const play = () => {
+    stopT();
     const L0 = d().lines;
     // repliky druhé postavy se jen přehrají
     while (k < L0.length && !dlgMine(L0[k], role)) k++;
@@ -126,7 +154,7 @@ function dialogStep(el, o) {
       A.say(a || ans[0]);
       o.onLine && o.onLine(ln, errs);
       box.innerHTML = "";
-      setTimeout(() => {
+      later(() => {
         k++;
         play();
       }, 1100);
@@ -238,25 +266,36 @@ function dialogStep(el, o) {
   };
   // ── 3) Celý rozhovor ──
   const whole = () => {
+    stopT();
     const last = di + 1 >= dlgs.length;
     el.innerHTML =
       head() +
       chat() +
       `<div class="dlgbtns"><button class="btn ghost" type="button" data-dlg="all">🔁 Přehrát celý</button><button class="btn gold" type="button" data-dlg="fin">${last ? "✓ Hotovo" : "▶ Další rozhovor"}</button></div>`;
     bindSay();
+    scrollEnd();
     el.querySelector("[data-dlg=all]").onclick = () => {
-      // přehrát postupně – A.say řadí za sebe; zvýraznit aktuální bublinu
-      const L0 = d().lines;
-      L0.forEach((ln, i) =>
-        setTimeout(() => {
-          el.querySelectorAll(".dlgl.cur").forEach((x) => x.classList.remove("cur"));
-          const b = el.querySelector(`.dlgl[data-i="${i}"]`);
-          if (b) b.classList.add("cur");
-          say(ln);
-        }, i * 2200),
-      );
+      // přehrát postupně: další replika až po skončení předchozí (pojistka podle délky, kdyby řeč neohlásila konec)
+      stopT();
+      const L0 = d().lines,
+        g = gen;
+      const step = (i) => {
+        if (g !== gen || i >= L0.length || el.isConnected === false) return;
+        el.querySelectorAll(".dlgl.cur").forEach((x) => x.classList.remove("cur"));
+        const b = el.querySelector(`.dlgl[data-i="${i}"]`);
+        if (b) {
+          b.classList.add("cur");
+          b.scrollIntoView && b.scrollIntoView({ block: "nearest" });
+        }
+        let went = 0;
+        const go = () => !went && (went = 1) && later(() => step(i + 1), 350);
+        A.say(dlgTxt(L0[i], Lg), go);
+        later(go, 1200 + dlgTxt(L0[i], Lg).length * 90);
+      };
+      step(0);
     };
     el.querySelector("[data-dlg=fin]").onclick = () => {
+      stopT();
       if (!last) {
         di++;
         phase = 1;
@@ -268,6 +307,8 @@ function dialogStep(el, o) {
     };
   };
   el.classList.add("dlgon");
+  // odchod z rozhovoru (jiný krok, zavření) zruší časovače – zavolá topicGame / cafeTalk přes el._dlgStop
+  el._dlgStop = stopT;
   if (phase === 1) listen();
   else play();
   return {
