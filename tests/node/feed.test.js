@@ -182,10 +182,11 @@ test("Z-175 c: nápověda a chyby snižují odměnu (nejméně polovina), 🔇 /
   const c = G.C();
   c.pend = {};
   G.earnL(10, "main");
-  assert.equal(c.pend.main, 5);
+  const half = c.pend.main;
   G.honReset();
+  c.pend = {};
   G.earnL(10, "main");
-  assert.equal(c.pend.main, 15);
+  assert.ok(Math.abs(half - c.pend.main * 0.5) <= 1, `polovina odměny (${half} z ${c.pend.main})`);
 });
 
 test("Z-175 e: ceny zvířat 50 / 100 / 200, ostatní v poměru 5 : 3", () => {

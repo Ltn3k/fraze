@@ -180,16 +180,11 @@ test("ekonomika: ⭐ začíná na 2, drží se v rozsahu 1–5 (Z-72)", () => {
 test("ekonomika: příjem podle ⭐ a jídla, obyvatelé", () => {
   const G = fresh();
   G.eco();
-  // trh: základ × (⭐ / 3) × jídlo (bez vylepšení a výzdoby)
-  assert.equal(
-    G.rateH("market", 1),
-    G.ECO.BASE.market * (2 / 3) * G.ECO.UP.MULT[0] * G.decoMult() * G.ECO.PASSIVE * G.econPh().px,
-  ); // Z-175 a
+  // 16. 12. (Jakub): trh ani obchod samy nevydělávají – peníze jen ze zoo a ze zakázek
+  assert.equal(G.rateH("market", 1), 0);
+  assert.equal(G.rateH("shop", 1), 0);
   G.addStar("market", 1);
-  assert.equal(
-    G.rateH("market", 1),
-    G.ECO.BASE.market * (3 / 3) * G.ECO.UP.MULT[0] * G.decoMult() * G.ECO.PASSIVE * G.econPh().px, // Z-182 násobek fáze
-  );
+  assert.equal(G.rateH("market", 1), 0);
   G.eco().food.cov = 0.5;
   assert.equal(G.foodMult(), 0.75, "polovina jídla → 75 % příjmu");
   G.eco().food.cov = 1;

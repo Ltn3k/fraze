@@ -2,7 +2,9 @@
 
 // ══ EKONOMIKA (Z-05, Z-06, Z-08 základ) – všechny konstanty tady ══
 const ECO = {
-  BASE: { market: 6, shop: 4, zoo: 3 }, // mince za hodinu při 3 ⭐ a plném jídle (Z-190 kavárna nevydělává)
+  // 16. 12. (Jakub): peníze jen ze zoo (vstupné) a z prodeje zakázek na trhu – trh, obchod ani hlavní budova
+  // samy nevydělávají (dřív trh 6/h a obchod 4/h pasivně – mince se objevovaly za nepřítomnosti)
+  BASE: { zoo: 3 }, // mince za hodinu při 3 ⭐ (Z-190 kavárna nevydělává)
   STAFF: { zoo: 3, shop: 2, farm: 3, market: 2, cafe: 2 }, // zaměstnanci
   HOME: 2, // obyvatelé domu
   BANK_H: 24, // sklad mincí nejvýš na 24 h
@@ -67,14 +69,21 @@ const ecoBuilt = () =>
   Object.keys(ECO.BASE).filter(
     (id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id),
   ); // Z-142 c: lešení zatím nevydělává
-const starBuilt = () => [...ecoBuilt(), ...(slots().farm != null ? ["farm"] : [])];
+// hodnocení mají i budovy bez pasivního příjmu (trh, obchod), 16. 12.
+const starBuilt = () => [
+  ...new Set([
+    ...ecoBuilt(),
+    ...["market", "shop"].filter((id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id)),
+    ...(slots().farm != null ? ["farm"] : []),
+  ]),
+];
 const stars = (id) => {
   const e = eco();
   return e.stars[id] == null ? (e.stars[id] = ECO.STAR0) : e.stars[id];
 };
 function addStar(id, n) {
   const e = eco();
-  if (!ECO.BASE[id] && id !== "farm") return;
+  if (!ECO.BASE[id] && !["farm", "market", "shop"].includes(id)) return;
   e.stars[id] = Math.max(1, Math.min(5, stars(id) + n));
   save();
 }
@@ -87,7 +96,9 @@ function population() {
 }
 const transCap = () => ECO.TRANS[eco().tr || 0].cap;
 const rateH = (id, mult) =>
-  (id === "zoo"
+  id !== "zoo" && !ECO.BASE[id]
+    ? 0
+    : (id === "zoo"
     ? zooVisitorsH() * ECO.ZOO.TICKET * (stars("zoo") / 3)
     : ECO.BASE[id] * (stars(id) / 3) * mult) *
   ECO.UP.MULT[bLevel(id) - 1] *
@@ -134,7 +145,7 @@ function ecoTick() {
     const day = CLOCK.dayStr();
     if (hasFarm && cov >= 0.999 && e.fullDay !== day && dt < 6) {
       e.fullDay = day;
-      ecoBuilt().forEach((id) => addStar(id, 1));
+      starBuilt().forEach((id) => addStar(id, 1));
     }
     const mult = 0.5 + 0.5 * cov;
     let maint = 0;

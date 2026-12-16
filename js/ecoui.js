@@ -119,10 +119,10 @@ function ecoPanel() {
 function ecoBar(id) {
   if (id === "farm" && slots().farm != null)
     return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🍖 Nakrmit zvířata ${bfDone("farm") ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button></div>`;
-  if (!ECO.BASE[id] || slots()[id] == null) return "";
+  if ((!ECO.BASE[id] && id !== "market") || slots()[id] == null) return "";
   const e = ecoTick(),
     v = Math.floor(e.bank[id] || 0);
-  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span><span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">${id === "zoo" ? "🍖 Nakrmit zvířata" : "🔁 Opakovat slova"} ${(id === "zoo" ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr()) ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
+  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span>${ECO.BASE[id] ? `<span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>` : `<span>🪙 jen ze zakázek</span>`}${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">${id === "zoo" ? "🍖 Nakrmit zvířata" : "🔁 Opakovat slova"} ${(id === "zoo" ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr()) ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
 }
 // opakovací lekce budovy: 5 slov z hotových levelů
 function reviewWords(id) {

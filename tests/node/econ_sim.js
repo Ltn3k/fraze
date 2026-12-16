@@ -203,9 +203,9 @@ for (const ch of [1, 4, 7, 10]) {
   assert.ok(H.orders <= 0.25 * H.total, `kap. ${ch}: zakázky nad 25 % příjmu`);
   assert.ok(H.learn >= 0.5 * H.total, `kap. ${ch}: učení je hlavní zdroj`);
   if (ch >= 3) {
-    assert.ok(Math.abs(pc(H.learn) - 60) <= 10, `kap. ${ch}: učení ~60 % (${pc(H.learn)})`);
-    assert.ok(Math.abs(pc(H.prod) - 25) <= 10, `kap. ${ch}: produkce ~25 % (${pc(H.prod)})`);
-    assert.ok(Math.abs(pc(H.orders) - 15) <= 8, `kap. ${ch}: zakázky ~15 % (${pc(H.orders)})`);
+    assert.ok(Math.abs(pc(H.learn) - 80) <= 10, `kap. ${ch}: učení ~80 % (${pc(H.learn)})`); // 16. 12. bez pasivního příjmu trhu
+    assert.ok(pc(H.prod) <= 10, `kap. ${ch}: produkce budov skoro nic (${pc(H.prod)})`);
+    assert.ok(Math.abs(pc(H.orders) - 20) <= 10, `kap. ${ch}: zakázky ~20 % (${pc(H.orders)})`);
   }
   assert.ok(
     D["průměrný"].total < H.total && D["průměrný"].total > D.nehrající.total,
@@ -224,7 +224,7 @@ for (const ch of [1, 4, 7, 10]) {
   assert.ok(dn(S.S.price) >= 0.5 && dn(S.S.price) <= 1, "malé zvíře za půl až celý den");
   assert.ok(dn(S.M.price) >= 1 && dn(S.L.price) <= 4, "zvířata 1–4 dny");
   const nh = D.nehrající.total;
-  assert.ok(nh >= 4 && nh <= 25, `den bez hraní jen přilepšení (${nh})`);
+  assert.ok(nh <= 25, `den bez hraní nejvýš přilepšení (${nh}) – 16. 12. trh a obchod samy nevydělávají`);
 }
 // ── Z-182 e: dny 1–60 – kdy si který hráč koupí 1. zvíře, traktor a další vylepšení ──
 {

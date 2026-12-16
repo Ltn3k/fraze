@@ -93,7 +93,7 @@ function bhead(id, title, cs) {
     rd = fd ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr(),
     e = ecoTick(),
     v = Math.floor((e.bank || {})[id] || 0),
-    op = ECO.BASE[id] && orderPool(id).length;
+    op = orderPool(id).length;
   const chips =
     `<span class="bchip bpop" title="Obyvatelé města">${uic("people")}${population()}</span>${invBtn("bchip")}` + // Z-180 d sklad (košík) v liště i v budovách
     (fd
