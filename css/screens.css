@@ -2382,3 +2382,4 @@ body.lfs .bfbub{display:none} /* cvičení přes celou obrazovku – Nakrmit nes
 .bstb{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:inherit}.bstb small{font-weight:800;font-size:12px}
 @media(max-width:380px){#cityBody .mapbox .hud.g.g:not(.b){top:calc(max(8px,env(safe-area-inset-top)) + 48px)}}
 .goals .goalc{padding:8px 10px}.goals .goalc .ge{font-size:22px}
+.slab .sl1 b{flex:none}.slab .sl1 span{flex:1 1 auto;min-width:0} /* 17. 12. „Level 5/8“ se nesmí smrsknout pod název levelu */

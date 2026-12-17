@@ -313,8 +313,9 @@ TOPIC.living.push({
         cs: "Jakou barvu mají dveře?",
       },
       {
-        en: ["Green.", "It is green.", "It's green.", "The door is green.", "The doors are green.", "They are green."],
-        es: ["Verde.", "Es verde.", "La puerta es verde.", "Las puertas son verdes.", "Son verdes."],
+        // 17. 12. (Jakub): otázka ukazuje kartičku dveří – ty jsou hnědé (dřív se čekalo „green“ podle staré scény)
+        en: ["Brown.", "It is brown.", "It's brown.", "The door is brown.", "The doors are brown.", "They are brown."],
+        es: ["Marrón.", "Es marrón.", "La puerta es marrón.", "Las puertas son marrones.", "Son marrones."],
       },
     ),
     Q(

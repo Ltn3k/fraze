@@ -102,7 +102,7 @@ function renderMe() {
   const ward = wardrobe().length
     ? `<button class="ib wide gbtn gold wardb" data-act="wardrobe" aria-label="Šatník" title="Šatník"><span class="wardi">👕</span></button>`
     : "";
-  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets, p.g) : null), "")}`;
+  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets, p.g).filter((w) => cardSrc(w[0])) : null), "")}`;
   hubTour("me", [
     ["▶", "Učit se", "Další level o tobě: tělo, oblečení, jak vypadáš."],
     ["🎮", "Hry", "Krátké hry se slovy, která už znáš."],
