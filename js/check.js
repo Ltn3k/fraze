@@ -13,6 +13,13 @@ const SYNW = {
     [/\bfavorite\b/g, "favourite"],
   ],
   es: [
+    // 17. 12. (Jakub): banán = el plátano (Španělsko) i la banana (Lat. Amerika) – rod se mění se členem
+    [/\bla banana\b/g, "el plátano"],
+    [/\buna banana\b/g, "un plátano"],
+    [/\blas bananas\b/g, "los plátanos"],
+    [/\bunas bananas\b/g, "unos plátanos"],
+    [/\bbanana(s?)\b/g, "plátano$1"],
+    [/\bplatano(s?)\b/g, "plátano$1"],
     [/\bmadre(s?)\b/g, "mamá$1"],
     [/\bmama(s?)\b/g, "mamá$1"],
     [/\bpadre(s?)\b/g, "papá$1"],

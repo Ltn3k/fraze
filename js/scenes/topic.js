@@ -55,6 +55,15 @@ function topicGame(
   let step = done ? 0 : stt.step,
     practice = false;
   const lab = (t) => `<b>${esc(t.label)}</b><small>${esc(t.cs)}</small>`;
+  // 17. 12. (Jakub): když se dá říct i jiným slovem (el plátano / la banana), ukázat ho v kroku Uč se
+  const altOf = (t) => {
+    const s0 = (x) => String(x || "").toLowerCase().replace(/^(el|la|los|las|un|una|a|an|the)\s+/, "").slice(0, 3);
+    return (t.alts || []).slice(1).find((a) => s0(a) !== s0(t.label) && a.length < 22) || "";
+  };
+  const labS = (t) => {
+    const a = altOf(t);
+    return a ? `<b>${esc(t.label)}</b><small>${esc(t.cs)} · i ${esc(a)}</small>` : lab(t);
+  };
   const SN = [
     { en: "Learn", es: "Aprende", cs: "Uč se" },
     tap ? { en: "Tap", es: "Toca", cs: "Ukaž" } : { en: "Drag", es: "Arrastra", cs: "Přetáhni" },
@@ -352,7 +361,7 @@ function topicGame(
     const pls = plTaught() && xp !== "none" ? levelPlurals({ targets, sents }, Lg) : [];
     el.innerHTML =
       bar() +
-      scene(done, (t) => ["ok", `${lab(t)} <span class="spk">🔊</span>`]) +
+      scene(done, (t) => ["ok", `${labS(t)} <span class="spk">🔊</span>`]) +
       // Z-152 místo malého rámečku „Jeden → víc“ tlačítko na velký výklad (jinak nabídka témat)
       (pls.length && xT("plural")
         ? `<button class="btn ghost xbtn" data-xp="plural" aria-label="${esc(EXPLAIN.plural.btn)}" title="${esc(EXPLAIN.plural.btn)}">💡<span class="xbl"> ${esc(EXPLAIN.plural.btn)}</span></button>`

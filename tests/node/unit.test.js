@@ -269,3 +269,13 @@ test("17. 12. rovnocenná slova: mum / mom / mother, dad / father, madre / mamá
   assert.equal(E.check("la madre", ["la mamá"]).s, "ok");
   assert.equal(E.check("mi padre", ["mi papá"]).s, "ok");
 });
+
+test("17. 12. banán: el plátano i la banana", () => {
+  const E = fresh("es");
+  assert.equal(E.check("la banana", ["el plátano"]).s, "ok");
+  assert.equal(E.check("banana", ["plátano"]).s, "ok");
+  assert.equal(E.check("Es una banana.", ["Es un plátano."]).s, "ok");
+  assert.equal(E.check("bananas", ["plátanos"]).s, "ok");
+  assert.equal(E.check("el plátano", ["la banana"]).s, "ok");
+  assert.equal(E.check("la manzana", ["el plátano"]).s, "bad");
+});
