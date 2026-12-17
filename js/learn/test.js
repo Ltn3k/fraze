@@ -238,7 +238,11 @@ function renderTest() {
     };
     inp.addEventListener("input", () => {
       inp.value = inp.value.replace(/\s*\n\s*/g, " ");
-      if (strict(inp.value)) answer(true, { val: inp.value });
+      clearTimeout(inp._alT);
+      if (strict(inp.value)) {
+        const v = inp.value;
+        autoLater(inp, v, ans, () => answer(true, { val: v })); // Z-201 a
+      }
     });
     const sub = () => {
       if (!inp.value.trim()) return;

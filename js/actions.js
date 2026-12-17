@@ -242,6 +242,7 @@ document.addEventListener("click", (e) => {
   if (a === "go-store") return goWalk("store");
   if (a === "shop-locked")
     return A.toast(`🔒 Obchod se otevře po kapitole ${needLv({ id: "shop" })} v hlavní budově.`); // Z-179
+  if (a.startsWith("upgl-")) return upgList(a.slice(5)); // Z-198 b
   if (a === "wardrobe") return wardrobeModal(); // Z-179 šatník z úvodní obrazovky postavy
   if (a === "pet-things") return petThingsModal();
   if (a === "shopb-go2") {
@@ -283,12 +284,13 @@ document.addEventListener("click", (e) => {
     return converse(it, () => {
       const p = P();
       (p.clo || (p.clo = {}))[id] = true;
-      if (id === "winter") p.outfit = "winter";
+      if (id === "winter") outfitPut("winter", p);
     });
   }
   if (a === "outfit-winter") {
     const p = P();
-    p.outfit = p.outfit === "winter" ? "" : "winter";
+    if (outfitSet(p) === "winter") outfitOff("winter", p);
+    else outfitPut("winter", p);
     save();
     return render();
   }

@@ -118,7 +118,8 @@ function ordersTick() {
       if (now >= t + O.TTL * 36e5) return; // vlna, která by už vypršela, se nepřidá
       const n0 = Math.max(2, Math.round(per / K));
       // Z-195 b: v jedné vlně každé zboží jen jednou (dokud je z čeho vybírat)
-      const used = new Set();
+      // Z-201 g: ani zboží, které už je na otevřených zakázkách
+      const used = new Set(o.filter((x) => x.b === b).map((x) => x.g.id || x.g.en));
       for (let k = 0; k < K; k++) {
         const rest = pool.filter((g) => !used.has(g.id || g.en)),
           z = ordNew(

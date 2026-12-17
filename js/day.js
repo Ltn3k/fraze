@@ -810,6 +810,16 @@ function gdRefill(g) {
   save();
 }
 // aktuální krok průvodce (nebo null): jiskry na mapě jen u něj
+// Z-199 b: toast „👏 Výborně! Teď…“ jen na mapě – při odchodu z mapy se zruší i jeho časovač
+let gdToastT = 0,
+  gdToastOn = 0;
+function gdToastOff() {
+  clearTimeout(gdToastT);
+  if (!gdToastOn) return;
+  gdToastOn = 0;
+  const t = document.getElementById("toast");
+  if (t && /Výborně! Teď/.test(t.textContent)) t.classList.remove("on");
+}
 function gdCur() {
   const c = C(),
     g = c.gd;
@@ -832,7 +842,12 @@ function gdCur() {
     const m = g.tp;
     g.tp = 0;
     save();
-    setTimeout(() => A.toast(`👏 Výborně! Teď: ${m}`), 400);
+    clearTimeout(gdToastT);
+    gdToastT = setTimeout(() => {
+      if (view !== "map" || LFS) return;
+      A.toast(`👏 Výborně! Teď: ${m}`);
+      gdToastOn = 1;
+    }, 400);
   }
   return st;
 }

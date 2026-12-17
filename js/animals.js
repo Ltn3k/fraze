@@ -189,7 +189,9 @@ function newsShow({ a, i }) {
     ? `🐣 Narodilo se mládě! ${cap(N)} má malé – dnes přijde víc návštěvníků.`
     : NEWS_HEAD[i](cap(N), a);
   askWord({
-    title: "📰 Městské noviny",
+    title: "📰 Městské noviny", // Z-201 e: nadpis nahoře, české slovo jen jednou (ve větě), šipka zpět vedle nadpisu
+    titleFirst: true,
+    noCs: true,
     top: `<div class="news">${animize(cpic(a.en1, a.e, "we"))}<p class="nwh">${esc(head)}</p><p class="zq"><b>${blankIn(r[Lg], r.b[Lg])}</b></p><p class="qtext">${markIn(r.cs, r.b.cs)}</p></div>`,
     cs: r.b.cs,
     answers: [r.b[Lg]],
@@ -210,19 +212,26 @@ function nextGoals() {
   const c = C(),
     ch = c.ch || 0,
     out = [];
-  STORY.filter((m) => m.ch > ch && ["build", "goods", "later"].includes(m.kind)).forEach((m) =>
+  STORY.filter((m) => m.ch > ch && ["build", "goods"].includes(m.kind)).forEach((m) =>
+    // Z-199 c: „later“ (návštěva…) do cílů ne
     out.push({ e: PIC[m.id] || (BNAME[m.id] || {}).e || "🏗️", t: m.cs.toLowerCase(), ch: m.ch }),
   );
   if (slots().zoo != null) {
+    // Z-199 c: nejbližší výběh = nejmenší potřebný počet levelů větší než hotové (ne první v pořadí)
     const zd = zooDone(),
-      i = ECO.ZOO.ENCL_NEED.findIndex((n) => n > zd);
+      need = ECO.ZOO.ENCL_NEED.map((n, k) => [n, k]).filter(([n]) => n > zd),
+      i = need.length ? need.sort((x, y) => x[0] - y[0] || x[1] - y[1])[0][1] : -1;
     if (i >= 0)
       out.push({ e: "🦁", t: `výběh ${i + 1} v zoo`, zl: ECO.ZOO.ENCL_NEED[i] - zd, ch: ch + 0.5 });
   }
   const rc = ECO.ZOO.ROW_CH.find((x) => x > ch);
   if (rc && animsHome().length) out.push({ e: "📋", t: "nový řádek karet zvířat", ch: rc });
-  if (ch < CHS.length && !out.some((g) => g.ch === ch + 1))
-    out.push({ e: "🏛️", t: `kapitola ${ch + 1}`, ch: ch + 1 });
+  if (ch < CHS.length && (ch + 1 === CHS.length || !out.some((g) => g.ch === ch + 1)))
+    out.push(
+      ch + 1 === CHS.length
+        ? { e: "🎓", t: "test A1", ch: ch + 1 } // Z-199 c: v kap. 11 je cíl test A1
+        : { e: "🏛️", t: `kapitola ${ch + 1}`, ch: ch + 1 },
+    );
   out.sort((x, y) => x.ch - y.ch);
   return out.slice(0, 3).map((g) => ({ ...g, miss: goalMiss(g) }));
 }

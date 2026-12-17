@@ -358,7 +358,9 @@ function renderLesson() {
       msg.textContent = "";
       msg.classList.remove("strict");
       const r = check(inp.value, ans, it.t === "w", sq());
-      if (r.s === "ok" || (r.s === "accent" && !strict())) win(r);
+      clearTimeout(inp._alT);
+      if (r.s === "ok" || (r.s === "accent" && !strict()))
+        autoLater(inp, inp.value, ans, () => !stt.done && win(r)); // Z-201 a
     });
     const judge = () => {
       if (stt.done) return;

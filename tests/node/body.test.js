@@ -55,3 +55,31 @@ test("Z-176: každá věta levelu patří ke slovu levelu a ids vět jsou jedine
     }),
   );
 });
+
+test("Z-198 a: šatník – oblékání, prohazování a starý řetězec outfitu", () => {
+  const p = { outfit: "winter" };
+  assert.equal(G.outfitSet(p), "winter", "stará hra: zimní sada");
+  G.outfitPut("glasses", p);
+  G.outfitPut("t-shirt", p);
+  assert.equal(G.outfitSet(p), "", "kus svlékne zimní sadu");
+  assert.equal(p.outfit.eyes, "glasses");
+  G.outfitPut("trousers", p);
+  G.outfitPut("tshirt-stripes", p);
+  assert.equal(p.outfit.top, "tshirt-stripes", "tričko za tričko");
+  G.outfitPut("dress", p);
+  assert.ok(
+    !p.outfit.top && !p.outfit.bottom && p.outfit.full === "dress",
+    "šaty místo trička a kalhot",
+  );
+  G.outfitPut("skirt", p);
+  assert.ok(!p.outfit.full && p.outfit.bottom === "skirt");
+  G.outfitPut("winter", p);
+  assert.equal(Object.keys(p.outfit).sort().join(), "eyes,set", "zimní sada nechá brýle");
+  G.outfitOff("glasses", p);
+  assert.equal(JSON.stringify(G.wearing(p)), '["winter"]');
+  // každý kus ze šatníku i z obchodu má místo
+  G.SHOPCLO.forEach((x) => assert.ok(G.WEAR_SLOT[x.id], x.id));
+  ["t-shirt", "trousers", "shoes", "socks", "jacket", "cap", "dress", "skirt", "glasses"].forEach(
+    (k) => assert.ok(G.WEAR_SLOT[k], k),
+  );
+});

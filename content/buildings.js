@@ -510,6 +510,9 @@ const SHIRTC = [
 // ── kvízové levely (otázky v cizím jazyce) ──
 const Q = (id, ti, q, a) => ({ id, ti, q, a });
 
+// Z-200 věta bez kartičky v Doplň (kartička by ukazovala něco jiného: sloveso milk × láhev mléka…)
+const NP = (s) => ({ ...s, np: 1 });
+
 const QZ = { en: "Quiz", es: "Preguntas", cs: "Kvíz" };
 
 const WHAT = { en: "What is this?", es: "¿Qué es esto?", cs: "Co je to?" };

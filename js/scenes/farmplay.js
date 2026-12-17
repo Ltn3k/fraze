@@ -337,7 +337,7 @@ function renderFarm() {
     Lg = L(),
     i = tCur("farm"),
     T = TOPIC.farm[i];
-  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${bfBar("farm")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + upgBar("farm") + slab("farm", "farm", `Pole ${fieldsOpen()}/${fieldsOpen() >= 8 ? 10 : 8}${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
+  body().innerHTML = `${bhead("farm", Lg === "es" ? "La granja" : "The farm", "Farma")}${bfBar("farm")}${farmScene().replace('<div class="farmscene">', `<div class="farmscene bscene ${farmOri()}" style="--ar:${FPOS[farmOri()].w / FPOS[farmOri()].h}">` + slab("farm", "farm", `Pole ${fieldsOpen()}/${fieldsOpen() >= 8 ? 10 : 8}${farm2().wool ? ` · 🧶 ${farm2().wool}` : ""}`))}${learnFS("farm", Lg === "es" ? "La granja" : "The farm")}`;
   document.body.classList.toggle("lfs", LFS === "farm");
   body()
     .querySelectorAll("[data-fld]")

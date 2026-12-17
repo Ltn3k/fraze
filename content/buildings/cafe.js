@@ -59,7 +59,12 @@ TOPIC.cafe = [
         "c1_2",
         3,
         "Čaj bez cukru, prosím.",
-        E("A tea with no sugar, please.", "Tea with no sugar, please."),
+        E(
+          "A tea with no sugar, please.",
+          "Tea with no sugar, please.",
+          "Tea without sugar, please.",
+          "A tea without sugar, please.",
+        ), // Z-201 c
         ["Un té sin azúcar, por favor.", "Té sin azúcar, por favor."],
         ["A tea with no _, please.", ["sugar"]],
         ["Un té sin _, por favor.", ["azúcar"]],
@@ -418,15 +423,17 @@ TOPIC.cafe = [
         ["Una _ para dos, por favor.", ["mesa"]],
         { en: "📌 A table for two = stůl pro dva", es: "📌 una mesa para dos" },
       ),
-      SX(
-        "c5_1",
-        3,
-        "Chci rybu, prosím.",
-        E("I want the fish, please.", "I want fish, please."),
-        ["Quiero el pescado, por favor."],
-        ["I want the _, please.", ["fish"]],
-        ["Quiero el _, por favor.", ["pescado"]],
-        { es: "Ryba v řece je „pez“, na talíři „pescado“." },
+      NP(
+        SX(
+          "c5_1",
+          3,
+          "Chci rybu, prosím.",
+          E("I want the fish, please.", "I want fish, please."),
+          ["Quiero el pescado, por favor."],
+          ["I want the _, please.", ["fish"]],
+          ["Quiero el _, por favor.", ["pescado"]],
+          { es: "Ryba v řece je „pez“, na talíři „pescado“." },
+        ),
       ),
       SX(
         "c5_2",
@@ -672,9 +679,10 @@ TOPIC.cafe = [
         ],
         [
           "me",
-          "Can I have a coffee and a piece of cake, please?",
+          // Z-201 c: uznat i „Can you bring me…“ (s please i bez, a coffee i coffee)
+          "Can I have a coffee and a piece of cake, please?|Can I have a coffee and a piece of cake?|Can you bring me a coffee and a piece of cake, please?|Can you bring me a coffee and a piece of cake?|Can you bring me coffee and a piece of cake, please?|Can you bring me coffee and a piece of cake?|Can I have coffee and a piece of cake, please?",
           "¿Me trae un café y un trozo de tarta, por favor?",
-          "Můžete mi přinést kávu a kousek dortu?",
+          "Můžete mi přinést kávu a kousek dortu, prosím?",
           1,
         ],
         ["o", "Of course.", "Claro.", "Samozřejmě.", 1],

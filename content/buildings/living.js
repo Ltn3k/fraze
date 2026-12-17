@@ -33,8 +33,20 @@ TOPIC.living.push(
         "h1_2",
         2,
         "To jsou dveře.",
-        E("It is a door.", "This is a door.", "It is the door.", "They are doors.", "These are doors."), // 13. 12. dveře = jedny i víc
-        ["Es una puerta.", "Esto es una puerta.", "Es la puerta.", "Son puertas.", "Son las puertas."],
+        E(
+          "It is a door.",
+          "This is a door.",
+          "It is the door.",
+          "They are doors.",
+          "These are doors.",
+        ), // 13. 12. dveře = jedny i víc
+        [
+          "Es una puerta.",
+          "Esto es una puerta.",
+          "Es la puerta.",
+          "Son puertas.",
+          "Son las puertas.",
+        ],
         ["It is a _.", ["door"]],
         ["Es una _.", ["puerta"]],
         { en: "Dveře = a door (anglicky jednotné číslo)." },
@@ -210,7 +222,13 @@ TOPIC.living.push(
         "r1_4",
         1,
         "To jsou hodiny.",
-        E("It is a clock.", "This is a clock.", "It is the clock.", "They are clocks.", "These are clocks."), // 13. 12. hodiny = jedny i víc
+        E(
+          "It is a clock.",
+          "This is a clock.",
+          "It is the clock.",
+          "They are clocks.",
+          "These are clocks.",
+        ), // 13. 12. hodiny = jedny i víc
         ["Es un reloj.", "Es el reloj.", "Son relojes."],
         ["It is a _.", ["clock"]],
         ["Es un _.", ["reloj"]],
@@ -314,13 +332,26 @@ TOPIC.living.push({
       },
       {
         // 17. 12. (Jakub): otázka ukazuje kartičku dveří – ty jsou hnědé (dřív se čekalo „green“ podle staré scény)
-        en: ["Brown.", "It is brown.", "It's brown.", "The door is brown.", "The doors are brown.", "They are brown."],
-        es: ["Marrón.", "Es marrón.", "La puerta es marrón.", "Las puertas son marrones.", "Son marrones."],
+        en: [
+          "Brown.",
+          "It is brown.",
+          "It's brown.",
+          "The door is brown.",
+          "The doors are brown.",
+          "They are brown.",
+        ],
+        es: [
+          "Marrón.",
+          "Es marrón.",
+          "La puerta es marrón.",
+          "Las puertas son marrones.",
+          "Son marrones.",
+        ],
       },
     ),
     Q(
       "h5_2",
-      2,
+      null, // Z-200: kartička ukazuje jen stůl – kde je židle, ukazuje scéna
       { en: "Where is the chair?", es: "¿Dónde está la silla?", cs: "Kde je židle?" },
       {
         en: [
@@ -365,10 +396,11 @@ TOPIC.living.push({
     ),
   ],
   targets: [
-    T3("chair", "židle", "chair", "la silla", 288, 222, 335, 276),
-    T3("door", "dveře (jedny)", "door", "la puerta", 350, 130, 350, 22),
-    T3("table", "stůl", "table", "la mesa", 215, 204, 200, 276),
-    T3("window", "okno", "window", "la ventana", 70, 90, 70, 22),
+    // Z-200 nález 3: souřadnice podle scény L1 (stará scéna byla na šířku)
+    T3("chair", "židle", "chair", "la silla", 116, 284, 45, 250),
+    T3("door", "dveře (jedny)", "door", "la puerta", 255, 160, 250, 62),
+    T3("table", "stůl", "table", "la mesa", 176, 292, 100, 380),
+    T3("window", "okno", "window", "la ventana", 70, 118, 70, 50),
   ],
 });
 

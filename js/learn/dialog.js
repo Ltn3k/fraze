@@ -253,7 +253,8 @@ function dialogStep(el, o) {
       });
       inp.addEventListener("input", () => {
         const r = check(inp.value, all, false, false);
-        if (r.s === "ok") judge();
+        clearTimeout(inp._alT);
+        if (r.s === "ok") autoLater(inp, inp.value, all, judge); // Z-201 a
       });
       if (typeof micField === "function") micField(box.querySelector(".ainw"), inp, all, false);
       if (!o.noFocus) setTimeout(() => inp.focus({ preventScroll: true }), 50);

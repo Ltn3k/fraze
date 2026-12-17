@@ -108,3 +108,15 @@ test("Z-197 c: další cíl a co chybí", () => {
     "kavárna po kapitole 8",
   );
 });
+
+test("Z-199 c: nejbližší výběh podle nejmenšího potřebného levelu, bez „later“, v kap. 11 test A1", () => {
+  const G = mk();
+  Object.keys(G.C().quiz || {}).forEach((k) => delete G.C().quiz[k]);
+  const zd = G.zooDone(),
+    need = Math.min(...G.ECO.ZOO.ENCL_NEED.filter((n) => n > zd)),
+    g = G.nextGoals().find((x) => /výběh/.test(x.t));
+  assert.equal(G.ECO.ZOO.ENCL_NEED[+g.t.match(/\d+/)[0] - 1], need, g.t);
+  assert.ok(!G.nextGoals().some((x) => /návštěv/i.test(x.t)));
+  G.C().ch = 10;
+  assert.ok(G.nextGoals().some((x) => x.t === "test A1"));
+});

@@ -4,6 +4,7 @@
 let CRASH = 0;
 let RVIEW = null;
 function render() {
+  if (view !== "map" || LFS) typeof gdToastOff === "function" && gdToastOff(); // Z-199 b
   try {
     lvNames(); // Z-158 jméno hráče ve větách osnovy
     document.body.dataset.tex = ""; // lišta levelu viditelná (cvičení si ji skryje samo)

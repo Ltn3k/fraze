@@ -390,15 +390,17 @@ TOPIC.farm = [
         ["Do you want to _ the hens?", ["feed"]],
         ["¿Quieres _ a las gallinas?", ["alimentar", "dar de comer"]],
       ),
-      SX(
-        "fw_6",
-        6,
-        "Nechci dojit krávu.",
-        E("I don't want to milk the cow.", "I do not want to milk the cow."),
-        ["No quiero ordeñar la vaca.", "No quiero ordeñar a la vaca."],
-        ["I don't want to _ the cow.", ["milk"]],
-        ["No quiero _ la vaca.", ["ordeñar"]],
-        { en: "Milk = mléko i dojit (stejné slovo)." },
+      NP(
+        SX(
+          "fw_6",
+          6,
+          "Nechci dojit krávu.",
+          E("I don't want to milk the cow.", "I do not want to milk the cow."),
+          ["No quiero ordeñar la vaca.", "No quiero ordeñar a la vaca."],
+          ["I don't want to _ the cow.", ["milk"]],
+          ["No quiero _ la vaca.", ["ordeñar"]],
+          { en: "Milk = mléko i dojit (stejné slovo)." },
+        ),
       ),
       SX(
         "fw_7",
@@ -612,11 +614,11 @@ TOPIC.farm = [
       SX(
         "fs_0",
         0,
-        "Na jaře jsou stromy zelené.",
-        E("In spring the trees are green.", "In spring, the trees are green."),
-        ["En primavera los árboles son verdes.", "En primavera, los árboles son verdes."],
-        ["In _ the trees are green.", ["spring"]],
-        ["En _ los árboles son verdes.", ["primavera"]],
+        "Mám rád jaro.", // Z-200: na kartičce kvetoucí růžový strom – věta bez barvy
+        E("I like spring."),
+        ["Me gusta la primavera."],
+        ["I like _.", ["spring"]],
+        ["Me gusta la _.", ["primavera"]],
       ),
       SX(
         "fs_1",
@@ -715,7 +717,13 @@ TOPIC.farm = [
         // 17. 12.: kartička ukazuje jednu slepici – „kolik“ nešlo z obrázku odpovědět
         { en: "Is the hen brown?", es: "¿Es marrón la gallina?", cs: "Je slepice hnědá?" },
         {
-          en: ["Yes, it is.", "Yes.", "Yes, it's brown.", "Yes, it is brown.", "Yes, the hen is brown."],
+          en: [
+            "Yes, it is.",
+            "Yes.",
+            "Yes, it's brown.",
+            "Yes, it is brown.",
+            "Yes, the hen is brown.",
+          ],
           es: ["Sí.", "Sí, es marrón.", "Sí, la gallina es marrón."],
         },
       ),
@@ -768,7 +776,7 @@ TOPIC.farm = [
       ),
       Q(
         "fq_5",
-        5,
+        null, // Z-200: kartička dýně k otázce na léto nesedí
         { en: "Is it hot in summer?", es: "¿Hace calor en verano?", cs: "Je v létě horko?" },
         {
           en: [

@@ -288,11 +288,11 @@ async def main():
             ctx, pg = await page(b, dev, st(ch=7, lv=29, coins=3000))
             for v in ("farm", "zoo", "market"):
                 await pg.evaluate(GO, [v, MK])
-                r = await pg.evaluate("""()=>{const u=[...document.querySelectorAll('.upgc')];const hit=u.map(x=>{const q=x.getBoundingClientRect();if(q.right>innerWidth||q.left<0)return 'mimo';const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!(e&&e.closest('.upgc'))});
+                r = await pg.evaluate("""()=>{const u=[...document.querySelectorAll('.thead .upn')].filter(x=>x.getBoundingClientRect().width);const hit=u.map(x=>{const q=x.getBoundingClientRect();if(q.right>innerWidth||q.left<0)return 'mimo';const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!(e&&e.closest('.upn'))});
                   const b=document.querySelector('.bfbub'),s=document.querySelector('.slab');let ov=false;if(b&&s){const p=b.getBoundingClientRect(),q=s.getBoundingClientRect();ov=p.left<q.right&&p.right>q.left&&p.top<q.bottom&&p.bottom>q.top}
                   const bc=document.querySelector('.bchips');return {n:u.length,ok:hit.filter(x=>x===true).length,hit,bfOverSlab:ov,chipsCut:bc?bc.scrollWidth>bc.clientWidth+1:false}}""")
                 ok(r["n"] > 0 and r["ok"] >= 1 and r["hit"][0] is True and not r["bfOverSlab"] and (dev == "desk" or not r["chipsCut"]),
-                   f"[{dev}] {v}: cenovky vylepšení jdou klepnout, Nakrmit nezakrývá kartu levelu, čipy hlavičky celé: {r}")
+                   f"[{dev}] {v}: čip dalšího nákupu jde klepnout (Z-198 b), Nakrmit nezakrývá kartu levelu, čipy hlavičky celé: {r}")
                 if v == "market":
                     o = await pg.evaluate("""()=>{const os=ordersTick().filter(o=>o.b==='market');const cb=document.getElementById('cityBody');
                       const t=[...document.querySelectorAll('.mkor .ordt')].map(x=>x.textContent);return {n:os.length,t,scroll:cb.scrollHeight>cb.clientHeight+2}}""")
@@ -470,7 +470,7 @@ async def main():
             for bid in ("zoo", "farm"):
                 r = await pg.evaluate(f"""async()=>{{closeModal();eco().fedB={{}};CityDebug.go('{bid}');await new Promise(r=>setTimeout(r,700));const f=document.querySelector('#cityBody .bfbub');
                   const ch=document.querySelector('#cityBody .bchip.feed');if(!f)return {{bar:false,chip:!!ch}};const r=f.getBoundingClientRect();return {{bar:true,chip:!!ch,cut:r.right>innerWidth+1||r.bottom>innerHeight+1||f.scrollWidth>f.clientWidth+2,t:f.textContent}}}}""")
-                ok(r["bar"] and r["chip"] and not r.get("cut"), f"[{dev}] {bid}: bublina 🍖 Nakrmit a čip 🍖: {r}")
+                ok(r["bar"] and not r["chip"] and not r.get("cut"), f"[{dev}] {bid}: bublina 🍖 Nakrmit, bez zdvojeného čipu 🍖 (Z-198 c): {r}")
                 await pg.evaluate(f"()=>bFeed('{bid}')")
                 await pg.wait_for_timeout(500)
                 m = await pg.evaluate(fit)
@@ -608,6 +608,27 @@ async def main():
  const inp=document.querySelector('#learnfs .ain, #learnfs input');const I=inp&&inp.getBoundingClientRect();
  const box=document.querySelector('#learnfs').getBoundingClientRect();
  return {next:N&&[Math.round(N.top),Math.round(N.bottom)],hid,frames:fr.length,inp:I&&[Math.round(I.top),Math.round(I.bottom)],vh:innerHeight,box:Math.round(box.bottom)}}"""
+        OVL = """async([k,i,step])=>{const c=C();closeModal();const q=c.quiz||(c.quiz={});for(let j=0;j<20;j++)delete q[tKey(k,j)];for(let j=0;j<i;j++)q[tKey(k,j)]=true;
+ c.slots=Object.assign(c.slots||{},{cafe:4,station:7});c.b.station=true;c.bt={};c.tsel={[k]:i};(c.htour||(c.htour={}))[k]=1;(c.qs||(c.qs={}))[tKey(k,i)]={step};save();
+ LFS=k;view={living:'house',body:'me',pet:'petv'}[k]||k;render();await new Promise(r=>setTimeout(r,700));
+ const fr=[...document.querySelectorAll('#learnfs .scene .frame')].filter(e=>{const R=e.getBoundingClientRect();return R.width>0&&getComputedStyle(e).display!=='none'&&!e.classList.contains('fdot')});
+ const R=fr.map(e=>e.getBoundingClientRect());let n=0,ex=[];
+ for(let a=0;a<R.length;a++)for(let b=a+1;b<R.length;b++){const A=R[a],B=R[b];const ox=Math.min(A.right,B.right)-Math.max(A.left,B.left),oy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);if(ox>3&&oy>3){n++;ex.push(fr[a].textContent.trim().slice(0,14)+'×'+fr[b].textContent.trim().slice(0,14))}}
+ const sc=document.querySelector('#learnfs .scene');const fz=sc&&getComputedStyle(sc).getPropertyValue('--fz');
+ return {n,ex:ex.slice(0,3),fz}}"""
+        # Z-199 a: štítky se nepřekrývají (Uč se i Doplň, všechny levely, desk / pixel5 / 360 px)
+        for dev in ("desk", "pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=11, lv=60))
+            n = await pg.evaluate("()=>Object.fromEntries(['living','body','pet','zoo','market','farm','cafe','station'].map(k=>[k,TOPIC[k].length]))")
+            bad = []
+            for stp in (1, 4):
+                for k, N in n.items():
+                    for i in range(N):
+                        r = await pg.evaluate(OVL, [k, i, stp])
+                        if r["n"]:
+                            bad.append((stp, k, i + 1, r["ex"]))
+            ok(not bad, f"[{dev}] štítky ve scéně se nepřekrývají (Uč se, Doplň; {sum(n.values())} levelů) {bad[:4]}")
+            await ctx.close()
         for dev in ("desk", "pixel5"):
             ctx, pg = await page(b, dev, st(ch=11, lv=60))
             n = await pg.evaluate("()=>Object.fromEntries(['living','body','pet','zoo','market','farm','cafe','station'].map(k=>[k,TOPIC[k].length]))")
@@ -625,6 +646,47 @@ async def main():
                     if r["inp"] and r["inp"][1] > min(r["vh"], r["box"]) + 1:
                         bad.append((k, i + 1, stp, r["inp"]))
             ok(not bad, f"[{dev}] Napiš / Doplň: políčko po otevření vidět {bad[:4]}")
+            # Z-201 b: kvíz – otázka a políčko po otevření vidět (všechny budovy)
+            qa = await pg.evaluate("()=>Object.entries(TOPIC).flatMap(([k,L])=>L.map((T,i)=>T.qa&&T.qa.length?[k,i]:null).filter(Boolean))")
+            bad = []
+            for k, i in qa:
+                await pg.evaluate("([k])=>{const q=C().quiz||{};for(let j=0;j<20;j++)delete q[tKey(k,j)];save()}", [k])
+                r = await pg.evaluate(LEARN, [k, i, 0])
+                if not r["inp"] or r["inp"][1] > min(r["vh"], r["box"]) + 1:
+                    bad.append((k, i + 1, r["inp"], r["box"]))
+            ok(not bad, f"[{dev}] kvíz: políčko po otevření vidět ({len(qa)} kvízů) {bad[:4]}")
+            await ctx.close()
+        # Z-198: nákupy budovy jako čip v liště (nic přes výběhy, nepřekrývá nadpis); šatník – obléknout klepnutím i tažením
+        for dev in ("desk", "pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=8, lv=40, coins=300))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            for v in ("zoo", "farm", "market"):
+                await pg.evaluate("v=>{closeModal();const c=C();c.b.zoo=c.b.farm=c.b.market=true;LFS=null;view=v;render()}", v)
+                await pg.wait_for_timeout(400)
+                r = await pg.evaluate("""()=>{const c=[...document.querySelectorAll('.thead .upn')].find(x=>x.getBoundingClientRect().width);if(!c)return {c:0};const R=c.getBoundingClientRect(),h=document.querySelector('.thead').getBoundingClientRect();
+                  const ov=[...document.querySelectorAll('.thead .tt b,.thead .bstb small,.thead .bchip,.thead .gbtn')].filter(x=>x!==c).filter(x=>{const Q=x.getBoundingClientRect();return Q.width&&Q.bottom>R.top+1&&Q.top<R.bottom-1&&Q.right>R.left+1&&Q.left<R.right-1}).map(x=>x.className||x.tagName);
+                  return {c:1,ov,in:R.left>=h.left&&R.right<=h.right+1,bar:!!document.querySelector('#cityBody .upgbar'),meat:!!document.querySelector('.thead .bchip.feed')&&!!document.querySelector('.bfbub')}}""")
+                ok(r["c"] and not r["ov"] and r["in"] and not r["bar"] and not r["meat"], f"[{dev}] {v}: čip dalšího nákupu v liště, bez pruhu přes scénu {r}")
+            await pg.evaluate("()=>{closeModal();view='zoo';render();[...document.querySelectorAll('.thead .upn')].find(x=>x.getBoundingClientRect().width).click()}")
+            await pg.wait_for_timeout(300)
+            n = await pg.evaluate("()=>document.querySelectorAll('#cmodal .upglist .upgc, .upglist .upgc').length")
+            ok(n >= 2, f"[{dev}] okno vylepšení zoo: {n} položek")
+            await pg.evaluate("""()=>{closeModal();const c=C();const q=c.quiz||(c.quiz={});TOPIC.body.forEach((_,j)=>j<4&&(q[tKey('body',j)]=true));P().clo={jeans:1};P().outfit='';save();view='me';render();wardrobeModal()}""")
+            await pg.wait_for_timeout(400)
+            await pg.click(".wardr .wi[data-w='t-shirt']")
+            await pg.click(".wfig")
+            it = await pg.query_selector(".wardr .wi[data-w='jeans']")
+            await it.scroll_into_view_if_needed()
+            bb, fb = await it.bounding_box(), await (await pg.query_selector(".wfig")).bounding_box()
+            await pg.mouse.move(bb["x"] + 20, bb["y"] + 20)
+            await pg.mouse.down()
+            await pg.mouse.move(bb["x"] + 50, bb["y"] + 30, steps=3)
+            await pg.mouse.move(fb["x"] + fb["width"] / 2, fb["y"] + fb["height"] / 2, steps=5)
+            await pg.mouse.up()
+            await pg.wait_for_timeout(200)
+            o = await pg.evaluate("()=>JSON.stringify(P().outfit)")
+            ok(o == '{"top":"t-shirt","bottom":"jeans"}' and not errs, f"[{dev}] šatník: klepnutím i tažením obléknuto {o} {errs[:1]}")
             await ctx.close()
         # Z-197 okno jména zvířete, 📰 novinky a čip dalšího cíle (bez překrytí lišty, bez posouvání)
         for dev in ("desk", "pixel5", "small"):

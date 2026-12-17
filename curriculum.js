@@ -50,10 +50,25 @@ window.A1 = [
           es: "Yo soy, tú eres, él / ella es. Zájmeno se často vynechá: Soy = jsem. Víc pod 💡 Jak se to tvoří.",
         },
         it: [
-          ["Jsem kluk.", "I am a boy.", "Soy un niño.|Yo soy un niño.|Soy niño.|Yo soy niño.", "👦"],
-          ["Ty jsi holka.", "You are a girl.", "Tú eres una niña.|Eres una niña.|Tú eres niña.|Eres niña.", "👧"],
+          [
+            "Jsem kluk.",
+            "I am a boy.",
+            "Soy un niño.|Yo soy un niño.|Soy niño.|Yo soy niño.",
+            "👦",
+          ],
+          [
+            "Ty jsi holka.",
+            "You are a girl.",
+            "Tú eres una niña.|Eres una niña.|Tú eres niña.|Eres niña.",
+            "👧",
+          ],
           ["On je muž.", "He is a man.", "Él es un hombre.|Es un hombre.|Él es hombre.", "m"],
-          ["Ona je žena.", "She is a woman.", "Ella es una mujer.|Es una mujer.|Ella es mujer.", "f"],
+          [
+            "Ona je žena.",
+            "She is a woman.",
+            "Ella es una mujer.|Es una mujer.|Ella es mujer.",
+            "f",
+          ],
           [
             "To je pes.",
             "It is a dog.|This is a dog.|That is a dog.",
@@ -303,7 +318,12 @@ window.A1 = [
             "¿Eres una niña?|¿Tú eres una niña?|¿Eres tú una niña?",
             "👧",
           ],
-          ["Jsi kamarád?", "Are you a friend?", "¿Eres un amigo?|¿Eres amigo?|¿Tú eres un amigo?|¿Eres una amiga?|¿Eres amiga?", "👥"], // 8. 12. (beta) místo nepřirozeného „Am I a man?“
+          [
+            "Jsi kamarád?",
+            "Are you a friend?",
+            "¿Eres un amigo?|¿Eres amigo?|¿Tú eres un amigo?|¿Eres una amiga?|¿Eres amiga?",
+            "👥",
+          ], // 8. 12. (beta) místo nepřirozeného „Am I a man?“
           [
             "Jste muži?",
             "Are you men?",
@@ -398,12 +418,7 @@ window.A1 = [
             "No, no es un gato.|No, no lo es.",
             "cat",
           ],
-          [
-            "(Jsou to psi?) Ano, jsou.",
-            "Yes, they are.",
-            "Sí, son perros.|Sí, lo son.",
-            "dog*3",
-          ],
+          ["(Jsou to psi?) Ano, jsou.", "Yes, they are.", "Sí, son perros.|Sí, lo son.", "dog*3"],
           [
             "(Jsou to muži?) Ne, nejsou.",
             "No, they are not.|No, they aren't.",
@@ -653,7 +668,7 @@ window.A1 = [
           ],
           [
             "Obchod je blízko školy.",
-            "The shop is near the school.|The store is near the school.",
+            "The shop is near the school.|The store is near the school.|The shop is close to the school.|The store is close to the school.",
             "La tienda está cerca de la escuela.",
             "🏪",
           ],
@@ -667,7 +682,12 @@ window.A1 = [
         },
         it: [
           ["Kde je holka?", "Where is the girl?", "¿Dónde está la niña?", "👧"],
-          ["Ona je vedle domu.", "She is next to the house.", "Ella está al lado de la casa.|Está al lado de la casa.", "house"],
+          [
+            "Ona je vedle domu.",
+            "She is next to the house.",
+            "Ella está al lado de la casa.|Está al lado de la casa.",
+            "house",
+          ],
           ["Je tam pes?", "Is there a dog?", "¿Hay un perro?", "🐶"],
           ["Ano, je tam pes.", "Yes, there is a dog.", "Sí, hay un perro.", "🐶"],
           ["Kolik je tam psů?", "How many dogs are there?", "¿Cuántos perros hay?", "🔢"],
@@ -1069,7 +1089,12 @@ window.A1 = [
           ["Umím plavat.", "I can swim.", "Sé nadar.", "🏊"],
           ["On umí vařit.", "He can cook.", "Él sabe cocinar.|Sabe cocinar.", "🍳"],
           ["Neumím zpívat.", "I can't sing.|I cannot sing.", "No sé cantar.", "🎤"],
-          ["Mluvím česky.", "I speak Czech.|I can speak Czech.", "Hablo checo.|Sé hablar checo.|Puedo hablar checo.", "🗣️"], // 13. 12. (Jakub): hovorově „mluvím“ = „umím mluvit“, uznává se obojí
+          [
+            "Mluvím česky.",
+            "I speak Czech.|I can speak Czech.",
+            "Hablo checo.|Sé hablar checo.|Puedo hablar checo.",
+            "🗣️",
+          ], // 13. 12. (Jakub): hovorově „mluvím“ = „umím mluvit“, uznává se obojí
           ["Mám rád hudbu.", "I like music.", "Me gusta la música.", "🎵"],
           [
             "Čtu knihu.",

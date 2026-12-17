@@ -191,30 +191,33 @@ TOPIC.pet.push(
       SX(
         "p3_2",
         1,
-        (c) => (c.pet === "cat" ? "Míček je růžový." : "Kost je bílá."),
-        (c) => E(c.pet === "cat" ? "The ball is pink." : "The bone is white."),
-        (c) => [c.pet === "cat" ? "La pelota es rosa." : "El hueso es blanco."],
-        (c) => (c.pet === "cat" ? ["The _ is pink.", ["ball"]] : ["The _ is white.", ["bone"]]),
-        (c) => (c.pet === "cat" ? ["La _ es rosa.", ["pelota"]] : ["El _ es blanco.", ["hueso"]]),
+        // Z-200: míček na kartičce je barevný plážový – věta bez barvy
+        (c) => (c.pet === "cat" ? "Míček je velký." : "Kost je bílá."),
+        (c) => E(c.pet === "cat" ? "The ball is big." : "The bone is white."),
+        (c) => [c.pet === "cat" ? "La pelota es grande." : "El hueso es blanco."],
+        (c) => (c.pet === "cat" ? ["The _ is big.", ["ball"]] : ["The _ is white.", ["bone"]]),
+        (c) => (c.pet === "cat" ? ["La _ es grande.", ["pelota"]] : ["El _ es blanco.", ["hueso"]]),
       ),
       SX(
         "p3_3",
         2,
-        (c) => (c.pet === "cat" ? "Srst je oranžová." : "Srst je hnědá."),
-        (c) => E(`The fur is ${c.pet === "cat" ? "orange" : "brown"}.`),
-        (c) => [`El pelo es ${c.pet === "cat" ? "naranja" : "marrón"}.`],
-        (c) => [`The _ is ${c.pet === "cat" ? "orange" : "brown"}.`, ["fur"]],
-        (c) => [`El _ es ${c.pet === "cat" ? "naranja" : "marrón"}.`, ["pelo"]],
+        // Z-200: kartička srsti je hnědá (pro psa i kočku)
+        "Srst je hnědá.",
+        E("The fur is brown."),
+        ["El pelo es marrón."],
+        ["The _ is brown.", ["fur"]],
+        ["El _ es marrón.", ["pelo"]],
         { en: "Fur = srst (bez a).", es: "Srst = el pelo." },
       ),
       SX(
         "p3_4",
         3,
-        (c) => (c.pet === "cat" ? "Miska je růžová." : "Miska je červená."),
-        (c) => E(`The bowl is ${c.pet === "cat" ? "pink" : "red"}.`),
-        (c) => [c.pet === "cat" ? "El cuenco es rosa." : "El cuenco es rojo."],
-        (c) => [`The _ is ${c.pet === "cat" ? "pink" : "red"}.`, ["bowl"]],
-        (c) => [`El _ es ${c.pet === "cat" ? "rosa" : "rojo"}.`, ["cuenco"]],
+        // Z-200: kartička misky je červená (pro psa i kočku)
+        "Miska je červená.",
+        E("The bowl is red."),
+        ["El cuenco es rojo."],
+        ["The _ is red.", ["bowl"]],
+        ["El _ es rojo.", ["cuenco"]],
       ),
     ],
   },
@@ -304,7 +307,7 @@ TOPIC.pet.push({
     ),
     Q(
       "p5_2",
-      1,
+      null, // Z-200: kartička obojku je hnědá – barvu ukazuje obojek mazlíčka ve scéně
       {
         en: "What color is the collar?",
         es: "¿De qué color es el collar?",

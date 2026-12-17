@@ -50,6 +50,20 @@ function upgBar(b) {
     return `<button class="upgc${own ? " own" : next ? " nx" : " lk"}" data-upg="${u.id}">${u.e} <b>${esc(u.cs)}</b> <span>${own ? "✓" : next ? `${upgPrice(u.id)} 🪙` : "🔒"}</span></button>`;
   }).join("")}</div>`;
 }
+// Z-198 b: v liště budovy jen jeden ukazatel dalšího nákupu; klepnutí → okno se seznamem vylepšení
+function upgChip(b) {
+  const L_ = upgLadder(b).filter((u) => u.id !== "tractor"),
+    nx = upgNext(b);
+  if (!L_.length || !nx || nx.id === "tractor") return "";
+  const p = upgPrice(nx.id),
+    lk = Math.floor(C().coins) < p;
+  return `<button class="bchip upn${lk ? " lk" : ""}" data-act="upgl-${b}" aria-label="Další nákup: ${esc(nx.cs)}, ${p} mincí" title="Vylepšení budovy">🛒<span class="ulb"> Další: ${esc(nx.cs)} ·</span> ${lk ? `<span class="ulk">🔒</span>` : ""}${p}<span class="ulk"> 🪙</span></button>`;
+}
+function upgList(b) {
+  openModal(
+    `<h2>🛒 Vylepšení</h2><p class="pokyn">Kupuje se postupně – vždy jen to nejbližší (žlutě). Klepni pro podrobnosti.</p><div class="upglist">${upgBar(b).replace('class="upgbar"', 'class="upgbar inm"')}</div><button class="btn wide ghost" data-close>Zavřít</button>`,
+  );
+}
 function upgModal(id) {
   const u = upgDef(id),
     c = C(),

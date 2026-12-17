@@ -339,12 +339,12 @@ TOPIC.zoo = [
     t: { en: "Reptiles and frogs", es: "Reptiles y ranas", cs: "Plazi a žáby" },
     bg: "reptiles",
     targets: [
-      ZT(0, "snake", "had", "snake", "la serpiente", "🐍"),
-      ZT(1, "crocodile", "krokodýl", "crocodile", "el cocodrilo", "🐊"),
-      ZT(2, "lizard", "ještěrka", "lizard", "el lagarto", "🦎"),
-      ZT(3, "tortoise", "želva", "tortoise", "la tortuga", "🐢"),
-      ZT(4, "frog", "žába", "frog", "la rana", "🐸"),
-      ZT(5, "dinosaur", "dinosaurus", "dinosaur", "el dinosaurio", "🦖"),
+      ZT6(0, "snake", "had", "snake", "la serpiente", "🐍"),
+      ZT6(1, "crocodile", "krokodýl", "crocodile", "el cocodrilo", "🐊"),
+      ZT6(2, "lizard", "ještěrka", "lizard", "el lagarto", "🦎"),
+      ZT6(3, "tortoise", "želva", "tortoise", "la tortuga", "🐢"),
+      ZT6(4, "frog", "žába", "frog", "la rana", "🐸"),
+      ZT6(5, "dinosaur", "dinosaurus", "dinosaur", "el dinosaurio", "🦖"),
     ],
     sents: [
       SX(
@@ -520,7 +520,13 @@ TOPIC.zoo.push({
       // 17. 12.: kartička ukazuje jednu včelu – „kolik“ nešlo z obrázku odpovědět
       { en: "Is the bee yellow?", es: "¿Es amarilla la abeja?", cs: "Je včela žlutá?" },
       {
-        en: ["Yes, it is.", "Yes.", "Yes, it's yellow.", "Yes, it is yellow.", "Yes, the bee is yellow."],
+        en: [
+          "Yes, it is.",
+          "Yes.",
+          "Yes, it's yellow.",
+          "Yes, it is yellow.",
+          "Yes, the bee is yellow.",
+        ],
         es: ["Sí.", "Sí, es amarilla.", "Sí, la abeja es amarilla."],
       },
     ),
@@ -543,7 +549,13 @@ TOPIC.zoo.push({
       // 17. 12.: kartička ukazuje malého stočeného hada – „Je had malý? – Ne“ odporovalo obrázku
       { en: "Is the snake green?", es: "¿Es verde la serpiente?", cs: "Je had zelený?" },
       {
-        en: ["Yes, it is.", "Yes.", "Yes, it's green.", "Yes, it is green.", "Yes, the snake is green."],
+        en: [
+          "Yes, it is.",
+          "Yes.",
+          "Yes, it's green.",
+          "Yes, it is green.",
+          "Yes, the snake is green.",
+        ],
         es: ["Sí.", "Sí, es verde.", "Sí, la serpiente es verde."],
       },
     ),
@@ -624,14 +636,16 @@ TOPIC.zoo.push({
       ["Do you want _?", ["meat"]],
       ["¿Quieres _?", ["carne"]],
     ),
-    SX(
-      "z8_3",
-      3,
-      "Mám dvě vstupenky.",
-      E("I have two tickets."),
-      ["Tengo dos entradas."],
-      ["I have two _.", ["tickets"]],
-      ["Tengo dos _.", ["entradas"]],
+    NP(
+      SX(
+        "z8_3",
+        3,
+        "Mám dvě vstupenky.",
+        E("I have two tickets."),
+        ["Tengo dos entradas."],
+        ["I have two _.", ["tickets"]],
+        ["Tengo dos _.", ["entradas"]],
+      ),
     ),
     SX(
       "z8_4",
@@ -645,11 +659,11 @@ TOPIC.zoo.push({
     SX(
       "z8_5",
       5,
-      "Květina je červená.",
-      E("The flower is red."),
-      ["La flor es roja."],
-      ["The _ is red.", ["flower"]],
-      ["La _ es roja.", ["flor"]],
+      "Vidím květinu.", // Z-200: květina na kartičce je růžová – bez barvy
+      E("I see a flower."),
+      ["Veo una flor."],
+      ["I see a _.", ["flower"]],
+      ["Veo una _.", ["flor"]],
     ),
     SX(
       "z8_6",

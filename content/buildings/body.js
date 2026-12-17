@@ -162,11 +162,11 @@ TOPIC.body.push(
       SX(
         "b2c_2",
         2,
-        "Boty jsou bílé.", // Z-185 e: barvy, které zná pejskař i kočkař (bílá, modrá)
-        E("The shoes are white."),
-        ["Los zapatos son blancos."],
-        ["The _ are white.", ["shoes"]],
-        ["Los _ son blancos.", ["zapatos"]],
+        "Boty jsou oranžové.", // Z-200: podle kartičky (oranžové boty), shodně s kvízem L5
+        E("The shoes are orange."),
+        ["Los zapatos son naranjas.", "Los zapatos son naranja."],
+        ["The _ are orange.", ["shoes"]],
+        ["Los _ son naranjas.", ["zapatos"]],
       ),
       SX(
         "b2c_3",
@@ -211,11 +211,11 @@ TOPIC.body.push(
       SX(
         "b2c_7",
         7,
-        "Ponožky jsou bílé.",
-        E("The socks are white."),
-        ["Los calcetines son blancos."],
-        ["The _ are white.", ["socks"]],
-        ["Los _ son blancos.", ["calcetines"]],
+        "To jsou ponožky.", // Z-200: ponožky na kartičce jsou pruhované – bez barvy
+        E("They are socks.", "These are socks."),
+        ["Son calcetines.", "Son unos calcetines."],
+        ["They are _.", ["socks"]],
+        ["Son _.", ["calcetines"]],
       ),
     ],
   },
@@ -227,7 +227,7 @@ TOPIC.body.push(
       BW("tall", "vysoký", "tall", "alto", 32, 90, "⬆️"),
       BW("long", "dlouhý", "long", "largo", 32, 200, "📏"),
       BW("short", "krátký", "short", "corto", 32, 310, "✂️", 350),
-      BW("blond", "blond", "blond|fair", "rubio", 268, 60, "👱"),
+      BW("blond", "blond", "blond|fair|blonde", "rubio", 268, 60, "👱"),
       BW("glasses", "brýle", "glasses", "las gafas", 268, 150, "👓"),
       BW("beard", "vousy", "beard", "la barba", 268, 240, "🧔"),
       BW("smile", "úsměv", "smile", "la sonrisa", 268, 330, "😊", 368),
@@ -266,9 +266,9 @@ TOPIC.body.push(
         "b3l_4",
         3,
         "Moje vlasy jsou blond.",
-        E("My hair is blond.", "My hair is fair."),
+        E("My hair is blond.", "My hair is fair.", "My hair is blonde."),
         ["Mi pelo es rubio."],
-        ["My hair is _.", ["blond", "fair"]],
+        ["My hair is _.", ["blond", "fair", "blonde"]],
         ["Mi pelo es _.", ["rubio"]],
       ),
       SX(
@@ -411,7 +411,7 @@ TOPIC.body.push({
     ),
     Q(
       "b5_2",
-      1,
+      null, // Z-200: otázka je na tvoje vlasy – kartička krátkých vlasů by holce odporovala
       { en: "Is your hair long?", es: "¿Tienes el pelo largo?", cs: "Máš dlouhé vlasy?" },
       {
         en: (c) =>
@@ -447,8 +447,28 @@ TOPIC.body.push({
       },
       {
         // 17. 12.: boty na kartičce jsou oranžové
-        en: ["Orange.", "They are orange.", "They're orange.", "My shoes are orange."],
-        es: ["Naranjas.", "Son naranjas.", "Mis zapatos son naranjas.", "Naranja.", "Son naranja.", "Mis zapatos son naranja."],
+        // Z-201 c: ve scéně jsou boty červenější – uznat i red / rojos
+        en: [
+          "Orange.",
+          "They are orange.",
+          "They're orange.",
+          "My shoes are orange.",
+          "Red.",
+          "They are red.",
+          "They're red.",
+          "My shoes are red.",
+        ],
+        es: [
+          "Naranjas.",
+          "Son naranjas.",
+          "Mis zapatos son naranjas.",
+          "Naranja.",
+          "Son naranja.",
+          "Mis zapatos son naranja.",
+          "Rojos.",
+          "Son rojos.",
+          "Mis zapatos son rojos.",
+        ],
       },
     ),
     Q(

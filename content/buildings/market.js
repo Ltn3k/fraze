@@ -192,11 +192,11 @@ TOPIC.market = [
       SX(
         "m3_2",
         1,
-        "Moje taška je červená.",
-        E("My bag is red."),
-        ["Mi bolsa es roja."],
-        ["My _ is red.", ["bag"]],
-        ["Mi _ es roja.", ["bolsa"]],
+        "Moje taška je hnědá.", // Z-200: papírová taška na kartičce
+        E("My bag is brown."),
+        ["Mi bolsa es marrón."],
+        ["My _ is brown.", ["bag"]],
+        ["Mi _ es marrón.", ["bolsa"]],
       ),
       SX(
         "m3_3",
@@ -272,11 +272,11 @@ TOPIC.market = [
       SX(
         "m4_3",
         4,
-        "Je to mango? Ne, není.",
-        E("Is it a mango? No, it isn't.", "Is it a mango? No, it is not."),
-        ["¿Es un mango? No."],
-        ["Is it a _? No, it isn't.", ["mango"]],
-        ["¿Es un _? No.", ["mango"]],
+        "Je to mango? Ano, je.", // Z-200: kartička je mango
+        E("Is it a mango? Yes, it is.", "Is it a mango? Yes."),
+        ["¿Es un mango? Sí.", "¿Es un mango? Sí, es un mango."],
+        ["Is it a _? Yes, it is.", ["mango"]],
+        ["¿Es un _? Sí.", ["mango"]],
       ),
       SX(
         "m4_4",
@@ -426,14 +426,16 @@ TOPIC.market = [
           es: "¿Cuántos / cuántas? = kolik.",
         },
       ),
-      SX(
-        "m6_3",
-        3,
-        "Košík má šest jablek.",
-        E("The basket has six apples."),
-        ["La cesta tiene seis manzanas."],
-        ["The _ has six apples.", ["basket"]],
-        ["La _ tiene seis manzanas.", ["cesta"]],
+      NP(
+        SX(
+          "m6_3",
+          3,
+          "Košík má šest jablek.",
+          E("The basket has six apples."),
+          ["La cesta tiene seis manzanas."],
+          ["The _ has six apples.", ["basket"]],
+          ["La _ tiene seis manzanas.", ["cesta"]],
+        ),
       ),
       SX(
         "m6_4",
@@ -774,6 +776,7 @@ TOPIC.market = [
         "m11_2",
         0,
         {
+          lb: "4 🪙 / kg", // Z-200: cenovka u kartičky
           en: "How much are the cherries?",
           es: "¿Cuánto cuestan las cerezas?",
           cs: "Kolik stojí třešně?",
@@ -801,13 +804,24 @@ TOPIC.market = [
         2,
         { en: "Do you want onions?", es: "¿Quieres cebollas?", cs: "Chceš cibuli?" },
         {
+          // Z-200: odpověď je na hráči – ano i ne
           en: [
             "No, I don't want onions.",
             "No, I don't.",
             "No, thank you.",
             "No, I do not want onions.",
+            "Yes, I do.",
+            "Yes, please.",
+            "Yes.",
+            "Yes, I want onions.",
           ],
-          es: ["No, no quiero cebollas.", "No, gracias."],
+          es: [
+            "No, no quiero cebollas.",
+            "No, gracias.",
+            "Sí, por favor.",
+            "Sí, quiero cebollas.",
+            "Sí.",
+          ],
         },
       ),
       Q(

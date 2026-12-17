@@ -97,10 +97,56 @@ function ambSpawn() {
 // 7. 12. outfity, ke kterým existují obrázky (pás snímků na mapu + scéna Já)
 const OUTFITS = { boy: ["winter"], girl: ["winter"] }; // 8. 12. zimní i pro holku
 const LIVE = {
-  boy: { fw: 109, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
-  girl: { fw: 128, src: "idle", idle: 0, seqs: [[1, 0], [2, 0, 3, 0], [4, 5, 4, 5, 0], [6, 0], [7, 0], [8, 0]] },
-  dog: { fw: 183, src: "idle", idle: 0, seqs: [[1, 2, 1, 2, 0], [3, 0, 4, 0], [5, 0], [6, 7, 6, 7, 0], [8, 0]] },
-  cat: { fw: 162, src: "idle", idle: 0, seqs: [[1, 2, 1, 0], [3, 0, 4, 0], [5, 0], [6, 7, 6, 7, 0], [8, 0]] },
+  boy: {
+    fw: 109,
+    src: "idle",
+    idle: 0,
+    seqs: [
+      [1, 0],
+      [2, 0, 3, 0],
+      [4, 5, 4, 5, 0],
+      [6, 0],
+      [7, 0],
+      [8, 0],
+    ],
+  },
+  girl: {
+    fw: 128,
+    src: "idle",
+    idle: 0,
+    seqs: [
+      [1, 0],
+      [2, 0, 3, 0],
+      [4, 5, 4, 5, 0],
+      [6, 0],
+      [7, 0],
+      [8, 0],
+    ],
+  },
+  dog: {
+    fw: 183,
+    src: "idle",
+    idle: 0,
+    seqs: [
+      [1, 2, 1, 2, 0],
+      [3, 0, 4, 0],
+      [5, 0],
+      [6, 7, 6, 7, 0],
+      [8, 0],
+    ],
+  },
+  cat: {
+    fw: 162,
+    src: "idle",
+    idle: 0,
+    seqs: [
+      [1, 2, 1, 0],
+      [3, 0, 4, 0],
+      [5, 0],
+      [6, 7, 6, 7, 0],
+      [8, 0],
+    ],
+  },
 };
 function liveInit() {
   const w = document.querySelector("#cityBody .mapwrap");
@@ -123,7 +169,11 @@ function liveInit() {
     };
     el._fit(px);
     // 7. 12. outfit postavy (zatím jen zimní pro kluka) – vlastní pás snímků img/map/idle-boy-<outfit>.webp
-    const of = (el.dataset.live === "boy" || el.dataset.live === "girl") && OUTFITS[el.dataset.live].includes(P().outfit) ? "-" + P().outfit : "";
+    const of =
+      (el.dataset.live === "boy" || el.dataset.live === "girl") &&
+      OUTFITS[el.dataset.live].includes(outfitSet())
+        ? "-" + outfitSet()
+        : ""; // Z-198 a: P().outfit je objekt míst
     i.style.backgroundImage = `url(img/map/${L_.src || "anim"}-${el.dataset.live}${of}.webp?v=${MAPV})`;
     const frame = (f) => ((cur = f), (i.style.backgroundPosition = `${-f * fw}px 0`));
     frame(L_.idle);
@@ -166,7 +216,8 @@ addEventListener("resize", () => {
     if (!w) return;
     const px = (w.clientWidth / VB.w) * MS;
     w.querySelectorAll(".mlive").forEach((el) => {
-      if (el.dataset.live === "dog" || el.dataset.live === "cat") el.style.setProperty("--hu", innerWidth >= 860 ? 46 : 66);
+      if (el.dataset.live === "dog" || el.dataset.live === "cat")
+        el.style.setProperty("--hu", innerWidth >= 860 ? 46 : 66);
       el._fit && el._fit(px);
     });
   });
@@ -174,7 +225,10 @@ addEventListener("resize", () => {
 // 5. 12.: měřítko ovládání na počítači podle šířky mapy (Full HD = 1, menší okno až 0.8)
 function uiScale() {
   const mw = Math.min(innerWidth - 32, ((innerHeight - 28) * 1344) / 760);
-  document.documentElement.style.setProperty("--ui", innerWidth >= 860 ? Math.max(0.8, Math.min(1, mw / 1625)).toFixed(3) : 1);
+  document.documentElement.style.setProperty(
+    "--ui",
+    innerWidth >= 860 ? Math.max(0.8, Math.min(1, mw / 1625)).toFixed(3) : 1,
+  );
 }
 uiScale();
 addEventListener("resize", uiScale);

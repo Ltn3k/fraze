@@ -102,7 +102,7 @@ function renderMe() {
   const ward = wardrobe().length
     ? `<button class="ib wide gbtn gold wardb" data-act="wardrobe" aria-label="Šatník" title="Šatník"><span class="wardi">👕</span></button>`
     : "";
-  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meScene(p.g, T.targets ? bodyWard(T.targets, p.g).filter((w) => cardSrc(w[0])) : null), "")}`;
+  body().innerHTML = `${topHead(Lg === "es" ? "Yo" : "Me", `Já · ${p.name || ""}`, ward)}${hubHTML("body", Lg === "es" ? "Yo" : "Me", meDressed(p.g, T.targets ? bodyWard(T.targets, p.g).filter((w) => cardSrc(w[0])) : null), "")}`;
   hubTour("me", [
     ["▶", "Učit se", "Další level o tobě: tělo, oblečení, jak vypadáš."],
     ["🎮", "Hry", "Krátké hry se slovy, která už znáš."],
@@ -163,22 +163,188 @@ function renderMe() {
       ),
   });
 }
-// Z-179 šatník jako okno z úvodní obrazovky postavy
+// ── Z-198 a: šatník = oblékání postavy. P().outfit = { místo: id kusu }; staré hry měly řetězec "winter".
+// Kus se obléká na pevné místo; stejné místo se prohodí, šaty (full) místo trička a kalhot,
+// zimní sada (set) místo všeho kromě brýlí.
+const WEAR_SLOT = {
+  cap: "head",
+  hat: "head",
+  beanie: "head",
+  sunhat: "head",
+  "cap-red": "head",
+  glasses: "eyes",
+  "t-shirt": "top",
+  "tshirt-stripes": "top",
+  shirt: "top",
+  jacket: "outer",
+  coat: "outer",
+  trousers: "bottom",
+  jeans: "bottom",
+  shorts: "bottom",
+  skirt: "bottom",
+  dress: "full",
+  socks: "socks",
+  shoes: "feet",
+  winter: "set",
+};
+// střed místa ve scéně Já (viewBox 300 × 400) – sem jde zástupná kartička, dokud nejsou vrstvy img/wear/
+const WEAR_AT = {
+  head: [150, 26],
+  eyes: [150, 62],
+  top: [150, 168],
+  outer: [104, 176],
+  full: [150, 205],
+  bottom: [150, 262],
+  socks: [117, 342],
+  feet: [114, 372],
+};
+// vrstvy, ke kterým už existuje obrázek img/wear/<boy|girl>-<id>.webp (průhledný, 600 × 800 přes celou scénu)
+const WEAR_IMG = [];
+const WEAR_WORD = {
+  "t-shirt": ["T-shirt", "la camiseta"],
+  trousers: ["trousers", "los pantalones"],
+  shoes: ["shoes", "los zapatos"],
+  socks: ["socks", "los calcetines"],
+  jacket: ["jacket", "la chaqueta"],
+  cap: ["cap", "la gorra"],
+  dress: ["dress", "el vestido"],
+  skirt: ["skirt", "la falda"],
+  glasses: ["glasses", "las gafas"],
+};
+function outfitOf(p = P()) {
+  const o = p.outfit;
+  if (o && typeof o === "object") return o;
+  return (p.outfit = o ? { set: o } : {});
+}
+const outfitSet = (p = P()) => outfitOf(p).set || ""; // celá sada snímků (zimní) – na mapě a na scéně Já
+function outfitPut(id, p = P()) {
+  const o = outfitOf(p),
+    sl = WEAR_SLOT[id];
+  if (!sl) return o;
+  if (sl === "set") Object.keys(o).forEach((k) => k !== "eyes" && delete o[k]);
+  else delete o.set;
+  if (sl === "full") {
+    delete o.top;
+    delete o.bottom;
+  }
+  if (sl === "top" || sl === "bottom") delete o.full;
+  o[sl] = id;
+  return o;
+}
+function outfitOff(id, p = P()) {
+  const o = outfitOf(p);
+  Object.keys(o).forEach((k) => o[k] === id && delete o[k]);
+  return o;
+}
+const wearing = (p = P()) => Object.values(outfitOf(p));
+// postava v outfitu (úvodní obrazovka Já a šatník; v lekcích bez outfitu, ať štítky sedí)
+function meDressed(g, ward, tap) {
+  const o = outfitOf(),
+    gg = g === "f" ? "girl" : "boy",
+    base = o.set && OUTFITS[gg].includes(o.set) ? `-${o.set}` : "";
+  const ord = ["socks", "feet", "bottom", "top", "full", "outer", "eyes", "head"];
+  const lay = ord
+    .filter((sl) => o[sl])
+    .map((sl) => {
+      const id = o[sl],
+        a = tap ? ` data-wear="${id}" style="cursor:pointer"` : "";
+      if (WEAR_IMG.includes(`${gg}-${id}`))
+        return `<image${a} href="img/wear/${gg}-${id}.webp?v=${SCENE_V}" width="300" height="400"/>`;
+      const [x, y] = WEAR_AT[sl];
+      return `<g${a} class="wph">${sticker(id, "👕", x, y, 40)}</g>`;
+    })
+    .join("");
+  return `<image href="img/scenes/me-${gg}${base}.webp?v=${SCENE_V}" width="300" height="400"/>${lay}${(
+    ward || []
+  )
+    .map(([k, emo, x, y]) => sticker(k, emo, x, y, 52))
+    .join("")}`;
+}
+// Z-179 → Z-198 a: šatník jako okno – postava + mřížka kusů; přetáhnout (nebo vybrat a klepnout na postavu) = obléct
 function wardrobeModal() {
   const p = P(),
-    Lg = L();
-  const w = wardrobe();
-  // Z-165 zimní oblečení: koupené se dá obléct a zase svléct (vrátit původní)
-  const win = (p.clo || {}).winter,
-    wearing = p.outfit === "winter",
-    wbtn = win
-      ? `${wearing ? `<div class="wprev"><img src="img/scenes/me-${p.g === "f" ? "girl" : "boy"}-winter.webp?v=${SCENE_V}" alt=""><small>Takhle tě uvidí ve městě</small></div>` : ""}<button class="btn sm ${wearing ? "ghost" : ""}" data-act="outfit-winter" type="button">${wearing ? "Svléct zimní oblečení" : "🧥 Obléct zimní oblečení"}</button>`
-      : "";
+    Lg = L(),
+    w = wardrobe().filter(([k]) => WEAR_SLOT[k]);
   const nm = (k) => {
-    const it = SHOPCLO.find((x) => x.id === k);
-    return it ? it[Lg][0] : k === "t-shirt" ? "T-shirt" : k;
+    const ww = WEAR_WORD[k],
+      it = SHOPCLO.find((x) => x.id === k);
+    return ww ? ww[Lg === "es" ? 1 : 0] : it ? it[Lg][0] : k;
   };
-  hubModal(
-    `<h2>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</h2><div class="wardr">${w.map(([k, cs]) => `<div class="wi">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<b>${esc(nm(k))}</b><small>${esc(cs)}</small></div>`).join("")}</div>${wbtn}`,
+  let sel = null;
+  const paint = (bd) => {
+    const on = wearing();
+    bd.querySelector(".wfig svg").innerHTML = meDressed(p.g, null, true);
+    bd.querySelector(".wardr").innerHTML =
+      w
+        .filter(([k]) => !on.includes(k))
+        .map(
+          ([k, cs]) =>
+            `<button type="button" class="wi${sel === k ? " sel" : ""}" data-w="${k}">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<b>${esc(nm(k))}</b><small>${esc(cs)}</small></button>`,
+        )
+        .join("") || `<p class="small">Všechno máš na sobě.</p>`;
+    bd.querySelector(".wfig").classList.toggle("tgt", !!sel);
+    bind(bd);
+  };
+  const put = (bd, k) => {
+    outfitPut(k);
+    sel = null;
+    save();
+    paint(bd);
+  };
+  const bind = (bd) => {
+    const fig = bd.querySelector(".wfig");
+    fig.querySelectorAll("[data-wear]").forEach(
+      (x) =>
+        (x.onclick = (e) => {
+          e.stopPropagation();
+          outfitOff(x.dataset.wear);
+          save();
+          paint(bd);
+        }),
+    );
+    fig.onclick = () => sel && put(bd, sel);
+    bd.querySelectorAll(".wardr .wi").forEach((b) => {
+      b.ondragstart = () => false; // obrázek kartičky se nesmí táhnout nativně (zrušil by pointer události)
+      b.onpointerdown = (e) => {
+        e.preventDefault();
+        const k = b.dataset.w,
+          x0 = e.clientX,
+          y0 = e.clientY;
+        let gh = null;
+        const mv = (ev) => {
+          if (!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+          if (!gh) {
+            gh = b.querySelector(".wimg").cloneNode(true);
+            gh.classList.add("wghost");
+            document.body.appendChild(gh);
+          }
+          gh.style.left = ev.clientX + "px";
+          gh.style.top = ev.clientY + "px";
+        };
+        const up = (ev) => {
+          removeEventListener("pointermove", mv);
+          removeEventListener("pointerup", up);
+          if (!gh) {
+            sel = sel === k ? null : k;
+            return paint(bd);
+          }
+          gh.remove();
+          const r = fig.getBoundingClientRect();
+          if (
+            ev.clientX > r.left &&
+            ev.clientX < r.right &&
+            ev.clientY > r.top &&
+            ev.clientY < r.bottom
+          )
+            put(bd, k);
+        };
+        addEventListener("pointermove", mv);
+        addEventListener("pointerup", up);
+      };
+    });
+  };
+  openModal(
+    `<h2>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</h2><p class="pokyn">Přetáhni oblečení na postavu (nebo ho vyber a klepni na postavu). Klepnutím na kus na postavě ho svlékneš.</p><div class="wdress"><div class="wfig" role="button" aria-label="Postava"><svg viewBox="0 0 300 400"></svg></div><div class="wardr"></div></div><button class="btn ghost wide" data-close>Zavřít</button>`,
+    (bd) => paint(bd),
   );
 }

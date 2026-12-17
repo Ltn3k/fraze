@@ -16,31 +16,37 @@ OUT = os.path.join(ROOT, "tests", "out")
 
 JS = r"""
 () => {
-  const out = [];
-  const val = (v) => { try { return typeof v === 'function' ? v({}) : v; } catch (e) { return null; } };
+  // Z-200: všechny varianty – pes i kočka, kluk i holka; Doplň jen tam, kde hra kartičku ukáže (gapOwn, bez NP)
+  const out = [], seen = new Set();
   const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]).map(String);
-  for (const k of Object.keys(TOPIC)) {
-    (TOPIC[k] || []).forEach((T, i) => {
-      const tg = Array.isArray(T.targets) ? T.targets : null;
-      if (!tg) return;
-      const lvl = (T.t && (T.t.cs || T.t.en)) || '';
-      (T.qa || []).forEach((q) => {
-        if (q.ti == null) return;
-        const t = tg[q.ti] || {};
-        const Q = val(q.q) || {};
-        out.push({ kind: 'kvíz', b: k, lv: i + 1, lvl, id: q.id, card: t.en || '', cs: t.cs || '', src: cardSrc(t.en),
-          q: { cs: Q.cs, en: Q.en, es: Q.es }, a: { en: arr(val(q.a.en)).slice(0, 3), es: arr(val(q.a.es)).slice(0, 3) } });
+  for (const ctx of [{ pet: 'dog', g: 'm' }, { pet: 'cat', g: 'f' }]) {
+    const val = (v) => { try { return typeof v === 'function' ? v(ctx) : v; } catch (e) { return null; } };
+    for (const k of Object.keys(TOPIC)) {
+      (TOPIC[k] || []).forEach((T, i) => {
+        const tg = typeof T.targets === 'function' ? T.targets(k === 'pet' ? ctx.pet : ctx.g) : T.targets;
+        if (!Array.isArray(tg)) return;
+        const lvl = (T.t && (T.t.cs || T.t.en)) || '';
+        const v = k === 'pet' ? ` (${ctx.pet === 'cat' ? 'kočka' : 'pes'})` : k === 'body' ? ` (${ctx.g === 'f' ? 'holka' : 'kluk'})` : '';
+        const add = (r) => { const key = JSON.stringify([r.kind, r.b, r.lv, r.id, r.card, r.q, r.a]); if (seen.has(key)) return; seen.add(key); r.lvl += v; out.push(r); };
+        (T.qa || []).forEach((q) => {
+          if (q.ti == null) return;
+          const t = tg[q.ti] || {};
+          const Q = val(q.q) || {};
+          add({ kind: 'kvíz', b: k, lv: i + 1, lvl, id: q.id, card: t.en || '', cs: t.cs || '', src: cardSrc(t.en),
+            q: { cs: Q.cs + (Q.lb ? ' [' + Q.lb + ']' : ''), en: Q.en, es: Q.es }, a: { en: arr(val(q.a.en)).slice(0, 3), es: arr(val(q.a.es)).slice(0, 3) } });
+        });
+        (T.sents || []).forEach((s) => {
+          if (s.ti == null || !s.g || s.np) return;
+          const t = tg[s.ti] || {};
+          const g = (L) => { const x = val(s.g[L]); return Array.isArray(x) ? x : null; };
+          const ge = g('en'), gs = g('es');
+          if (ge && !gapOwn(t, ge[1], 'en')) return; // hra kartičku neukáže
+          add({ kind: 'doplň', b: k, lv: i + 1, lvl, id: s.id || '', card: t.en || '', cs: t.cs || '', src: cardSrc(t.en),
+            q: { cs: val(s.cs), en: ge ? ge[0] : '', es: gs ? gs[0] : '' },
+            a: { en: ge ? arr(ge[1]) : [], es: gs ? arr(gs[1]) : [] } });
+        });
       });
-      (T.sents || []).forEach((s) => {
-        if (s.ti == null || !s.g) return;
-        const t = tg[s.ti] || {};
-        const g = (L) => { const x = s.g[L] || s.g; return Array.isArray(x) ? x : null; };
-        const ge = g('en'), gs = g('es');
-        out.push({ kind: 'doplň', b: k, lv: i + 1, lvl, id: s.id || '', card: t.en || '', cs: t.cs || '', src: cardSrc(t.en),
-          q: { cs: Array.isArray(s.cs) ? s.cs[0] : s.cs, en: ge ? ge[0] : '', es: gs ? gs[0] : '' },
-          a: { en: ge ? arr(ge[1]) : [], es: gs ? arr(gs[1]) : [] } });
-      });
-    });
+    }
   }
   return out;
 }

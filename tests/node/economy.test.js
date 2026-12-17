@@ -133,3 +133,23 @@ test("Z-187: zakázky ve vlnách ráno / poledne / večer, odpočet, vypršení 
   G.farm2().anim.hen = { own: 1 };
   assert.ok(G.orderPool("market").some((g) => g.id === "egg"));
 });
+
+test("Z-201 g: dvě vlny za sebou – žádné zboží 2× mezi otevřenými zakázkami (dokud je z čeho vybírat)", () => {
+  for (let run = 0; run < 20; run++) {
+    const G = fresh({ coins: 100, ch: 7 });
+    done(G, ["farm", G.tKey("market", 0), G.tKey("market", 1), G.tKey("market", 2)]);
+    const day = new Date();
+    day.setHours(6, 0, 0, 0);
+    let T = day.getTime();
+    G.CLOCK.now = () => T;
+    G.C().orders = [];
+    T += 1.5 * 36e5;
+    G.ordersTick();
+    T += 5 * 36e5;
+    G.ordersTick();
+    const open = G.C().orders.filter((o) => o.b === "market"),
+      ids = open.map((o) => o.g.id || o.g.en),
+      pool = G.orderPool("market").length;
+    if (pool >= ids.length) assert.equal(new Set(ids).size, ids.length, ids.join(","));
+  }
+});

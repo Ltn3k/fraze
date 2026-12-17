@@ -465,9 +465,9 @@ TOPIC.station = [
         ],
         [
           "o",
-          "I want to go to the mountains. I go by train.",
-          "Quiero ir a la montaña. Voy en tren.",
-          "Chci jet do hor. Jezdím vlakem.",
+          "I want to go to the mountains. I want to go by train.", // Z-201 c
+          "Quiero ir a la montaña. Quiero ir en tren.",
+          "Chci jet do hor. Chci jet vlakem.",
         ],
         ["me", "Have a nice trip!", "¡Buen viaje!", "Šťastnou cestu!", 1],
       ]),

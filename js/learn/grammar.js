@@ -302,7 +302,7 @@ function gramCard(root, lv, { practice, onDone, top = "" }) {
           }
         };
         root.querySelector("#gok").onclick = sub;
-        autoOk(inp, (v) => check(v, ans, false).s === "ok", sub);
+        autoOk(inp, (v) => check(v, ans, false).s === "ok", sub, ans);
         inp.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
