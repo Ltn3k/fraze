@@ -69,6 +69,12 @@ async def main():
     miss = [r for r in rows if not r["src"]]
     if miss:
         md += ["## Bez obrázku kartičky", ""] + [f"- {r['b']} L{r['lv']} {r['kind']} {r['id']}: „{r['card']}“" for r in miss] + [""]
+    # 17. 12. (Jakub): otázky na barvu a počet musí být z obrázku jednoznačné – vypsat zvlášť
+    import re
+    CP = re.compile(r"(colou?r|how many|qué color|cuánt|barv|kolik)", re.I)
+    cp = [i for i, r in enumerate(rows) if CP.search(" ".join(str(v or "") for v in r["q"].values()))]
+    md += ["## ⚠️ Barva a počet – zkontrolovat zvlášť", "", "Kartička musí ukazovat právě tu barvu / ten počet, který hra čeká, a nic jiného, co by šlo říct.", ""]
+    md += [f"- #{i + 1} {rows[i]['b']} L{rows[i]['lv']} {rows[i]['id']}: kartička {rows[i]['card']} — {rows[i]['q'].get('cs')} → {' / '.join(rows[i]['a']['en'][:2])}" for i in cp] + [""]
     md += ["## Seznam", ""]
     per = 12
     for n in range(0, len(rows), per):
@@ -89,6 +95,8 @@ async def main():
             else:
                 d.text((10, y + 70), "bez kartičky", font=F, fill="red")
             x = IM + 30
+            if CP.search(" ".join(str(v or "") for v in r["q"].values())):
+                d.rectangle([0, y + 2, 6, y + H - 2], fill="#e33")
             d.text((x, y + 8), f"#{n + j + 1}  {r['b']} L{r['lv']} · {r['kind']} · {r['id']} · kartička: {r['card']} ({r['cs']})", font=F, fill="#555")
             d.text((x, y + 38), f"{r['q'].get('cs') or ''}", font=Fb, fill="black")
             d.text((x, y + 68), f"EN: {r['q'].get('en') or ''}   →   {' / '.join(r['a']['en'])}", font=F, fill="#0a5")

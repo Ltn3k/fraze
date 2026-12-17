@@ -256,3 +256,16 @@ test("chytré opakování: jen probraná slova (5. 12.)", () => {
   G.SR._kc = null;
   assert.deepEqual(plain(G.SR.dueList().map((x) => x.k)), ["she"]);
 });
+
+test("17. 12. rovnocenná slova: mum / mom / mother, dad / father, madre / mamá", () => {
+  const G = fresh();
+  assert.equal(G.check("mom", ["mum"]).s, "ok");
+  assert.equal(G.check("My mother is here.", ["My mum is here."]).s, "ok");
+  assert.equal(G.check("father", ["dad"]).s, "ok");
+  assert.equal(G.check("grandmother", ["grandma"]).s, "ok");
+  assert.equal(G.check("grey", ["gray"]).s, "ok");
+  assert.equal(G.check("brother", ["dad"]).s, "bad");
+  const E = fresh("es");
+  assert.equal(E.check("la madre", ["la mamá"]).s, "ok");
+  assert.equal(E.check("mi padre", ["mi papá"]).s, "ok");
+});

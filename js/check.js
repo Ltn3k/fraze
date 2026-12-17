@@ -1,11 +1,32 @@
 // Kontrola odpovědí: velká/malá písmena, diakritika, stažené tvary, varianty.
 
+// 17. 12. (Jakub): rovnocenná slova – máma = mum / mom / mother, táta = dad / father, babička = grandma / grandmother…
+// a americký / britský pravopis. Převádí se odpověď hráče i očekávaná odpověď na jeden tvar, takže platí všude.
+const SYNW = {
+  en: [
+    [/\b(mom|mother|mommy|mummy)(s?)\b/g, "mum$2"],
+    [/\b(father|daddy)(s?)\b/g, "dad$2"],
+    [/\b(grandmother|granny|grandmom|grandmum)(s?)\b/g, "grandma$2"],
+    [/\b(grandfather|granddad|grandad)(s?)\b/g, "grandpa$2"],
+    [/\bcolor(s?)\b/g, "colour$1"],
+    [/\bgray\b/g, "grey"],
+    [/\bfavorite\b/g, "favourite"],
+  ],
+  es: [
+    [/\bmadre(s?)\b/g, "mamá$1"],
+    [/\bmama(s?)\b/g, "mamá$1"],
+    [/\bpadre(s?)\b/g, "papá$1"],
+    [/\bpapa(s?)\b/g, "papá$1"],
+  ],
+};
+const synw = (t) => (SYNW[L()] || []).reduce((x, [r, b]) => x.replace(r, b), t);
+
 // ── kontrola ──
 function check(raw, answers, strip, needQ) {
   const n = (s) => {
     let t = norm(s).t;
     if (strip) t = t.replace(ART[L()], "");
-    return t;
+    return synw(t);
   };
   const i = n(raw);
   if (!i) return { s: "empty" };
