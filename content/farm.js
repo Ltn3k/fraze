@@ -94,12 +94,13 @@ TOPIC.farm = [
     t: { en: "Animals", es: "Animales", cs: "Zvířata" },
     bg: "barn",
     targets: [
-      ZT(0, "hen", "slepice", "hen|chicken", "la gallina", "🐔"),
-      ZT(1, "egg", "vejce", "eggs", "los huevos", "🥚", 3),
-      ZT(2, "cow", "kráva", "cow", "la vaca", "🐄"),
-      ZT(3, "milk", "mléko", "milk", "la leche", "🥛"),
-      ZT(4, "pig", "prase", "pig", "el cerdo", "🐖"),
-      ZT(5, "sheep", "ovce", "sheep", "la oveja", "🐑"),
+      // 17. 12. (CI pixel5): ZT6 – prostřední štítky níž, slepice × vejce se nepřekrývají
+      ZT6(0, "hen", "slepice", "hen|chicken", "la gallina", "🐔"),
+      ZT6(1, "egg", "vejce", "eggs", "los huevos", "🥚", 3),
+      ZT6(2, "cow", "kráva", "cow", "la vaca", "🐄"),
+      ZT6(3, "milk", "mléko", "milk", "la leche", "🥛"),
+      ZT6(4, "pig", "prase", "pig", "el cerdo", "🐖"),
+      ZT6(5, "sheep", "ovce", "sheep", "la oveja", "🐑"),
     ],
     sents: [
       SX(
