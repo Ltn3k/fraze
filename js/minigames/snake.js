@@ -97,6 +97,8 @@ function snakeGame(head) {
     const c = C(),
       best = score > (c.snakeBest || 0);
     if (best) c.snakeBest = score;
+    // 17. 12. (Jakub): odehraná hra se počítá do úkolu truhly hned po konci, ne až po tlačítku Konec
+    if (!gDev()) dailyMark("pexeso");
     save();
     body().querySelector("#snbest").textContent = c.snakeBest || 0;
     const box = document.createElement("div");

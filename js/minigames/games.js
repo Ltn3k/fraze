@@ -285,6 +285,11 @@ const gRes = (w, ok, el) => {
 function gEnd(stars, detail, score) {
   if (GM && GM.onEnd) {
     const cb = GM.onEnd;
+    // 17. 12. (Jakub): hra spuštěná z truhly (výběr her) se taky počítá do úkolu „Zahraj si minihru“
+    if (!GM.dev) {
+      dailyMark("pexeso");
+      save();
+    }
     GM = null;
     SND.play("win");
     return cb(stars);
