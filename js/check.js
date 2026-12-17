@@ -9,6 +9,10 @@ function check(raw, answers, strip, needQ) {
   };
   const i = n(raw);
   if (!i) return { s: "empty" };
+  // 17. 12. (Jakub): stažený tvar na konci věty je gramaticky špatně („Yes, I'm.“, „Yes, it's.“) – neuznat,
+  // i když po rozepsání vyjde stejně jako „Yes, I am.“
+  if (L() === "en" && /\b(i'm|i’m|it's|it’s|he's|he’s|she's|she’s|we're|we’re|you're|you’re|they're|they’re)\s*[.!?]*\s*$/i.test(String(raw).trim()))
+    return { s: "bad" };
   let best = null;
   const iq = norm(raw).q;
   for (const a of answers) {
