@@ -1,9 +1,9 @@
-Beta test 17. 12. 2026 14:13, verze 12170948, commit c3d063a
+Beta test 17. 12. 2026 14:16, verze 12170948, commit c3d063a
 
-Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, run_all je celý zelený a osnova má 0 nálezů; ze 38 úkolů HOTOVO je 35 OK a 3 vracím, k tomu 14 nových nálezů. Zkontroloval jsem všech 317 řádků obrázek × odpověď (27 listů) a navíc mazlíčka a Já L2, které v listech chybí; závažné neshody jsou hlavně u mazlíčka a postavy.
+Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, run_all je celý zelený a osnova má 0 nálezů; ze 38 úkolů HOTOVO je 35 OK a 3 vracím, k tomu 14 nových nálezů. Zkontroloval jsem všech 317 řádků obrázek × odpověď (27 listů) a navíc mazlíčka a Já L2, které v listech chybí; závažné neshody jsou hlavně u mazlíčka a postavy. Synonyma a tvary odpovědí mají vlastní sekci s hotovým seznamem do SYNW.
 
 ## Ověření úkolů
-Cíleně jsem zkoušel úkoly vrácené 16. 12. a Z-194 až Z-197, ostatní jen testy a průchodem hrou. Zpráva se seznamem úkolů ke spuštění připojená nebyla.
+Cíleně jsem zkoušel úkoly vrácené 16. 12. a Z-194 až Z-197, ostatní jen testy a průchodem hrou. Zpráva připojená ke spuštění chtěla hlavně kontrolu odpovědí, viz sekce Obrázek × odpověď a Synonyma.
 - Z-141 – OK
 - Z-142 – OK
 - Z-161 – OK
@@ -44,6 +44,8 @@ Cíleně jsem zkoušel úkoly vrácené 16. 12. a Z-194 až Z-197, ostatní jen 
 - Z-197 – VRÁTIT: jen (c). Čip neukazuje nejbližší cíl: bere první zamčený výběh v pořadí, ne ten s nejmenším potřebným levelem. Na začátku zoo tak píše „výběh 1, 0/2“, i když výběh 2 se otevře už po 1. levelu. Od kap. 4 do 8 drží „výběh 4 v zoo x/6“, i když výběhy 6 a 7 jsou na 5. levelu. V nextGoals() vybrat nejmenší ENCL_NEED větší než počet hotových levelů. Jména, novinky i okno „Co tě čeká“ fungují.
 
 ## Obrázek × odpověď
+Opravené kartičky ze zadání: Já L5 b5_3 boty = orange – OK, zoo L7 z7_3 včela žlutá – OK, zoo L7 z7_5 had zelený – OK, farma L9 fq_1 slepice hnědá – OK, dům L7 h5_1 dveře brown – OK. Sekce „Barva a počet“ má 10 řádků: barvy dveří, bot, kraba a rajčat jsou jednoznačné, trh L3 m3_0 ukazuje 1 minci místo 2, trh L11 m11_2 z obrázku zodpovědět nejde, ostatní 4 jsou bez sporu. Sekce ale nevidí barevné věty v kroku Doplň ani mazlíčka, proto je většina závažných neshod mimo ni.
+
 Závažné (barva, počet nebo odpověď odporuje kartičce):
 - mazlíček L5 p5_2 – kartička ukazuje hnědý obojek, hra čeká „Red“ (pes) nebo „Pink“ (kočka), „brown“ je chyba – vyměnit kartičku za obojek v barvě na mazlíčkovi, nebo se ptát bez kartičky
 - Já L5 b5_2 (holka) – kartička ukazuje krátké klučičí vlasy, hra čeká „Yes, it is“ na „Is your hair long?“ – pro holku kartička s dlouhými vlasy
@@ -69,6 +71,56 @@ Z obrázku nejde odpovědět nebo ukazuje jinou věc:
 - kavárna L5 c5_1 – kartička ukazuje živou rybku, slovo je ryba na talíři (pescado) – kartička jídla
 
 Méně závažné: množné číslo s obrázkem jednoho kusu (dům L4 polštáře a knihy, zoo L4 mravenci a mouchy, zoo L5 žáby, trh L3 mince, trh L4 ananasy, farma L1–L3) a „Je to třešeň“ se dvěma třešněmi. U frází kavárny a nádraží (c1_3, c2_3, c5_0, c5_3, c6_1, c6_3, c7_3, c8_0, s1_1, s2_1) listy kartičku ukazují, hra ji ale správně skrývá.
+
+## Synonyma a uznatelné odpovědi
+Prošel jsem přes check() hry všech zhruba 1 500 položek obou jazyků (slovíčka, věty, Doplň, kvízy, rozhovory) se záměnami slov a tvarů. SYNW nepouští brother za dad, mum za grandma, dad za mum ani abuela za madre. Diakritika a interpunkce: bez ¿ ¡ a háčků a čárek projde všechno (bez diakritiky s upozorněním, ve španělštině se od 2. kola vyžaduje přesně). Členy a / the / bez členu jsou u slovíček v pořádku.
+
+**(a) Návrh do SYNW** – vyzkoušeno: po přidání projdou všechny dosavadní odpovědi (kromě chyby v bodu 1 níže) a žádná dvě různá slovíčka se nově nepletou. Tvar s koncovým -s zvlášť.
+- en: sofa = couch · trousers = pants · shop = store · cookie = biscuit · film = movie · autumn = fall · holiday = vacation · taxi = cab · fridge = refrigerator · wardrobe = closet · cup = mug · tortoise = turtle · ladybird = ladybug · hippo = hippopotamus · bike = bicycle · plane = airplane = aeroplane · TV = television = telly · big = large · corn = maize = sweetcorn · T-shirt = tee shirt · bath = bathtub · tram = streetcar · blond = blonde
+- en do zásoby (slova ve hře zatím nejsou): flat = apartment · rubbish = trash = garbage · lift = elevator · mobile = cellphone
+- es: coche = carro = auto · autobús = bus · zumo = jugo · patata = papa · melocotón = durazno · nevera = heladera · pelo = cabello · cerdo = puerco · fresa = frutilla · maleta = valija · billete = boleto · camarero = mesero · manta = cobija = frazada · bañera = tina · barro = lodo · trozo = pedazo · tarta = torta · chaqueta = cazadora = chamarra = campera · camiseta = playera = remera · falda = pollera · cesta = canasta · cartera = billetera · tarro = frasco = bote · serpiente = culebra · maíz = elote = choclo · bicicleta = bici · bonito/a = lindo/a · niño/a = chico/a · perdón = perdone = disculpe · televisión = tele · barriga = tripa = panza · armario = ropero = clóset · do zásoby ordenador = computadora
+- es vyhodit: převod „mama“ a „papa“ bez čárky. Kvůli němu hra uzná „No son tomates, son padres.“ za brambory a u „mama“ neupozorní na čárku; bez převodu to funguje samo.
+- pozor na hranice slov: \b v JavaScriptu nefunguje vedle á, é, ó, ú (perdón, sofá, autobús), použít (?<![\p{L}]) a (?![\p{L}]) s příznakem u.
+- do SYNW nedávat (ve hře mají i jiný význam nebo jiný rod): can = tin, hen = chicken, queue = line, lettuce = salad, marrón = café, gafas = lentes, plátano = banana, judías = frijoles, cola = fila. Ty jen jako varianty u položek.
+
+**(b) Tvary, které chybí všude** (opravit v js/text.js a js/check.js)
+1. Chyba z v12161331: hra odmítne správné „it's“ u slovíčka „to je (někde)“ (kap. 6 L1) a zároveň mezi správnými odpověďmi v kap. 3 L4 vede „Yes, I'm.“ a „Yes, it's.“, které sama neuzná. Samotné „it's“ povolit a stažené varianty u krátkých odpovědí negenerovat.
+2. hráč napíše „My name's Ana.“, „The giraffe's tall.“, hra čeká „name is / giraffe is“ (77 vět) – stahovat 's po každém podstatném jménu
+3. hráč napíše „dont“, „cant“, „isnt“, „its“ bez apostrofu, hra čeká don't, can't, isn't, it's – na telefonu běžné, uznat s upozorněním
+4. hráč napíše „has got“, hra čeká „has“ (dům L6 t1_3, zoo L4 z4_2, trh L6 m6_3, farma L2 f2_1 a další, 13 míst; u „have got“ chybí trh L6 m6_2) – převést have/has got na have/has
+5. „To je / Je to…“: This is, That is a Is this se někde uznají a jinde ne (That is chybí u 89 vět, This is u 51, např. dům L1 h1_0 „This is a wall.“), španělsky stejně Esto es / Eso es – doplnit pro všechny tyto věty najednou, kromě čísel a času
+6. španělsky se zájmenem: „Yo tengo…“, „Yo quiero…“, „¿Tú tienes…?“, „Nosotros tenemos…“ (kolem 50 vět), hra čeká bez zájmena – zájmeno na začátku věty při kontrole vynechat
+
+**(c) Jednotlivá místa** (hráč napíše → hra čeká)
+- dům L3 oven – „cooker / stove“ → „oven“ (kartička ukazuje celý sporák) – přidat variantu
+- dům L3 fridge, k1_0 – „el frigorífico“ / „Es un frigorífico“ → „la nevera“ – přidat i el refrigerador ke slovíčku
+- dům L6 toilet, t1_2 – „bathroom / restroom / loo“ → „toilet“ – přidat
+- Já L3 glasses, b3l_5 – „los lentes / los anteojos“ → „las gafas“ – přidat i „¿Dónde están los lentes?“
+- mazlíček L2 brown, p2_0, p2_3, dům L7 h5_1, farma L4 f4_1 – „café“ → „marrón“ – přidat (na trhu L2 už je)
+- mazlíček L3 ball – „el balón“ → „la pelota“ – přidat
+- trh L1 m1_0 – „Es una banana“ projde, ale Doplň chce jen „plátano“, protože je před ním „un“ – nechat
+- trh L3 wallet, m3_4 – „purse“ → „wallet“ – přidat
+- trh L5 pepper – „bell pepper / paprika“ → „pepper“ – „bell pepper“ přidat, u „paprika“ vysvětlit, že je to koření
+- trh L5 lettuce, m5_3 – „salad“ → „lettuce“ (česky „salát“ obojí, v kavárně L5 je salát = salad) – zadání změnit na „hlávkový salát“
+- trh L7 m7_1 Doplň – „scales“ → „scale“ – přidat
+- trh L9 m9_0, kavárna L7 c7_0, c7_1 – „I would like…“ a „Could I…?“ → „I want…“, „Can I…?“ – uznat, je to zdvořilejší
+- farma L2 f2_1 – „The chicken has three eggs.“ → „The hen…“ – přidat (f2_0 ho bere)
+- farma L4 soil, f4_1 – „earth / dirt“ → „soil“ – přidat
+- farma L3 cabbage – „el repollo“ → „la col“; L3 beans – „las alubias“ – přidat
+- farma L8 fs_0 až fs_3 – „In the summer…“ → „In summer…“ – přidat
+- kavárna L4 jam – „marmalade“ → „jam“ (česky marmeláda) – přidat, nebo vysvětlit v tipu
+- kavárna L6 delicious, c6_2 – „tasty“ → „delicious“ – přidat
+- kavárna L2 c2_0 Doplň, c2a – „pastel“ → „tarta“ – přidat (slovíčko ho bere)
+- nádraží L3 return, s3_1, s3_2 – „round trip“ → „return“ (tip ho sám zmiňuje) – přidat
+- nádraží L1 a L5 – „aeroplane“, „case“, „ship“ → „plane“, „suitcase“, „boat“ – case a ship přidat u položky
+- dům L2 a L5 čísla – „10“ → „ten“: číslice se nebere, v kvízu Já L5 ano – nechat, jen hlásit „napiš slovem“
+- „icecream“, „ice-cream“, „water melon“ → „ice cream“, „watermelon“ (trh L9, kavárna L2, trh L4) – mezeru a spojovník uvnitř slova ignorovat
+- kap. 6 L3 – „The shop is close to the school.“ a „In the house there is a dog.“ → „near“, „There is a dog in the house.“ – přidat
+- kap. 7 L3, zoo L6 z6_1 – „really happy“ → „very happy“ – přidat
+
+Kvízy: krátká, střední i celá odpověď (Yes. / Yes, it is. / Yes, it is red.) je u otázek ano/ne uznaná, jen „Yes“ se potvrdí dřív, než ji hráč dopíše (nález 1). Výjimky jsou na trhu L11:
+- m11_4 „Do you want onions?“ – neuzná samotné „No.“ ani španělské „No, no quiero.“ a žádné ano – přidat
+- m11_5 „What do you want?“ – uzná jen „I want three kilos of potatoes and a melon…“, což hráč nemá odkud vědět – ukázat nákupní seznam, nebo uznat „I want…“ s libovolným naučeným zbožím
 
 ## Nové nálezy
 1. Kvízy budov, samočinné potvrzení – jakmile hráč napíše „Yes“ nebo „No“, hra odpověď hned uzná a přejde dál, takže „Yes, it is.“ nikdy nedopíše a zbytek („ is.“) mu skočí do políčka další otázky. Ověřeno psaním v zoo L7. Nepotvrzovat samo, dokud je text začátkem delší uznávané odpovědi.
