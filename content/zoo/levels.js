@@ -517,10 +517,11 @@ TOPIC.zoo.push({
     Q(
       "z7_3",
       3,
-      { en: "How many bees are there?", es: "¿Cuántas abejas hay?", cs: "Kolik je tu včel?" },
+      // 17. 12.: kartička ukazuje jednu včelu – „kolik“ nešlo z obrázku odpovědět
+      { en: "Is the bee yellow?", es: "¿Es amarilla la abeja?", cs: "Je včela žlutá?" },
       {
-        en: ["Two.", "There are two bees.", "Two bees.", "2"],
-        es: ["Dos.", "Hay dos abejas.", "Dos abejas.", "2"],
+        en: ["Yes, it is.", "Yes.", "Yes, it's yellow.", "Yes, it is yellow.", "Yes, the bee is yellow."],
+        es: ["Sí.", "Sí, es amarilla.", "Sí, la abeja es amarilla."],
       },
     ),
     Q(
@@ -539,18 +540,11 @@ TOPIC.zoo.push({
     Q(
       "z7_5",
       5,
-      { en: "Is the snake small?", es: "¿Es pequeña la serpiente?", cs: "Je had malý?" },
+      // 17. 12.: kartička ukazuje malého stočeného hada – „Je had malý? – Ne“ odporovalo obrázku
+      { en: "Is the snake green?", es: "¿Es verde la serpiente?", cs: "Je had zelený?" },
       {
-        en: [
-          "No, it isn't.",
-          "No.",
-          "No, it is not.",
-          "No, it's not.",
-          "No, it is long.",
-          "No, it's long.",
-          "No, the snake is long.",
-        ],
-        es: ["No.", "No, no es pequeña.", "No, es larga."],
+        en: ["Yes, it is.", "Yes.", "Yes, it's green.", "Yes, it is green.", "Yes, the snake is green."],
+        es: ["Sí.", "Sí, es verde.", "Sí, la serpiente es verde."],
       },
     ),
     Q(

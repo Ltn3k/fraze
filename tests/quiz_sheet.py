@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""17. 12.: Obrázek × očekávaná odpověď – přehled pro beta testera (lidskou / AI kontrolu očima).
+
+Automat neumí poznat, že kartička ukazuje hnědé dveře, ale kvíz čeká „green“. Tenhle skript proto
+pro každou otázku kvízu (a každý krok Doplň), u které hra ukazuje kartičku, vykreslí řádek:
+  obrázek kartičky | otázka (cs + cizí jazyk) | co hra přijme.
+Výstup: tests/out/quiz_sheet-01.png … (po 12 řádcích) a tests/out/quiz_sheet.md (seznam + chybějící obrázky).
+Beta tester listy prohlédne a u každého řádku ověří: jde na otázku odpovědět jen z obrázku a sedí odpověď na obrázek?
+"""
+import asyncio, json, os, sys
+from playwright.async_api import async_playwright
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "tests", "out")
+
+JS = r"""
+() => {
+  const out = [];
+  const val = (v) => { try { return typeof v === 'function' ? v({}) : v; } catch (e) { return null; } };
+  const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]).map(String);
+  for (const k of Object.keys(TOPIC)) {
+    (TOPIC[k] || []).forEach((T, i) => {
+      const tg = Array.isArray(T.targets) ? T.targets : null;
+      if (!tg) return;
+      const lvl = (T.t && (T.t.cs || T.t.en)) || '';
+      (T.qa || []).forEach((q) => {
+        if (q.ti == null) return;
+        const t = tg[q.ti] || {};
+        const Q = val(q.q) || {};
+        out.push({ kind: 'kvíz', b: k, lv: i + 1, lvl, id: q.id, card: t.en || '', cs: t.cs || '', src: cardSrc(t.en),
+          q: { cs: Q.cs, en: Q.en, es: Q.es }, a: { en: arr(val(q.a.en)).slice(0, 3), es: arr(val(q.a.es)).slice(0, 3) } });
+      });
+      (T.sents || []).forEach((s) => {
+        if (s.ti == null || !s.g) return;
+        const t = tg[s.ti] || {};
+        const g = (L) => { const x = s.g[L] || s.g; return Array.isArray(x) ? x : null; };
+        const ge = g('en'), gs = g('es');
+        out.push({ kind: 'doplň', b: k, lv: i + 1, lvl, id: s.id || '', card: t.en || '', cs: t.cs || '', src: cardSrc(t.en),
+          q: { cs: Array.isArray(s.cs) ? s.cs[0] : s.cs, en: ge ? ge[0] : '', es: gs ? gs[0] : '' },
+          a: { en: ge ? arr(ge[1]) : [], es: gs ? arr(gs[1]) : [] } });
+      });
+    });
+  }
+  return out;
+}
+"""
+
+
+def font(sz):
+    for f in ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf"]:
+        if os.path.exists(f):
+            return ImageFont.truetype(f, sz)
+    return ImageFont.load_default()
+
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page()
+        await pg.goto("file://" + os.path.join(ROOT, "index.html"))
+        await pg.wait_for_function("typeof TOPIC==='object' && typeof cardSrc==='function'", timeout=20000)
+        rows = await pg.evaluate(JS)
+        await b.close()
+    F, Fb = font(17), font(20)
+    W, H, IM = 1400, 190, 170
+    md = ["# Obrázek × odpověď (kvíz a Doplň)", "", f"{len(rows)} řádků. U každého: jde na otázku odpovědět jen z obrázku a sedí odpověď na obrázek?", ""]
+    miss = [r for r in rows if not r["src"]]
+    if miss:
+        md += ["## Bez obrázku kartičky", ""] + [f"- {r['b']} L{r['lv']} {r['kind']} {r['id']}: „{r['card']}“" for r in miss] + [""]
+    md += ["## Seznam", ""]
+    per = 12
+    for n in range(0, len(rows), per):
+        part = rows[n : n + per]
+        img = Image.new("RGB", (W, H * len(part)), "white")
+        d = ImageDraw.Draw(img)
+        for j, r in enumerate(part):
+            y = j * H
+            d.line([(0, y), (W, y)], fill="#999", width=2)
+            if r["src"]:
+                pth = os.path.join(ROOT, r["src"].split("?")[0])
+                try:
+                    c = Image.open(pth).convert("RGB")
+                    c.thumbnail((IM, IM))
+                    img.paste(c, (10, y + 10))
+                except Exception:
+                    d.text((10, y + 70), "obrázek chybí", font=F, fill="red")
+            else:
+                d.text((10, y + 70), "bez kartičky", font=F, fill="red")
+            x = IM + 30
+            d.text((x, y + 8), f"#{n + j + 1}  {r['b']} L{r['lv']} · {r['kind']} · {r['id']} · kartička: {r['card']} ({r['cs']})", font=F, fill="#555")
+            d.text((x, y + 38), f"{r['q'].get('cs') or ''}", font=Fb, fill="black")
+            d.text((x, y + 68), f"EN: {r['q'].get('en') or ''}   →   {' / '.join(r['a']['en'])}", font=F, fill="#0a5")
+            d.text((x, y + 98), f"ES: {r['q'].get('es') or ''}   →   {' / '.join(r['a']['es'])}", font=F, fill="#06a")
+        img.save(os.path.join(OUT, f"quiz_sheet-{n // per + 1:02d}.png"))
+    for i, r in enumerate(rows):
+        md.append(f"{i + 1}. {r['b']} L{r['lv']} {r['kind']} — kartička **{r['card']}** — {r['q'].get('cs')} — EN: {r['q'].get('en')} → {' / '.join(r['a']['en'])} — ES: {r['q'].get('es')} → {' / '.join(r['a']['es'])}")
+    open(os.path.join(OUT, "quiz_sheet.md"), "w").write("\n".join(md) + "\n")
+    print(f"quiz_sheet: {len(rows)} řádků, {(len(rows) + per - 1) // per} listů, bez obrázku {len(miss)}")
+
+
+asyncio.run(main())

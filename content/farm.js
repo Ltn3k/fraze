@@ -712,10 +712,11 @@ TOPIC.farm = [
       Q(
         "fq_1",
         1,
-        { en: "How many hens are there?", es: "¿Cuántas gallinas hay?", cs: "Kolik je tu slepic?" },
+        // 17. 12.: kartička ukazuje jednu slepici – „kolik“ nešlo z obrázku odpovědět
+        { en: "Is the hen brown?", es: "¿Es marrón la gallina?", cs: "Je slepice hnědá?" },
         {
-          en: ["Three.", "There are three hens.", "Three hens.", "3"],
-          es: ["Tres.", "Hay tres gallinas.", "Tres gallinas.", "3"],
+          en: ["Yes, it is.", "Yes.", "Yes, it's brown.", "Yes, it is brown.", "Yes, the hen is brown."],
+          es: ["Sí.", "Sí, es marrón.", "Sí, la gallina es marrón."],
         },
       ),
       Q(

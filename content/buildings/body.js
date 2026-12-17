@@ -446,8 +446,9 @@ TOPIC.body.push({
         cs: "Jakou barvu mají tvoje boty?",
       },
       {
-        en: ["Red.", "They are red.", "They're red.", "My shoes are red."],
-        es: ["Rojos.", "Son rojos.", "Mis zapatos son rojos."],
+        // 17. 12.: boty na kartičce jsou oranžové
+        en: ["Orange.", "They are orange.", "They're orange.", "My shoes are orange."],
+        es: ["Naranjas.", "Son naranjas.", "Mis zapatos son naranjas.", "Naranja.", "Son naranja.", "Mis zapatos son naranja."],
       },
     ),
     Q(
