@@ -66,7 +66,7 @@ function ecoPanel() {
   const rows = ecoBuilt()
     .map((id) => {
       const pl = PLOTS.find((p) => p.id === id);
-      return `<tr><td>${PIC[id]} ${esc(pl[Lg])}${ECO.SPEND_UP && bLevel(id) > 1 ? ` <small>úr. ${bLevel(id)}</small>` : ""}</td><td>+${Math.floor(rateH(id, m))}/h</td><td class="st">${starTxt(stars(id))}</td><td>${id === "zoo" ? `−${Math.round(owned().length * ECO.ZOO.CARE * ECO.PASSIVE)}/den` : `−${Math.floor(ECO.BASE[id] * 24 * ECO.MAINT * ECO.PASSIVE)}/den`}</td><td>${ECO.STAFF[id] || 0}</td></tr>${id === "zoo" ? `<tr class="sub"><td colspan="5">🐾 ${owned().length} zvířat · 👥 ${Math.floor(zooVisitorsH())} návštěvníků/h · ${zooHungry() ? "🍖 ráno nakrmit (opakování slov)" : "nakrmeno"}</td></tr>` : ""}`;
+      return `<tr><td>${PIC[id]} ${esc(pl[Lg])}${ECO.SPEND_UP && bLevel(id) > 1 ? ` <small>úr. ${bLevel(id)}</small>` : ""}</td><td>+${Math.floor(rateH(id, m))}/h</td><td class="st">${id === "zoo" ? starTxt(stars(id)) : "–"}</td><td>${id === "zoo" ? `−${Math.round(owned().length * ECO.ZOO.CARE * ECO.PASSIVE)}/den` : `−${Math.floor(ECO.BASE[id] * 24 * ECO.MAINT * ECO.PASSIVE)}/den`}</td><td>${ECO.STAFF[id] || 0}</td></tr>${id === "zoo" ? `<tr class="sub"><td colspan="5">🐾 ${owned().length} zvířat · 👥 ${Math.floor(zooVisitorsH())} návštěvníků/h · ${zooHungry() ? "🍖 ráno nakrmit (opakování slov)" : "nakrmeno"}</td></tr>` : ""}`;
     })
     .join("");
   const fs = farmState(),
@@ -102,7 +102,7 @@ function ecoPanel() {
      : ""
  }<br>
  <b>Jídlo pro příjem</b> ${Math.floor(m * 100 + 1e-9)} % ${m < 1 ? (fs.built ? (e.food.stock < 1 ? "– dojde jídlo, sklízej farmu" : "– brzdí doprava") : "– postav farmu (otevře se po kapitole 3)") : "– všichni mají dost"}</div>
- <p class="small">Mince se ve skladu budov hromadí nejvýš 24 hodin. Hodnocení ⭐ zvedneš opakováním slov budovy, dokončenými levely a zakázkami.</p>
+ <p class="small">Mince se ve skladu budov hromadí nejvýš 24 hodin. Hvězdičky ⭐ mají jen farma a zoo: každý den s péčí (ranní krmení, včasná sklizeň) +1 ⭐, den bez péče −1 ⭐; 3 ⭐ = 100 % produkce, každá ⭐ ±10 %.</p>
  <button class="btn ghost wide" id="spend" style="margin-bottom:8px">🧑‍💼 Správce na dovolenou (když nebudeš hrát)</button><div class="row2"><button class="btn ghost" data-close>Zavřít</button><button class="btn" id="ecoall">🪙 Vybrat vše</button></div>`,
     (b) => {
       b.querySelector("#ecoall").onclick = () => {
@@ -118,11 +118,11 @@ function ecoPanel() {
 }
 function ecoBar(id) {
   if (id === "farm" && slots().farm != null)
-    return `<div class="ecobar"><span class="st" title="Hodnocení – roste za včasnou sklizeň">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🍖 Nakrmit zvířata ${bfDone("farm") ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button></div>`;
+    return `<div class="ecobar"><span class="st" title="Péče o farmu: krm ráno a sklízej včas">${starTxt(stars("farm"))}</span><span>👥 ${population()} obyvatel · potřeba ${population()} porcí za 4 h</span><button class="btn sm ghost" data-act="review-farm">🍖 Nakrmit zvířata ${bfDone("farm") ? "(dnes hotovo)" : ""}</button></div>`;
   if ((!ECO.BASE[id] && id !== "market") || slots()[id] == null) return "";
   const e = ecoTick(),
     v = Math.floor(e.bank[id] || 0);
-  return `<div class="ecobar"><span class="st" title="Hodnocení">${starTxt(stars(id))}</span>${ECO.BASE[id] ? `<span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>` : `<span>🪙 jen ze zakázek</span>`}${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">${id === "zoo" ? "🍖 Nakrmit zvířata" : "🔁 Opakovat slova"} ${(id === "zoo" ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr()) ? "(dnes už bez odměny)" : "(+1 ⭐)"}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
+  return `<div class="ecobar">${id === "zoo" ? `<span class="st" title="Péče o zoo: ráno nakrmit">${starTxt(stars(id))}</span>` : ""}${ECO.BASE[id] ? `<span>🪙 +${Math.floor(rateH(id, foodMult()))}/h</span>` : `<span>🪙 jen ze zakázek</span>`}${v ? `<button class="btn sm" data-act="collect-${id}">Vybrat ${v} 🪙</button>` : ""}<button class="btn sm ghost" data-act="review-${id}">${id === "zoo" ? "🍖 Nakrmit zvířata" : "🔁 Opakovat slova"} ${(id === "zoo" ? bfDone(id) : (eco().revDay || {})[id] === CLOCK.dayStr()) ? "(dnes už bez odměny)" : ""}</button>${orderPool(id).length ? `<button class="btn sm ghost" data-act="orders-${id}"><i class="odot"></i> Zakázky (${ordersFor(id).length})</button>` : ""}</div>`;
 }
 // opakovací lekce budovy: 5 slov z hotových levelů
 function reviewWords(id) {
@@ -198,12 +198,11 @@ function review(id) {
         );
       }
       rd[id] = day;
-      addStar(id, 1);
-      earnL(3, id);
+      earnL(3, id); // Z-196: ⭐ jen za péči o farmu a zoo
       save();
       closeModal();
       render();
-      return A.toast(`🔁 Hotovo ${ok}/${ws.length} · +1 ⭐ · +3 🪙${WAIT}.${extra}`);
+      return A.toast(`🔁 Hotovo ${ok}/${ws.length} · +3 🪙${WAIT}.${extra}`);
     }
     const w = ws[i];
     askWord({
@@ -266,4 +265,19 @@ function transportSVG() {
     img = ["porter", "wheelbarrow", "horsecart"][Math.min(2, eco().tr || 0)],
     w = [34, 40, 52][Math.min(2, eco().tr || 0)];
   return `<g pointer-events="none"><g><animateMotion dur="${70 - (eco().tr || 0) * 15}s" repeatCount="indefinite" path="${path}"/><g class="walkbob">${mimg(img, w, 8)}</g></g></g>`;
+}
+
+// Z-196 d: vysvětlení hvězdiček farmy a zoo
+function starInfo(id) {
+  const n = stars(id),
+    nm = id === "farm" ? "Farma" : "Zoo",
+    what = id === "farm" ? "sklizeň z polí a produkce zvířat" : "vstupné od návštěvníků",
+    care =
+      id === "farm"
+        ? "Ráno nakrm zvířata (🍖) a sklízej včas – nic nesmí stát hotové déle než 12 hodin."
+        : "Ráno nakrm zvířata (🍖 opakování slov).",
+    today = bfDone(id);
+  openModal(
+    `<h2>${nm} ${starTxt(n)}</h2><p><b>Produkce ${Math.round(starFx(id) * 100)} %</b> – ${what}. 3 ⭐ = 100 %, každá hvězdička ±10 % (1 ⭐ = 80 %, 5 ⭐ = 120 %).</p><p>Starej se každý den: ${care} Za den s péčí přibude ⭐, za den bez péče ubude ⭐ (nejmíň 1 ⭐).</p><p class="small">${today ? "Dnes je o zvířata postaráno ✓ – hvězdička se připočte zítra ráno." : "Dnes ještě nakrmit 🍖."}</p><button class="btn wide" data-close>Rozumím</button>`,
+  );
 }

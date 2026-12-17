@@ -60,33 +60,31 @@ for (let ch = 3; ch <= 10; ch++) {
   );
 }
 
-console.log("\n## Hodnocení ⭐ za 14 dní (skutečný ecoTick, posun hodin)");
+console.log(
+  "\n## Z-196 hvězdičky farmy a zoo za 14 dní (skutečný ecoTick a starDays, posun hodin)",
+);
 for (const [name, plan] of [
-  ["pilný", () => 2],
-  ["průměrný", (d) => (d % 2 === 0 ? 1 : 0)],
-  ["nehraje", () => 0],
+  ["pilný", () => true],
+  ["průměrný", (d) => d % 2 === 0],
+  ["nehraje", () => false],
 ]) {
   const G = fresh(5);
-  const e = G.eco();
-  e.t = e.active = G.CLOCK.now();
+  const c = G.C();
+  c.slots = { zoo: 0, market: 1, farm: 2 };
+  G.ecoTick();
   const hist = [];
-  let inc = 0;
   for (let d = 0; d < 14; d++) {
+    if (plan(d)) ["farm", "zoo"].forEach((id) => G.bfMark(id));
     G.CLOCK.skip(1);
     G.ecoTick();
-    const n = plan(d);
-    if (n) G.addStar("market", n);
-    inc += G.rateH("market", 1) * 24;
-    hist.push(G.stars("market"));
+    hist.push(G.stars("zoo"));
   }
-  console.log(`⭐ ${name}: ${hist.join(" ")} -> příjem trhu za 14 dní ~${Math.round(inc)} 🪙`);
+  console.log(`⭐ ${name}: ${hist.join(" ")} -> produkce ${Math.round(G.starFx("zoo") * 100)} %`);
+  if (name === "pilný") assert.equal(hist[hist.length - 1], 5);
   if (name === "nehraje")
-    assert.ok(
-      hist.every((s) => s === G.ECO.STAR0),
-      "Z-135: bez hraní hodnocení neklesá",
-    );
+    assert.ok(G.starFx("zoo") >= 0.8 - 1e-9, "Z-196 e: nehrající hráč se nepropadne pod 80 %");
 }
-assert.equal(fresh(1).ECO.STAR0, 2, "Z-72: budovy začínají na 2 ⭐");
+assert.equal(fresh(1).ECON.STAR0, 3, "Z-196: start 3 ⭐");
 console.log("\nOK");
 
 // ── Z-175 f, h: mince za den podle stylu hraní (skutečné ECO, ECO.PAY, ECO.DAILY, LV, ecoTick) ──
@@ -124,15 +122,16 @@ function harvest(G, fo, anims, times, spd = 1, plus = 0) {
 }
 const TIMES = { "ráno + večer": [8, 20], "3× denně": [8, 13, 19], "4× denně": [8, 12, 16, 20] };
 // Z-187: mince ze zakázek = prodané kusy × opc + základ za zakázku − osivo; prodá se nejvýš poptávka (125 % kapacity)
-function ordCoins(G, ph, fo, anims, times, spd = 1) {
-  const hv = harvest(G, fo, anims, times, spd),
+function ordCoins(G, ph, fo, anims, times, spd = 1, sf = 1) {
+  const hv0 = harvest(G, fo, anims, times, spd),
+    hv = { pcs: hv0.pcs * sf, seed: hv0.seed }, // Z-196 ⭐ farmy: kusy × 0,8–1,2
     cap = fo * 12 * (spd < 1 ? 1.5 : 1) + anims.length * 12 * (spd < 1 ? 1.5 : 1),
     sold = Math.min(hv.pcs, cap * G.ECON.ORD.DEMAND),
     n = Math.max(2, (cap * G.ECON.ORD.DEMAND) / G.ECON.ORD.WAVES.length / G.ECON.ORD.PER_WAVE),
     cnt = sold / n;
   return { coins: sold * ph.opc + cnt * G.ECON.ORD_BASE - hv.seed, sold, cap, n, seed: hv.seed };
 }
-function dayCoins(ch) {
+function dayCoins(ch, st = 3) {
   const G = fresh(ch);
   const c = G.C();
   c.slots = Object.fromEntries(
@@ -156,7 +155,7 @@ function dayCoins(ch) {
     e.bank = {};
     passive += bank + (c.coins - c0);
   }
-  passive /= 7;
+  passive = (passive / 7) * (1 + (st - G.ECON.STAR0) * G.ECON.STAR_FX); // Z-196 vstupné zoo
   const learn = (h) =>
     ((P.pet + 2 * P.lvB + G.BONUS + (ch >= 1 ? P.bfeed : 0) + (ch >= 3 ? P.farm : 0)) * h +
       mainAns * P.ans) *
@@ -164,7 +163,8 @@ function dayCoins(ch) {
     fg +
     chest;
   const fo = FIELDS_AT(ch),
-    oc = ch >= 3 ? ordCoins(G, ph, fo, ANIMS_AT(ch), TIMES["3× denně"]) : { coins: 0 },
+    sf = 1 + (st - G.ECON.STAR0) * G.ECON.STAR_FX,
+    oc = ch >= 3 ? ordCoins(G, ph, fo, ANIMS_AT(ch), TIMES["3× denně"], 1, sf) : { coins: 0 },
     orders = Math.max(0, oc.coins);
   const extra = P.stash + P.game;
   const mk = (h, x = 0) => {
@@ -213,6 +213,22 @@ for (const ch of [1, 4, 7, 10]) {
   );
 }
 {
+  // Z-196 e: dopad hvězdiček ve středu hry (kap. 7): 5 ⭐ / 3 ⭐ / 1 ⭐
+  const T = [5, 3, 1].map((st) => dayCoins(7, st)),
+    tot = T.map((D) => D["poctivý"].total);
+  console.log(
+    `\n## Z-196 ⭐ ve středu hry (kap. 7, poctivý): 5 ⭐ ~${Math.round(tot[0])} · 3 ⭐ ~${Math.round(tot[1])} · 1 ⭐ ~${Math.round(tot[2])} 🪙/den (±${Math.round((tot[0] - tot[2]) / 2)})`,
+  );
+  const ph = T[1].ph;
+  T.forEach((D, i) =>
+    assert.ok(
+      Math.abs(D["poctivý"].total - ph.inc) / ph.inc <= 0.15,
+      `${[5, 3, 1][i]} ⭐: poctivý den v toleranci ECON (${D["poctivý"].total})`,
+    ),
+  );
+  assert.ok((tot[0] - tot[2]) / 2 <= 8, "dopad ⭐ jen pár mincí denně");
+}
+{
   // Z-175 / Z-182 a: zvířata v zoo 1–4 dny, malé 0,5–1 den (fáze farma)
   const D = PH.farm,
     H = D["poctivý"].total,
@@ -224,7 +240,10 @@ for (const ch of [1, 4, 7, 10]) {
   assert.ok(dn(S.S.price) >= 0.5 && dn(S.S.price) <= 1, "malé zvíře za půl až celý den");
   assert.ok(dn(S.M.price) >= 1 && dn(S.L.price) <= 4, "zvířata 1–4 dny");
   const nh = D.nehrající.total;
-  assert.ok(nh <= 25, `den bez hraní nejvýš přilepšení (${nh}) – 16. 12. trh a obchod samy nevydělávají`);
+  assert.ok(
+    nh <= 25,
+    `den bez hraní nejvýš přilepšení (${nh}) – 16. 12. trh a obchod samy nevydělávají`,
+  );
 }
 // ── Z-182 e: dny 1–60 – kdy si který hráč koupí 1. zvíře, traktor a další vylepšení ──
 {

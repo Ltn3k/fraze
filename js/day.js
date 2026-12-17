@@ -756,7 +756,9 @@ function dayPlan() {
   // 7. 12. (Jakub po betě): hra dne není krok průvodce – je dobrovolná u truhly 🎁
   // Z-194 a: nejvýš 6 kroků, ale Gramatika (a test) ani Hra u truhly po A1 se neořezávají – ubírá se
   // nejdřív výplň (opakování, lekce ze zásobníku), pak ranní budova (poslední v pořadí střídání), pak level slov
-  const drop = [(x) => x.sl, (x) => x.k === "bf", (x) => /^b\d$/.test(x.k)];
+  // Z-196: ranní krmení farmy a zoo (péče = ⭐) se ubírá až poslední
+  const fz = (x) => x.k === "bf" && ["farm", "zoo"].includes(x.bid);
+  const drop = [(x) => x.sl, (x) => x.k === "bf" && !fz(x), (x) => /^b\d$/.test(x.k), fz];
   for (const f of drop)
     while (s.length > 6) {
       const j = s

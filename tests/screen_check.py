@@ -626,6 +626,29 @@ async def main():
                         bad.append((k, i + 1, stp, r["inp"]))
             ok(not bad, f"[{dev}] Napiš / Doplň: políčko po otevření vidět {bad[:4]}")
             await ctx.close()
+        # Z-197 okno jména zvířete, 📰 novinky a čip dalšího cíle (bez překrytí lišty, bez posouvání)
+        for dev in ("desk", "pixel5", "small"):
+            ctx, pg = await page(b, dev, st(ch=7, lv=30, coins=500))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.evaluate("""async()=>{NEWS_OFF=false;closeModal();const c=C();const z=zoo2();z.own.fox=1;z.own.lion=1;z.bought={fox:CLOCK.now()-5*864e5,lion:CLOCK.now()-5*864e5};
+              z.cards={fox:[1,1,1,1]};c.morn=CLOCK.today();c.pet.fed=CLOCK.today();save();view='map';render();await new Promise(r=>setTimeout(r,700));closeModal()}""")
+            g = await pg.evaluate("""()=>{const g=document.querySelector('.hb.goal');if(!g)return {ok:false};const R=g.getBoundingClientRect();
+              const ov=[...document.querySelectorAll('.hud .hb, .hud .invbtn')].filter(x=>x!==g&&!g.contains(x)).filter(x=>{const Q=x.getBoundingClientRect();return Q.width&&Q.bottom>R.top&&Q.top<R.bottom&&Q.right>R.left&&Q.left<R.right}).length;
+              return {ok:true,ov,in:R.left>=0&&R.right<=innerWidth,txt:g.textContent}}""")
+            ok(g["ok"] and not g["ov"] and g["in"], f"[{dev}] čip dalšího cíle nepřekrývá lištu: {g}")
+            w = await pg.evaluate("""async()=>{goalsWin();await new Promise(r=>setTimeout(r,250));const m=document.querySelector('#cmodal .mbody, #mbody')||document.querySelector('#cmodal');const n=document.querySelectorAll('.goalc').length;
+              const sc=[...document.querySelectorAll('#cmodal *')].some(e=>e.scrollHeight>e.clientHeight+2&&/auto|scroll/.test(getComputedStyle(e).overflowY));closeModal();return {n,sc}}""")
+            ok(w["n"] >= 1 and not w["sc"], f"[{dev}] okno Co tě čeká bez posouvání: {w}")
+            nm = await pg.evaluate("""async()=>{view='zoo';render();await new Promise(r=>setTimeout(r,1100));const i=document.querySelector('.nmin'),okb=document.querySelector('#nmok');
+              if(!i)return {open:false};const dis=okb.disabled;i.value='Leo';i.dispatchEvent(new Event('input'));const en=!okb.disabled;okb.click();await new Promise(r=>setTimeout(r,300));
+              const nm=Object.values(zoo2().names||{}).map(x=>x.n);closeModal();return {open:true,dis,en,nm}}""")
+            ok(nm.get("open") and nm["dis"] and nm["en"] and "Leo" in nm["nm"], f"[{dev}] okno jména: prázdné nepustí, jméno se uloží {nm}")
+            ns = await pg.evaluate("""async()=>{closeModal();view='map';render();await new Promise(r=>setTimeout(r,300));closeModal();newsMaybe(true);await new Promise(r=>setTimeout(r,300));
+              const t=document.querySelector('.news .nwh'),i=document.querySelector('#cmodal .ain'),R=i&&i.getBoundingClientRect();return {t:t&&t.textContent,inp:!!R&&R.bottom<=innerHeight}}""")
+            ok(ns["t"] and ns["inp"], f"[{dev}] 📰 Městské noviny: {ns}")
+            ok(not errs, f"[{dev}] Z-197 bez chyb v konzoli: {errs[:2]}")
+            await ctx.close()
         # Z-191 dev 📅 Skok na den N: po skoku na den 1, 12, 33, 44 jdou otevřít mapa i budovy bez chyb, stav sedí se simulací
         for dev in ("desk", "pixel5"):
             ctx, pg = await page(b, dev, st(ch=2, lv=9))

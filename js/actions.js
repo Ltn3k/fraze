@@ -178,6 +178,8 @@ document.addEventListener("click", (e) => {
     return render();
   }
   if (a === "cafe-talk") return cafeTalk(); // Z-190 rozhovory naučených levelů
+  if (a === "stars-farm" || a === "stars-zoo") return starInfo(a.slice(6)); // Z-196 d
+  if (a === "goals") return goalsWin(); // Z-197 c
   if (a === "station-talk") return cafeTalk(null, { k: "station" }); // Z-193
 
   if (a === "eco") return ecoPanel();

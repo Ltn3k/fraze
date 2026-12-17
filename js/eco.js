@@ -56,12 +56,10 @@ function eco() {
       s2: 1,
     };
   const e = c.eco;
-  // Z-72 jednorázově: existující hry spadnou na 2 ⭐, hvězdy se pak získávají prací
-  if (!e.s2) {
-    Object.keys(e.stars || (e.stars = {})).forEach((id) => {
-      if (e.stars[id] > ECO.STAR0) e.stars[id] = ECO.STAR0;
-    });
-    e.s2 = 1;
+  // Z-196 jednorázově: hvězdičky jen u farmy a zoo, všichni začínají na 3 ⭐
+  if (!e.s3) {
+    e.stars = {};
+    e.s2 = e.s3 = 1;
   }
   return e;
 }
@@ -73,19 +71,89 @@ const ecoBuilt = () =>
 const starBuilt = () => [
   ...new Set([
     ...ecoBuilt(),
-    ...["market", "shop"].filter((id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id)),
+    ...["market", "shop"].filter(
+      (id) => slots()[id] != null && (id !== "shop" || C().b.shop) && bReady(id),
+    ),
     ...(slots().farm != null ? ["farm"] : []),
   ]),
 ];
+// ── Z-196 ⭐ = produkce farmy a zoo ──
+const STAR_B = ["farm", "zoo"];
 const stars = (id) => {
   const e = eco();
-  return e.stars[id] == null ? (e.stars[id] = ECO.STAR0) : e.stars[id];
+  if (!STAR_B.includes(id)) return 0;
+  return e.stars[id] == null ? (e.stars[id] = ECON.STAR0) : e.stars[id];
 };
+// násobek produkce: 1 ⭐ = 80 %, 3 ⭐ = 100 %, 5 ⭐ = 120 %
+const starFx = (id) => (STAR_B.includes(id) ? 1 + (stars(id) - ECON.STAR0) * ECON.STAR_FX : 1);
 function addStar(id, n) {
   const e = eco();
-  if (!ECO.BASE[id] && !["farm", "market", "shop"].includes(id)) return;
-  e.stars[id] = Math.max(1, Math.min(5, stars(id) + n));
+  if (!STAR_B.includes(id) || !n) return;
+  const was = stars(id);
+  e.stars[id] = Math.max(1, Math.min(5, was + n));
   save();
+  return e.stars[id] - was;
+}
+const starBuiltB = () => STAR_B.filter((id) => slots()[id] != null && bReady(id));
+// péče: ranní krmení (bfFed); farma navíc nic hotového neprostálo déle než STAR_LATE_H (e.late.farm = den)
+function starCareDay(id, d) {
+  const e = eco(),
+    fed =
+      (typeof bfFed === "function" && bfFed()[id] === d) ||
+      [].concat((e.careD || {})[id] || []).includes(d),
+    late = id === "farm" && [].concat((e.late || {}).farm || []).includes(d),
+    mgr = e.manager && Date.parse(d) < e.manager; // 🧑‍💼 správce na dovolenou se postará (drží ⭐)
+  return mgr || (fed && !late);
+}
+function farmLateCheck() {
+  if (slots().farm == null || typeof fieldInfo !== "function") return;
+  const f = farm2(),
+    lim = ECON.STAR_LATE_H * 36e5,
+    now = CLOCK.now();
+  let late = false;
+  f.fields.slice(0, fieldsOpen()).forEach((x) => {
+    const i = fieldInfo(x);
+    if (i.st === "ready" && -i.left > lim) late = true;
+  });
+  Object.keys(ECO.FARM.ANIM).forEach((k) => {
+    const a = f.anim && f.anim[k];
+    if (a && a.own && a.t && now - (a.t + animH(k) * 36e5) > lim) late = true;
+  });
+  if (!late) return;
+  // dny, kdy něco prostálo (posledních 10); den se zapíše i zpětně, kdyby hra nebyla otevřená
+  const e = eco(),
+    L_ = e.late || (e.late = {}),
+    arr = [].concat(L_.farm || []),
+    t = CLOCK.today();
+  if (!arr.includes(t)) arr.push(t);
+  L_.farm = arr.slice(-10);
+}
+// vyhodnocení hotových dní: +1 ⭐ za den s péčí, −1 ⭐ za den bez péče (po pauze nejvýš na 1 ⭐); vrátí změny
+function starDays() {
+  const e = eco(),
+    today = CLOCK.today(),
+    out = {};
+  starBuiltB().forEach((id) => {
+    const sd = e.sd || (e.sd = {});
+    if (!sd[id]) {
+      sd[id] = today; // první den budovy se nehodnotí
+      return;
+    }
+    let d = sd[id],
+      n = 0,
+      guard = 0;
+    const next = (x) => new Date(Date.parse(x) + 864e5 + 2 * 36e5).toISOString().slice(0, 10);
+    while (d < today && guard++ < 400) {
+      n += starCareDay(id, d) ? 1 : -1;
+      d = next(d);
+    }
+    sd[id] = today;
+    if (n) {
+      const ch = addStar(id, n);
+      if (ch) out[id] = ch;
+    }
+  });
+  return out;
 }
 function population() {
   let p = ECO.HOME;
@@ -99,12 +167,12 @@ const rateH = (id, mult) =>
   id !== "zoo" && !ECO.BASE[id]
     ? 0
     : (id === "zoo"
-    ? zooVisitorsH() * ECO.ZOO.TICKET * (stars("zoo") / 3)
-    : ECO.BASE[id] * (stars(id) / 3) * mult) *
-  ECO.UP.MULT[bLevel(id) - 1] *
-  decoMult() *
-  ECO.PASSIVE * // Z-175 a pasivní příjem jen přilepšení
-  econPh().px; // Z-182 c produkce ≈ 25 % příjmu, roste s fází
+        ? zooVisitorsH() * ECO.ZOO.TICKET * starFx("zoo") // Z-196 vstupné 80–120 %
+        : ECO.BASE[id] * mult) *
+      ECO.UP.MULT[bLevel(id) - 1] *
+      decoMult() *
+      ECO.PASSIVE * // Z-175 a pasivní příjem jen přilepšení
+      econPh().px; // Z-182 c produkce ≈ 25 % příjmu, roste s fází
 const foodMult = () => 0.5 + 0.5 * (eco().food.cov == null ? 1 : eco().food.cov);
 // jeden výpočet za uplynulý čas: jídlo, příjem do skladu u budov (sklad max. 24 h), údržba
 function ecoTick() {
@@ -120,6 +188,18 @@ function ecoTick() {
     e.wbShown = 0;
   }
   e.active = now;
+  // Z-196: hvězdičky farmy a zoo za uplynulé dny (péče / bez péče)
+  farmLateCheck();
+  const sc = starDays();
+  Object.keys(sc).forEach((id) =>
+    setTimeout(
+      () =>
+        A.toast(
+          `${sc[id] > 0 ? "+" : "−"}${Math.abs(sc[id])} ⭐ ${id === "farm" ? "farma" : "zoo"} · produkce ${Math.round(starFx(id) * 100)} %`,
+        ),
+      900,
+    ),
+  );
   if (e.food.unit !== "p") {
     e.food.stock = (e.food.stock || 0) * ECO.PORTION_DAY;
     e.food.unit = "p";
@@ -143,10 +223,8 @@ function ecoTick() {
     // Z-174 f: hladová zvířata se netrestají (dřív −1 ⭐ zoo za den bez jídla z farmy)
     e.food.del = need ? (del / dt) * 24 : 0;
     const day = CLOCK.dayStr();
-    if (hasFarm && cov >= 0.999 && e.fullDay !== day && dt < 6) {
-      e.fullDay = day;
-      starBuilt().forEach((id) => addStar(id, 1));
-    }
+    // Z-196: hvězdičky už jen za péči o farmu a zoo (starDays), ne za plné jídlo
+    if (hasFarm && cov >= 0.999) e.fullDay = day;
     const mult = 0.5 + 0.5 * cov;
     let maint = 0;
     maint += ((owned().length * ECO.ZOO.CARE * ECO.PASSIVE) / 24) * dt;

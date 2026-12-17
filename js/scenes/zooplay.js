@@ -123,13 +123,19 @@ function showCard(id) {
     n = rowsOpen();
   const done = rows.map((r, i) => (i < n && f[i] ? r : null)).filter(Boolean),
     next = rows.findIndex((r, i) => i < n && !f[i]),
-    tag = n >= 6 && f[5] ? rows[5].tag : null;
+    tag = n >= 6 && f[5] ? rows[5].tag : null,
+    nm = animName(a), // Z-197 a jméno nahoře na kartě
+    nr = nameRow(a);
+  if (nr) done.unshift(nr);
   openModal(
-    `<div class="zcard2">${animize(cpic(a.en1, a.e, "zbig"))}<div class="zname"><b>${esc(a[Lg + "1"])}</b><small>${esc(a.cs)}${tag ? ` · <span class="ztag">${esc(tag[Lg])} · ${esc(tag.cs)}</span>` : ""}</small>${cardDone(a) ? `<span class="zbd">📋</span>` : ""}</div>
+    `<div class="zcard2">${nm ? `<p class="zpet">${a.e} <b>${esc(nm)}</b> <button class="btn sm ghost" type="button" data-rn aria-label="Změnit jméno">✏️</button></p>` : `<p class="zpet"><button class="btn sm ghost" type="button" data-rn>🐾 Pojmenovat</button></p>`}${animize(cpic(a.en1, a.e, "zbig"))}<div class="zname"><b>${esc(a[Lg + "1"])}</b><small>${esc(a.cs)}${tag ? ` · <span class="ztag">${esc(tag[Lg])} · ${esc(tag.cs)}</span>` : ""}</small>${cardDone(a) ? `<span class="zbd">📋</span>` : ""}</div>
  ${done.length ? `<p class="zdesc">${done.map((r) => esc(r[Lg])).join(" ")}</p><p class="zdesc cs">${done.map((r) => esc(r.cs)).join(" ")}</p>` : `<p class="pokyn">Karta je zatím prázdná – doplň první větu.</p>`}
  ${next >= 0 ? `<button class="btn wide gbtn" data-fill="${next}">${uic("edit")} Doplnit novou větu</button>` : cardDone(a) ? `<p class="pokyn">📋 Karta je hotová${a.farm ? "" : " – +10 % návštěvníků tohoto zvířete"}.</p>` : `<p class="small">Další věta přibude po další kapitole v hlavní budově.</p>`}
+ <p class="zprog">${esc(cardProg(a))}</p>
  <button class="btn ghost wide" data-close>Zavřít</button></div>`,
     (b) => {
+      const rn = b.querySelector("[data-rn]");
+      if (rn) rn.onclick = () => namePrompt(a, () => showCard(id), true);
       b.querySelectorAll("[data-fill]").forEach(
         (x) => (x.onclick = () => fillRow(id, +x.dataset.fill)),
       );
@@ -155,7 +161,6 @@ function fillRow(id, i) {
     earn(2, a.farm ? "farm" : "zoo");
     dailyMark("card");
     if (cardDone(a)) {
-      addStar(a.farm ? "farm" : "zoo", 1);
       A.toast(`📋 Karta ${a.en1} je hotová${a.farm ? "!" : ": +10 % návštěvníků!"}`);
     }
     save();

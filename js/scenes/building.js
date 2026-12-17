@@ -97,15 +97,19 @@ function bhead(id, title, cs) {
   const chips =
     `<span class="bchip bpop" title="Obyvatelé města">${uic("people")}${population()}</span>${invBtn("bchip")}` + // Z-180 d sklad (košík) v liště i v budovách
     (fd
-      ? `<button class="bchip rv feed${rd ? " dim" : " hun"}" data-act="review-${id}" aria-label="Nakrmit zvířata" title="${rd ? "Nakrmit zvířata (dnes už bez odměny)" : "Nakrmit zvířata: +1 ⭐ jednou denně"}">🍖${rd ? "" : "<small>+1⭐</small>"}</button>`
-      : `<button class="bchip rv${rd ? " dim" : ""}" data-act="review-${id}" aria-label="Opakovat slova" title="${rd ? "Opakovat slova (dnes už bez odměny)" : "Opakovat slova: +1 ⭐ jednou denně"}">${uic("repeat")}${rd ? "" : "<small>+1⭐</small>"}</button>`) +
+      ? `<button class="bchip rv feed${rd ? " dim" : " hun"}" data-act="review-${id}" aria-label="Nakrmit zvířata" title="${rd ? "Zvířata jsou dnes nakrmená" : "Nakrmit zvířata – péče pro ⭐"}">🍖</button>`
+      : `<button class="bchip rv${rd ? " dim" : ""}" data-act="review-${id}" aria-label="Opakovat slova" title="${rd ? "Opakovat slova (dnes už bez odměny)" : "Opakovat slova: +3 🪙 jednou denně"}">${uic("repeat")}</button>`) +
     (op
       ? `<button class="bchip" data-act="orders-${id}" aria-label="Zakázky"><i class="odot"></i>${ordersFor(id).length}</button>`
       : "") +
     (v
       ? `<button class="bchip cn" data-act="collect-${id}" aria-label="Vybrat mince">${uic("coin")}${v}</button>`
       : "");
-  return topHead(title, "", `<div class="bchips">${chips}</div>`, starIc(stars(id)), " bh");
+  // Z-196 d: ⭐ jen u farmy a zoo, s produkcí; klepnutí vysvětlí
+  const sub = fd
+    ? `<button class="bstb" type="button" data-act="stars-${id}" aria-label="Hvězdičky ${stars(id)} z 5, produkce ${Math.round(starFx(id) * 100)} %">${starIc(stars(id))}<small>${Math.round(starFx(id) * 100)} %</small></button>`
+    : "";
+  return topHead(title, "", `<div class="bchips">${chips}</div>`, sub, " bh");
 }
 // pozice štítku (0–1) zvlášť pro široký obrázek a obrázek na výšku
 function slab(k, id, warn) {

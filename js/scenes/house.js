@@ -19,8 +19,7 @@ function topicDone(k, i, title, sub, art) {
   LFS = null;
   document.body.classList.remove("lfs");
   const c = C();
-  addStar(k, 1);
-  dailyMark("lesson");
+  dailyMark("lesson"); // Z-196: ⭐ jen za péči o farmu a zoo
   c.walkPend = 1;
   const q = c.quiz || (c.quiz = {});
   q[tKey(k, i)] = true;

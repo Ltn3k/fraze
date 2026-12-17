@@ -133,7 +133,12 @@ test("Z-174 b, c: prázdný slot = lekce ze zásobníku (jen slova s kartičkou)
 test("Z-174 g: farma – ⭐ a mince jen po krmení i sklizni, pole se sklidí a znovu zaseje", () => {
   const G = city3();
   const f = G.farm2();
-  f.fields[0] = { crop: "potato", t: G.CLOCK.now() - 3 * 864e5 }; // zralé pole
+  // zralé pole (hodinu – Z-196: déle než 12 h hotové = den bez péče)
+  f.fields[0] = {
+    crop: "potato",
+    t: G.CLOCK.now() - G.cropT(G.CROPS.find((x) => x.id === "potato")).h * 36e5 - 36e5,
+  };
+  G.ecoTick(); // Z-196 hodnocení dní běží od prvního otevření
   const s0 = G.stars("farm"),
     p0 = (G.C().pend || {}).farm || 0;
   // jen krmení (sklizeň nedokončená) → nic
@@ -144,26 +149,35 @@ test("Z-174 g: farma – ⭐ a mince jen po krmení i sklizni, pole se sklidí a
   // celé: krmení + sklizeň
   autoOk(G);
   G.bFeed("farm");
-  assert.equal(G.stars("farm"), s0 + 1, "⭐ za obojí");
+  assert.equal(G.stars("farm"), s0, "Z-196: ⭐ až další ráno");
   assert.ok(((G.C().pend || {}).farm || 0) > p0, "mince čekají u farmy");
   assert.ok(G.bfDone("farm"));
   assert.equal(f.fields[0].crop, "potato", "pole znovu zaseté");
   assert.ok(f.fields[0].t > G.CLOCK.now() - 1000, "dozraje přes noc");
   // podruhé týž den: bez odměny
   G.bFeed("farm");
-  assert.equal(G.stars("farm"), s0 + 1);
+  G.CLOCK.skip(1);
+  G.ecoTick();
+  assert.equal(G.stars("farm"), s0 + 1, "den s péčí → +1 ⭐ (vyhodnoceno ráno)");
 });
 
-test("Z-174 f: zoo – krmení 5 slov, odměna 1× denně, hladová zvířata se netrestají", () => {
+test("Z-174 f, Z-196: zoo – krmení 5 slov, odměna 1× denně, ⭐ podle péče", () => {
   const G = city3();
   const s0 = G.stars("zoo"),
     n = autoOk(G);
+  G.ecoTick();
   G.bFeed("zoo");
   assert.equal(n(), G.bfLoad("zoo"));
-  assert.equal(G.stars("zoo"), s0 + 1);
+  G.CLOCK.skip(1);
+  G.ecoTick();
+  assert.equal(G.stars("zoo"), s0 + 1, "Z-196: den s péčí → +1 ⭐");
   G.CLOCK.skip(3); // tři dny nenakrmeno
   G.ecoTick();
-  assert.equal(G.stars("zoo"), s0 + 1, "nekrmení nic nebere");
+  assert.equal(
+    G.stars("zoo"),
+    Math.max(1, s0 + 1 - 3),
+    "Z-196: za každý den bez péče −1 ⭐ (nejmíň 1)",
+  );
   assert.ok(!G.bfDone("zoo"));
 });
 

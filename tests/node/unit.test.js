@@ -167,14 +167,19 @@ test("doplnění poškozeného stavu (Z-97)", () => {
   assert.equal(typeof G.P(), "object");
 });
 
-test("ekonomika: ⭐ začíná na 2, drží se v rozsahu 1–5 (Z-72)", () => {
+test("ekonomika: ⭐ jen farma a zoo, začíná na 3, rozsah 1–5 (Z-196)", () => {
   const G = fresh();
-  assert.equal(G.ECO.STAR0, 2);
-  assert.equal(G.stars("market"), 2);
-  G.addStar("market", 10);
-  assert.equal(G.stars("market"), 5);
-  G.addStar("market", -10);
-  assert.equal(G.stars("market"), 1);
+  assert.equal(G.ECON.STAR0, 3);
+  assert.equal(G.stars("zoo"), 3);
+  assert.equal(G.stars("market"), 0, "trh hvězdičky nemá");
+  G.addStar("market", 1);
+  assert.equal(G.stars("market"), 0);
+  G.addStar("zoo", 10);
+  assert.equal(G.stars("zoo"), 5);
+  assert.ok(Math.abs(G.starFx("zoo") - 1.2) < 1e-9);
+  G.addStar("zoo", -10);
+  assert.equal(G.stars("zoo"), 1);
+  assert.ok(Math.abs(G.starFx("zoo") - 0.8) < 1e-9);
 });
 
 test("ekonomika: příjem podle ⭐ a jídla, obyvatelé", () => {

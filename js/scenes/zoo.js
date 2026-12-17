@@ -325,7 +325,8 @@ function zooVisitorsH() {
         s +
         ECO.ZOO.SIZE[a.sz].vis *
           (hun && now - (b[a.id] || 0) > ECO.DAY ? ECO.ZOO.HUNGRY : 1) *
-          (cardDone(a) ? 1 + ECO.ZOO.CARD_BONUS : 1),
+          (cardDone(a) ? 1 + ECO.ZOO.CARD_BONUS : 1) *
+          ((zoo2().baby || {}).id === a.id && zoo2().baby.d === CLOCK.today() ? 1.5 : 1), // Z-197 b mládě
       0,
     ) * upgZooMult()
   ); // Z-182 b větší výběhy, kavárna u zoo

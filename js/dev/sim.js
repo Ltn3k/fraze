@@ -219,8 +219,7 @@ function simJump(N) {
       c.pet.fedCal = calToday();
       earnL(ECO.PAY.pet, "main");
       bfToday().forEach((id) => {
-        bfFed()[id] = t;
-        addStar(id, 1);
+        bfMark(id);
         earnL(id === "farm" ? ECO.PAY.farm : ECO.PAY.bfeed, id === "cafe" ? "main" : id);
       });
       // farma: sklidit zralá pole (znovu se zasejí), prázdná osít naučenou plodinou
@@ -256,7 +255,6 @@ function simJump(N) {
         simWords(ws, Lg);
         nw += ws.length;
         dayCount("b");
-        addStar(e.k, 1);
         earnL(ECO.PAY.lvB, e.k === "zoo" ? "zoo" : "main");
       } else if (e.t === "stash") {
         const P_ = BONUSW.find((x) => x.id === e.id);

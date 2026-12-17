@@ -13,6 +13,7 @@ function render() {
       partyFlush(); // Z-168 f odložené oslavy
       setTimeout(coinsFit, 700); // Z-170 a bubliny mincí jen nad vlastní budovou (po animaci objevení)
       if (typeof trafficStart === "function") setTimeout(trafficStart, 0); // Z-189 vlak a auta
+      if (typeof newsMaybe === "function" && !NEWS_OFF) setTimeout(newsMaybe, 1500); // Z-197 b 📰 novinky
       // Z-191 ?den=33: dev skok na den (s potvrzením), jednou za načtení stránky
       if (!render.den) {
         render.den = 1;
@@ -30,6 +31,8 @@ function render() {
       }
     }
     if (typeof bfbFit === "function") requestAnimationFrame(bfbFit); // Z-186 c
+    if ((view === "zoo" || view === "farm") && typeof namesCheck === "function" && !NEWS_OFF)
+      setTimeout(namesCheck, 600); // Z-197 a jméno nového zvířete
     if (view === "map" && typeof honReset === "function" && $("#cmodal").hidden)
       (honReset(), honHook()); // Z-175 c nové cvičení začíná na mapě
     if (view === "map" && typeof NOHEAR !== "undefined") NOHEAR = false; // 8. 12. „Nemůžu poslouchat“ jen pro jednu lekci

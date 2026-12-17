@@ -201,7 +201,7 @@ function fieldInfo(f) {
     st: now >= ready ? "ready" : "grow",
     cr,
     left: ready - now,
-    y: Math.round(T.y * mult * (spoiled ? 0.5 : 1) * (f.rare ? 2 : 1)),
+    y: Math.round(T.y * mult * (spoiled ? 0.5 : 1) * (f.rare ? 2 : 1) * starFx("farm")), // Z-196 ⭐ ±10 %
     spoiled,
     mult,
     rare: !!f.rare,

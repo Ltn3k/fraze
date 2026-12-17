@@ -169,7 +169,7 @@ function animTap(k) {
   ask(`${A_.e} → ${q ? q.e || "🧺" : A_.p.e}`, P_, () => {
     const e = eco();
     const pk = PROD_ID[k],
-      pcs = A_.y * upgAnimMult(); // Z-180 a, Z-181 b: kusy produktu (vejce, mléko, vlna) do skladu; Z-182 větší stodola
+      pcs = Math.max(1, Math.round(A_.y * upgAnimMult() * starFx("farm"))); // Z-196 ⭐ ±10 %; Z-180 a, Z-181 b: kusy produktu (vejce, mléko, vlna) do skladu; Z-182 větší stodola
     if (A_.food) {
       invAdd(pk, pcs);
       e.food.prod = (e.food.prod || 0) + pcs * INV_P;

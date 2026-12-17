@@ -64,6 +64,16 @@ const bfFed = () => {
   return e.fedB || (e.fedB = {});
 };
 const bfDone = (id) => bfFed()[id] === CLOCK.today();
+// Z-196: ranní krmení = péče; dny péče se pamatují (posledních 10) kvůli vyhodnocení ⭐
+function bfMark(id) {
+  const t = CLOCK.today(),
+    e = eco(),
+    h = e.careD || (e.careD = {}),
+    a = [].concat(h[id] || []);
+  bfFed()[id] = t;
+  if (!a.includes(t)) a.push(t);
+  h[id] = a.slice(-10);
+}
 // slova zvířat budovy (s obrázkem): zoo = vlastní zvířata a slova hotových levelů; farma = zvířata 2. levelu
 function bfAnimals(id) {
   const Lg = L(),
@@ -198,10 +208,10 @@ const readyFields = () =>
     .fields.slice(0, fieldsOpen())
     .map((x, i) => (fieldInfo(x).st === "ready" ? i : -1))
     .filter((i) => i >= 0);
-// konec krmení budovy: odměna (⭐ + mince) jen jednou za den; u farmy jen po obou částech
+// konec krmení budovy: odměna (mince) jen jednou za den, krmení = péče pro ⭐ (Z-196); u farmy jen po obou částech
 function bfFinish(id, ok, n, extra = "") {
   const first = !bfDone(id);
-  bfFed()[id] = CLOCK.today();
+  bfMark(id);
   let msg =
     id === "cafe"
       ? `☕ První hosté jsou obsloužení (${ok}/${n})`
@@ -221,12 +231,12 @@ function bfFinish(id, ok, n, extra = "") {
   }
   // Z-181 d: zoo nejí ze skladu (13. 12. Jakub) – ranní krmení = opakování slov, pak celý den nehladoví
   if (first) {
-    addStar(id, 1);
+    // Z-196: ⭐ se nepřidá hned – den s péčí se vyhodnotí další ráno (starDays)
     const got = earnL(
       id === "farm" ? ECO.PAY.farm : ECO.PAY.bfeed,
       id === "cafe" || id === "station" ? "main" : id,
     ); // Z-190, Z-193 kavárna sama nevydělává – odměna za učení jako jinde
-    msg += ` · +1 ⭐ · +${got} 🪙${WAIT}`;
+    msg += ` · +${got} 🪙${WAIT}${id === "farm" || id === "zoo" ? " · péče splněná ✓" : ""}`;
     const e = eco();
     (e.revDay || (e.revDay = {}))[id] = CLOCK.dayStr(); // 🔁 u budovy dnes už bez odměny (jako dřív)
   } else msg += " · dnes už bez odměny";

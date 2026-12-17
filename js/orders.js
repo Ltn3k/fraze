@@ -169,7 +169,7 @@ function ordersModal(b) {
     os = ordersFor(b);
   const hrs = (ms) => Math.max(0, Math.round(ms / 36e5));
   openModal(
-    `<h2><i class="odot"></i> ${bi({ en: "Orders", es: "Pedidos", cs: "Zakázky" })} · ${BNAME[b][Lg]}</h2>${os.length ? os.map((o) => `<div class="ccard ordc"><div><b>${o.g.e.repeat(Math.min(o.n, 6))}</b><span><b>${esc(o.who)}</b> ${b === "zoo" ? "potřebuje pro zvířata" : "chce"}: ${o.n}× ${esc(o.g.cs)}</span><small>${ordTxt(o)} · odměna ${ordPay(o)} 🪙 a +1 ⭐ ${ordTime(o)}</small></div><button class="btn sm${ordCan(o) ? "" : " ghost off"}" data-ord="${o.id}">${ordBtn(o)}</button></div>`).join("") : `<p>Teď tu žádná zakázka není. Nové přicházejí během dne.</p>`}
+    `<h2><i class="odot"></i> ${bi({ en: "Orders", es: "Pedidos", cs: "Zakázky" })} · ${BNAME[b][Lg]}</h2>${os.length ? os.map((o) => `<div class="ccard ordc"><div><b>${o.g.e.repeat(Math.min(o.n, 6))}</b><span><b>${esc(o.who)}</b> ${b === "zoo" ? "potřebuje pro zvířata" : "chce"}: ${o.n}× ${esc(o.g.cs)}</span><small>${ordTxt(o)} · odměna ${ordPay(o)} 🪙 ${ordTime(o)}</small></div><button class="btn sm${ordCan(o) ? "" : " ghost off"}" data-ord="${o.id}">${ordBtn(o)}</button></div>`).join("") : `<p>Teď tu žádná zakázka není. Nové přicházejí během dne.</p>`}
  <div class="invrow">${invList().map(invChip).join("") || "<small>Sklad je prázdný.</small>"}</div><p class="small">Každá zakázka platí ${ECON.ORD.TTL} hodin, pak zmizí a přijde nová. Nové zakázky chodí ráno, v poledne a večer.</p><button class="btn ghost wide" data-close>Zavřít</button>`,
     (bd) =>
       bd.querySelectorAll("[data-ord]").forEach((x) => (x.onclick = () => fulfil(x.dataset.ord))),
@@ -198,7 +198,6 @@ function fulfil(id) {
       if (all) {
         c.orders = c.orders.filter((x) => x.id !== id);
         if (!c.orders.some((x) => x.b === o.b)) (c.orderT || (c.orderT = {}))[o.b] = CLOCK.now(); // doplnění se počítá od splnění poslední
-        addStar(o.b, 1);
       } else o.n -= d; // Z-187 dodáno po částech
       const v = earn(pay, o.b);
       save();
@@ -209,7 +208,7 @@ function fulfil(id) {
           ? bi({ en: "ORDER DONE", es: "PEDIDO LISTO", cs: "ZAKÁZKA SPLNĚNA" })
           : bi({ en: "DELIVERED", es: "ENTREGADO", cs: "DODÁNO" }),
         o.g.e,
-        `+${v} 🪙${WAIT}${all ? " · +1 ⭐" : ` · zbývá ${o.n}×`}`,
+        `+${v} 🪙${WAIT}${all ? "" : ` · zbývá ${o.n}×`}`,
         A.CRIT[2],
         2200,
       );

@@ -18,6 +18,14 @@ const ECON = {
   // nejvýš 25; od 6. místa se budovy (kromě mazlíčka) střídají – kdo dlouho nebyl, má přednost
   MORNING: [10, 8, 7, 6, 5],
   MORNING_MIN: 5,
+  // Z-196 ⭐ jen farma a zoo: 3 ⭐ = 100 %, každá ⭐ ±10 % (sklizeň a produkce zvířat na farmě, vstupné v zoo);
+  // +1 ⭐ za den s péčí (ranní krmení; farma navíc nic neprostálo hotové déle než LATE_H), −1 ⭐ za den bez péče
+  STAR_FX: 0.1,
+  // Z-197 b „📰 Městské noviny“: nejvýš perDay za den, šance při návratu na mapu, nejmíň gapMin minut mezi nimi,
+  // odměna mince coins, +1 ⭐ (star), vzácně dekorace (rare); mládě v zoo nejvýš 1× za baby dní (jen 5 ⭐)
+  NEWS: { perDay: 2, coins: [3, 10], rare: 0.1, star: 0.25, chance: 0.35, gapMin: 20, baby: 14 },
+  STAR0: 3,
+  STAR_LATE_H: 24, // návrh byl 12 h, ale hráč, který sklízí jednou denně ráno (ranní úkol), by pak ⭐ farmy vždy ztrácel
   MORNING_CAP: 25,
   ORD_BASE: 2,
   // Z-187 zakázky na trhu: poptávka 125 % produkce farmy (farmCap), ve vlnách ráno / v poledne / večer,
