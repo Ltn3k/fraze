@@ -2572,3 +2572,6 @@ body.lfs .bfbub{display:none} /* cvičení přes celou obrazovku – Nakrmit nes
     grid-column: 1 / span 2;
   }
 }
+.wdress .wcol{flex:0 0 auto;width:min(42%,210px);display:flex;flex-direction:column;gap:6px}.wdress .wcol .wfig{width:100%}.wfig svg image{pointer-events:none}
+.won{display:flex;flex-wrap:wrap;gap:4px}.woff{position:relative;border:0;background:none;padding:0;width:40px;height:40px;cursor:pointer}.woff .wimg{width:40px;height:40px;border-radius:8px}.woff span{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#b3261e;color:#fff;font-size:11px;line-height:18px;text-align:center}
+@media(max-width:420px){.wdress .wcol{width:40%}}

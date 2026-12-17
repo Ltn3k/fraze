@@ -199,7 +199,9 @@ const WEAR_AT = {
   feet: [114, 372],
 };
 // vrstvy, ke kterým už existuje obrázek img/wear/<boy|girl>-<id>.webp (průhledný, 600 × 800 přes celou scénu)
-const WEAR_IMG = [];
+const WEAR_IMG = Object.keys(WEAR_SLOT) // 17. 12.: vrstvy pro všech 18 kusů (kluk i holka), Higgsfield
+  .filter((k) => k !== "winter")
+  .flatMap((k) => [`boy-${k}`, `girl-${k}`]);
 const WEAR_WORD = {
   "t-shirt": ["T-shirt", "la camiseta"],
   trousers: ["trousers", "los pantalones"],
@@ -249,7 +251,7 @@ function meDressed(g, ward, tap) {
       const id = o[sl],
         a = tap ? ` data-wear="${id}" style="cursor:pointer"` : "";
       if (WEAR_IMG.includes(`${gg}-${id}`))
-        return `<image${a} href="img/wear/${gg}-${id}.webp?v=${SCENE_V}" width="300" height="400"/>`;
+        return `<image href="img/wear/${gg}-${id}.webp?v=${SCENE_V}" width="300" height="400"/>`;
       const [x, y] = WEAR_AT[sl];
       return `<g${a} class="wph">${sticker(id, "👕", x, y, 40)}</g>`;
     })
@@ -282,6 +284,12 @@ function wardrobeModal() {
             `<button type="button" class="wi${sel === k ? " sel" : ""}" data-w="${k}">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<b>${esc(nm(k))}</b><small>${esc(cs)}</small></button>`,
         )
         .join("") || `<p class="small">Všechno máš na sobě.</p>`;
+    bd.querySelector(".won").innerHTML = on
+      .map(
+        (k) =>
+          `<button type="button" class="woff" data-off="${k}" aria-label="Svléknout: ${esc(nm(k))}">${cpic(k === "winter" ? "coat" : k, "👕", "wimg")}<span>✕</span></button>`,
+      )
+      .join("");
     bd.querySelector(".wfig").classList.toggle("tgt", !!sel);
     bind(bd);
   };
@@ -293,11 +301,11 @@ function wardrobeModal() {
   };
   const bind = (bd) => {
     const fig = bd.querySelector(".wfig");
-    fig.querySelectorAll("[data-wear]").forEach(
+    bd.querySelectorAll(".won [data-off], .wfig [data-wear]").forEach(
       (x) =>
         (x.onclick = (e) => {
           e.stopPropagation();
-          outfitOff(x.dataset.wear);
+          outfitOff(x.dataset.off || x.dataset.wear);
           save();
           paint(bd);
         }),
@@ -344,7 +352,7 @@ function wardrobeModal() {
     });
   };
   openModal(
-    `<h2>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</h2><p class="pokyn">Přetáhni oblečení na postavu (nebo ho vyber a klepni na postavu). Klepnutím na kus na postavě ho svlékneš.</p><div class="wdress"><div class="wfig" role="button" aria-label="Postava"><svg viewBox="0 0 300 400"></svg></div><div class="wardr"></div></div><button class="btn ghost wide" data-close>Zavřít</button>`,
+    `<h2>${cpic("t-shirt", "👕", "hico")} ${bi({ en: "Wardrobe", es: "Armario", cs: "Šatník" })}</h2><p class="pokyn">Přetáhni oblečení na postavu (nebo ho vyber a klepni na postavu). Kus svlékneš klepnutím na ✕ pod postavou.</p><div class="wdress"><div class="wcol"><div class="wfig" role="button" aria-label="Postava"><svg viewBox="0 0 300 400"></svg></div><div class="won"></div></div><div class="wardr"></div></div><button class="btn ghost wide" data-close>Zavřít</button>`,
     (bd) => paint(bd),
   );
 }
