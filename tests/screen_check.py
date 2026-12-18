@@ -656,6 +656,41 @@ async def main():
                     bad.append((k, i + 1, r["inp"], r["box"]))
             ok(not bad, f"[{dev}] kvíz: políčko po otevření vidět ({len(qa)} kvízů) {bad[:4]}")
             await ctx.close()
+        # Z-202: mezikrok „Jeden → víc“ (farma L1) – vejde se bez posouvání, výběr / dlaždice / psaní dojdou do kroku Přetáhni
+        for dev, lg in (("desk", "en"), ("pixel5", "es"), ("small", "en"), ("small", "es")):
+            ctx, pg = await page(b, dev, st(lg, ch=11, lv=60))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.evaluate("()=>{const q=C().quiz||{};for(let j=0;j<20;j++)delete q[tKey('farm',j)];save()}")
+            r1 = await pg.evaluate(LEARN, ["farm", 0, 1])
+            sg = await pg.evaluate("()=>[...document.querySelectorAll('#learnfs .frame b')].map(x=>x.textContent)")
+            await pg.evaluate(LEARN, ["farm", 0, 1.5])
+            await pg.wait_for_timeout(300)
+            scr, modes = [], []
+            for j in range(5):
+                mode = await pg.evaluate("()=>document.querySelector('.omopts')?'pick':document.querySelector('.omsl')?'tile':'write'")
+                modes.append(mode)
+                pl = await pg.evaluate("j=>{const T=TOPIC.farm[0].targets.filter(t=>t.n>1&&t.one&&omNoun(t.one[L()]).split('|')[0]!==omNoun(String(t[L()]).split('|')[0]));return String(T[j][L()]).split('|')[0]}", j)
+                if mode == "pick":
+                    await pg.evaluate("pl=>[...document.querySelectorAll('.omopt')].find(b=>b.textContent===pl).click()", pl)
+                elif mode == "tile":
+                    for _ in range(3):
+                        if await pg.query_selector(".omwork #omN"):
+                            break
+                        await pg.evaluate("pl=>{const sl=[...document.querySelectorAll('.omsl .slot')];const k=sl.findIndex(x=>!x.textContent);const got=sl.map(x=>x.textContent);for(const t of document.querySelectorAll('.tile:not(.used)')){if(L()==='es'){if(pl.split(' ')[k]===t.textContent){t.click();break}}else{const v=[...got.slice(0,k),t.textContent].join('');if(k===1?pl===v:pl.startsWith(v)&&pl.length>v.length){t.click();break}}}}", pl)
+                        await pg.wait_for_timeout(150)
+                else:
+                    await pg.fill("#omI", pl)
+                await pg.wait_for_timeout(1500)
+                scr.append(await pg.evaluate("()=>{const f=document.querySelector('#learnfs');return document.documentElement.scrollHeight>innerHeight||f.scrollHeight>f.clientHeight+1}"))
+                if not await pg.query_selector("#omN"):
+                    break
+                await pg.click("#omN")
+                await pg.wait_for_timeout(250)
+            stp = await pg.evaluate("()=>C().qs[tKey('farm',0)].step")
+            ok(stp == 2 and modes[0] == "pick" and "tile" in modes and modes[-1] == "write" and not any(scr) and not errs and any(x in sg for x in ("apple", "la manzana")),
+               f"[{dev}/{lg}] Z-202 Uč se v jednotném čísle {sg[:2]}, mezikrok {modes}, bez posouvání {scr}, dál krok {stp} {errs[:1]}")
+            await ctx.close()
         # Z-198: nákupy budovy jako čip v liště (nic přes výběhy, nepřekrývá nadpis); šatník – obléknout klepnutím i tažením
         for dev in ("desk", "pixel5", "small"):
             ctx, pg = await page(b, dev, st(ch=8, lv=40, coins=300))

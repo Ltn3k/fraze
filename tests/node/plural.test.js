@@ -51,3 +51,37 @@ test("rámeček až po levelu „Jeden a víc“", () => {
   assert.equal(fresh("es", { ch: 3, lv: i + 1 }).plTaught(), false);
   assert.equal(fresh("es", { ch: 3, lv: i + 2 }).plTaught(), true);
 });
+
+// Z-202: slova ve skupině (n > 1) mají základní tvar; mezikrok „Jeden → víc“ – pravidla, možnosti, dlaždice
+for (const lang of ["en", "es"])
+  test(`${lang}: Z-202 skupina = množné číslo se základním tvarem, mezikrok má správné možnosti`, () => {
+    const G = fresh(lang, { ch: 10, lv: 40 });
+    const bad = [];
+    let n = 0;
+    for (const [k, arr] of Object.entries(G.TOPIC))
+      (arr || []).forEach((T, i) => {
+        const tg = typeof T.targets === "function" ? [] : T.targets || [];
+        tg.forEach((t) => {
+          if (!(t.n > 1) || t.sg || G.colorOf(t.cs)) return; // čísla (ZN) a barvy mají vlastní pravidla
+          if (!t.one) return bad.push(`${k} L${i + 1} ${t.k}: skupina bez základního tvaru`);
+          const sg = String(t.one[lang]).split("|")[0],
+            pl = String(t[lang]).split("|")[0];
+          if (G.omNoun(sg) === G.omNoun(pl)) return; // nepočitatelné (corn / el maíz)
+          n++;
+          const o = G.omOpts(sg, pl, lang);
+          if (o.length !== 3 || o.filter((x) => x === pl).length !== 1)
+            bad.push(`${t.k}: možnosti ${o}`);
+          const T_ = G.omTiles(sg, pl, lang);
+          if (T_.parts.join(T_.sep) !== pl || !T_.parts.every((p) => T_.tiles.includes(p)))
+            bad.push(`${t.k}: dlaždice ${JSON.stringify(T_)}`);
+          if (/nepravidelné/.test(G.omRule(sg, pl, lang)) && !/grape|uva/.test(sg))
+            bad.push(`${t.k}: pravidlo`);
+          if (lang === "es" && !/^(el|la) /.test(sg)) bad.push(`${t.k}: es bez členu ${sg}`);
+        });
+      });
+    assert.deepEqual(bad, []);
+    assert.ok(n >= 10, `slov ve skupině ${n}`);
+    assert.match(G.omRule("strawberry", "strawberries", "en"), /-y → -ies/);
+    assert.match(G.omRule("tomato", "tomatoes", "en"), /\+es/);
+    assert.match(G.omRule("el tomate", "los tomates", "es"), /el → los, \+s/);
+  });

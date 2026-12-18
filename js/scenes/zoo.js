@@ -1,5 +1,7 @@
 // Zoo: kresba výběhů, zvířata, karty zvířat (řádky karty), stav zoo.
 
+// Z-202: krok Uč se u slov ve skupině ukazuje 1 kus (základní tvar) – topicGame to zapne jen při kreslení scény
+let ZSV_ONE = false;
 function zooSVG(i, k = "zoo") {
   const T = TOPIC[k][i],
     b = ZBG[T.bg];
@@ -43,7 +45,7 @@ function zooSVG(i, k = "zoo") {
     `<rect width="400" height="300" fill="${b[0]}"/><rect y="150" width="400" height="150" fill="${b[1]}" opacity=".55"/>${deco}` +
     T.targets
       .map((t) => {
-        const n = t.n || 1,
+        const n = (ZSV_ONE && t.one ? 1 : t.n) || 1,
           offs =
             n === 1
               ? [[0, 0]]

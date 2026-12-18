@@ -268,11 +268,11 @@ TOPIC.zoo = [
     t: { en: "Small animals", es: "Animales pequeños", cs: "Malá zvířata" },
     bg: "insects",
     targets: [
-      ZT(0, "bee", "včela", "bee", "la abeja", "🐝", 2),
-      ZT(1, "ant", "mravenec", "ant", "la hormiga", "🐜", 3),
+      ZT(0, "bee", "včela", "bee", "la abeja", "🐝"), // Z-202: jednotné číslo = 1 kus
+      ZT(1, "ant", "mravenec", "ant", "la hormiga", "🐜"),
       ZT(2, "spider", "pavouk", "spider", "la araña", "🕷️"),
       ZT(3, "butterfly", "motýl", "butterfly", "la mariposa", "🦋"),
-      ZT(4, "ladybird", "beruška", "ladybird", "la mariquita", "🐞", 4),
+      ZT(4, "ladybird", "beruška", "ladybird", "la mariquita", "🐞"),
       ZT(5, "fly", "moucha", "fly", "la mosca", "🪰"),
     ],
     sents: [
@@ -484,7 +484,7 @@ TOPIC.zoo.push({
     ZT(0, "lion", "lev", "lion", "el león", "🦁"),
     ZT(1, "giraffe", "žirafa", "giraffe", "la jirafa", "🦒"),
     ZT(2, "penguin", "tučňák", "penguin", "el pingüino", "🐧"),
-    ZT(3, "bee", "včela", "bee", "la abeja", "🐝", 2),
+    ZT(3, "bee", "včela", "bee", "la abeja", "🐝"),
     ZT(4, "crab", "krab", "crab", "el cangrejo", "🦀"),
     ZT(5, "snake", "had", "snake", "la serpiente", "🐍"),
   ],

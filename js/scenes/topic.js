@@ -65,7 +65,7 @@ function topicGame(
     return (t.alts || []).slice(1).find((a) => s0(a) !== s0(t.label) && a.length < 22) || "";
   };
   const labS = (t) => {
-    const a = altOf(t);
+    const a = targets.length >= 8 ? "" : altOf(t); // 18. 12.: v plné scéně (8 slov) by se dlouhé štítky překrývaly
     return a ? `<b>${esc(t.label)}</b><small>${esc(t.cs)} · i ${esc(a)}</small>` : lab(t);
   };
   const SN = [
@@ -75,18 +75,31 @@ function topicGame(
     { en: "Fill in", es: "Completa", cs: "Doplň" },
     { en: "Sentences", es: "Frases", cs: "Věty" },
   ];
+  // Z-202: slova ve skupině (n > 1) se v Uč se učí v základním tvaru, pak mezikrok „Jeden → víc“ (krok 1.5)
+  const sgOf = (t) => {
+    const v = String(t.one[Lg] || "").split("|");
+    return { ...t, label: v[0], alts: v, cs: t.one.cs, n: 1, one: null };
+  };
+  const omWords = targets
+    .filter((t) => t.n > 1 && t.one && omNoun(t.one[Lg]).split("|")[0] !== omNoun(t.label))
+    .map((t) => ({ t, sg: String(t.one[Lg]).split("|")[0], pl: t.alts || [t.label] }));
+  const hasPl = !done && omWords.length > 0,
+    inSg = () => hasPl && step <= 1 && !practice;
+  if (hasPl) SN.splice(1, 0, { en: "One → many", es: "Uno → varios", cs: "Jeden → víc" });
   // Z-190 kavárna: po větách ještě krok Rozhovor (js/learn/dialog.js), level je hotový až po něm
   if (dlg && dlg.length) SN.push({ en: "Talk", es: "Conversa", cs: "Rozhovor" });
   // 15. 12. (Jakub): nápověda nahoře vždy k tomu, co se učí TENTO level – vlastní tip levelu (T.tip), jinak
   // poznámky z jeho vět (n); shoda přídavných jmen ve španělštině jen u levelů, které je učí (TIP_AGREE)
   // 16. 12. (Jakub): při psaní (krok 3) a doplňování (krok 4) bez nápovědy – šla by opsat; u vět (krok 5) tip k větám (T.tipS)
-  const agTip = () => (step === 3 || step === 4 || step >= 6 ? "" : lvTipHTML(key, Lg, step === 5)); // Z-194 b: v Rozhovoru bez 💡
+  const agTip = () =>
+    step === 1.5 || step === 3 || step === 4 || step >= 6 ? "" : lvTipHTML(key, Lg, step === 5); // Z-194 b: v Rozhovoru bez 💡
   const bar = () => {
     if (done) return "";
-    const k = Math.max(1, step) - 1,
-      s0 = SN[k];
+    const k = hasPl ? (step <= 1 ? 0 : step === 1.5 ? 1 : step) : Math.max(1, step) - 1,
+      s0 = SN[k],
+      prev = hasPl ? (step === 2 ? 1.5 : step === 1.5 ? 1 : step - 1) : k;
     // 6. 12. (Jakub): z každého kroku jde zpět na předchozí (znovu si projít slova)
-    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${k}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/${SN.length}</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>${agTip()}`;
+    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${prev}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/${SN.length}</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>${agTip()}`;
   };
   const lines = targets
     .map(
@@ -172,7 +185,11 @@ function topicGame(
     const r =
       dlg && dlg.length && step >= 6 && !done
         ? talk()
-        : [study, study, tap ? tapWhere : drag, write, fill, sentences][Math.min(step, 5)]();
+        : step === 1.5 && hasPl
+          ? oneMany()
+          : [study, study, tap ? tapWhere : drag, write, fill, sentences][
+              Math.min(Math.floor(step), 5)
+            ]();
     requestAnimationFrame(() => (fitScene(el), fitLearn(el)));
     return r;
   };
@@ -365,9 +382,14 @@ function topicGame(
   function study() {
     // Z-123; Z-169 b level může výklad určit sám (xp: "none" = žádné množné číslo, jen nabídka témat)
     const pls = plTaught() && xp !== "none" ? levelPlurals({ targets, sents }, Lg) : [];
+    const sg = inSg(),
+      tg = sg ? targets.map((t) => (t.one && t.n > 1 ? sgOf(t) : t)) : targets;
+    ZSV_ONE = sg;
+    const scn = scene(done, (t, i) => ["ok", `${labS(tg[i])} <span class="spk">🔊</span>`]);
+    ZSV_ONE = false;
     el.innerHTML =
       bar() +
-      scene(done, (t) => ["ok", `${labS(t)} <span class="spk">🔊</span>`]) +
+      scn +
       // Z-152 místo malého rámečku „Jeden → víc“ tlačítko na velký výklad (jinak nabídka témat)
       (pls.length && xT("plural")
         ? `<button class="btn ghost xbtn" data-xp="plural" aria-label="${esc(EXPLAIN.plural.btn)}" title="${esc(EXPLAIN.plural.btn)}">💡<span class="xbl"> ${esc(EXPLAIN.plural.btn)}</span></button>`
@@ -375,9 +397,7 @@ function topicGame(
           ? `<button class="btn ghost xbtn" data-xp="" aria-label="Jak se to tvoří" title="Jak se to tvoří">💡<span class="xbl"> Jak se to tvoří</span></button>`
           : "") +
       `<p class="pokyn" style="text-align:center">${done ? `Hotovo ✓ · procvičení: přetáhni, doplň a napiš věty (každé další opakování dává méně 🪙).` : "Klepni na štítek a poslechni si výslovnost. Pak pokračuj."}</p><div class="gbtns">${done ? btn("gP", "ghost", `🙈 ${ui("practice")}`) : btn("gN", "", `${ui("next")} →`)}</div>`;
-    el.querySelectorAll(".frame").forEach(
-      (f) => (f.onclick = () => A.say(targets[+f.dataset.i].label)),
-    );
+    el.querySelectorAll(".frame").forEach((f) => (f.onclick = () => A.say(tg[+f.dataset.i].label)));
     el.querySelectorAll("[data-xp]").forEach(
       (b) => (b.onclick = () => (b.dataset.xp ? explainOpen(b.dataset.xp) : explainMenu())),
     );
@@ -415,10 +435,10 @@ function topicGame(
     const n = el.querySelector("#gN");
     if (n)
       n.onclick = () => {
-        const it = dItems();
+        const it = tg.map(dIt); // Z-202: u slov ve skupině základní tvar (do sbírky v jednotném čísle)
         drillCards(el, bar(), it, () =>
           drillRecog(el, bar(), it, dOlder(), () =>
-            drillSpell(el, bar(), spellSel(it, C().ch || 1), () => go(2)),
+            drillSpell(el, bar(), spellSel(it, C().ch || 1), () => go(sg ? 1.5 : 2)),
           ),
         ); // Z-149 kartičky → Poznej → Poskládej → (dál) Napiš
       };
@@ -429,6 +449,36 @@ function topicGame(
         step = 2;
         draw();
       };
+  }
+  // Z-202 mezikrok „Jeden → víc“: 1 kus + základní tvar → skupina, hráč tvoří množné číslo
+  function oneMany() {
+    const pic = (t, n) => {
+      const pc = picFor({ cs: t.cs, en: t.k, es: t.es, emo: tEmo(t) }),
+        o = picHTML(pc, "kpic");
+      return n > 1 ? `<span class="kmulti">${o.repeat(n)}</span>` : o;
+    };
+    const xb = xT("plural")
+      ? `<button class="btn ghost xbtn" data-xp="plural" aria-label="${esc(EXPLAIN.plural.btn)}" title="${esc(EXPLAIN.plural.btn)}">💡<span class="xbl"> ${esc(EXPLAIN.plural.btn)}</span></button>`
+      : "";
+    drillOneMany(
+      el,
+      bar(),
+      omWords.map(({ t, sg, pl }) => ({
+        sg,
+        pl,
+        cs1: t.one.cs,
+        csP: t.cs,
+        emo: tEmo(t),
+        pic: pic(t, 1),
+        picN: pic(t, Math.min(3, Math.max(2, t.n))),
+      })),
+      () => go(2),
+      {
+        xbtn: xb,
+        bind: (r) =>
+          r.querySelectorAll("[data-xp]").forEach((b) => (b.onclick = () => explainOpen("plural"))),
+      },
+    );
   }
   function drag() {
     let placed = 0,

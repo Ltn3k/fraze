@@ -272,11 +272,28 @@ const ZN = (i, k, cs, en, es, emo, n, sg) => ({
   sg,
 });
 
+// Z-202: základní (jednotný) tvar slov, která level učí ve skupině (n > 1, štítek v množném čísle) –
+// krok Uč se ukáže 1 kus a tento tvar, mezikrok „Jeden → víc“ z něj tvoří množné číslo
+const ONE = {
+  apple: { cs: "jablko", en: "apple", es: "la manzana" },
+  carrot: { cs: "mrkev", en: "carrot", es: "la zanahoria" },
+  potato: { cs: "brambora", en: "potato", es: "la patata|la papa" },
+  tomato: { cs: "rajče", en: "tomato", es: "el tomate" },
+  onion: { cs: "cibule", en: "onion", es: "la cebolla" },
+  corn: { cs: "kukuřice", en: "corn", es: "el maíz" }, // nepočitatelné – v mezikroku se vynechá
+  egg: { cs: "vejce", en: "egg", es: "el huevo" },
+  strawberry: { cs: "jahoda", en: "strawberry", es: "la fresa" },
+  grapes: { cs: "hrozen", en: "grape", es: "la uva" },
+  bean: { cs: "fazole", en: "bean", es: "la judía|el frijol" },
+  hen: { cs: "slepice", en: "hen", es: "la gallina" },
+  coin: { cs: "mince", en: "coin", es: "la moneda" },
+};
 const ZT = (i, k, cs, en, es, emo, n = 1) => ({
   ...(typeof WORD_ONLY !== "undefined" && WORD_ONLY.has(k) ? { wo: 1 } : {}), // Z-193 i u ZT
   ...T3(k, cs, en, es, ZP[i][0], ZP[i][1] + 22, ZP[i][0], ZP[i][1] + 54),
   emo,
   n,
+  ...(n > 1 && ONE[k] ? { one: ONE[k] } : {}),
 });
 
 // Z-178 cíl na pozici z 6 (3 × 2, prostřední štítek níž) pro levely trhu s delšími slovy
@@ -320,6 +337,7 @@ const ZT6 = (i, k, cs, en, es, emo, n = 1) => ({
   ...T3(k, cs, en, es, ZP6[i][0], ZP6[i][1] + 22, ZP6[i][0], ZP6[i][1] + ZP6[i][2]),
   emo,
   n,
+  ...(n > 1 && ONE[k] ? { one: ONE[k] } : {}),
 });
 // Z-177 cíl na pozici z 8 (4 × 2) pro levely s 8 slovy
 const ZT8 = (i, k, cs, en, es, emo, n = 1) => ({
@@ -327,6 +345,7 @@ const ZT8 = (i, k, cs, en, es, emo, n = 1) => ({
   ...T3(k, cs, en, es, ZP8[i][0], ZP8[i][1] + 22, ZP8[i][0], ZP8[i][1] + ZP8[i][2]),
   emo,
   n,
+  ...(n > 1 && ONE[k] ? { one: ONE[k] } : {}),
 });
 
 const AG = {
