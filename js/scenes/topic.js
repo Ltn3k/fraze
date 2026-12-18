@@ -93,13 +93,14 @@ function topicGame(
   // 16. 12. (Jakub): při psaní (krok 3) a doplňování (krok 4) bez nápovědy – šla by opsat; u vět (krok 5) tip k větám (T.tipS)
   const agTip = () =>
     step === 1.5 || step === 3 || step === 4 || step >= 6 ? "" : lvTipHTML(key, Lg, step === 5); // Z-194 b: v Rozhovoru bez 💡
-  const bar = () => {
+  // 18. 12. (Jakub): v kroku Uč se jsou tři části (Kartičky, Poznej, Poskládej) – lišta ukáže, ve které hráč je
+  const bar = (sub) => {
     if (done) return "";
     const k = hasPl ? (step <= 1 ? 0 : step === 1.5 ? 1 : step) : Math.max(1, step) - 1,
       s0 = SN[k],
       prev = hasPl ? (step === 2 ? 1.5 : step === 1.5 ? 1 : step - 1) : k;
     // 6. 12. (Jakub): z každého kroku jde zpět na předchozí (znovu si projít slova)
-    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${prev}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/${SN.length}</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}</small></span></div>${agTip()}`;
+    return `<div class="stepbar">${k > 0 ? `<button class="stback" type="button" data-stback="${prev}" aria-label="Předchozí krok">‹ Zpět</button>` : ""}<div class="segs">${SN.map((_, i) => `<i class="${i < k ? "ok" : i === k ? "on" : ""}"></i>`).join("")}</div><span><b>${k + 1}/${SN.length}</b> ${esc(s0[Lg])} <small>${esc(s0.cs)}${sub ? ` · ${esc(sub)}` : ""}</small></span></div>${agTip()}`;
   };
   const lines = targets
     .map(
@@ -159,6 +160,7 @@ function topicGame(
     step = n;
     if (!done) {
       stt.step = n;
+      stt.sub = 0;
       save();
     }
     practice = false;
@@ -436,11 +438,24 @@ function topicGame(
     if (n)
       n.onclick = () => {
         const it = tg.map(dIt); // Z-202: u slov ve skupině základní tvar (do sbírky v jednotném čísle)
-        drillCards(el, bar(), it, () =>
-          drillRecog(el, bar(), it, dOlder(), () =>
-            drillSpell(el, bar(), spellSel(it, C().ch || 1), () => go(sg ? 1.5 : 2)),
-          ),
-        ); // Z-149 kartičky → Poznej → Poskládej → (dál) Napiš
+        // Z-149 kartičky → Poznej → Poskládej → (dál) Napiš
+        // 18. 12. (Jakub): rozdělaná část se uloží (stt.sub) – po znovunačtení stránky (telefon tab uspí)
+        // se nezačíná znovu od kartiček, ale od části, kde hráč skončil
+        const sub0 = done ? 0 : stt.sub || 0,
+          mark = (n) => {
+            if (!done) ((stt.sub = n), save());
+          },
+          toSpell = () => {
+            mark(2);
+            drillSpell(el, bar("Poskládej"), spellSel(it, C().ch || 1), () => go(sg ? 1.5 : 2));
+          },
+          toRecog = () => {
+            mark(1);
+            drillRecog(el, bar("Poznej"), it, dOlder(), toSpell);
+          };
+        if (sub0 >= 2) toSpell();
+        else if (sub0 >= 1) toRecog();
+        else drillCards(el, bar("Kartičky"), it, toRecog);
       };
     const p = el.querySelector("#gP");
     if (p)
