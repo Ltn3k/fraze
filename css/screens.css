@@ -2583,3 +2583,7 @@ body.lfs .bfbub{display:none} /* cvičení přes celou obrazovku – Nakrmit nes
 .gsp~.slots{flex-wrap:nowrap;gap:clamp(3px,1.2vw,6px);margin:12px 0 6px}
 .gsp~.slots .slot{width:auto;flex:0 1 44px;min-width:0;max-width:44px;height:48px;font-size:clamp(22px,7vw,30px);border-bottom-color:light-dark(#2a1d14,#E2B23A)}
 .gsp~.tiles{margin:8px 0 6px}
+/* 18. 12. (Jakub): pořadí shora: 4/6 → obrázek → české slovo (telefon i počítač) */
+.gsp{align-items:center}
+.gsp>div:last-child{display:contents}
+.gsp .wk{order:-1}.gsp .gspp{order:0}.gsp .gcs{order:1}
