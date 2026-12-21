@@ -1,6 +1,6 @@
 Beta test 21. 12. 2026 15:06, verze 12181053, commit b4672c3
 
-Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, run_all je celý zelený a osnova má 0 nálezů; ze 40 úkolů HOTOVO je 38 OK a 2 vracím, k tomu 14 nových nálezů. Zkontroloval jsem všech 328 řádků obrázek × odpověď (28 listů) a k tomu kartičky vyfocené přímo ve hře, protože listy hru neukazují přesně (nález 3).
+Průchod (en a es na Pixel 5, en na 360×740) prošel všech 11 kapitol a 11 testů bez automaticky zjištěných problémů, run_all je celý zelený a osnova má 0 nálezů; ze 40 úkolů HOTOVO je 38 OK a 2 vracím, k tomu 15 nových nálezů. Zkontroloval jsem všech 328 řádků obrázek × odpověď (28 listů) a k tomu kartičky vyfocené přímo ve hře, protože listy hru neukazují přesně (nález 3).
 
 ## Ověření úkolů
 Cíleně jsem zkoušel Z-196 až Z-202 a změny z 18. a 21. 12. (Uč se, ranní krmení). Úkoly Z-141 až Z-193 byly OK už minule, teď je kryjí jen testy a průchod hrou.
@@ -39,11 +39,13 @@ Cíleně jsem zkoušel Z-196 až Z-202 a změny z 18. a 21. 12. (Uč se, ranní 
 - Z-191 – OK
 - Z-193 – OK
 - Z-196 – OK
-- Z-198 – OK (oblečení je vidět v šatníku; na mapě jen zimní sada, o ostatních kusech má podle STAV.md rozhodnout Jakub)
+- Z-198 – OK (oblékání, prohození kusů i uložení po znovunačtení; oblečení je vidět v šatníku a na Já, na mapě jen zimní sada, o ostatních kusech má podle STAV.md rozhodnout Jakub)
 - Z-199 – VRÁTIT: jen (a), (b) a (c) sedí. Rámečky štítků se už nepřekrývají navzájem, ale pořád zakrývají věci a text uvnitř štítku přetéká. Dům L9 Hodiny, Uč se na 1280×800: štítky zakryjí spodní polovinu ciferníků i číslic 7:30. Já L3 na 1280×800: české slovo leží pod anglickým a pod 🔊 („blond“, „glasses“, „short“, „beard“, „smile“). Stejně dům L8 (Wednesday), španělsky Já L2 a dům L5 (cincuenta), na telefonu farma L1 („la patata“) a trh L1 („el plátano“). Test hlídá jen překryv dvou rámečků; přidat kontrolu, že se nepřekrývá text ve štítku a že štítek nezakrývá svůj obrázek.
 - Z-200 – VRÁTIT: otázky kvízů a barvy jsou opravené, ale počty ne. Zoo L3 a slova učená ve skupině (farma L1–L3, mince na trhu L3) mají v Doplň dál jeden kus, viz další sekce. Násobení kusů (gapPlural) funguje jen u slov, která mají štítek v jednotném čísle.
 - Z-201 – OK („Yes, it is.“ psané rychle i pomalu projde jako jedna odpověď a další políčko zůstane prázdné; po 2. chybě se ukáže správná odpověď)
 - Z-202 – OK (mezikrok projitý v en i es na počítači, Pixel 5 a 360 px)
+- Brainstorm 18.–21. 12. – OK: lišta ukazuje Kartičky / Poznej / Poskládej a rozdělaná část přežije znovunačtení, Poskládej slovo je na telefonu pod sebou s viditelnými čárami, Spoj má malé obrázky, u „cibule“ a „mrkev“ se bez obrázku uzná jednotné i množné číslo.
+- Ranní krmení (simJump 10, 26 a 44, en i es, mazlíček + zoo + farma) – OK: 16, 21 a 21 položek za ráno, v každém z 6 rán 0 opakování (116 ze 116 položek originálních), z toho 7, 8 a 8 vět; zoo i farma věty mají. Slova ze skupin přišla v základním tvaru (jedna mrkev → carrot / la zanahoria). Jediné zadání, které nesedí na obrázek, je „pět ryb“ (nález 15).
 
 ## Obrázek × odpověď
 Všechny otázky kvízů s kartičkou sedí a barvy v sekci „Barva a počet“ taky. Neshody jsou v kroku Doplň.
@@ -92,3 +94,4 @@ Méně závažné (věta v množném čísle, na kartičce jeden kus):
 12. Angličtina, běžné varianty – chybí „dont“ bez apostrofu (uznat s upozorněním), „The giraffe's tall.“, „The chicken has three eggs.“ (farma L2, u „Mám slepici“ se bere), „In the summer…“ (farma L8) a „A return ticket, please.“ (nádraží L3).
 13. Trh L5 – česky je jen „salát“, hra čeká „lettuce“, ale v kavárně L5 je „salát“ = „salad“. Zadání změnit na „hlávkový salát“.
 14. Zoo na telefonu španělsky – nápis „Comprar animal · kup zvíře“ je u výběhů uříznutý. Zkrátit nebo zalomit.
+15. Ranní krmení zoo a minihra Poskládej slovo – u „pět ryb“ (five fish / cinco peces) je na kartičce jedna ryba a v minihře je u „brambory“ jedna brambora, ale skládá se „potatoes“. Ráno se ptát jen „ryba“ a v minihře použít základní tvar jako v krmení (sgItem).
