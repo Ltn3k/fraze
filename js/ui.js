@@ -148,6 +148,8 @@ function askWord({
   titleFirst,
   noCs,
 }) {
+  // 21. 12. (Jakub): české slovo stejné v jednotném i množném čísle (cibule) → uznat oba tvary
+  if (typeof sgAlso === "function" && Array.isArray(answers)) answers = sgAlso(cs, answers);
   // tries = chybné pokusy; hl = úroveň nápovědy (0 nic, 1 začátek slova, 2 celé slovo);
   // po celém slově se musí napsat ještě jednou zpaměti (again)
   let tries = 0,

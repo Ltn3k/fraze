@@ -110,10 +110,11 @@ function bfCrops() {
         .flatMap((T) => T.targets)
         .map((t) => t.k),
     );
+  // 21. 12.: základní tvar (jedna mrkev na kartičce, „mrkev“) – množné se uzná taky
   return CROPS.filter((cr) => learned.has(cr.id) || seen[cr.id]).map((cr) => ({
-    cs: cr.cs,
-    a: [...cr[Lg].split("|"), ...String(cr[Lg + "1"] || "").split("|")].filter(Boolean),
-    k: cr.en,
+    cs: cr.cs1 || cr.cs,
+    a: [...String(cr[Lg + "1"] || "").split("|"), ...cr[Lg].split("|")].filter(Boolean),
+    k: cr.en1 || cr.en,
     e: cr.e,
     cr,
   }));
@@ -168,7 +169,7 @@ function wordRun(title, items, onEnd, onEach) {
     ok = 0;
   const next = () => {
     if (i >= items.length) return onEnd(ok);
-    const w = items[i];
+    const w = sgItem(items[i]); // 21. 12.: skupina → základní tvar (obrázek jednoho kusu)
     askWord({
       title: `${title} ${i + 1}/${items.length}${w.s ? " · věta" : ""}`,
       top: !w.s && (w.k || w.e) ? cpic(w.k, w.e || "", "mpic") : "",
@@ -355,9 +356,9 @@ function farmFeed() {
       return (
         q ||
         crops.find((x) => x.cr.id === cr.id) || {
-          cs: cr.cs,
-          a: [...cr[L()].split("|"), ...String(cr[L() + "1"] || "").split("|")].filter(Boolean),
-          k: cr.en,
+          cs: cr.cs1 || cr.cs,
+          a: [...String(cr[L() + "1"] || "").split("|"), ...cr[L()].split("|")].filter(Boolean),
+          k: cr.en1 || cr.en,
           e: cr.e,
         }
       );

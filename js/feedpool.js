@@ -41,8 +41,12 @@ function fpIndex() {
           : T.targets || [];
       tg.forEach((t) => {
         const w = { b, i };
-        add(t.pk || t.k || t.en, t.cs, t[Lg], tEmo(t), w);
-        if (low(t.en) !== low(t.pk || t.k)) add(t.en, t.cs, t[Lg], tEmo(t), w);
+        // 21. 12.: skupina (n > 1) jako základní tvar – karta ukazuje jeden kus
+        const g = t.n > 1 && t.one && t.one[Lg],
+          cs = g ? t.one.cs : t.cs,
+          ans = g ? t.one[Lg] : t[Lg];
+        add(t.pk || t.k || t.en, cs, ans, tEmo(t), w);
+        if (low(t.en) !== low(t.pk || t.k)) add(t.en, cs, ans, tEmo(t), w);
       });
     }),
   );
@@ -54,7 +58,7 @@ function fpIndex() {
   CROPS.forEach((cr) => {
     const ans = [cr[Lg + "1"], cr[Lg]].filter(Boolean).join("|");
     add(cr.id, cr.cs1 || cr.cs, ans, cr.e, { crop: cr.id });
-    add(cr.en, cr.cs, cr[Lg] + "|" + (cr[Lg + "1"] || ""), cr.e, { crop: cr.id });
+    add(cr.en, cr.cs1 || cr.cs, ans, cr.e, { crop: cr.id }); // 21. 12.: základní tvar první
   });
   ZA.forEach((a) => add(a.en1, a.cs, a[Lg + "1"], a.e, { za: a.id }));
   Object.values(ECO.FARM.ANIM).forEach((A_) =>
@@ -104,6 +108,44 @@ function fpDay() {
     c.fpDay = { d: t, k: [] };
   }
   return c.fpDay;
+}
+// 21. 12. (Jakub): slovo učené ve skupině (ZT n > 1, např. las cebollas / cibule) se mimo level ptá v ZÁKLADNÍM
+// tvaru – obrázek ukazuje jeden kus a české „cibule“ množné číslo neprozradí. Mapa: klíč množné odpovědi → jednotné.
+const GRPX = {};
+function grpIndex() {
+  const Lg = L();
+  if (GRPX[Lg]) return GRPX[Lg];
+  const X = {};
+  Object.entries(TOPIC).forEach(([b, Ls]) =>
+    Ls.forEach((T) => {
+      let tg = [];
+      try {
+        tg =
+          typeof T.targets === "function"
+            ? T.targets(b === "pet" ? (C().pet ? C().pet.kind : "dog") : (P() && P().g) || "m")
+            : T.targets || [];
+      } catch (e) {}
+      tg.forEach((t) => {
+        if (!(t.n > 1) || !t.one || !t.one[Lg]) return;
+        const one = { cs: t.one.cs, a: String(t.one[Lg]).split("|").map((x) => x.trim()).filter(Boolean), k: t.one.en || t.k, csP: t.cs };
+        String(t[Lg] || "")
+          .split("|")
+          .forEach((p) => p.trim() && (X[SR.key(p.trim())] = one));
+      });
+    }),
+  );
+  return (GRPX[Lg] = X);
+}
+// položka s odpovědí v množném čísle skupiny → základní tvar (cs, odpovědi, obrázek jednoho kusu)
+function sgItem(w) {
+  if (!w || !w.a || w.s) return w;
+  const o = grpIndex()[SR.key((Array.isArray(w.a) ? w.a : [w.a])[0] || "")];
+  return o ? { ...w, cs: o.cs, a: o.a.slice(), k: o.k, label: o.a[0] } : w;
+}
+// opakování bez obrázku: když je české slovo stejné v jednotném i množném čísle (cibule, mrkev…), uznat obojí
+function sgAlso(cs, answers) {
+  const o = grpIndex()[SR.key((answers || [])[0] || "")];
+  return o && String(o.cs).toLowerCase() === String(cs || "").toLowerCase() ? answers.concat(o.a) : answers;
 }
 // 21. 12. (Jakub): ranní krmení (mazlíček + zoo + farma) – slovo nebo věta se za ráno nemá opakovat
 // (aspoň 80 % položek originálních). Klíč = SR.key první odpovědi, platí do konce dne.
