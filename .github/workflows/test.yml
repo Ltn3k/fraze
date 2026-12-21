@@ -24,7 +24,7 @@ jobs:
   rychle:
     name: Rychlé testy
     runs-on: ubuntu-latest
-    timeout-minutes: 35 # Z-190 až Z-199: screen_check má víc kontrol (kavárna, nádraží, skok na den, překryvy štítků)
+    timeout-minutes: 50 # Z-190 až Z-199: screen_check má víc kontrol (kavárna, nádraží, skok na den, překryvy štítků)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

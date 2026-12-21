@@ -2598,3 +2598,10 @@ body.lfs .bfbub{display:none} /* cvičení přes celou obrazovku – Nakrmit nes
 /* 18. 12. (Jakub): čáry pro písmena (Poskládej v Uč se, rozhovor) v tmavém režimu zlaté – tmavě hnědé nebyly vidět */
 .slots .slot:not(.wide),.spsl .slot,.dlgslots .slot{border-bottom-color:light-dark(#2a1d14,#E2B23A)}
 .slots.ok .slot{border-color:#2f9e6a}
+.scene.fitl>.frame{max-width:calc(46% / var(--fz,1))} /* Z-205 b: šířka štítku podle neškálované scény */
+.scene.dense>.frame{flex-wrap:wrap;justify-content:center;column-gap:5px;row-gap:0}.scene.dense>.frame b{white-space:nowrap}.scene.dense>.frame small{white-space:nowrap} /* Z-205 b: když se jednořádkový štítek nevejde, zalomí se celé části, nic nepřetéká */
+/* Z-205 c: víc kusů – mřížka, každý kus menší, celé se vejdou (nález 2) */
+.kmulti{display:inline-grid!important;grid-template-columns:repeat(var(--kc,3),auto);gap:2px;justify-content:center;align-content:center}.kmulti .kpic+.kpic{margin-left:0}
+.ktask .kmulti .kpic{width:calc(var(--pic-q) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)));height:calc(var(--pic-q) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)))}
+body.kbd .ktask .kmulti .kpic{width:calc(var(--pic-kbd) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)));height:calc(var(--pic-kbd) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)))}
+@media(min-width:900px) and (orientation:landscape){.bfbub{top:auto;bottom:18px}} /* Z-205 f: dole na náměstí – nezakryje lištu (obyvatele, sklad) ani výběhy (nález 7) */

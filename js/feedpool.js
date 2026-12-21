@@ -126,8 +126,17 @@ function grpIndex() {
             : T.targets || [];
       } catch (e) {}
       tg.forEach((t) => {
-        if (!(t.n > 1) || !t.one || !t.one[Lg]) return;
-        const one = { cs: t.one.cs, a: String(t.one[Lg]).split("|").map((x) => x.trim()).filter(Boolean), k: t.one.en || t.k, csP: t.cs };
+        const o1 = t.n > 1 && (t.one || t.sg); // Z-205 h: i čísla se zvířaty (ZN: five fish → fish / ryba)
+        if (!o1 || !o1[Lg]) return;
+        const one = {
+          cs: o1.cs,
+          a: String(o1[Lg])
+            .split("|")
+            .map((x) => x.trim())
+            .filter(Boolean),
+          k: o1.en || t.k,
+          csP: t.cs,
+        };
         String(t[Lg] || "")
           .split("|")
           .forEach((p) => p.trim() && (X[SR.key(p.trim())] = one));
@@ -145,7 +154,9 @@ function sgItem(w) {
 // opakování bez obrázku: když je české slovo stejné v jednotném i množném čísle (cibule, mrkev…), uznat obojí
 function sgAlso(cs, answers) {
   const o = grpIndex()[SR.key((answers || [])[0] || "")];
-  return o && String(o.cs).toLowerCase() === String(cs || "").toLowerCase() ? answers.concat(o.a) : answers;
+  return o && String(o.cs).toLowerCase() === String(cs || "").toLowerCase()
+    ? answers.concat(o.a)
+    : answers;
 }
 // 21. 12. (Jakub): ranní krmení (mazlíček + zoo + farma) – slovo nebo věta se za ráno nemá opakovat
 // (aspoň 80 % položek originálních). Klíč = SR.key první odpovědi, platí do konce dne.

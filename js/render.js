@@ -4,7 +4,11 @@
 let CRASH = 0;
 let RVIEW = null;
 function render() {
-  if (view !== "map" || LFS) typeof gdToastOff === "function" && gdToastOff(); // Z-199 b
+  if (view !== "map" || LFS) {
+    typeof gdToastOff === "function" && gdToastOff(); // Z-199 b
+    const tt = document.getElementById("toast"); // Z-205 f: i ostatní hlášky z mapy
+    if (tt && tt.dataset.v === "map") tt.classList.remove("on");
+  }
   try {
     lvNames(); // Z-158 jméno hráče ve větách osnovy
     document.body.dataset.tex = ""; // lišta levelu viditelná (cvičení si ji skryje samo)

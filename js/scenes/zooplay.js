@@ -29,7 +29,7 @@ function zooScene() {
               );
             })
             .join("") +
-          `<g transform="translate(0,${h / 2 - fs * 0.6})"><rect x="${-w * 0.44}" y="-${fs * 1.05}" width="${w * 0.88}" height="${fs * 1.4}" rx="${fs * 0.6}" fill="${pen ? "#ffd23f" : "rgba(255,255,255,.92)"}"/><text y="-${fs * 0.08}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14">${own.length ? `${own.length}/${an.length} ${pen ? "· ✏️ nový řádek" : ""}` : `＋ ${Lg === "es" ? "Comprar animal" : "Buy an animal"} · kup zvíře`}</text></g>${board ? `<text x="${w / 2 - fs}" y="${-h / 2 + fs * 1.2}" font-size="${fs * 1.2}">📋</text>` : ""}${pen ? `<g class="pulseb" transform="translate(${-w / 2 + fs * 1.2},${-h / 2 + fs * 1.3})"><circle r="${fs * 0.95}" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="${fs * 0.38}" font-size="${fs * 1.05}" text-anchor="middle">✏️</text></g>` : ""}`;
+          `<g transform="translate(0,${h / 2 - fs * 0.6})"><rect x="${-w * 0.44}" y="-${fs * 1.05}" width="${w * 0.88}" height="${fs * 1.4}" rx="${fs * 0.6}" fill="${pen ? "#ffd23f" : "rgba(255,255,255,.92)"}"/><text y="-${fs * 0.08}" font-size="${fs * 0.8}" text-anchor="middle" font-weight="800" fill="#2a1d14"${own.length ? "" : fitTL(`＋ ${Lg === "es" ? "Comprar" : "Buy an animal"} · kup zvíře`, fs * 0.8, w * 0.84)}>${own.length ? `${own.length}/${an.length} ${pen ? "· ✏️ nový řádek" : ""}` : `＋ ${Lg === "es" ? "Comprar" : "Buy an animal"} · kup zvíře`}</text></g>${board ? `<text x="${w / 2 - fs}" y="${-h / 2 + fs * 1.2}" font-size="${fs * 1.2}">📋</text>` : ""}${pen ? `<g class="pulseb" transform="translate(${-w / 2 + fs * 1.2},${-h / 2 + fs * 1.3})"><circle r="${fs * 0.95}" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="${fs * 0.38}" font-size="${fs * 1.05}" text-anchor="middle">✏️</text></g>` : ""}`;
       }
       return `<g class="tap" data-encl="${i}" transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
     })
@@ -245,4 +245,11 @@ function renderZoo() {
         `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="55" font-size="70" text-anchor="middle" dominant-baseline="central">${T.targets[0].emo}</text></svg>`,
       ),
   });
+}
+
+// Z-205 f: nápis ve výběhu se na úzkém telefonu stáhne na šířku štítku (jinak přetekl)
+function fitTL(txt, size, max) {
+  return txt.length * size * 0.56 > max
+    ? ` textLength="${max.toFixed(1)}" lengthAdjust="spacingAndGlyphs"`
+    : "";
 }

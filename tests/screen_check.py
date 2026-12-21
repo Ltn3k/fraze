@@ -656,6 +656,52 @@ async def main():
                     bad.append((k, i + 1, r["inp"], r["box"]))
             ok(not bad, f"[{dev}] kvíz: políčko po otevření vidět ({len(qa)} kvízů) {bad[:4]}")
             await ctx.close()
+        # Z-205 a, b: Přetáhni – všechna slova vidět bez posouvání; štítky – text nepřetéká ani se nepřekrývá a štítek nezakrývá svůj bod
+        LBL = """()=>{const sc=document.querySelector('#learnfs .scene');if(!sc)return null;const svg=sc.querySelector('svg');const vb=svg.viewBox.baseVal;const S=svg.getBoundingClientRect();
+const out=[];const fr=[...sc.querySelectorAll(':scope>.frame')].filter(f=>f.offsetParent);
+const ins=(a,b)=>a.left>=b.left-1.5&&a.right<=b.right+1.5&&a.top>=b.top-1.5&&a.bottom<=b.bottom+1.5;
+const ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1.5;
+fr.forEach(f=>{const R=f.getBoundingClientRect();const ch=[];const tw=document.createTreeWalker(f,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);const rr=rg.getBoundingClientRect();if(rr.width)ch.push({getBoundingClientRect:()=>rr})}
+ ch.forEach(c=>{if(!ins(c.getBoundingClientRect(),R))out.push('ven:'+(f.innerText||'').replace(/\\s+/g,' ').slice(0,20))});
+ const ovA=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))>0.4*Math.min(a.width*a.height,b.width*b.height);for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++)if(ovA(ch[i].getBoundingClientRect(),ch[j].getBoundingClientRect()))out.push('text:'+(f.innerText||'').replace(/\\s+/g,' ').slice(0,20));
+ const t=TGT[+f.dataset.i];if(t&&t.ax!=null){const x=S.left+(t.ax-vb.x)/vb.width*S.width,y=S.top+(t.ay-vb.y)/vb.height*S.height;
+  if(x>R.left+2&&x<R.right-2&&y>R.top+2&&y<R.bottom-2)out.push('obr:'+(f.innerText||'').replace(/\\s+/g,' ').slice(0,20))}});
+return out}"""
+        DRG = """()=>{const box=document.querySelector('#learnfs');const B=box.getBoundingClientRect();const bot=Math.min(innerHeight,B.bottom);
+          const ch=[...document.querySelectorAll('#learnfs .tray .chipl')];return [ch.length,ch.filter(c=>{const r=c.getBoundingClientRect();return r.bottom>bot+1||r.top<B.top}).map(c=>c.textContent)]}"""
+        for dev, lg, drag in (("desk", "en", 1), ("pixel5", "en", 1), ("small", "en", 1), ("pixel5", "es", 0)):
+            ctx, pg = await page(b, dev, st(lg, ch=11, lv=60))
+            lv = await pg.evaluate("()=>Object.entries(TOPIC).flatMap(([k,L])=>L.map((T,i)=>T.targets&&!T.qa?[k,i]:null).filter(Boolean))")
+            bad_d, bad_l = [], []
+            for k, i in lv:
+                await pg.evaluate("([k])=>{const q=C().quiz||{};for(let j=0;j<20;j++)delete q[tKey(k,j)];save()}", [k])
+                await pg.evaluate(LEARN, [k, i, 1])
+                await pg.evaluate("([k,i])=>{window.TGT=(typeof TOPIC[k][i].targets==='function'?[]:TOPIC[k][i].targets)}", [k, i])
+                r = await pg.evaluate(LBL)
+                if r:
+                    bad_l.append((k, i + 1, r[:2]))
+                if drag:
+                    await pg.evaluate(LEARN, [k, i, 2])
+                    r = await pg.evaluate(DRG)
+                    if r[1]:
+                        bad_d.append((k, i + 1, r[1][:3]))
+            ok(not bad_l, f"[{dev}/{lg}] Z-205 b štítky Uč se: text uvnitř, bez překryvu, nezakrývá svůj bod ({len(lv)} levelů) {bad_l[:4]}")
+            if drag:
+                ok(not bad_d, f"[{dev}] Z-205 a Přetáhni: všechna slova vidět bez posouvání ({len(lv)} levelů) {bad_d[:4]}")
+            await ctx.close()
+        # Z-205 f: hláška nahoře a po odchodu z mapy zmizí; zoo na počítači – 🍖 Nakrmit nezakrývá horní lištu
+        for dev in ("desk", "pixel5"):
+            ctx, pg = await page(b, dev, st(ch=8, lv=40))
+            await pg.evaluate("()=>{closeModal();view='map';LFS=null;render();A.toast('Úkol dne splněn')}")
+            await pg.wait_for_timeout(400)
+            top = await pg.evaluate("()=>{const t=document.getElementById('toast');const R=t.getBoundingClientRect();return [t.classList.contains('on'),R.top<innerHeight/3]}")
+            await pg.evaluate("()=>{C().b.zoo=true;save();view='zoo';render()}")
+            await pg.wait_for_timeout(500)
+            gone = await pg.evaluate("()=>!document.getElementById('toast').classList.contains('on')")
+            bub = await pg.evaluate("""()=>{const b=document.querySelector('.bfbub');if(!b)return 'bez bubliny';const B=b.getBoundingClientRect();
+              const hit=[...document.querySelectorAll('.thead .bchip,.thead .tt b,.thead .bstb')].filter(x=>{const R=x.getBoundingClientRect();return R.width&&R.right>B.left&&R.left<B.right&&R.bottom>B.top&&R.top<B.bottom}).map(x=>x.textContent.trim().slice(0,12));return hit}""")
+            ok(top == [True, True] and gone and bub != "bez bubliny" and not bub, f"[{dev}] Z-205 f hláška nahoře {top}, po odchodu z mapy zmizí {gone}, 🍖 nezakrývá lištu {bub}")
+            await ctx.close()
         # Z-202: mezikrok „Jeden → víc“ (farma L1) – vejde se bez posouvání, výběr / dlaždice / psaní dojdou do kroku Přetáhni
         for dev, lg in (("desk", "en"), ("pixel5", "es"), ("small", "en"), ("small", "es")):
             ctx, pg = await page(b, dev, st(lg, ch=11, lv=60))

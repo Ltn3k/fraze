@@ -10,17 +10,18 @@ OLD.forEach((lv, i) => {
   });
 });
 // ── hlavní budova: kapitoly A1 z curriculum.js ──
+// Z-205 h: na konci věty se nestahuje („Yes, I am.“ – ne „Yes, I'm.“)
 const CON = [
-  [/\bI am\b/g, "I'm"],
+  [/\bI am\b(?![.!?])/g, "I'm"],
   [/\bYou are\b(?![.!?])/g, "You're"],
   [/\byou are\b(?![.!?])/g, "you're"],
-  [/\bHe is\b/g, "He's"],
-  [/\bShe is\b/g, "She's"],
-  [/\bIt is\b/g, "It's"],
-  [/\bit is\b/g, "it's"],
-  [/\bWe are\b/g, "We're"],
-  [/\bThere is\b/g, "There's"],
-  [/\bthere is\b/g, "there's"],
+  [/\bHe is\b(?![.!?])/g, "He's"],
+  [/\bShe is\b(?![.!?])/g, "She's"],
+  [/\bIt is\b(?![.!?])/g, "It's"],
+  [/\bit is\b(?![.!?])/g, "it's"],
+  [/\bWe are\b(?![.!?])/g, "We're"],
+  [/\bThere is\b(?![.!?])/g, "There's"],
+  [/\bthere is\b(?![.!?])/g, "there's"],
   [/\bWhat is\b/g, "What's"],
   [/\bWhere is\b/g, "Where's"],
   [/\bWho is\b/g, "Who's"],

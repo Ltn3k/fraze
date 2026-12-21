@@ -305,7 +305,7 @@ TOPIC.market = [
     targets: [
       ZT8(0, "cucumber", "okurka", "cucumber", "el pepino", "🥒"),
       ZT8(1, "pepper", "paprika", "pepper", "el pimiento", "🫑"),
-      ZT8(2, "lettuce", "salát", "lettuce", "la lechuga", "🥬"),
+      ZT8(2, "lettuce", "hlávkový salát", "lettuce", "la lechuga", "🥬"), // Z-205 h: v kavárně je „salát“ = salad
       ZT8(3, "garlic", "česnek", "garlic", "el ajo", "🧄"),
       ZT8(4, "mushroom", "houba", "mushroom", "la seta|el champiñón", "🍄"),
       ZT8(5, "broccoli", "brokolice", "broccoli", "el brócoli", "🥦"),
@@ -351,7 +351,7 @@ TOPIC.market = [
       SX(
         "m5_3",
         2,
-        "Kde je salát?",
+        "Kde je hlávkový salát?",
         E("Where is the lettuce?"),
         ["¿Dónde está la lechuga?"],
         ["Where is the _?", ["lettuce"]],
@@ -437,14 +437,16 @@ TOPIC.market = [
           ["La _ tiene seis manzanas.", ["cesta"]],
         ),
       ),
-      SX(
-        "m6_4",
-        4,
-        "Mám polovinu melounu.",
-        E("I have half a melon."),
-        ["Tengo medio melón.", "Tengo la mitad de un melón."],
-        ["I have _ a melon.", ["half"]],
-        ["Tengo _ melón.", ["medio"]],
+      NP(
+        SX(
+          "m6_4",
+          4,
+          "Mám polovinu melounu.",
+          E("I have half a melon."),
+          ["Tengo medio melón.", "Tengo la mitad de un melón."],
+          ["I have _ a melon.", ["half"]],
+          ["Tengo _ melón.", ["medio"]],
+        ),
       ),
       SX(
         "m6_5",
@@ -470,14 +472,16 @@ TOPIC.market = [
       ZT6(5, "price", "cena", "price", "el precio", "🏷️"),
     ],
     sents: [
-      SX(
-        "m7_0",
-        0,
-        "Stánek je tady.",
-        E("The stall is here."),
-        ["El puesto está aquí."],
-        ["The _ is here.", ["stall"]],
-        ["El _ está aquí.", ["puesto"]],
+      NP(
+        SX(
+          "m7_0",
+          0,
+          "Stánek je tady.",
+          E("The stall is here."),
+          ["El puesto está aquí."],
+          ["The _ is here.", ["stall"]],
+          ["El _ está aquí.", ["puesto"]],
+        ),
       ),
       SX(
         "m7_1",
@@ -685,14 +689,16 @@ TOPIC.market = [
       ZT6(5, "sign", "cedule", "sign", "el cartel", "🪧"),
     ],
     sents: [
-      SX(
-        "m10_0",
-        0,
-        "Tady jsou vaše drobné.",
-        E("Here is your change."),
-        ["Aquí tiene su cambio.", "Aquí está su cambio."],
-        ["Here is your _.", ["change"]],
-        ["Aquí tiene su _.", ["cambio"]],
+      NP(
+        SX(
+          "m10_0",
+          0,
+          "Tady jsou vaše drobné.",
+          E("Here is your change."),
+          ["Aquí tiene su cambio.", "Aquí está su cambio."],
+          ["Here is your _.", ["change"]],
+          ["Aquí tiene su _.", ["cambio"]],
+        ),
       ),
       SX(
         "m10_1",

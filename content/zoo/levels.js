@@ -609,14 +609,16 @@ TOPIC.zoo.push({
     ZT8(7, "path", "cesta", "path", "el camino", "🛤️"),
   ],
   sents: [
-    SX(
-      "z8_0",
-      0,
-      "Ošetřovatel je tady.",
-      E("The keeper is here.", "The zookeeper is here."),
-      ["El cuidador está aquí."],
-      ["The _ is here.", ["keeper", "zookeeper"]],
-      ["El _ está aquí.", ["cuidador"]],
+    NP(
+      SX(
+        "z8_0",
+        0,
+        "Ošetřovatel je tady.",
+        E("The keeper is here.", "The zookeeper is here."),
+        ["El cuidador está aquí."],
+        ["The _ is here.", ["keeper", "zookeeper"]],
+        ["El _ está aquí.", ["cuidador"]],
+      ),
     ),
     SX(
       "z8_1",

@@ -667,8 +667,9 @@ TOPIC.living.push({
       t: { en: "What time is it?", es: "¿Qué hora es?", cs: "Kolik je hodin?" },
       hdr: { en: "Clock", es: "Reloj", cs: "Hodiny v ložnici" },
       scene: "clock",
-      targets: CLK.map(([h, m], i) =>
-        T3(
+      targets: CLK.map(([h, m], i) => ({
+        dn: 1,
+        ...T3(
           timeEN(h, m),
           timeCS(h, m),
           timeEN(h, m),
@@ -678,7 +679,7 @@ TOPIC.living.push({
           CLKP[i][0],
           CLKP[i][1] + 56,
         ),
-      ),
+      })),
       sents: [
         SX(
           "c_0",

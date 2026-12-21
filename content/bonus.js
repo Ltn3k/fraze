@@ -50,7 +50,7 @@ const BONUSW = [
       ["watermelon", "la sandía", "vodní meloun", "🍉"],
       ["peach", "el melocotón", "broskev", "🍑"],
       ["mango", "el mango", "mango", "🥭"],
-      ["lettuce", "la lechuga", "salát", "🥬"],
+      ["lettuce", "la lechuga", "hlávkový salát", "🥬"],
       ["radish", "el rábano", "ředkvička", ""], // Z-133: bez obrázku jen slovo
     ],
   },

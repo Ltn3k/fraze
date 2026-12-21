@@ -101,18 +101,20 @@ TOPIC.station = [
         ["Todo recto y luego a la _.", ["izquierda"]],
         { en: "straight on = rovně, and then = a pak", es: "todo recto = rovně, luego = pak" },
       ),
-      SX(
-        "s2_2",
-        1,
-        "Kde je nástupiště dva?",
-        E("Where is platform two?", "Where's platform two?"),
-        ["¿Dónde está el andén dos?"],
-        ["Where is _ two?", ["platform"]],
-        ["¿Dónde está el _ dos?", ["andén"]],
-        {
-          en: "📌 platform two = nástupiště dva (číslo až za slovem, bez členu)",
-          es: "📌 el andén dos = nástupiště dva",
-        },
+      NP(
+        SX(
+          "s2_2",
+          1,
+          "Kde je nástupiště dva?",
+          E("Where is platform two?", "Where's platform two?"),
+          ["¿Dónde está el andén dos?"],
+          ["Where is _ two?", ["platform"]],
+          ["¿Dónde está el _ dos?", ["andén"]],
+          {
+            en: "📌 platform two = nástupiště dva (číslo až za slovem, bez členu)",
+            es: "📌 el andén dos = nástupiště dva",
+          },
+        ),
       ),
       SX(
         "s2_3",
@@ -184,7 +186,7 @@ TOPIC.station = [
         "s3_2",
         3,
         "Zpáteční, prosím.",
-        E("Return, please."),
+        E("Return, please.", "A return ticket, please.", "Return ticket, please."),
         ["Ida y vuelta, por favor."],
         ["_, please.", ["Return", "return"]],
         ["Ida y _, por favor.", ["vuelta"]],

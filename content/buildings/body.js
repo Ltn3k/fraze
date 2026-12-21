@@ -316,15 +316,18 @@ TOPIC.body.push(
       T3("tooth", "zub", "tooth", "el diente", 150, 99, 265, 50),
     ],
     sents: [
-      SX(
-        "b4_2",
-        0,
-        "Mám deset prstů.",
-        E("I have ten fingers."),
-        ["Tengo diez dedos."],
-        ["I have ten _.", ["fingers"]],
-        ["Tengo diez _.", ["dedos"]],
-        { en: "Množné číslo: finger → fingers.", es: "Množné číslo: dedo → dedos." },
+      CN(
+        2,
+        SX(
+          "b4_2",
+          0,
+          "Mám deset prstů.",
+          E("I have ten fingers."),
+          ["Tengo diez dedos."],
+          ["I have ten _.", ["fingers"]],
+          ["Tengo diez _.", ["dedos"]],
+          { en: "Množné číslo: finger → fingers.", es: "Množné číslo: dedo → dedos." },
+        ),
       ),
       SX(
         "b4d_1",

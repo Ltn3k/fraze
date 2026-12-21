@@ -45,6 +45,19 @@ function gWords(bid, dev) {
     seen = new Set(),
     p = P();
   const add = (t, grp, extra = {}) => {
+    // Z-205 h: slovo ze skupiny (brambory, pět ryb) → základní tvar, obrázek ukazuje jeden kus
+    const o1 = t.n > 1 && (t.one || t.sg);
+    if (o1 && o1[Lg])
+      t = {
+        ...t,
+        cs: o1.cs,
+        [Lg]: o1[Lg],
+        en: o1.en || t.en,
+        es: o1.es || t.es,
+        n: 1,
+        one: null,
+        sg: null,
+      };
     const a = String(t[Lg] || "")
       .split("|")
       .map((s) => s.trim())

@@ -65,7 +65,7 @@ function topicGame(
     return (t.alts || []).slice(1).find((a) => s0(a) !== s0(t.label) && a.length < 22) || "";
   };
   const labS = (t) => {
-    const a = targets.length >= 8 ? "" : altOf(t); // 18. 12.: v plné scéně (8 slov) by se dlouhé štítky překrývaly
+    const a = targets.length >= 6 ? "" : altOf(t); // 18. 12. / Z-205: v plné scéně (6+ slov) by se dlouhé štítky překrývaly
     return a ? `<b>${esc(t.label)}</b><small>${esc(t.cs)} · i ${esc(a)}</small>` : lab(t);
   };
   const SN = [
@@ -111,14 +111,15 @@ function topicGame(
   // Z-124 b: štítky blízko pod sebou (čísla 1–10) = jednořádkové, ať se nepřekrývají
   const ly = targets.map((t) => t.ly).sort((a, b) => a - b),
     dense =
-      ly.length > 4 &&
-      Math.min(
-        ...ly
-          .slice(1)
-          .map((v, i) => v - ly[i])
-          .filter((d) => d > 0),
-      ) <
-        h * 0.11;
+      targets.some((t) => t.dn) || // Z-205 b: hodiny – štítek na jeden řádek, ať nezakryje ciferník
+      (ly.length > 4 &&
+        Math.min(
+          ...ly
+            .slice(1)
+            .map((v, i) => v - ly[i])
+            .filter((d) => d > 0),
+        ) <
+          h * 0.11);
   const scene = (ghost, frame, noLines) =>
     `<div class="scene${dense ? " dense" : ""}${targets.length >= 8 ? " crowd" : ""}" style="aspect-ratio:${w}/${h}${h > w ? `;max-width:min(640px,calc((100dvh - 180px)*${(w / h).toFixed(3)}))` : ""}"><svg viewBox="${vb.join(" ")}">${svg(ghost)}${noLines ? "" : lines}</svg>${targets
       .map((t, i) => {
@@ -177,7 +178,7 @@ function topicGame(
       emo: tEmo(t),
     });
     const one = picHTML(pc, "kpic");
-    return `<div class="ktask">${n > 1 && one && !pc.num && !pc.clock && !pc.color ? `<span class="kmulti">${one.repeat(n)}</span>` : one}<b>${esc(cs || t.cs)}</b></div>`;
+    return `<div class="ktask">${n > 1 && one && !pc.num && !pc.clock && !pc.color ? kmulti(one, n) : one}<b>${esc(cs || t.cs)}</b></div>`;
   };
   const draw = () => {
     // 13. 12. (Jakub): během cvičení (od kroku 2) bez lišty levelu – víc místa, obrázek co největší a bez posouvání
@@ -706,15 +707,18 @@ function topicGame(
     paint();
   }
   function fill() {
-    const order = shuffle(sents.slice()),
+    // Z-205 e: tests/quiz_sheet.py fotí kartičku konkrétního řádku (window.QS_ROW = index ve sents)
+    const order = sents[window.QS_ROW] ? [sents[window.QS_ROW]] : shuffle(sents.slice()),
       dn = new Set();
     let k = 0;
     const paint = () => {
       const s = order[k],
         g = typeof s.g[Lg] === "function" ? s.g[Lg](ctx()) : s.g[Lg],
         [pre, post] = g[0].split("_"),
-        own = !s.np && gapOwn(targets[s.ti], g[1], Lg), // Z-195 a, Z-200: fráze bez vlastního slova / NP – bez obrázku a rámečku
-        many = own && gapPlural(targets[s.ti], g[1], Lg) ? gapNum(g[0]) : 1;
+        own0 =
+          !(typeof s.np === "function" ? s.np(ctx()) : s.np) && gapOwn(targets[s.ti], g[1], Lg), // Z-195 a, Z-200: fráze bez vlastního slova / NP – bez obrázku a rámečku
+        many = own0 ? gapCount(targets[s.ti], g, Lg, s.cn) : 1,
+        own = own0 && many > 0; // Z-205 c: počet, který nejde ukázat (deset…) → bez kartičky
       el.innerHTML =
         bar() +
         scene(false, (t, i) =>
@@ -910,7 +914,7 @@ function topicGame(
   }
   // ── kvíz: otázky a odpovědi v cizím jazyce ──
   function qaRun() {
-    let order = shuffle(qa.slice()),
+    let order = qa[window.QS_ROW] ? [qa[window.QS_ROW]] : shuffle(qa.slice()),
       k = 0,
       tries = 0,
       shown = false;
@@ -920,7 +924,7 @@ function topicGame(
         ans = typeof it.a[Lg] === "function" ? it.a[Lg](ctx()) : it.a[Lg];
       const t = it.ti != null ? targets[it.ti] : null;
       el.innerHTML = `<div class="scene" style="aspect-ratio:${w}/${h}"><svg viewBox="${vb.join(" ")}">${svg(false)}${t ? `<line x1="${t.ax}" y1="${t.ay}" x2="${t.lx}" y2="${t.ly}" stroke="#2a1d14" stroke-width="${1.3 * sw}" stroke-dasharray="${4 * sw} ${3 * sw}" opacity=".6"/><circle cx="${t.ax}" cy="${t.ay}" r="${3.6 * sw}" fill="#fff" stroke="#2a1d14" stroke-width="${1.2 * sw}"/>` : ""}</svg>${t ? `<div class="frame cur" style="left:${((t.lx - x0) / w) * 100}%;top:${((t.ly - y0) / h) * 100}%">?</div>` : ""}</div>
-  <div class="wbox">${t ? ktask(t, q.lb ? `${t.cs} · ${q.lb}` : undefined) : ""}<p class="pokyn">${bi({ en: "Answer the question.", es: "Responde a la pregunta.", cs: "Odpověz na otázku." })} · ${k + 1}/${order.length} · <span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < st(it.id).c ? "on" : ""}"></i>`).join("")}</span></p>
+  <div class="wbox">${t ? ktask(t, q.lb ? `${t.cs} · ${q.lb}` : undefined, t.n > 1 && t.sg ? t.n : t.n > 1 && t.one ? Math.min(3, t.n) : 1) : ""}<p class="pokyn">${bi({ en: "Answer the question.", es: "Responde a la pregunta.", cs: "Odpověz na otázku." })} · ${k + 1}/${order.length} · <span class="dots">${[...Array(NEED).keys()].map((j) => `<i class="${j < st(it.id).c ? "on" : ""}"></i>`).join("")}</span></p>
    <p class="qq">${esc(q[Lg])} <button class="say" id="qSay" aria-label="Play">${A.SPK}</button></p><p class="small" id="qcs"><a href="#" id="qShow">💡 Co to znamená?</a></p>
    <textarea rows="1" class="ain" lang="${Lg}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea><p class="amsg"></p>${btn("qOk", "wide", ui("ok"))}</div>`;
       const inp = el.querySelector(".ain"),
@@ -1008,6 +1012,12 @@ const withLabel = (arr) =>
 
 // 13. 12. (Jakub): obrázek cvičení co největší, ale tak, aby se celé cvičení vešlo na obrazovku bez posouvání (telefon, scéna na výšku)
 // Z-195 a: doplňované slovo patří ke slovu levelu (target), nebo je to jiné slovo fráze („Of _“ → course)?
+// Z-205 c: víc kusů na kartičce – mřížka ve velikosti asi 1,6 kartičky (2–3 v řadě, 4 = 2×2, 6 = 3×2), nic nepřeteče
+function kmulti(one, n) {
+  const c = n <= 3 ? n : Math.ceil(n / 2),
+    r = Math.ceil(n / c);
+  return `<span class="kmulti" style="--kc:${c};--kr:${r}">${one.repeat(n)}</span>`;
+}
 function gapOwn(t, ans, Lg) {
   if (!t) return false;
   const norm = (x) =>
@@ -1047,24 +1057,69 @@ function gapPlural(t, ans, Lg) {
     );
   });
 }
-// počet kusů na kartičce množného čísla: číslovka ve větě (two / dos … six / seis), jinak 3
-function gapNum(t) {
-  const N = {
+// Z-205 c: kolik kusů ukázat na kartičce v Doplň. s.cn = ruční počet (Já L4 deset prstů = 2 ruce);
+// číslovka v odpovědi nebo těsně před mezerou (two / dos … six / seis); slovo levelu s počtem (ZN: two dolphins);
+// množné číslo bez číslovky (pillows, slova učená ve skupině) = 3; číslovka, kterou nejde ukázat (seven, ten…) = 0 → bez kartičky
+function gapCount(t, g, Lg, cn) {
+  if (cn) return cn;
+  if (!t) return 1;
+  const W =
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/i,
+    V = {
+      one: 1,
+      uno: 1,
+      una: 1,
       two: 2,
-      three: 3,
-      four: 4,
-      five: 5,
-      six: 6,
       dos: 2,
+      three: 3,
       tres: 3,
+      four: 4,
       cuatro: 4,
+      five: 5,
       cinco: 5,
+      six: 6,
       seis: 6,
-    },
-    m = String(t || "")
-      .toLowerCase()
-      .match(/\b(two|three|four|five|six|dos|tres|cuatro|cinco|seis)\b/);
-  return m ? N[m[1]] : 3;
+    };
+  const ans = [].concat(g[1] || []).map(String),
+    pre =
+      String(g[0] || "")
+        .split("_")[0]
+        .trim()
+        .split(/\s+/)
+        .pop() || "",
+    m = (ans.find((a) => W.test(a)) || "").match(W) || pre.match(W);
+  const num = m ? V[m[1].toLowerCase()] || 0 : null;
+  if (t.sg && t.n > 1) return num === null || num === t.n ? t.n : num; // ZN: two dolphins
+  // číslo je samo slovem levelu (seven, las tres, two kilos…) – kartička ukazuje číslici / hodiny / věc jednou
+  if (
+    m &&
+    (W.test(String(t.label || "")) ||
+      ans.every((a) => new RegExp("^" + W.source + "$", "i").test(a.trim())))
+  )
+    return 1;
+  if (num !== null) return num; // 0 = nejde ukázat
+  const nz = (x) =>
+      String(x || "")
+        .toLowerCase()
+        .replace(/^(el|la|los|las|un|una|a|an|the)\s+/, "")
+        .trim(),
+    pl = [t.label, ...(t.alts || []), ...String(t[Lg] || "").split("|")].map(nz),
+    grp =
+      t.n > 1 &&
+      t.one &&
+      nz(String(t.one[Lg] || "").split("|")[0]) !== nz(t.label) && // kukuřice / el maíz nemá množné číslo
+      ans.some((a) => pl.includes(nz(a)));
+  if (grp || gapPlural(t, ans, Lg)) {
+    // „How many jars…? I have six.“ – jediná číslovka ve větě patří k množnému číslu
+    const all = [
+      ...new Set(
+        (String(g[0] || "").match(new RegExp(W.source, "gi")) || []).map((x) => x.toLowerCase()),
+      ),
+    ];
+    if (all.length === 1 && V[all[0]]) return V[all[0]];
+    return t.n > 1 && t.n <= 3 ? t.n : 3;
+  }
+  return 1;
 }
 function fitScene(el) {
   const sc = el && el.querySelector(".scene");
@@ -1098,7 +1153,7 @@ function fitLearn(el) {
   if (!R.width || !R.height) return;
   const pin = el.querySelector(":scope > .gbtns"), // připnuté tlačítko dole (Uč se)
     tgt = el.querySelector(
-      ".wbox .ain, .wbox .fmic, :scope > div > .card.cc, .gin .ain, .fmic, .tiles, .opts",
+      ".wbox .ain, .wbox .fmic, :scope > div > .card.cc, .gin .ain, .fmic, .tiles, .opts, :scope > .tray",
     );
   let need = 0;
   if (pin && getComputedStyle(pin).position === "sticky")

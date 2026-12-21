@@ -188,27 +188,33 @@ TOPIC.pet.push(
           [c.pet === "cat" ? "pelota" : "hueso"],
         ],
       ),
-      SX(
-        "p3_2",
-        1,
-        // Z-200: míček na kartičce je barevný plážový – věta bez barvy
-        (c) => (c.pet === "cat" ? "Míček je velký." : "Kost je bílá."),
-        (c) => E(c.pet === "cat" ? "The ball is big." : "The bone is white."),
-        (c) => [c.pet === "cat" ? "La pelota es grande." : "El hueso es blanco."],
-        (c) => (c.pet === "cat" ? ["The _ is big.", ["ball"]] : ["The _ is white.", ["bone"]]),
-        (c) => (c.pet === "cat" ? ["La _ es grande.", ["pelota"]] : ["El _ es blanco.", ["hueso"]]),
-      ),
-      SX(
-        "p3_3",
-        2,
-        // Z-200: kartička srsti je hnědá (pro psa i kočku)
-        "Srst je hnědá.",
-        E("The fur is brown."),
-        ["El pelo es marrón."],
-        ["The _ is brown.", ["fur"]],
-        ["El _ es marrón.", ["pelo"]],
-        { en: "Fur = srst (bez a).", es: "Srst = el pelo." },
-      ),
+      {
+        ...SX(
+          "p3_2",
+          1,
+          // Z-205 d: u kočky je ve scéně malé klubíčko, kartička ukazuje plážový míč – věta bez vlastnosti, bez kartičky
+          (c) => (c.pet === "cat" ? "Mám míček." : "Kost je bílá."),
+          (c) => E(c.pet === "cat" ? "I have a ball." : "The bone is white."),
+          (c) => [c.pet === "cat" ? "Tengo una pelota." : "El hueso es blanco."],
+          (c) => (c.pet === "cat" ? ["I have a _.", ["ball"]] : ["The _ is white.", ["bone"]]),
+          (c) => (c.pet === "cat" ? ["Tengo una _.", ["pelota"]] : ["El _ es blanco.", ["hueso"]]),
+        ),
+        np: (c) => c.pet === "cat",
+      },
+      {
+        ...SX(
+          "p3_3",
+          2,
+          // Z-205 d: kočka ve scéně je oranžová – věta podle scény a kartičku (hnědá srst) u kočky schovat
+          (c) => (c.pet === "cat" ? "Srst je oranžová." : "Srst je hnědá."),
+          (c) => E(c.pet === "cat" ? "The fur is orange." : "The fur is brown."),
+          (c) => [c.pet === "cat" ? "El pelo es naranja." : "El pelo es marrón."],
+          (c) => (c.pet === "cat" ? ["The _ is orange.", ["fur"]] : ["The _ is brown.", ["fur"]]),
+          (c) => (c.pet === "cat" ? ["El _ es naranja.", ["pelo"]] : ["El _ es marrón.", ["pelo"]]),
+          { en: "Fur = srst (bez a).", es: "Srst = el pelo." },
+        ),
+        np: (c) => c.pet === "cat",
+      },
       SX(
         "p3_4",
         3,

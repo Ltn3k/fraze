@@ -20,7 +20,7 @@
 </script>
 <script>
 // Z-104 jediné číslo verze pro cache (obrázky, styly, skripty); mění se jen tady
-window.VER = "12181053";
+window.VER = "12220051";
 // načte soubory v daném pořadí (jako statické značky), každý s ?v=VER
 window.LOAD = (fs) => fs.forEach((f) => document.write(f.endsWith(".css") ? `<link rel="stylesheet" href="${f}?v=${VER}">` : `<script src="${f}?v=${VER}"><\/script>`));
 LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
@@ -806,6 +806,8 @@ LOAD(["css/theme.css", "css/components.css", "css/screens.css"]);
     t.textContent = m;
     if (typeof micTxt === "function" && /🎤/.test(m)) t.innerHTML = micTxt(t.innerHTML);
     t.classList.add("on");
+    // Z-205 f: hláška z mapy se při odchodu z mapy zruší (js/render.js)
+    t.dataset.v = typeof view !== "undefined" && view === "map" && !(typeof LFS !== "undefined" && LFS) ? "map" : "";
     clearTimeout(tt);
     tt = setTimeout(() => t.classList.remove("on"), 2200);
   }

@@ -216,17 +216,44 @@ const XC = [
   [/^It has /, "It's got "],
   [/^My (dog|cat) has /, "My $1's got "],
   [/^I see /, "I can see "],
+  [/^The (\w+) is /, "The $1's "], // Z-205 g: The giraffe's tall.
 ];
 
 const E = (...a) =>
   a.flatMap((s) => [s, ...XC.filter(([r]) => r.test(s)).map(([r, b]) => s.replace(r, b))]);
 
+// Z-205 g: „To je / Je to …“ = It is / This is / That is … a Es / Esto es / Este es / Esta es … (rod podle členu)
+function DEM(cs, v, Lg) {
+  if (typeof v === "function") return (c) => DEM(typeof cs === "function" ? cs(c) : cs, v(c), Lg);
+  if (
+    !Array.isArray(v) ||
+    !/^(to je|je to|tohle je|to jsou|jsou to|to není|není to)\b/i.test(String(cs || ""))
+  )
+    return v;
+  const add = [];
+  v.forEach((a) => {
+    let m;
+    if (Lg === "en") {
+      if ((m = a.match(/^(It is|It's) ((?:not )?(?:a|an|the|my|your|his|her|our|their) .*)$/)))
+        add.push(`This is ${m[2]}`, `That is ${m[2]}`, `That's ${m[2]}`);
+      else if ((m = a.match(/^Is it ((?:a|an|the|my|your) .*)$/)))
+        add.push(`Is this ${m[1]}`, `Is that ${m[1]}`);
+      else if ((m = a.match(/^They are ((?:not )?.*)$/)) && /^(to jsou|jsou to)/i.test(cs))
+        add.push(`These are ${m[1]}`, `Those are ${m[1]}`);
+    } else if ((m = a.match(/^(¿?)Es ((?:un|una|el|la|mi|tu|su) .*)$/))) {
+      add.push(`${m[1]}Esto es ${m[2]}`);
+      add.push(`${m[1]}${/^(una|la) /.test(m[2]) ? "Esta" : "Este"} es ${m[2]}`);
+    } else if ((m = a.match(/^Son ((?:unos|unas|los|las|mis|tus) .*)$/)))
+      add.push(`${/^(unas|las) /.test(m[1]) ? "Estas" : "Estos"} son ${m[1]}`);
+  });
+  return add.length ? [...v, ...add.filter((x) => !v.includes(x))] : v;
+}
 const SX = (id, ti, cs, en, es, gen, ges, n) => ({
   id,
   ti,
   cs,
-  en,
-  es,
+  en: DEM(cs, en, "en"),
+  es: DEM(cs, es, "es"),
   g: { en: gen, es: ges },
   n,
 });
@@ -531,6 +558,8 @@ const Q = (id, ti, q, a) => ({ id, ti, q, a });
 
 // Z-200 věta bez kartičky v Doplň (kartička by ukazovala něco jiného: sloveso milk × láhev mléka…)
 const NP = (s) => ({ ...s, np: 1 });
+// Z-205 c: ruční počet kusů na kartičce v Doplň (deset prstů = dvě ruce)
+const CN = (n, s) => ({ ...s, cn: n });
 
 const QZ = { en: "Quiz", es: "Preguntas", cs: "Kvíz" };
 
