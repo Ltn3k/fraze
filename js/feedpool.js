@@ -105,12 +105,31 @@ function fpDay() {
   }
   return c.fpDay;
 }
+// 21. 12. (Jakub): ranní krmení (mazlíček + zoo + farma) – slovo nebo věta se za ráno nemá opakovat
+// (aspoň 80 % položek originálních). Klíč = SR.key první odpovědi, platí do konce dne.
+function mUsed() {
+  const c = C(),
+    t = CLOCK.today();
+  if (!c.mu || c.mu.d !== t) c.mu = { d: t, k: [] };
+  return c.mu;
+}
+const mKey = (a) => SR.key((Array.isArray(a) ? a : [a])[0] || "");
+const mHas = (a) => mUsed().k.includes(mKey(a));
+function mMark(items) {
+  const m = mUsed();
+  (items || []).forEach((w) => {
+    const k = w && w.a ? mKey(w.a) : "";
+    if (k && !m.k.includes(k)) m.k.push(k);
+  });
+}
 // vyber jedno slovo z bank: due → méně viděná → náhoda; bez slov z `used` (toto krmení) a pokud jde, bez včerejších
 function fpPick(keys, used = new Set(), must) {
   const fd = fpDay(), // napřed: při novém dni posune včerejší slova do fpPrev
     db = SR.db(),
     prev = new Set(C().fpPrev || []);
-  const ws = fpWords(keys).filter((o) => !used.has(o.k) && !used.has("~" + confWord({ en: o.k })));
+  const ws = fpWords(keys).filter(
+    (o) => !used.has(o.k) && !used.has("~" + confWord({ en: o.k })) && (o.k === must || !mHas(o.a)),
+  );
   if (!ws.length) return null;
   const sr = (o) => db[SR.key(o.a[0])],
     score = (o) => {

@@ -170,8 +170,8 @@ function wordRun(title, items, onEnd, onEach) {
     if (i >= items.length) return onEnd(ok);
     const w = items[i];
     askWord({
-      title: `${title} ${i + 1}/${items.length}`,
-      top: w.k || w.e ? cpic(w.k, w.e || "", "mpic") : "",
+      title: `${title} ${i + 1}/${items.length}${w.s ? " · věta" : ""}`,
+      top: !w.s && (w.k || w.e) ? cpic(w.k, w.e || "", "mpic") : "",
       cs: w.cs,
       answers: w.a,
       onOk: (r) => {
@@ -252,7 +252,7 @@ function bfFill(items, n, pool) {
   const out = items.slice(),
     has = new Set(out.map((x) => x.cs));
   const add = (w) => {
-    if (out.length >= n || !w || !w.cs || has.has(w.cs)) return;
+    if (out.length >= n || !w || !w.cs || has.has(w.cs) || (w.a && mHas(w.a))) return;
     has.add(w.cs);
     out.push(w);
   };
@@ -262,6 +262,50 @@ function bfFill(items, n, pool) {
       .sort((a, b) => a._r - b._r || Math.random() - 0.5)
       .forEach((w) => add({ cs: w.cs, a: w.a, k: w.pic && w.pic.key, e: w.pic && w.pic.e }));
   return shuffle(out);
+}
+// 21. 12. (Jakub): v krmení budov i věty, které hráč už umí – z hotových levelů té budovy, pak z hlavní budovy
+// (hotové levely); věty, které ráno už byly, se vynechají. Podíl vět asi třetina (nejvýš 3).
+const bfSentN = (n) => Math.min(3, Math.round(n / 3));
+function bfSents(id, n) {
+  if (n <= 0) return [];
+  const Lg = L(),
+    val = (v) => (typeof v === "function" ? v() : v),
+    arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]).map(String).filter(Boolean),
+    own = (TOPIC[id] || [])
+      .filter((T, i) => tDone(id, i))
+      .flatMap((T) => T.sents || [])
+      .map((x) => {
+        try {
+          const cs = val(Array.isArray(x.cs) ? x.cs[0] : x.cs),
+            a = arr(val(x[Lg]));
+          return cs && a.length && !/[{}_]/.test(a[0]) ? { cs: String(cs), a, s: 1 } : null;
+        } catch (e) {
+          return null;
+        }
+      })
+      .filter(Boolean),
+    main = LV.slice(0, Math.max(0, C().lv - 1))
+      .flatMap((l) => l.w)
+      .filter((x) => x.t === "s")
+      .map((x) => ({ cs: tx(x, "cs")[0] || x.cs, a: tx(x, Lg), s: 1 }))
+      .filter((x) => x.cs && x.a && x.a[0]),
+    out = [],
+    seen = new Set();
+  [shuffle(own), shuffle(main)].forEach((p) =>
+    p.forEach((w) => {
+      const k = mKey(w.a);
+      if (out.length >= n || seen.has(k) || mHas(w.a)) return;
+      seen.add(k);
+      out.push(w);
+    }),
+  );
+  return out;
+}
+// slova + věty dohromady, věty rozházené mezi slovy (ne všechny na konci)
+function bfMix(words, sents) {
+  const out = words.slice();
+  sents.forEach((w, j) => out.splice(Math.min(out.length, 1 + Math.round(((j + 1) * out.length) / (sents.length + 1))), 0, w));
+  return out;
 }
 // 🍖 Nakrmit zvířata (zoo: 5 slov; farma: 1. krmení 3 slova, 2. sklizeň 3 položky – ⭐ jen za obojí)
 function bFeed(id) {
@@ -287,8 +331,12 @@ function bFeed(id) {
   // Z-177 d4: otázky z bank vlastněných zvířat (jejich skupina + zooAll + animalBody), jinak jména zvířat jako dřív
   const srcs = owned().length ? owned().map((a) => a.id) : pool.map((x) => x.k),
     n = bfLoad(id),
-    fq = fpQuestions(srcs, fpZooKeys, n),
-    items = bfFill(fq.length >= 3 ? fq : [], n, pool);
+    ss = bfSents(id, bfSentN(n)),
+    nw = n - ss.length,
+    fq = fpQuestions(srcs, fpZooKeys, nw),
+    items = bfMix(bfFill(fq.length >= 3 ? fq : [], nw, pool), ss);
+  mMark(items);
+  save();
   wordRun("🍖", items, (ok) => bfFinish(id, ok, items.length));
 }
 function farmFeed() {
@@ -296,8 +344,9 @@ function farmFeed() {
   const [nF, nH] = bfSplit(bfLoad("farm")), // Z-188 napůl krmení a sklizeň
     used = new Set(),
     fsrc = fpFarmSrc(),
-    fq = fsrc.length ? fpQuestions(fsrc, fpFarmKeys, nF, used) : [],
-    an = bfFill(fq, nF, bfAnimals("farm")),
+    fs = bfSents("farm", bfSentN(nF + nH)), // 21. 12. věty v části krmení
+    fq = fsrc.length ? fpQuestions(fsrc, fpFarmKeys, nF - fs.length, used) : [],
+    an = bfMix(bfFill(fq, nF - fs.length, bfAnimals("farm")), fs),
     rf = readyFields().slice(0, nH),
     crops = bfCrops(),
     cropQ = (cr, j) => {
@@ -323,6 +372,8 @@ function farmFeed() {
     hv.push(q);
   }
   if (an.length + hv.length < 3) return A.toast("Nejdřív dokonči 1. level farmy.");
+  mMark(an.concat(hv));
+  save();
   let food = 0;
   const part2 = (ok1) =>
     wordRun(

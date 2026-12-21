@@ -154,6 +154,19 @@ function srsReview(n, done, minN, nSent, sentPool) {
       return A.toast("Zatím nemáš co opakovat. Nejdřív se nauč pár slov v lekcích a budovách.");
     }
   }
+  // 21. 12. (Jakub): co už dnes ráno bylo (zoo, farma, mazlíček), přijde znovu jen když není z čeho brát
+  if (typeof mHas === "function") {
+    const need = Math.max(n || ECO.SRS.REVIEW_N, minN || 0),
+      fresh = ws.filter((w) => !mHas(w.a));
+    if (fresh.length < need) {
+      const have = new Set(fresh.map((w) => mKey(w.a)));
+      pickWords(need * 3).forEach((w) => {
+        const k = mKey(w.a);
+        if (fresh.length < need && !have.has(k) && !mHas(w.a)) (have.add(k), fresh.push(w));
+      });
+    }
+    if (fresh.length >= Math.min(need, 3)) ws = fresh.concat(ws.filter((w) => mHas(w.a)));
+  }
   ws = ws.slice(0, Math.max(n || ECO.SRS.REVIEW_N, minN || 0));
   // 8. 12. (Jakub): krmení mazlíčka = 10 položek, slova i věty, které už umíme (věty z hotových levelů hlavní budovy)
   if (nSent) {
@@ -161,8 +174,9 @@ function srsReview(n, done, minN, nSent, sentPool) {
     const all = LV.slice(0, Math.max(0, C().lv - 1))
       .flatMap((l) => l.w)
       .filter((x) => x.t === "s");
-    let pool = shuffle((sentPool || []).slice());
-    if (pool.length < nSent) pool = pool.concat(shuffle(all.filter((x) => !pool.includes(x))));
+    const ok = (x) => typeof mHas !== "function" || !mHas(tx(x, L()));
+    let pool = shuffle((sentPool || []).filter(ok));
+    if (pool.length < nSent) pool = pool.concat(shuffle(all.filter((x) => ok(x) && !pool.includes(x))));
     const ss = pool.slice(0, nSent).map((x) => ({ cs: x.cs, a: tx(x, L()), s: 1 }));
     if (ss.length) ws = ws.slice(0, Math.max(ws.length, n || 0) - ss.length).concat(ss);
   }
@@ -183,6 +197,7 @@ function srsReview(n, done, minN, nSent, sentPool) {
     }
   }
   srsReview.last = ws; // pro testy (pořadí kola)
+  if (typeof mMark === "function") (mMark(ws), save());
   let i = 0,
     ok = 0;
   const next = () => {
