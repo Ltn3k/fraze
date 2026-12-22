@@ -97,15 +97,20 @@ const gateLv = (n) => {
     st = c0 ? CHEND[c0 - 1] : 0;
   return st + Math.round((n - c0) * (CHEND[c0] - st));
 };
+// Z-206: „po 3. lekci kapitoly 1“ / „po kapitole 2“ (pro texty o stavbách, průvodce a cíle)
+const gateTxt = (n) =>
+  n % 1
+    ? `po ${gateLv(n) - (Math.floor(n) ? CHEND[Math.floor(n) - 1] : 0)}. lekci kapitoly ${Math.floor(n) + 1}`
+    : `po kapitole ${n}`;
 const unlockTxt = (n) =>
   n >= 99
     ? "brzy"
     : n % 1
-      ? `Otevře se po kapitole ${Math.floor(n) + 1}, levelu ${gateLv(n) - (Math.floor(n) ? CHEND[Math.floor(n) - 1] : 0)} – ${LV[gateLv(n) - 1].t.cs}`
+      ? `Otevře se ${gateTxt(n)} – ${LV[gateLv(n) - 1].t.cs}`
       : `Otevře se po kapitole ${n} – ${CHS[n - 1] ? CHS[n - 1].t.cs : ""}`;
 const IMPL = ["zoo", "shop", "farm", "market", "cafe"]; // Z-190 kavárna po kap. 8
 const avail = (pl) =>
-  IMPL.includes(pl.id) && (C().ch >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null));
+  IMPL.includes(pl.id) && (progV() >= needLv(pl) || (pl.id === "zoo" && slots().zoo != null)); // Z-206 zlomkové brány (zoo po kap. 1 L3)
 // Z-161 zoo po testu kap. 1 (STORY), trh po kap. 2
 function slots() {
   const c = C();

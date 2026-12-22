@@ -33,7 +33,7 @@ const fresh = (c, extra = {}) =>
 
 test("brány budov a mazlíčka z jednoho místa", () => {
   const G = fresh({ ch: 2, lv: 9 });
-  assert.equal(G.PROG.gate("zoo"), 1); // Z-161 zoo po testu kap. 1
+  assert.equal(G.PROG.gate("zoo"), 0.75); // Z-206 zoo po kap. 1 L3
   assert.equal(G.PROG.gate("farm"), 3);
   assert.equal(G.PROG.open("market"), true);
   assert.equal(G.PROG.open("farm"), false);
@@ -57,4 +57,24 @@ test("hodiny: dnešní den a dev posun na další den", () => {
   G.CLOCK.skip(1);
   assert.notEqual(G.CLOCK.today(), d0);
   assert.ok(G.CLOCK.now() > Date.now());
+});
+
+test("Z-206 zoo: stavba se nabídne po kap. 1 L3, ne dřív; texty „po 3. lekci kapitoly 1“", () => {
+  const before = fresh({ ch: 0, lv: 3 }); // hotové L1, L2
+  assert.equal(before.PROG.open("zoo"), false);
+  assert.ok(!before.avail({ id: "zoo" }));
+  const after = fresh({ ch: 0, lv: 4 }); // hotová L3
+  assert.equal(after.progV(), 0.75);
+  assert.equal(after.PROG.open("zoo"), true);
+  assert.ok(after.avail({ id: "zoo" }), "rozehraná hra: nabídka stavby hned");
+  assert.equal(after.gateTxt(0.75), "po 3. lekci kapitoly 1");
+  assert.match(after.unlockTxt(0.75), /^Otevře se po 3\. lekci kapitoly 1 – /);
+  assert.equal(after.TGATE.zoo[0], 0.75);
+  // cíl „zoo“ před L3: kolik lekcí zbývá
+  const g = before.nextGoals().find((x) => /zoo/.test(x.t));
+  assert.ok(g, "cíl zoo");
+  assert.match(before.goalMiss(g), /ještě 1 lekce v hlavní budově \(po 3\. lekci kapitoly 1\)/);
+  // ostatní budovy beze změny
+  assert.equal(after.PROG.gate("market"), 2);
+  assert.equal(after.PROG.gate("farm"), 3);
 });

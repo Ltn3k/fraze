@@ -28,7 +28,7 @@ function bIconsHTML() {
     )
     .join("")}${lock
     .map((pl) => {
-      const w = `${nm(pl)} – otevře se po kapitole ${needLv(pl)}`;
+      const w = `${nm(pl)} – otevře se ${gateTxt(needLv(pl))}`;
       return `<button class="bic lock" data-act="why" data-why="${esc(w)}" aria-label="${esc(w)}">${img(pl)}${uic("lock", "blk")}</button>`;
     })
     .join("")}</div>`;
@@ -213,7 +213,7 @@ function buildOffer(then) {
     setTimeout(() => buildOffer(then) || (then && then()), 250);
   };
   openModal(
-    `<div class="boffer">${img}<h2>${first ? `🎉 Nová budova: ${esc(nm)}!` : `🏗️ ${esc(nm)} čeká na stavbu`}</h2><p>${first ? `Odemkla se ti po kapitole ${needLv(pl)}.` : `Odemkla se ti po kapitole ${needLv(pl)}, ale ještě nestojí.`} Stavba trvá přes noc – ráno bude hotová.</p><button class="btn gold wide" id="bobuild">🏗️ Postavit</button><button class="btn ghost wide" id="bolater">Později</button></div>`,
+    `<div class="boffer">${img}<h2>${first ? `🎉 Nová budova: ${esc(nm)}!` : `🏗️ ${esc(nm)} čeká na stavbu`}</h2><p>${first ? `Odemkla se ti ${gateTxt(needLv(pl))}.` : `Odemkla se ti ${gateTxt(needLv(pl))}, ale ještě nestojí.`} Stavba trvá přes noc – ráno bude hotová.</p><button class="btn gold wide" id="bobuild">🏗️ Postavit</button><button class="btn ghost wide" id="bolater">Později</button></div>`,
     (m) => {
       m.querySelector("#bobuild").onclick = () => {
         closeModal();

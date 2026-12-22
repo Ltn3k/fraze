@@ -156,7 +156,7 @@ function devMove(d) {
   if (t.ch >= 1) c.fogGone = true;
   Object.keys(slots()).forEach((id) => {
     const pl = PLOTS.find((p) => p.id === id);
-    if (pl && c.ch < needLv(pl)) {
+    if (pl && progV() < needLv(pl)) {
       delete slots()[id];
       if (id === "shop") c.b.shop = false;
     }

@@ -288,7 +288,7 @@ function mapChips(picking) {
     if (!TOPIC[k] && k !== "shop") return "";
     const st = bStatus(k);
     return st.lock
-      ? `${BNAME[k] ? BNAME[k].cs : k}: další level se otevře po kapitole ${st.lock}.`
+      ? `${BNAME[k] ? BNAME[k].cs : k}: další level se otevře ${gateTxt(st.lock)}.`
       : "";
   };
   let SPK_HIT = 0; // 13. 12. má aktuální krok průvodce jiskry u nějaké budovy?

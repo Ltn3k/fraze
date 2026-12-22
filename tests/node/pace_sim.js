@@ -72,10 +72,16 @@ assert.ok(mkDays.length >= 8, "trh se v simulaci dohraje aspoň do L8");
 assert.match(lines[1], /kap\. 1 L3/);
 assert.match(lines[1], /body L1/);
 assert.match(lines[1], /living L1/);
-assert.match(lines[2], /kap\. 1 L4.*pet L1.*test kap\. 1|kap\. 1 L4.*test kap\. 1/);
+assert.match(lines[1], /stavba Zoo/); // Z-206: zoo se staví den 2 (po kap. 1 L3)
+assert.match(lines[2], /otevřít zoo.*zoo L1.*kap\. 1 L4.*test kap\. 1/); // den 3: otevření + zoo L1 + L4 + test
 assert.deepEqual([...bad], [], "každý den musí končit háčkem přes noc");
-// Z-161: zoo den 4 a ve dnech 4–15 aspoň 1 level slov denně (kromě dne testu)
-assert.equal(when.zoo, 4);
+// Z-206: zoo den 3 (dřív den 4), ostatní milníky beze změny; ve dnech 4–15 aspoň 1 level slov denně (kromě dne testu)
+assert.equal(when.zoo, 3);
+assert.deepEqual([when.market, when.farm, when.shop, when.cafe, when.station], [8, 12, 25, 33, 42]);
+assert.deepEqual(
+  Array.from({ length: 11 }, (_, i) => when["ch" + (i + 1)]),
+  [3, 7, 11, 15, 19, 24, 28, 32, 37, 41, 47],
+);
 // Z-174: každý slot nového učiva je vyplněný (level budovy, lekce ze zásobníku, nebo opakování)
 stats.forEach((x) => assert.equal(x.slots.length, x.nSlot, `den ${x.day}: prázdný slot`));
 lines

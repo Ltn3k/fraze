@@ -212,7 +212,10 @@ function nextGoals() {
   const c = C(),
     ch = c.ch || 0,
     out = [];
-  STORY.filter((m) => m.ch > ch && ["build", "goods"].includes(m.kind)).forEach((m) =>
+  // Z-206: brána může být zlomek kapitoly (zoo po kap. 1 L3) – porovnat s rozjetou kapitolou
+  STORY.filter(
+    (m) => m.ch > progV() && ["build", "goods"].includes(m.kind) && slots()[m.id] == null,
+  ).forEach((m) =>
     // Z-199 c: „later“ (návštěva…) do cílů ne
     out.push({ e: PIC[m.id] || (BNAME[m.id] || {}).e || "🏗️", t: m.cs.toLowerCase(), ch: m.ch }),
   );
@@ -240,6 +243,11 @@ function goalMiss(g) {
   const c = C(),
     ch = c.ch || 0;
   if (g.zl) return `ještě ${g.zl} ${g.zl === 1 ? "level" : g.zl < 5 ? "levely" : "levelů"} v zoo`;
+  if (g.ch % 1 && Math.floor(g.ch) === ch) {
+    // Z-206: cíl uprostřed kapitoly (zoo po 3. lekci kapitoly 1)
+    const k = gateLv(g.ch) - Math.max(0, (c.lv || 1) - 1);
+    return `ještě ${k} ${k < 5 ? "lekce" : "lekcí"} v hlavní budově (${gateTxt(g.ch)})`;
+  }
   const st = ch ? CHEND[ch - 1] : 0,
     n = (CHEND[ch] || st) - st,
     done = Math.max(0, Math.min((c.lv || 1) - 1 - st, n)),
@@ -264,6 +272,10 @@ function goalBar(g) {
   if (g.zl) {
     const need = g.zl + zooDone();
     return { k: zooDone(), n: need };
+  }
+  if (g.ch % 1 && Math.floor(g.ch) === ch) {
+    const st = ch ? CHEND[ch - 1] : 0; // Z-206: k lekci uprostřed kapitoly
+    return { k: Math.max(0, (c.lv || 1) - 1 - st), n: gateLv(g.ch) - st };
   }
   if (Math.ceil(g.ch) <= ch + 1) {
     const st = ch ? CHEND[ch - 1] : 0,

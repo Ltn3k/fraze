@@ -77,3 +77,17 @@ test("Z-194 a: plán dne má krok Gramatika každý den 1–48 (skokem), po A1 H
       );
   }
 });
+
+// Z-206: zoo se postaví den 2, otevře den 3 (zoo L1 + kap. 1 L4 + test kap. 1), liška se koupí na konci dne 3
+// za 50 mincí a přijede přes noc – ráno dne 4 je v zoo. Žádné zvíře zdarma.
+test("Z-206: skok na den 4 – zoo otevřené, liška koupená za mince", () => {
+  const G = mk();
+  G.simJump(4);
+  const c = G.C();
+  assert.ok(c.slots.zoo != null && G.bReady("zoo"), "zoo postavené");
+  assert.ok(c.quiz[G.tKey("zoo", 0)], "zoo L1 hotová");
+  assert.ok(c.ch >= 1, "test kap. 1 hotový");
+  const own = Object.keys(G.zoo2().own);
+  assert.deepEqual(own, ["fox"], "první zvíře liška");
+  assert.equal(G.ECO.ZOO.SIZE[G.ZA.find((a) => a.id === "fox").sz].price, 50);
+});

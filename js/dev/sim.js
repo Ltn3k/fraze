@@ -34,7 +34,7 @@ function simPace(DAYS = 80, opt = {}) {
       did.push(`test kap. ${ch}`);
       ev.push({ t: "test", ch });
       when["ch" + ch] = day;
-      STORY.filter((m) => m.ch === ch && m.kind === "build").forEach((m) => {
+      STORY.filter((m) => m.ch === ch && m.kind === "build" && !readyDay[m.id]).forEach((m) => {
         readyDay[m.id] = day + 1; // stavba přes noc
         hooks.push(`stavba ${m.cs}`);
         ev.push({ t: "build", id: m.id });
@@ -131,6 +131,14 @@ function simPace(DAYS = 80, opt = {}) {
     }
     if (!early) gram();
     tryTest(day, hooks, did, ev);
+    // Z-206: stavba se zlomkovou bránou (zoo po kap. 1 L3) – nabídne se po levelu, postaví se přes noc
+    STORY.filter(
+      (m) => m.kind === "build" && m.ch % 1 && !readyDay[m.id] && prog() >= m.ch,
+    ).forEach((m) => {
+      readyDay[m.id] = day + 1;
+      hooks.push(`stavba ${m.cs}`);
+      ev.push({ t: "build", id: m.id });
+    });
     if (readyDay.zoo && readyDay.zoo <= day) hooks.push("zvíře na cestě");
     if (readyDay.farm && readyDay.farm <= day) hooks.push("pole zraje");
     if (!hooks.length) bad.push(day);

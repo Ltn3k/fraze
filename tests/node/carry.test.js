@@ -115,7 +115,11 @@ test("Z-173 Pokračovat hned: jen po uzavřeném dni, 1× za kalendářní den, 
   assert.notEqual(G.CLOCK.today(), t, "nový herní den");
   assert.equal(G.calToday(), cal, "kalendářní den stejný");
   assert.equal(G.bReady("zoo"), true, "stavba je hotová jako přes noc");
-  assert.equal(G.petHungry(), true, "15. 12.: po Pokračovat hned (nový herní den) má mazlíček hlad – ranní opakování");
+  assert.equal(
+    G.petHungry(),
+    true,
+    "15. 12.: po Pokračovat hned (nový herní den) má mazlíček hlad – ranní opakování",
+  );
   assert.equal(G.contN(), 1);
   // druhé kolo uzavřené → daysDone se nepřičte; Z-184 c dnes ještě jednou
   G.dayS().lock = 1;
