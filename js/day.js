@@ -288,7 +288,9 @@ function arrivals() {
     seen = c.arrSeen || (c.arrSeen = {});
   if (view !== "map" || !$("#cmodal").hidden) return;
   if (morningDue()) return morningWin(); // Z-157 ranní okno (přes noc + dnešní postup) místo jednotlivých oslav
+  // Z-204 d: příjezd zvířete oznámí Emma (oznámení od postav) – stará oslava jen když jsou zprávy vypnuté
   const a =
+    !(typeof annOn === "function" && annOn()) &&
     z &&
     z.bought &&
     ZA.find(

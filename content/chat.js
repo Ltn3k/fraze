@@ -156,3 +156,33 @@ const CHATS = [
   },
 ];
 // Z-203 g: odměna jako ranní krmení budovy (ECO.PAY.bfeed), jednou za den
+
+// ── Z-204 oznámení od postav (logika js/announce.js) ──
+// Věty jsou stále stejné, ať se zapamatují; čeština pod větou, dokud ji hráč neviděl CS_N× ve CS_DAYS různých dnech.
+const ANN = {
+  GAP_MIN: 3, // další oznámení nejdřív po 3 minutách
+  MAX_DAY: 6, // nejvýš 6 za den
+  BUB_S: 6, // bublina s textem se po 6 s schová (hlava s tečkou zůstane)
+  CS_N: 5,
+  CS_DAYS: 3,
+  ORD_H: 2, // „nová objednávka“ jen o zakázkách z posledních 2 hodin
+  // pořadí přednosti (rozhovor Z-203 má přednost před vším)
+  ORDER: ["crop", "prod", "order", "animal", "hours"],
+  // plodiny: es rod (shoda listo/lista/listos/listas), sg = jednotné číslo (corn / el maíz), česká věta
+  CROP: {
+    potato: { g: "f", cs: "Brambory jsou zralé!" },
+    carrot: { g: "f", cs: "Mrkve jsou zralé!" },
+    corn: { g: "m", sg: 1, cs: "Kukuřice je zralá!" },
+    apple: { g: "f", cs: "Jablka jsou zralá!" },
+    tomato: { g: "m", cs: "Rajčata jsou zralá!" },
+    bean: { g: "f", cs: "Fazole jsou zralé!" },
+    cabbage: { g: "f", cs: "Zelí je zralé!" },
+    strawberry: { g: "f", cs: "Jahody jsou zralé!" },
+    pumpkin: { g: "f", cs: "Dýně jsou zralé!" },
+    onion: { g: "f", cs: "Cibule jsou zralé!" },
+    grapes: { g: "f", cs: "Hrozny jsou zralé!" },
+    banana: { g: "m", cs: "Banány jsou zralé!" },
+    pineapple: { g: "f", cs: "Ananasy jsou zralé!" },
+  },
+  PROD_CS: { cow: "mléko", sheep: "vlnu", chicken: "vejce" },
+};

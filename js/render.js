@@ -36,6 +36,7 @@ function render() {
       }
     }
     if (typeof bfbFit === "function") requestAnimationFrame(bfbFit); // Z-186 c
+    if (typeof annTick === "function") setTimeout(annTick, 900); // Z-204 oznámení od postav
     if ((view === "zoo" || view === "farm") && typeof namesCheck === "function" && !NEWS_OFF)
       setTimeout(namesCheck, 600); // Z-197 a jméno nového zvířete
     if (view === "map" && typeof honReset === "function" && $("#cmodal").hidden)
@@ -202,7 +203,7 @@ function settingsModal() {
   openModal(
     `<h2>${uic("settings", "hico")} Nastavení</h2><p class="small">Učím se</p><div class="lpick big"><button data-sl="en" class="${l === "en" ? "on" : ""}"><span>🇬🇧</span><b>Angličtina</b></button><button data-sl="es" class="${l === "es" ? "on" : ""}"><span>🇪🇸</span><b>Španělština</b></button></div>
 <p class="small">Postup v každém jazyce zůstává uložený. Teď: <b>${N[l]}</b>, přepnout na ${N[o]}.</p>
-<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div><button class="btn ghost wide" id="stTheme" style="margin-top:8px">${A.S.theme === "dark" ? "🌙 Vzhled: tmavý" : "☀️ Vzhled: světlý"}</button><button class="btn ghost wide" id="stSpk">${speakLbl()}</button><button class="btn ghost wide" id="stMic">${MICI} Vyzkoušet mikrofon</button>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn ghost wide" id="stAcct" style="margin-bottom:8px">👤 Účet: ${window.ACCT ? esc(window.ACCT) : "host – přihlásit"}</button><button class="btn wide" data-close>Hotovo</button>`,
+<div class="row2"><button class="btn ghost" id="stSnd">${SND.on ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý"}</button><button class="btn ghost" id="stDev">🛠 Vývojářský režim: ${DEV() ? "zapnutý" : "vypnutý"}</button></div><button class="btn ghost wide" id="stTheme" style="margin-top:8px">${A.S.theme === "dark" ? "🌙 Vzhled: tmavý" : "☀️ Vzhled: světlý"}</button><button class="btn ghost wide" id="stAnn">${A.S.annOff ? "💬 Zprávy od postav: vypnuté" : "💬 Zprávy od postav: zapnuté"}</button><button class="btn ghost wide" id="stSpk">${speakLbl()}</button><button class="btn ghost wide" id="stMic">${MICI} Vyzkoušet mikrofon</button>${DEV() ? `<button class="btn ghost wide" id="stSnds" style="margin-bottom:8px">🔊 Ukázky zvuků (dev)</button>` : ""}<button class="btn ghost wide" id="stSt" style="margin-bottom:8px">⭐ Startovní slova (zopakovat)</button><button class="btn ghost wide" id="stAcct" style="margin-bottom:8px">👤 Účet: ${window.ACCT ? esc(window.ACCT) : "host – přihlásit"}</button><button class="btn wide" data-close>Hotovo</button>`,
     (b) => {
       b.querySelectorAll("[data-sl]").forEach(
         (x) =>
@@ -221,6 +222,14 @@ function settingsModal() {
         document.documentElement.dataset.theme = A.S.theme;
         save();
         e.target.textContent = A.S.theme === "dark" ? "🌙 Vzhled: tmavý" : "☀️ Vzhled: světlý";
+      };
+      b.querySelector("#stAnn").onclick = (e) => {
+        A.S.annOff = !A.S.annOff; // Z-204 f
+        save();
+        e.target.textContent = A.S.annOff
+          ? "💬 Zprávy od postav: vypnuté"
+          : "💬 Zprávy od postav: zapnuté";
+        typeof annDraw === "function" && annDraw();
       };
       b.querySelector("#stSpk").onclick = (e) => {
         A.S.speakOn = !speakOn();

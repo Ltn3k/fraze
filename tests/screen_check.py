@@ -730,6 +730,24 @@ return out}"""
             ok(hd == [] and not foc and vis[0] == [True, True, True] and vis[1] and vis[2] == 0 and not errs,
                f"[{dev}/{lg}] Z-203 c chat: hlava nic nezakrývá {hd}, bez automatického fokusu {not foc}, při klávesnici odpověď/Poslat/Nevím vidět {vis} {errs[:1]}")
             await ctx.close()
+        # Z-204 g: oznámení od postav – hlava a bublina nepřekrývají horní lištu, čip „Další“ ani budovy k klepnutí
+        for dev, lg in (("desk", "en"), ("pixel5", "es"), ("small", "en")):
+            ctx, pg = await page(b, dev, st(lg, ch=8, lv=40))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            r = await pg.evaluate("""async()=>{NEWS_OFF=false;closeModal();const c=C();c.morn=CLOCK.today();c.pet.fed=CLOCK.today();c.chat={k:9,st:1};
+              const f=farm2();f.fields[0]={crop:'carrot',t:CLOCK.now()-30*36e5};c.ann=null;annS().mk=annS().d;save();view='map';LFS=null;render();
+              await new Promise(r=>setTimeout(r,1500));const h=document.getElementById('annh');if(!h)return 'chybí';
+              const hit=(A)=>[...document.querySelectorAll('#cityBody .hud .hb,#cityBody .goal,#cityBody [data-act^="b-"],#cityBody g[data-act],#cityBody .bld,#cityBody .chhead')].filter(x=>{const R=x.getBoundingClientRect();
+                return R.width&&R.right>A.left+2&&R.left<A.right-2&&R.bottom>A.top+2&&R.top<A.bottom-2}).map(x=>(x.getAttribute('data-act')||x.className.baseVal||x.className).toString().slice(0,16));
+              const out=[];h.querySelectorAll('.annhd,.annb').forEach(e=>out.push(...hit(e.getBoundingClientRect())));
+              const B=document.getElementById('cityBody').getBoundingClientRect(),H=h.getBoundingClientRect();
+              if(H.left<B.left||H.right>B.right+1)out.push('mimo rám');return out}""")
+            await pg.evaluate("()=>{view='farm';render()}")
+            await pg.wait_for_timeout(1300)
+            farm = await pg.evaluate("()=>!!document.getElementById('annh')")
+            ok(r == [] and not farm and not errs, f"[{dev}/{lg}] Z-204 oznámení: hlava a bublina nic nezakrývají {r}, na farmě se úroda neoznamuje {not farm} {errs[:1]}")
+            await ctx.close()
         # Z-202: mezikrok „Jeden → víc“ (farma L1) – vejde se bez posouvání, výběr / dlaždice / psaní dojdou do kroku Přetáhni
         for dev, lg in (("desk", "en"), ("pixel5", "es"), ("small", "en"), ("small", "es")):
             ctx, pg = await page(b, dev, st(lg, ch=11, lv=60))

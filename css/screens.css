@@ -2634,3 +2634,15 @@ body.lfs .chhead,body.chaton .chhead{display:none}
 .chlink{background:none;border:0;min-height:44px;text-decoration:underline;color:#1F4D3A;font-weight:700;cursor:pointer}
 /* při psaní: poslední zprávy a hned pod nimi řádek odpovědi, klávesnice až pod ním */
 .chatv.chtyping .chlog{flex:0 1 auto;max-height:168px}.chatv.chtyping .chm img{width:60px}.chatv.chtyping .chbar{flex:1 1 auto;align-content:start}
+/* Z-204 oznámení od postav: hlava (styl .chhead) + bublina vedle ní */
+#annh{position:fixed;left:12px;z-index:60;display:flex;align-items:flex-start;gap:8px;max-width:min(420px,calc(100vw - 24px));pointer-events:none}
+#annh>*{pointer-events:auto}
+#annh .chhead{position:relative;left:auto;top:auto;flex:none}
+.annb{background:#fff;border:0;border-radius:18px;border-top-left-radius:5px;padding:9px 13px;box-shadow:0 5px 16px rgba(0,0,0,.35);text-align:left;color:#1d2a24;font:inherit;cursor:pointer;animation:cmin .25s;margin-top:6px}
+.annb[hidden]{display:none}
+.annf{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;line-height:1.2}
+.annf svg{width:20px;height:20px;flex:none;fill:#2f7d56}
+.annf em{font-style:normal;font-size:26px}
+.annp{width:40px;height:40px;object-fit:contain;flex:none}
+.annb small{display:block;color:#52635a;font-size:15px;margin-top:2px}
+@media (min-width:700px){#annh{max-width:300px}}
