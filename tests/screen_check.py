@@ -702,6 +702,34 @@ return out}"""
               const hit=[...document.querySelectorAll('.thead .bchip,.thead .tt b,.thead .bstb')].filter(x=>{const R=x.getBoundingClientRect();return R.width&&R.right>B.left&&R.left<B.right&&R.bottom>B.top&&R.top<B.bottom}).map(x=>x.textContent.trim().slice(0,12));return hit}""")
             ok(top == [True, True] and gone and bub != "bez bubliny" and not bub, f"[{dev}] Z-205 f hláška nahoře {top}, po odchodu z mapy zmizí {gone}, 🍖 nezakrývá lištu {bub}")
             await ctx.close()
+        # Z-203 c: chat s postavami – hlava na mapě nic nezakrývá; při psaní (klávesnice 300 px) zůstane řádek odpovědi,
+        # Poslat a „Nevím“ vidět hned pod poslední zprávou a nic se samo nefokusuje
+        for dev, lg in (("desk", "en"), ("pixel5", "es"), ("small", "en")):
+            ctx, pg = await page(b, dev, st(lg, ch=1, lv=5))
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.evaluate("()=>{const c=C();c.daysDone=3;c.pet=c.pet||{kind:'dog',name:'Rex'};c.pet.fed=CLOCK.today();c.chat={k:0,st:2,d:'',pos:0,log:[],h:0};save();closeModal();view='map';LFS=null;render()}")
+            await pg.wait_for_timeout(500)
+            hd = await pg.evaluate("""()=>{const h=document.querySelector('.chhead');if(!h)return 'chybí';const H=h.getBoundingClientRect();
+              return [...document.querySelectorAll('#cityBody .hb,#cityBody .gchip,#cityBody .goal,#cityBody [data-act]:not(.chhead)')].filter(x=>{const R=x.getBoundingClientRect();return R.width&&R.right>H.left+2&&R.left<H.right-2&&R.bottom>H.top+2&&R.top<H.bottom-2}).map(x=>x.className.slice(0,20))}""")
+            await pg.evaluate("()=>document.querySelector('.chhead').click()")
+            for _ in range(8):
+                await pg.wait_for_timeout(700)
+                if await pg.evaluate("()=>!!document.querySelector('.chin')"):
+                    break
+                await pg.evaluate("()=>document.querySelector('#cgo')?.click()")
+            foc = await pg.evaluate("()=>document.activeElement&&document.activeElement.classList.contains('chin')")
+            W = 360 if dev == "small" else (393 if dev == "pixel5" else 1280)
+            H = 440 if dev != "desk" else 800
+            await pg.evaluate("()=>document.querySelector('.chin').focus()")
+            await pg.set_viewport_size({"width": W, "height": H})
+            await pg.wait_for_timeout(400)
+            vis = await pg.evaluate("""()=>{const m=[...document.querySelectorAll('.chlog .chm')].pop().getBoundingClientRect();
+              const r=['.chin','.chrow .btn','.chlink'].map(s=>{const R=document.querySelector(s).getBoundingClientRect();return R.top>=0&&R.bottom<=innerHeight+1});
+              const gap=document.querySelector('.chrow').getBoundingClientRect().top-m.bottom;return [r,gap<200,scrollY]}""")
+            ok(hd == [] and not foc and vis[0] == [True, True, True] and vis[1] and vis[2] == 0 and not errs,
+               f"[{dev}/{lg}] Z-203 c chat: hlava nic nezakrývá {hd}, bez automatického fokusu {not foc}, při klávesnici odpověď/Poslat/Nevím vidět {vis} {errs[:1]}")
+            await ctx.close()
         # Z-202: mezikrok „Jeden → víc“ (farma L1) – vejde se bez posouvání, výběr / dlaždice / psaní dojdou do kroku Přetáhni
         for dev, lg in (("desk", "en"), ("pixel5", "es"), ("small", "en"), ("small", "es")):
             ctx, pg = await page(b, dev, st(lg, ch=11, lv=60))

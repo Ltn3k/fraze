@@ -39,7 +39,8 @@ const NUMW = {
   es: ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"],
 };
 
-const PEOPLE = ["Mrs Brown", "Mr Green", "Anna", "Tom", "Mrs Smith", "Leo"];
+// Z-203 f: pan Green (farmář) a paní Smithová (prodavačka) mají vlastní roli – mezi náhodnými zákazníky nejsou
+const PEOPLE = ["Mrs Brown", "Anna", "Tom", "Leo"];
 
 const MFRUIT = [
   ["apple", "jablko", "apples", "manzanas", "🍎"],

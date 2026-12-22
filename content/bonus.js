@@ -5,6 +5,7 @@ const BONUSW = [
   {
     // Z-174 c zásobník základních slov: obecný balíček (bez budovy), všechna slova s kartičkou
     id: "gen1",
+    ch: 5, // Z-203 e: až po kapitole 5 (dřív by s chatem přetížil první dny)
     t: "Kolem nás",
     e: "🗺️",
     w: [
@@ -17,6 +18,7 @@ const BONUSW = [
   },
   {
     id: "zoo1",
+    ch: 5, // Z-203 e: až po kapitole 5 (dřív by s chatem přetížil první dny)
     b: "zoo",
     t: "Další zvířata",
     e: "🐨",
@@ -30,6 +32,7 @@ const BONUSW = [
   },
   {
     id: "zoo2",
+    ch: 5, // Z-203 e: až po kapitole 5 (dřív by s chatem přetížil první dny)
     b: "zoo",
     t: "Zvířata u vody a v ledu",
     e: "🐢",

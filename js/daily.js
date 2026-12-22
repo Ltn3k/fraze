@@ -10,6 +10,7 @@ const DTASK = {
   pexeso: { e: "🎮", cs: "Zahraj si minihru", en: "Mini game" },
   order: { e: '<i class="odot"></i>', cs: "Splň zakázku", en: "Order" },
   lesson: { e: "📘", cs: "Dokonči lekci nebo level budovy", en: "Lesson" },
+  chat: { e: "💬", cs: "Popovídej si s postavou", en: "Chat" }, // Z-203
 };
 function dailyAvail() {
   const c = C(),
@@ -25,6 +26,7 @@ function dailyAvail() {
   if ((c.orders || []).length || ["market", "zoo"].some((b) => orderPool(b).length))
     out.push("order");
   if (c.lv <= LV.length || bTodo().length) out.push("lesson");
+  if (typeof chatToday === "function" && chatToday(true)) out.push("chat"); // Z-203 e
   return out;
 }
 function daily() {
@@ -48,6 +50,8 @@ function daily() {
     d.done = {};
     d.opened = false;
     d.tasks = fill([c.pet ? "pet" : "review", ...shuffle(av).slice(0, ECO.DAILY.N - 1)]); // Z-132 ráno nejdřív mazlíček
+    // Z-203 e: když je rozhovor k dispozici, nahradí jeden ze tří úkolů
+    if (av.includes("chat") && !d.tasks.includes("chat")) d.tasks[d.tasks.length - 1] = "chat";
     save();
   } else if (!d.opened) {
     d.tasks.forEach((k, i) => {
@@ -104,6 +108,8 @@ function dailyGo(k) {
   closeModal();
   if (k === "review") return srsReview();
   if (k === "pet") return petFeed();
+  if (k === "chat")
+    return chatToday() ? chatOpen() : A.toast("💬 Postava se ozve, až nakrmíš mazlíčka."); // Z-203
   if (k === "pexeso") return afterGames(); // 15. 12. (Jakub): úkol „Zahraj si minihru“ = výběr ze všech miniher u truhly, ne jen pexeso (každá hra se počítá)
   const act = {
     harvest: "farm",

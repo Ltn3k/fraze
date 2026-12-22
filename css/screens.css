@@ -2605,3 +2605,32 @@ body.lfs .bfbub{display:none} /* cvičení přes celou obrazovku – Nakrmit nes
 .ktask .kmulti .kpic{width:calc(var(--pic-q) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)));height:calc(var(--pic-q) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)))}
 body.kbd .ktask .kmulti .kpic{width:calc(var(--pic-kbd) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)));height:calc(var(--pic-kbd) * 1.6 / max(var(--kc,3),1.6 * var(--kr,1)))}
 @media(min-width:900px) and (orientation:landscape){.bfbub{top:auto;bottom:18px}} /* Z-205 f: dole na náměstí – nezakryje lištu (obyvatele, sklad) ani výběhy (nález 7) */
+/* Z-203 chat s postavami (podle docs/ukazky/chat) */
+.chhead{position:absolute;left:12px;top:calc(var(--hudh,64px) + 10px);z-index:6;width:64px;height:64px;padding:0;border-radius:50%;border:4px solid var(--gold2,#F2D675);background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.45);animation:chbob 1.8s ease-in-out infinite;cursor:pointer}
+.chhead img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.chhead i{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#d92d20;border:3px solid #fff}
+@keyframes chbob{50%{transform:translateY(-6px)}}
+body.lfs .chhead,body.chaton .chhead{display:none}
+.chatv{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:90;background:#e9f3ea;display:flex;flex-direction:column;max-width:560px;margin:0 auto;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.chtop{display:flex;align-items:center;gap:10px;background:#1F4D3A;color:#fff;padding:8px 10px}
+.chtop img{width:46px;height:46px;border-radius:50%;border:2px solid #F2D675;object-fit:cover}
+.chtop b{display:block;font:800 19px/1.1 'Baloo 2',Nunito,sans-serif}.chtop small{font-size:14px}
+.chx{width:44px;height:44px;border-radius:50%;background:#2f6a52;color:#fff;font-size:24px;line-height:1;margin-left:auto;border:0;cursor:pointer}
+.chlog{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.chm{max-width:84%;padding:10px 13px;border-radius:18px;background:#fff;align-self:flex-start;border:0;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.18);text-align:left;color:#1d2a24;font:inherit;cursor:pointer;animation:cmin .25s}
+.chm.chme{align-self:flex-end;background:#cfeed8;border-radius:18px 18px 5px 18px}
+.chm .chf{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px}
+.chm .chf svg{width:20px;height:20px;flex:none;fill:#2f7d56}
+.chm .chc{display:block;color:#52635a;font-size:16px}
+.chm img{display:block;width:110px;border-radius:12px;margin-bottom:6px}
+@keyframes cmin{from{opacity:0;transform:translateY(8px)}}
+.chbar{flex:none;background:#FFF8EC;padding:12px;display:grid;gap:9px;border-top:2px solid #F2D675}
+.chbar .chq{margin:0;font-weight:800;text-align:center;color:#1d2a24}
+.chbar .chs{margin:0;text-align:center;font-weight:800;font-size:22px;color:#1d2a24}
+.chgap{display:inline-block;border-bottom:3px solid #2f7d56;min-width:2.6em;text-align:center}
+.chrow{display:flex;gap:8px}.chrow .fmic{flex:1;display:flex;gap:6px}
+.chin{flex:1;min-width:0;min-height:50px;border-radius:14px;border:2px solid #2f7d56;background:#fff;padding:0 13px;font-size:19px;font-weight:700;color:#1d2a24}
+.chmsg{margin:0;text-align:center;color:#8a3b00}
+.chlink{background:none;border:0;min-height:44px;text-decoration:underline;color:#1F4D3A;font-weight:700;cursor:pointer}
+/* při psaní: poslední zprávy a hned pod nimi řádek odpovědi, klávesnice až pod ním */
+.chatv.chtyping .chlog{flex:0 1 auto;max-height:168px}.chatv.chtyping .chm img{width:60px}.chatv.chtyping .chbar{flex:1 1 auto;align-content:start}

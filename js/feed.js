@@ -5,7 +5,8 @@
 // druhý už nenabízí (společné C().bonus). Jen balíčky, kde má každé slovo hotovou kartičku (img/cards).
 const stashOk = (P) => P.w.every((r) => !!cardSrc(r[0]));
 // balíček je „pro hráče“: tematicky k budově, kterou má (bonusOpen), nebo obecný (bez budovy)
-const stashFor = (P) => !P.b || bonusOpen(P);
+// Z-203 e: P.ch = balíček až od této kapitoly
+const stashFor = (P) => (!P.ch || progV() >= P.ch) && (!P.b || bonusOpen(P));
 // n dalších lekcí ze zásobníku (pořadí v BONUSW = od nejužitečnějších)
 function stashList(n = 1) {
   const done = bonusDone();
@@ -305,7 +306,13 @@ function bfSents(id, n) {
 // slova + věty dohromady, věty rozházené mezi slovy (ne všechny na konci)
 function bfMix(words, sents) {
   const out = words.slice();
-  sents.forEach((w, j) => out.splice(Math.min(out.length, 1 + Math.round(((j + 1) * out.length) / (sents.length + 1))), 0, w));
+  sents.forEach((w, j) =>
+    out.splice(
+      Math.min(out.length, 1 + Math.round(((j + 1) * out.length) / (sents.length + 1))),
+      0,
+      w,
+    ),
+  );
   return out;
 }
 // 🍖 Nakrmit zvířata (zoo: 5 slov; farma: 1. krmení 3 slova, 2. sklizeň 3 položky – ⭐ jen za obojí)

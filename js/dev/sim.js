@@ -53,6 +53,7 @@ function simPace(DAYS = 80, opt = {}) {
     stashAll.find(
       (P) =>
         !stashUsed.has(P.id) &&
+        (!P.ch || prog() >= P.ch) &&
         (!P.b ||
           {
             house: true,

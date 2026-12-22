@@ -29,6 +29,7 @@ document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act],[data-go]");
   if (!t) return;
   let a = t.dataset.act || t.dataset.go;
+  if (a === "chat") return chatOpen(); // Z-203 hlava postavy na mapě
   if (a === "home") a = homeAct(); // 7. 12. dům + hlavní budova = jeden objekt
   if (/^(room-edit|go-store-furn|rslot-|rset-|rbuy-|rfbuy-|rfloor-)/.test(a) && roomAct(a)) return; // Z-166 obývák
   // 7. 12. (Jakub): bublina kroku průvodce dnem zmizí po prvním klepnutí na budovu toho kroku

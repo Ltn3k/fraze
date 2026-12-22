@@ -43,7 +43,12 @@ JS = r"""() => {
    words: [a.en1, a.en, ...(r.kw || [])], sents: [{cs: r.cs, en: r.en, tip: ""}], qa: []})));
  const chwords = {}; if (D.chWords) for (let ch = 1; ch <= D.CHS.length; ch++) chwords[ch] = D.chWords(ch).map(x => x.w[0]);
  const gram = {}; for (const [key, g] of Object.entries(window.GRAM || {})) gram[key] = [...new Set([...((g.en && g.en.hl) || []), ...((g.es && g.es.hl) || [])])];
- return {gram, main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}, chwords};
+ // Z-203 h chat s postavami: věty stupně 1 (nové fráze s překladem) a co se doplňuje / odpovídá ve stupních 2–4
+ const chat = typeof CHATS === "undefined" ? [] : CHATS.map(cv => ({id: cv.id, need: (typeof CHAT_NEED !== "undefined" && CHAT_NEED[cv.id]) || 1,
+   m: cv.m.map(m => m[1]), cs: cv.m.map(m => m[3]),
+   asks: [2, 3].flatMap(st => Object.entries((cv.g || {})[st] || {}).map(([k, g]) => ({st, k: +k, en: g.en[0] + g.en[1][0] + g.en[2]})))
+     .concat(Object.entries(cv.ask || {}).flatMap(([k, a]) => (a.en || []).slice(0, 1).map(t => ({st: 4, k: +k, en: t}))))}));
+ return {chat, gram, main, bld, nch: D.CHS.length, starter: D.STARTER ? D.STARTER().flatMap(g => g.w.map(r => r[0])) : [], chw: D.CHW || {}, chwords};
 }"""
 
 IRR = {"men": "man", "women": "woman", "children": "child", "feet": "foot", "teeth": "tooth",
@@ -460,6 +465,17 @@ def main():
                 bad = unknown(al, txt)
                 if bad:
                     issues.append(("kvíz", where, txt, q["cs"], bad))
+
+    # Z-203 h chat: ve stupních 2–4 (požadovaná odpověď; další uznané varianty jsou navíc) nesmí být nic, co hráč neviděl (rozhovor ze stupně 1 + co už zná z kapitol a budov)
+    for cv in D.get("chat", []):
+        g = cv["need"]
+        al = main_at(g) | known_b.get(__import__("math").ceil(g), set()) | ART
+        for t in cv["m"]:
+            add(al, t)
+        for a_ in cv["asks"]:
+            bad = unknown(al, a_["en"])
+            if bad:
+                issues.append(("chat", f"{cv['id']} stupeň {a_['st']}", a_["en"], cv["cs"][a_["k"]], bad))
 
     issues += plural_issues(D)
     issues += adj_issues(D)

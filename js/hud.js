@@ -22,7 +22,7 @@ function hudHTML() {
   const c = C();
   ecoTick();
   return `<div class="hud l">${backBtn('data-act="exit"')}<button class="hb ico" data-act="guide" aria-label="Průvodce hrou">${uic("guide")}</button><button class="hb ico${DEV() ? " on" : ""}" data-act="settings" aria-label="Nastavení (jazyk, zvuk)">${uic("settings")}</button><button class="hb ico" data-act="snd" aria-label="${SND.on ? "Vypnout zvuk" : "Zapnout zvuk"}">${uic(SND.on ? "sound-on" : "sound-off")}</button></div>
- <div class="hud r">${wallet() ? `<button class="hb wide" data-act="eco" aria-label="Mince a příjem" id="hudcoin">${uic("coin")} <b id="hudcn">${Math.floor(c.coins)}</b>${ecoBuilt().length ? ` <small class="hinc">+${Math.floor(incomeH())}/h</small>` : ""}</button>` : ""}${invBtn()}${ecoBuilt().length || slots().farm != null ? `<button class="hb wide hpop" data-act="eco" aria-label="Obyvatelé">${uic("people")} ${population()}</button>` : ""}</div>${typeof goalChip === "function" ? goalChip() : ""}${hudB()}${bIconsHTML()}`;
+ <div class="hud r">${wallet() ? `<button class="hb wide" data-act="eco" aria-label="Mince a příjem" id="hudcoin">${uic("coin")} <b id="hudcn">${Math.floor(c.coins)}</b>${ecoBuilt().length ? ` <small class="hinc">+${Math.floor(incomeH())}/h</small>` : ""}</button>` : ""}${invBtn()}${ecoBuilt().length || slots().farm != null ? `<button class="hb wide hpop" data-act="eco" aria-label="Obyvatelé">${uic("people")} ${population()}</button>` : ""}</div>${typeof goalChip === "function" ? goalChip() : ""}${typeof chatHead === "function" ? chatHead() : ""}${hudB()}${bIconsHTML()}`;
 }
 function hudB() {
   if (!dailyOn()) return "";

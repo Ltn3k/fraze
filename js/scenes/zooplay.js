@@ -15,13 +15,21 @@ function zooScene() {
         // Z-206 c: nejbližší zamčený výběh (na začátku les) ukáže zvířata s cenami – ať je jasné, na co šetřit
         const nx =
             ECO.ZOO.ENCL_NEED[i] === Math.min(...ECO.ZOO.ENCL_NEED.filter((_, j) => !enclOpen(j))),
-          pr =
-            an
-              .slice()
-              .sort((x, y) => ECO.ZOO.SIZE[x.sz].price - ECO.ZOO.SIZE[y.sz].price)
-              .map((a) => `${a.e} ${ECO.ZOO.SIZE[a.sz].price}`)
-              .join("  ") + " 🪙";
-        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14" fill="rgba(60,60,60,.45)"/><text y="${nx ? -fs * 0.35 : 6}" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="800">🔒 ${ECO.ZOO.ENCL_NEED[i]}. level zoo</text>${nx ? `<text y="${fs * 1.05}" font-size="${fs * 0.8}" text-anchor="middle" fill="white" font-weight="800"${fitTL(pr, fs * 0.8, w * 0.9)}>${pr}</text>` : ""}`;
+          srt = an.slice().sort((x, y) => ECO.ZOO.SIZE[x.sz].price - ECO.ZOO.SIZE[y.sz].price),
+          sw = (w * 0.9) / Math.max(1, srt.length),
+          im = Math.min(fs * 1.5, sw * 0.48),
+          // obrázek zvířete (karta, ne emoji) + cena vedle
+          pr = srt
+            .map((a, j) => {
+              const x0 = -w * 0.45 + sw * j + sw * 0.04,
+                src = cardSrc(a.en1),
+                pic = src
+                  ? `<image href="${src}" x="${x0}" y="${fs * 1.05 - im * 0.78}" width="${im}" height="${im}"/>`
+                  : "";
+              return `${pic}<text x="${x0 + (src ? im + fs * 0.12 : 0)}" y="${fs * 1.05}" font-size="${fs * 0.8}" fill="white" font-weight="800">${ECO.ZOO.SIZE[a.sz].price}</text>`;
+            })
+            .join("");
+        inner = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14" fill="rgba(60,60,60,.45)"/><text y="${nx ? -fs * 0.35 : 6}" font-size="${fs}" text-anchor="middle" fill="#fff" font-weight="800">🔒 ${ECO.ZOO.ENCL_NEED[i]}. level zoo</text>${nx ? pr : ""}`;
       } else {
         const pen = own.some((a) => rowsToFill(a)),
           board = own.some(cardDone);
